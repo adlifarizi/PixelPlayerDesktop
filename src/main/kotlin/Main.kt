@@ -784,7 +784,7 @@ fun main(args: Array<String> = emptyArray()) {
                 // AWT ignores maximumSize, so the drag limit is enforced by the OS itself.
                 // A resize listener cannot do this: it only reacts after the drag has
                 // already passed the limit, which is the spring-back this replaces.
-                val limitHandle = limitNativeMaxTrackingSize(window, maxWidthPx, maxHeightPx)
+                val limitHandle = limitNativeMaxTrackingSize(window, maxWidthPx, maxHeightPx, miniDpiScale)
                 onDispose { restoreNativeMaxTrackingSize(limitHandle) }
             }
 

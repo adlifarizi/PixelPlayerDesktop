@@ -53,9 +53,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
@@ -329,15 +333,18 @@ private fun MiniPlayerArtworkTier(
 
         // Always-present bottom scrim so the title stays legible without hovering.
         // Uses the neutral scrim role rather than a tint of the album colour: tinting with
-        // a bright cover's own hue washed the text out on light artwork.
+        // a bright cover's own hue washed the text out on light artwork. Three stops keep
+        // the fade soft instead of a hard edge across busy artwork.
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(72.dp)
+                .height(104.dp)
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color.Transparent, colors.scrim.copy(alpha = 0.78f))
+                        0f to Color.Transparent,
+                        0.45f to colors.scrim.copy(alpha = 0.34f),
+                        1f to colors.scrim.copy(alpha = 0.92f)
                     )
                 )
         )
@@ -346,13 +353,20 @@ private fun MiniPlayerArtworkTier(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                .zIndex(2f)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.Start
         ) {
             if (song != null) {
                 Text(
                     text = song.title,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        shadow = Shadow(
+                            color = Color.Black.copy(alpha = 0.55f),
+                            offset = Offset(0f, 1f),
+                            blurRadius = 4f
+                        )
+                    ),
                     fontWeight = FontWeight.Bold,
                     color = onScrimContent,
                     maxLines = 1,
@@ -360,8 +374,14 @@ private fun MiniPlayerArtworkTier(
                 )
                 Text(
                     text = song.artist,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = onScrimContent.copy(alpha = 0.82f),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        shadow = Shadow(
+                            color = Color.Black.copy(alpha = 0.55f),
+                            offset = Offset(0f, 1f),
+                            blurRadius = 4f
+                        )
+                    ),
+                    color = onScrimContent.copy(alpha = 0.88f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -383,6 +403,9 @@ private fun MiniPlayerArtworkTier(
             )
         }
 
+        // Dimming overlay is drawn before the title column so the title and the wavy bar
+        // stay in front of it. Previously the overlay painted over them and the scrim
+        // washed the title out on hover.
         AnimatedVisibility(
             visible = isHovered,
             enter = fadeIn(tween(180)) + scaleIn(initialScale = 0.94f, animationSpec = tween(180)),
@@ -395,8 +418,8 @@ private fun MiniPlayerArtworkTier(
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                colors.scrim.copy(alpha = 0.42f * overlayAlpha),
-                                colors.scrim.copy(alpha = 0.72f * overlayAlpha)
+                                colors.scrim.copy(alpha = 0.45f * overlayAlpha),
+                                colors.scrim.copy(alpha = 0.80f * overlayAlpha)
                             )
                         )
                     )

@@ -35,8 +35,8 @@ private class NativeMaxTrackingLimit(
     private val user32: User32WindowProc,
     private val previousProc: Pointer,
     private val callback: WindowProcCallback
-) {
-    fun restore() {
+) : NativeTrackingLimit {
+    override fun restore() {
         try {
             user32.SetWindowLongPtrW(hwnd, GWL_WNDPROC, previousProc)
         } catch (_: Throwable) {
@@ -49,17 +49,27 @@ private class NativeMaxTrackingLimit(
  * Physically prevents the OS from dragging a window past the given size.
  *
  * AWT's `Window.maximumSize` is not honoured: it applies to neither programmatic nor
- * interactive resizes, so any limit set that way can be dragged straight through. Windows
- * does ask the window for its tracking limits through WM_GETMINMAXINFO immediately before
- * applying a drag, so the window procedure is subclassed just to answer that message. The
- * clamp happens inside the OS resize path, so the edge stops rather than springing back.
+ * interactive resizes, so any limit set that way can be dragged straight through. Each
+ * platform exposes a different hook for the equivalent constraint:
  *
- * Returns null when the platform, the window handle, or the hook is unavailable; callers
- * should keep whatever fallback they have.
+ *  - Windows: subclass the window procedure and answer WM_GETMINMAXINFO, which the OS
+ *    sends before applying a drag.
+ *  - macOS: set the NSWindow's min/max size through AppKit.
+ *  - Linux: publish ICCCM WM_NORMAL_HINTS, which the window manager enforces.
+ *
+ * Returns an opaque handle for [restoreNativeMaxTrackingSize], or null when the platform
+ * hook is unavailable, in which case no drag limit applies.
  */
-fun limitNativeMaxTrackingSize(window: Window, maxWidthPx: Int, maxHeightPx: Int): Any? {
-    if (!Platform.isWindows()) return null
+fun limitNativeMaxTrackingSize(window: Window, maxWidthPx: Int, maxHeightPx: Int, density: Double = 1.0): Any? {
+    return when {
+        Platform.isWindows() -> limitWindowsTrackingSize(window, maxWidthPx, maxHeightPx)
+        Platform.isMac() -> applyMacOsTrackingLimit(window, maxWidthPx, maxHeightPx)
+        Platform.isLinux() -> applyLinuxTrackingLimit(window, maxWidthPx, maxHeightPx, density)
+        else -> null
+    }
+}
 
+private fun limitWindowsTrackingSize(window: Window, maxWidthPx: Int, maxHeightPx: Int): Any? {
     val hwnd = try {
         Native.getComponentPointer(window)
     } catch (_: Throwable) {
@@ -103,5 +113,10 @@ fun limitNativeMaxTrackingSize(window: Window, maxWidthPx: Int, maxHeightPx: Int
 }
 
 fun restoreNativeMaxTrackingSize(handle: Any?) {
-    (handle as? NativeMaxTrackingLimit)?.restore()
+    (handle as? NativeTrackingLimit)?.restore()
+}
+
+/** Implemented by each platform's limit so it can be released generically. */
+interface NativeTrackingLimit {
+    fun restore()
 }
