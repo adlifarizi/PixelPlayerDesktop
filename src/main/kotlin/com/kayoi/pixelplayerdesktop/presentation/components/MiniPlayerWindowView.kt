@@ -171,7 +171,8 @@ fun MiniPlayerWindowView(
                         currentPositionMs = currentPositionMs,
                         onPlayPause = { viewModel.togglePlayPause() },
                         onPrevious = { viewModel.playPrevious() },
-                        onNext = { viewModel.playNext() }
+                        onNext = { viewModel.playNext() },
+                        onSeek = { viewModel.seekTo(it) }
                     )
 
                     MiniPlayerTier.STANDARD -> MiniPlayerStandardTier(
@@ -254,7 +255,8 @@ private fun MiniPlayerArtworkTier(
     currentPositionMs: Long,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
-    onNext: () -> Unit
+    onNext: () -> Unit,
+    onSeek: (Long) -> Unit
 ) {
     // Hover must be tracked on the outer box: the overlay sits above the artwork, so
     // tracking it on the image caused a hover-enter/hover-exit loop that flickered.
@@ -268,7 +270,8 @@ private fun MiniPlayerArtworkTier(
     )
 
     val duration = playerInfo.totalDurationMs.coerceAtLeast(1L)
-    val progress = (currentPositionMs.toFloat() / duration).coerceIn(0f, 1f)
+    var scrubFraction by remember { mutableStateOf<Float?>(null) }
+    val progress = scrubFraction ?: (currentPositionMs.toFloat() / duration).coerceIn(0f, 1f)
 
     var lastPressed by remember { mutableStateOf<MiniPlayerArtworkAction?>(null) }
     val prevScale by animateFloatAsState(
@@ -365,21 +368,19 @@ private fun MiniPlayerArtworkTier(
                 Spacer(modifier = Modifier.height(6.dp))
             }
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(3.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(onScrimContent.copy(alpha = 0.30f))
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(progress)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(colors.primary)
-                )
-            }
+            WavySliderExpressive(
+                value = progress,
+                onValueChange = { scrubFraction = it },
+                onValueChangeFinished = { fraction ->
+                    onSeek((fraction * duration).toLong())
+                    scrubFraction = null
+                },
+                isPlaying = playerInfo.isPlaying,
+                activeTrackColor = colors.primary,
+                inactiveTrackColor = onScrimContent.copy(alpha = 0.35f),
+                thumbColor = colors.primary,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
         AnimatedVisibility(
