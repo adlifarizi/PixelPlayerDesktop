@@ -66,9 +66,13 @@ import com.kayoi.pixelplayerdesktop.data.metadata.CoverArtUpdate
 import com.kayoi.pixelplayerdesktop.data.metadata.EditableSongMetadata
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
+import com.kayoi.pixelplayerdesktop.utils.ArtworkFormatNormalizer
 import com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils
 import com.kayoi.pixelplayerdesktop.utils.DirectoryPicker
+import com.kayoi.pixelplayerdesktop.utils.SkiaArtworkEncoder
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.skia.Image as SkiaImage
 import java.io.File
 import java.util.Locale
@@ -285,21 +289,41 @@ fun EditSongMetadataDialog(
                             FilledTonalButton(
                                 onClick = {
                                     DirectoryPicker.chooseImageFile { selectedFile ->
-                                        runCatching {
-                                            val bytes = selectedFile.readBytes()
-                                            val ext = selectedFile.extension.lowercase(Locale.ROOT)
-                                            val mime = when (ext) {
-                                                "png" -> "image/png"
-                                                "webp" -> "image/webp"
-                                                else -> "image/jpeg"
+                                        scope.launch {
+                                            // Decoding and re-encoding a large image is far too
+                                            // slow for the main thread; the picker callback runs
+                                            // on Dispatchers.Main.
+                                            val normalized = withContext(Dispatchers.Default) {
+                                                runCatching {
+                                                    ArtworkFormatNormalizer.normalize(
+                                                        bytes = selectedFile.readBytes(),
+                                                        encode = SkiaArtworkEncoder::encode
+                                                    )
+                                                }.getOrNull()
                                             }
+                                            if (normalized == null) {
+                                                errorMessage = "Unsupported or unreadable image: ${selectedFile.name}"
+                                                return@launch
+                                            }
+                                            // A decode failure here means the bytes are not a valid
+                                            // image, which catches truncated files that passed the
+                                            // magic-byte check unchanged.
                                             val bmp = runCatching {
-                                                SkiaImage.makeFromEncoded(bytes).toComposeImageBitmap()
+                                                SkiaImage.makeFromEncoded(normalized.bytes).toComposeImageBitmap()
                                             }.getOrNull()
+                                            if (bmp == null) {
+                                                errorMessage = "Could not decode image: ${selectedFile.name}"
+                                                return@launch
+                                            }
 
                                             previewBitmap = bmp
-                                            newCoverArtUpdate = CoverArtUpdate(bytes = bytes, mimeType = mime, isDeletion = false)
+                                            newCoverArtUpdate = CoverArtUpdate(
+                                                bytes = normalized.bytes,
+                                                mimeType = normalized.mimeType,
+                                                isDeletion = false
+                                            )
                                             isCoverArtDeleted = false
+                                            errorMessage = null
                                         }
                                     }
                                 },

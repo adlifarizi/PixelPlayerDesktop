@@ -34,6 +34,7 @@ import com.kayoi.pixelplayerdesktop.utils.AudioFileReaderUtils
 import com.kayoi.pixelplayerdesktop.utils.DEFAULT_ARTIST_DELIMITERS
 import com.kayoi.pixelplayerdesktop.utils.DEFAULT_WORD_DELIMITERS
 import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.ImageDecoder
 import com.kayoi.pixelplayerdesktop.utils.LrcParser
 import com.kayoi.pixelplayerdesktop.utils.collectArtistNames
 import com.kayoi.pixelplayerdesktop.utils.isDirectoryOrParentExcluded
@@ -786,7 +787,7 @@ class DesktopMusicScanner(
         return try {
             val md = MessageDigest.getInstance("SHA-256")
             val hash = md.digest(binaryData).joinToString("") { "%02x".format(it) }
-            val cachedFile = File(artworkCacheDir, "$hash.jpg")
+            val cachedFile = File(artworkCacheDir, "$hash.${ImageDecoder.cacheExtension(binaryData)}")
             if (!cachedFile.exists()) {
                 cachedFile.writeBytes(binaryData)
             }
