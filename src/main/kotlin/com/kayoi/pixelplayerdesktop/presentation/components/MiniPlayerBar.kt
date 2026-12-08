@@ -715,12 +715,9 @@ private fun MiniPlayerProgressTrack(
         WavySliderExpressive(
             value = scrubFraction ?: progress,
             onValueChange = { scrubFraction = it },
-            onValueChangeFinished = {
-                val fraction = scrubFraction
+            onValueChangeFinished = { fraction ->
                 scrubFraction = null
-                if (fraction != null) {
-                    onSeek(fraction)
-                }
+                onSeek(fraction)
             },
             isPlaying = isPlaying,
             activeTrackColor = colors.primary,

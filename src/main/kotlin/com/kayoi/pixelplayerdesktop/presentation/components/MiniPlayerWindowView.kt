@@ -1,25 +1,40 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import kotlin.math.roundToLong
-
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
@@ -28,9 +43,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -38,19 +53,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 
+import com.kayoi.pixelplayerdesktop.data.model.PlayerInfo
+import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.generated.resources.Res
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_open_in_new
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite
@@ -65,99 +83,12 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_shuffle
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_skip_next
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_skip_previous
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AppTooltip
+import com.kayoi.pixelplayerdesktop.presentation.screens.player.PlaybackControlsRow
+import com.kayoi.pixelplayerdesktop.presentation.screens.player.VerticalVolumeBar
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.LocalPixelPlayerDarkTheme
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
-
-private fun formatDuration(millis: Long): String {
-    val totalSeconds = (millis / 1000).coerceAtLeast(0)
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return "%d:%02d".format(minutes, seconds)
-}
-
-@Composable
-private fun MiniPlayerProgressBar(
-    value: Float,
-    onValueChange: (Float) -> Unit,
-    onValueChangeFinished: () -> Unit,
-    modifier: Modifier = Modifier,
-    colors: ColorScheme = MaterialTheme.colorScheme
-) {
-    var isDragging by remember { mutableStateOf(false) }
-    var dragFraction by remember { mutableFloatStateOf(0f) }
-
-    val displayFraction = (if (isDragging) dragFraction else value).coerceIn(0f, 1f)
-    val thumbRadius by animateDpAsState(
-        targetValue = if (isDragging) 6.dp else 4.5.dp,
-        label = "miniPlayerThumbRadius"
-    )
-
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(14.dp)
-            .pointerHoverIcon(PointerIcon.Hand)
-            .pointerInput(Unit) {
-                detectTapGestures { offset ->
-                    val fraction = (offset.x / size.width).coerceIn(0f, 1f)
-                    onValueChange(fraction)
-                    onValueChangeFinished()
-                }
-            }
-            .pointerInput(Unit) {
-                detectDragGestures(
-                    onDragStart = { offset ->
-                        isDragging = true
-                        val fraction = (offset.x / size.width).coerceIn(0f, 1f)
-                        dragFraction = fraction
-                        onValueChange(fraction)
-                    },
-                    onDrag = { change, _ ->
-                        change.consume()
-                        val fraction = (change.position.x / size.width).coerceIn(0f, 1f)
-                        dragFraction = fraction
-                        onValueChange(fraction)
-                    },
-                    onDragEnd = {
-                        isDragging = false
-                        onValueChangeFinished()
-                    },
-                    onDragCancel = {
-                        isDragging = false
-                    }
-                )
-            }
-    ) {
-        val centerY = size.height / 2f
-        val trackHeightPx = 4.dp.toPx()
-        val cornerRadius = CornerRadius(trackHeightPx / 2f, trackHeightPx / 2f)
-
-        drawRoundRect(
-            color = colors.onPrimaryContainer.copy(alpha = 0.20f),
-            topLeft = Offset(0f, centerY - trackHeightPx / 2f),
-            size = Size(size.width, trackHeightPx),
-            cornerRadius = cornerRadius
-        )
-
-        val activeWidth = size.width * displayFraction
-        if (activeWidth > 0f) {
-            drawRoundRect(
-                color = colors.primary,
-                topLeft = Offset(0f, centerY - trackHeightPx / 2f),
-                size = Size(activeWidth, trackHeightPx),
-                cornerRadius = cornerRadius
-            )
-        }
-
-        val thumbXPx = (size.width * displayFraction).coerceIn(0f, size.width)
-        drawCircle(
-            color = colors.primary,
-            radius = thumbRadius.toPx(),
-            center = Offset(thumbXPx, centerY)
-        )
-    }
-}
+import com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils
 
 @Composable
 fun MiniPlayerWindowView(
@@ -211,64 +142,599 @@ fun MiniPlayerWindowView(
         currentSong != null && favoriteSongs.any { it.id == currentSong?.id }
     }
 
-    val totalDurationMs = playerInfo.totalDurationMs.coerceAtLeast(1L)
-    var isDraggingSlider by remember { mutableStateOf(false) }
-    var dragSliderFraction by remember { mutableFloatStateOf(0f) }
-
-    val currentFraction = if (isDraggingSlider) {
-        dragSliderFraction
-    } else {
-        (currentPositionMs.toFloat() / totalDurationMs).coerceIn(0f, 1f)
-    }
-
-    val displayPositionMs = if (isDraggingSlider) {
-        (dragSliderFraction * totalDurationMs).roundToLong()
-    } else {
-        currentPositionMs
-    }
-
-    val playPauseCorner by animateDpAsState(
-        targetValue = if (playerInfo.isPlaying) 10.dp else 20.dp,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
-        label = "MiniPlayerPlayPauseCorner"
-    )
-
     Surface(
         modifier = modifier.fillMaxSize(),
         color = colors.primaryContainer
     ) {
-        Column(
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val tier = resolveMiniPlayerTier(maxWidth.value, maxHeight.value)
+
+            // Cross-fade between tiers so a threshold crossing reads as a transition
+            // rather than the layout snapping to a new composition.
+            AnimatedContent(
+                targetState = tier,
+                transitionSpec = {
+                    (fadeIn(tween(220)) + scaleIn(initialScale = 0.96f, animationSpec = tween(220)))
+                        .togetherWith(
+                            fadeOut(tween(160)) + scaleOut(targetScale = 1.02f, animationSpec = tween(160))
+                        )
+                        .using(SizeTransform(clip = false))
+                },
+                label = "miniPlayerTier",
+                modifier = Modifier.fillMaxSize()
+            ) { activeTier ->
+                when (activeTier) {
+                    MiniPlayerTier.ARTWORK -> MiniPlayerArtworkTier(
+                        song = currentSong,
+                        colors = colors,
+                        playerInfo = playerInfo,
+                        currentPositionMs = currentPositionMs,
+                        onPlayPause = { viewModel.togglePlayPause() },
+                        onPrevious = { viewModel.playPrevious() },
+                        onNext = { viewModel.playNext() }
+                    )
+
+                    MiniPlayerTier.STANDARD -> MiniPlayerStandardTier(
+                        song = currentSong,
+                        colors = colors,
+                        playerInfo = playerInfo,
+                        isFavorite = isFavorite,
+                        currentPositionMs = currentPositionMs,
+                        onPlayPause = { viewModel.togglePlayPause() },
+                        onPrevious = { viewModel.playPrevious() },
+                        onNext = { viewModel.playNext() },
+                        onSeek = { viewModel.seekTo(it) },
+                        onToggleShuffle = { viewModel.toggleShuffle() },
+                        onCycleRepeat = { viewModel.cycleRepeatMode() },
+                        onToggleFavorite = { viewModel.toggleFavoriteCurrentSong() },
+                        onRestoreMainWindow = onRestoreMainWindow,
+                        onToggleAlwaysOnTop = onToggleAlwaysOnTop,
+                        isAlwaysOnTop = isAlwaysOnTop
+                    )
+
+                    MiniPlayerTier.WIDE -> MiniPlayerWideTier(
+                        song = currentSong,
+                        colors = colors,
+                        playerInfo = playerInfo,
+                        isFavorite = isFavorite,
+                        currentPositionMs = currentPositionMs,
+                        onPlayPause = { viewModel.togglePlayPause() },
+                        onPrevious = { viewModel.playPrevious() },
+                        onNext = { viewModel.playNext() },
+                        onSeek = { viewModel.seekTo(it) },
+                        onToggleShuffle = { viewModel.toggleShuffle() },
+                        onCycleRepeat = { viewModel.cycleRepeatMode() },
+                        onToggleFavorite = { viewModel.toggleFavoriteCurrentSong() },
+                        onVolumeChange = { viewModel.setVolume(it) },
+                        onToggleMute = { viewModel.toggleMute() },
+                        onRestoreMainWindow = onRestoreMainWindow,
+                        onToggleAlwaysOnTop = onToggleAlwaysOnTop,
+                        isAlwaysOnTop = isAlwaysOnTop
+                    )
+                }
+            }
+        }
+    }
+}
+
+private class MiniPlayerProgress(
+    val totalDurationMs: Long,
+    val positionMs: Long,
+    val scrubFraction: Float?
+) {
+    val effectiveDuration: Long = totalDurationMs.coerceAtLeast(1L)
+    val progress: Float
+        get() = scrubFraction ?: (positionMs.toFloat() / effectiveDuration).coerceIn(0f, 1f)
+    val displayPositionMs: Long
+        get() = if (scrubFraction != null) (scrubFraction * effectiveDuration).toLong() else positionMs
+}
+
+private fun onScrimContainer(colors: ColorScheme): Color = Color.White.copy(alpha = 0.22f)
+
+/**
+ * The scrim role is neutral tone 0 (black) in both light and dark schemes, so anything
+ * drawn on top of it must be light. Using `surface` here read as near-black in dark mode.
+ */
+private val onScrimContent: Color = Color.White
+
+@Composable
+private fun rememberMiniPlayerProgress(
+    playerInfo: PlayerInfo,
+    currentPositionMs: Long,
+    scrubFraction: Float?
+): MiniPlayerProgress = remember(playerInfo.totalDurationMs, currentPositionMs, scrubFraction) {
+    MiniPlayerProgress(playerInfo.totalDurationMs, currentPositionMs, scrubFraction)
+}
+
+@Composable
+private fun MiniPlayerArtworkTier(
+    song: Song?,
+    colors: ColorScheme,
+    playerInfo: PlayerInfo,
+    currentPositionMs: Long,
+    onPlayPause: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit
+) {
+    // Hover must be tracked on the outer box: the overlay sits above the artwork, so
+    // tracking it on the image caused a hover-enter/hover-exit loop that flickered.
+    val hoverSource = remember { MutableInteractionSource() }
+    val isHovered by hoverSource.collectIsHoveredAsState()
+
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (isHovered) 1f else 0f,
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "miniWindowArtworkOverlay"
+    )
+
+    val duration = playerInfo.totalDurationMs.coerceAtLeast(1L)
+    val progress = (currentPositionMs.toFloat() / duration).coerceIn(0f, 1f)
+
+    var lastPressed by remember { mutableStateOf<MiniPlayerArtworkAction?>(null) }
+    val prevScale by animateFloatAsState(
+        targetValue = artworkPressScale(lastPressed, MiniPlayerArtworkAction.PREVIOUS),
+        animationSpec = tween(240, easing = FastOutSlowInEasing),
+        label = "miniWindowArtworkPrevPress"
+    )
+    val playScale by animateFloatAsState(
+        targetValue = artworkPressScale(lastPressed, MiniPlayerArtworkAction.PLAY_PAUSE),
+        animationSpec = tween(240, easing = FastOutSlowInEasing),
+        label = "miniWindowArtworkPlayPress"
+    )
+    val nextScale by animateFloatAsState(
+        targetValue = artworkPressScale(lastPressed, MiniPlayerArtworkAction.NEXT),
+        animationSpec = tween(240, easing = FastOutSlowInEasing),
+        label = "miniWindowArtworkNextPress"
+    )
+
+    LaunchedEffect(lastPressed) {
+        if (lastPressed != null) {
+            kotlinx.coroutines.delay(220L)
+            lastPressed = null
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerHoverIcon(PointerIcon.Hand)
+            .hoverable(hoverSource)
+            .clickable(
+                interactionSource = hoverSource,
+                indication = null,
+                onClick = onPlayPause
+            )
+    ) {
+        // Fill behind the art so a non-square window reads as letterboxing rather than
+        // the cover being cropped at its sides.
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .background(colors.primaryContainer)
+        )
+
+        AsyncArtworkImage(
+            artworkUri = song?.albumArtUriString,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Fit,
+            placeholderIcon = Res.drawable.ic_rounded_music_note,
+            placeholderIconSize = 48.dp,
+            containerColor = colors.onPrimaryContainer.copy(alpha = 0.12f),
+            contentColor = colors.onPrimaryContainer.copy(alpha = 0.75f),
+            contentDescription = song?.title ?: "No artwork"
+        )
+
+        // Always-present bottom scrim so the title stays legible without hovering.
+        // Uses the neutral scrim role rather than a tint of the album colour: tinting with
+        // a bright cover's own hue washed the text out on light artwork.
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(72.dp)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, colors.scrim.copy(alpha = 0.78f))
+                    )
+                )
+        )
+
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            if (song != null) {
+                Text(
+                    text = song.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = onScrimContent,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = song.artist,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = onScrimContent.copy(alpha = 0.82f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(onScrimContent.copy(alpha = 0.30f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progress)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(colors.primary)
+                )
+            }
+        }
+
+        AnimatedVisibility(
+            visible = isHovered,
+            enter = fadeIn(tween(180)) + scaleIn(initialScale = 0.94f, animationSpec = tween(180)),
+            exit = fadeOut(tween(140)) + scaleOut(targetScale = 0.96f, animationSpec = tween(140)),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                colors.scrim.copy(alpha = 0.42f * overlayAlpha),
+                                colors.scrim.copy(alpha = 0.72f * overlayAlpha)
+                            )
+                        )
+                    )
+                    .graphicsLayer { alpha = overlayAlpha },
+                contentAlignment = Alignment.Center
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AppTooltip("Previous") {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .graphicsLayer {
+                                    scaleX = prevScale
+                                    scaleY = prevScale
+                                }
+                                .clip(CircleShape)
+                                .background(onScrimContainer(colors))
+                                .clickable {
+                                    lastPressed = MiniPlayerArtworkAction.PREVIOUS
+                                    onPrevious()
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_rounded_skip_previous),
+                                contentDescription = "Previous",
+                                tint = onScrimContent,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+
+                    AppTooltip(if (playerInfo.isBuffering) "Buffering…" else if (playerInfo.isPlaying) "Pause" else "Play") {
+                        Box(
+                            modifier = Modifier
+                                .size(52.dp)
+                                .graphicsLayer {
+                                    scaleX = playScale
+                                    scaleY = playScale
+                                }
+                                .clip(CircleShape)
+                                .background(colors.primary)
+                                .clickable {
+                                    lastPressed = MiniPlayerArtworkAction.PLAY_PAUSE
+                                    onPlayPause()
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (playerInfo.isBuffering) {
+                                ExpressiveCircularProgressIndicator(
+                                    modifier = Modifier.size(26.dp),
+                                    color = colors.onPrimary,
+                                    strokeWidth = 2.dp
+                                )
+                            } else {
+                                Icon(
+                                    painter = painterResource(if (playerInfo.isPlaying) Res.drawable.ic_rounded_pause else Res.drawable.ic_rounded_play_arrow),
+                                    contentDescription = if (playerInfo.isPlaying) "Pause" else "Play",
+                                    tint = colors.onPrimary,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    AppTooltip("Next") {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .graphicsLayer {
+                                    scaleX = nextScale
+                                    scaleY = nextScale
+                                }
+                                .clip(CircleShape)
+                                .background(onScrimContainer(colors))
+                                .clickable {
+                                    lastPressed = MiniPlayerArtworkAction.NEXT
+                                    onNext()
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_rounded_skip_next),
+                                contentDescription = "Next",
+                                tint = onScrimContent,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniPlayerProgressSection(
+    playerInfo: PlayerInfo,
+    progress: MiniPlayerProgress,
+    colors: ColorScheme,
+    onSeek: (Long) -> Unit,
+    onScrub: (Float) -> Unit,
+    onScrubFinished: () -> Unit,
+    inactiveTrackAlpha: Float = 0.20f
+) {
+    WavySliderExpressive(
+        value = progress.progress,
+        onValueChange = onScrub,
+        onValueChangeFinished = { fraction ->
+            onSeek((fraction * progress.effectiveDuration).toLong())
+            onScrubFinished()
+        },
+        isPlaying = playerInfo.isPlaying,
+        activeTrackColor = colors.primary,
+        inactiveTrackColor = colors.onPrimaryContainer.copy(alpha = inactiveTrackAlpha),
+        thumbColor = colors.primary,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+@Composable
+private fun MiniPlayerStandardTier(
+    song: Song?,
+    colors: ColorScheme,
+    playerInfo: PlayerInfo,
+    isFavorite: Boolean,
+    currentPositionMs: Long,
+    onPlayPause: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onSeek: (Long) -> Unit,
+    onToggleShuffle: () -> Unit,
+    onCycleRepeat: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    onRestoreMainWindow: () -> Unit,
+    onToggleAlwaysOnTop: () -> Unit,
+    isAlwaysOnTop: Boolean
+) {
+    var scrubFraction by remember { mutableStateOf<Float?>(null) }
+    val progress = rememberMiniPlayerProgress(playerInfo, currentPositionMs, scrubFraction)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            AsyncArtworkImage(
+                artworkUri = song?.albumArtUriString,
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(8.dp)),
+                placeholderIcon = Res.drawable.ic_rounded_music_note,
+                placeholderIconSize = 22.dp,
+                containerColor = colors.onPrimaryContainer.copy(alpha = 0.12f),
+                contentColor = colors.onPrimaryContainer.copy(alpha = 0.75f),
+                contentDescription = song?.title ?: "No artwork"
+            )
+
+            Spacer(modifier = Modifier.width(10.dp))
+
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                Text(
+                    text = song?.title ?: "No Track Playing",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onPrimaryContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.basicMarquee()
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = song?.artist ?: "PixelPlayer",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onPrimaryContainer.copy(alpha = 0.75f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(modifier = Modifier.width(4.dp))
+
+            AppTooltip(if (isFavorite) "Remove Favorite" else "Add Favorite") {
+                IconButton(
+                    onClick = onToggleFavorite,
+                    modifier = Modifier.size(30.dp),
+                    enabled = song != null
+                ) {
+                    Icon(
+                        painter = painterResource(if (isFavorite) Res.drawable.ic_rounded_favorite else Res.drawable.ic_rounded_favorite_border),
+                        contentDescription = "Favorite",
+                        tint = if (isFavorite) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.6f),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+
+            AppTooltip(if (isAlwaysOnTop) "Always on Top: ON" else "Always on Top: OFF") {
+                IconButton(onClick = onToggleAlwaysOnTop, modifier = Modifier.size(30.dp)) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_rounded_push_pin),
+                        contentDescription = "Always on Top",
+                        tint = if (isAlwaysOnTop) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.5f),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+
+            AppTooltip("Restore Full Player") {
+                IconButton(onClick = onRestoreMainWindow, modifier = Modifier.size(30.dp)) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_automirrored_rounded_open_in_new),
+                        contentDescription = "Restore Full Player",
+                        tint = colors.onPrimaryContainer.copy(alpha = 0.75f),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+        }
+
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            MiniPlayerProgressSection(
+                playerInfo = playerInfo,
+                progress = progress,
+                colors = colors,
+                onSeek = onSeek,
+                onScrub = { scrubFraction = it },
+                onScrubFinished = { scrubFraction = null }
+            )
+
+            Spacer(modifier = Modifier.height(2.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = formatTime(progress.displayPositionMs),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.onPrimaryContainer.copy(alpha = 0.75f)
+                )
+                Text(
+                    text = formatTime(progress.effectiveDuration),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.onPrimaryContainer.copy(alpha = 0.75f)
+                )
+            }
+        }
+
+        PlaybackControlsRow(
+            isPlaying = playerInfo.isPlaying,
+            isBuffering = playerInfo.isBuffering,
+            isShuffle = playerInfo.isShuffleEnabled,
+            repeatMode = playerInfo.repeatMode,
+            onPlayPause = onPlayPause,
+            onPrev = onPrevious,
+            onNext = onNext,
+            onToggleShuffle = onToggleShuffle,
+            onCycleRepeat = onCycleRepeat,
+            buttonHeight = 38.dp,
+            shuffleRepeatSize = 34.dp,
+            colors = colors,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun MiniPlayerWideTier(
+    song: Song?,
+    colors: ColorScheme,
+    playerInfo: PlayerInfo,
+    isFavorite: Boolean,
+    currentPositionMs: Long,
+    onPlayPause: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onSeek: (Long) -> Unit,
+    onToggleShuffle: () -> Unit,
+    onCycleRepeat: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    onVolumeChange: (Float) -> Unit,
+    onToggleMute: () -> Unit,
+    onRestoreMainWindow: () -> Unit,
+    onToggleAlwaysOnTop: () -> Unit,
+    isAlwaysOnTop: Boolean
+) {
+    var scrubFraction by remember { mutableStateOf<Float?>(null) }
+    val progress = rememberMiniPlayerProgress(playerInfo, currentPositionMs, scrubFraction)
+
+    val playPauseCorner by animateDpAsState(
+        targetValue = if (playerInfo.isPlaying) 22.dp else 38.dp,
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+        label = "MiniPlayerWindowWidePlayCorner"
+    )
+
+    val metaLabel = remember(song) {
+        song?.let { AudioMetaUtils.formatAudioMetaLabel(it) }.orEmpty()
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        AsyncArtworkImage(
+            artworkUri = song?.albumArtUriString,
+            modifier = Modifier
+                .size(120.dp)
+                .clip(RoundedCornerShape(18.dp)),
+            placeholderIcon = Res.drawable.ic_rounded_music_note,
+            placeholderIconSize = 40.dp,
+            containerColor = colors.onPrimaryContainer.copy(alpha = 0.12f),
+            contentColor = colors.onPrimaryContainer.copy(alpha = 0.75f),
+            contentDescription = song?.title ?: "No artwork"
+        )
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .wrapContentHeight(),
+            verticalArrangement = Arrangement.Center
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.Top
             ) {
-                AsyncArtworkImage(
-                    artworkUri = currentSong?.albumArtUriString,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(8.dp)),
-                    placeholderIcon = Res.drawable.ic_rounded_music_note,
-                    placeholderIconSize = 22.dp,
-                    containerColor = colors.onPrimaryContainer.copy(alpha = 0.12f),
-                    contentColor = colors.onPrimaryContainer.copy(alpha = 0.75f),
-                    contentDescription = currentSong?.title ?: "No artwork"
-                )
-
-                Spacer(modifier = Modifier.width(10.dp))
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.Center
-                ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = currentSong?.title ?: "No Track Playing",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        text = song?.title ?: "No Track Playing",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
                         color = colors.onPrimaryContainer,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -276,7 +742,7 @@ fun MiniPlayerWindowView(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = currentSong?.artist ?: "PixelPlayer",
+                        text = song?.artist ?: "PixelPlayer",
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onPrimaryContainer.copy(alpha = 0.75f),
                         maxLines = 1,
@@ -284,28 +750,8 @@ fun MiniPlayerWindowView(
                     )
                 }
 
-                Spacer(modifier = Modifier.width(4.dp))
-
-                AppTooltip(if (isFavorite) "Remove Favorite" else "Add Favorite") {
-                    IconButton(
-                        onClick = { viewModel.toggleFavoriteCurrentSong() },
-                        modifier = Modifier.size(30.dp),
-                        enabled = currentSong != null
-                    ) {
-                        Icon(
-                            painter = painterResource(if (isFavorite) Res.drawable.ic_rounded_favorite else Res.drawable.ic_rounded_favorite_border),
-                            contentDescription = "Favorite",
-                            tint = if (isFavorite) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.6f),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-
                 AppTooltip(if (isAlwaysOnTop) "Always on Top: ON" else "Always on Top: OFF") {
-                    IconButton(
-                        onClick = onToggleAlwaysOnTop,
-                        modifier = Modifier.size(30.dp)
-                    ) {
+                    IconButton(onClick = onToggleAlwaysOnTop, modifier = Modifier.size(30.dp)) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_push_pin),
                             contentDescription = "Always on Top",
@@ -316,10 +762,7 @@ fun MiniPlayerWindowView(
                 }
 
                 AppTooltip("Restore Full Player") {
-                    IconButton(
-                        onClick = onRestoreMainWindow,
-                        modifier = Modifier.size(30.dp)
-                    ) {
+                    IconButton(onClick = onRestoreMainWindow, modifier = Modifier.size(30.dp)) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_automirrored_rounded_open_in_new),
                             contentDescription = "Restore Full Player",
@@ -330,168 +773,109 @@ fun MiniPlayerWindowView(
                 }
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-            ) {
-                MiniPlayerProgressBar(
-                    value = currentFraction,
-                    onValueChange = {
-                        isDraggingSlider = true
-                        dragSliderFraction = it
-                    },
-                    onValueChangeFinished = {
-                        viewModel.seekTo((dragSliderFraction * totalDurationMs).roundToLong())
-                        isDraggingSlider = false
-                    },
-                    colors = colors
-                )
+            Spacer(modifier = Modifier.height(8.dp))
 
-                Spacer(modifier = Modifier.height(2.dp))
+            MiniPlayerProgressSection(
+                playerInfo = playerInfo,
+                progress = progress,
+                colors = colors,
+                onSeek = onSeek,
+                onScrub = { scrubFraction = it },
+                onScrubFinished = { scrubFraction = null },
+                inactiveTrackAlpha = 0.22f
+            )
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = formatDuration(displayPositionMs),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.onPrimaryContainer.copy(alpha = 0.75f)
-                    )
-                    Text(
-                        text = formatDuration(totalDurationMs),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.onPrimaryContainer.copy(alpha = 0.75f)
-                    )
-                }
-            }
+            Spacer(modifier = Modifier.height(2.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AppTooltip("Shuffle") {
-                    IconButton(
-                        onClick = { viewModel.toggleShuffle() },
-                        modifier = Modifier.size(34.dp)
+                Text(
+                    text = formatTime(progress.displayPositionMs),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onPrimaryContainer.copy(alpha = 0.85f)
+                )
+
+                if (metaLabel.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = colors.onPrimaryContainer.copy(alpha = 0.15f),
+                        contentColor = colors.onPrimaryContainer
                     ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_rounded_shuffle),
-                            contentDescription = "Shuffle",
-                            tint = if (playerInfo.isShuffleEnabled) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.6f),
-                            modifier = Modifier.size(18.dp)
+                        Text(
+                            text = metaLabel,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 0.5.sp
+                            ),
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
                 }
 
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    AppTooltip("Previous", modifier = Modifier.weight(1f)) {
-                        Surface(
-                            onClick = { viewModel.playPrevious() },
-                            shape = RoundedCornerShape(12.dp),
-                            color = colors.onPrimary,
-                            contentColor = colors.primary,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(38.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.ic_rounded_skip_previous),
-                                    contentDescription = "Previous",
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    }
+                Text(
+                    text = formatTime(progress.effectiveDuration),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onPrimaryContainer.copy(alpha = 0.85f)
+                )
+            }
 
-                    AppTooltip(if (playerInfo.isPlaying) "Pause" else "Play", modifier = Modifier.weight(1.3f)) {
-                        Surface(
-                            onClick = { viewModel.togglePlayPause() },
-                            shape = RoundedCornerShape(playPauseCorner),
-                            color = colors.primary,
-                            contentColor = colors.onPrimary,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(38.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (playerInfo.isBuffering) {
-                                    ExpressiveCircularProgressIndicator(
-                                        modifier = Modifier.size(20.dp),
-                                        color = colors.onPrimary,
-                                        strokeWidth = 2.dp
-                                    )
-                                } else {
-                                    Icon(
-                                        painter = painterResource(if (playerInfo.isPlaying) Res.drawable.ic_rounded_pause else Res.drawable.ic_rounded_play_arrow),
-                                        contentDescription = if (playerInfo.isPlaying) "Pause" else "Play",
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
+            Spacer(modifier = Modifier.height(10.dp))
 
-                    AppTooltip("Next", modifier = Modifier.weight(1f)) {
-                        Surface(
-                            onClick = { viewModel.playNext() },
-                            shape = RoundedCornerShape(12.dp),
-                            color = colors.onPrimary,
-                            contentColor = colors.primary,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(38.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.ic_rounded_skip_next),
-                                    contentDescription = "Next",
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    }
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                PlaybackControlsRow(
+                    isPlaying = playerInfo.isPlaying,
+                    isBuffering = playerInfo.isBuffering,
+                    isShuffle = playerInfo.isShuffleEnabled,
+                    repeatMode = playerInfo.repeatMode,
+                    onPlayPause = onPlayPause,
+                    onPrev = onPrevious,
+                    onNext = onNext,
+                    onToggleShuffle = onToggleShuffle,
+                    onCycleRepeat = onCycleRepeat,
+                    buttonHeight = 46.dp,
+                    shuffleRepeatSize = 38.dp,
+                    colors = colors,
+                    modifier = Modifier.weight(1f)
+                )
 
-                AppTooltip(
-                    when (playerInfo.repeatMode) {
-                        1 -> "Repeat All"
-                        2 -> "Repeat One"
-                        else -> "Repeat Off"
-                    }
-                ) {
-                    IconButton(
-                        onClick = { viewModel.cycleRepeatMode() },
-                        modifier = Modifier.size(34.dp)
+                AppTooltip(if (isFavorite) "Remove from favorites" else "Add to favorites") {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(if (isFavorite) colors.primary else colors.onPrimary.copy(alpha = 0.45f))
+                            .clickable(onClick = onToggleFavorite),
+                        contentAlignment = Alignment.Center
                     ) {
-                        val icon = if (playerInfo.repeatMode == 2) Res.drawable.ic_rounded_repeat_one else Res.drawable.ic_rounded_repeat
-                        val tint = if (playerInfo.repeatMode != 0) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.6f)
                         Icon(
-                            painter = painterResource(icon),
-                            contentDescription = "Repeat",
-                            tint = tint,
-                            modifier = Modifier.size(18.dp)
+                            painter = painterResource(if (isFavorite) Res.drawable.ic_rounded_favorite else Res.drawable.ic_rounded_favorite_border),
+                            contentDescription = "Favorite",
+                            tint = if (isFavorite) colors.onPrimary else colors.primary,
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                 }
             }
         }
+
+        VerticalVolumeBar(
+            volume = playerInfo.volume,
+            isMuted = playerInfo.isMuted,
+            onVolumeChange = onVolumeChange,
+            onToggleMute = onToggleMute,
+            colors = colors,
+            modifier = Modifier.height(150.dp)
+        )
     }
 }

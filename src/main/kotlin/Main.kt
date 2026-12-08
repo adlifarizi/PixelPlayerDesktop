@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
@@ -26,6 +27,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
@@ -44,6 +46,13 @@ import com.kayoi.pixelplayerdesktop.presentation.components.InputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalInputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalWindowMinimized
 import com.kayoi.pixelplayerdesktop.presentation.components.MiniPlayerWindowView
+import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MIN_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MIN_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MAX_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.miniPlayerHeightCap
+import com.kayoi.pixelplayerdesktop.utils.limitNativeMaxTrackingSize
+import com.kayoi.pixelplayerdesktop.utils.restoreNativeMaxTrackingSize
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopBackDispatcher
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavDestination
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavigator
@@ -210,6 +219,8 @@ fun main(args: Array<String> = emptyArray()) {
     val closeToTray by playerViewModel.closeToTray.collectAsState()
     val isMiniPlayerMode by playerViewModel.isMiniPlayerMode.collectAsState()
     val isMiniPlayerAlwaysOnTop by playerViewModel.isMiniPlayerAlwaysOnTop.collectAsState()
+    val miniPlayerWidthDp by playerViewModel.miniPlayerWidthDp.collectAsState()
+    val miniPlayerHeightDp by playerViewModel.miniPlayerHeightDp.collectAsState()
     var isWindowVisible by remember { mutableStateOf(true) }
     var isExiting by remember { mutableStateOf(false) }
 
@@ -672,11 +683,12 @@ fun main(args: Array<String> = emptyArray()) {
         }
     }
 
+    val miniWindowState = rememberWindowState(
+        width = miniPlayerWidthDp.dp,
+        height = miniPlayerHeightDp.dp
+    )
+
     if (isMiniPlayerMode && !isExiting) {
-        val miniWindowState = rememberWindowState(
-            width = 360.dp,
-            height = 184.dp
-        )
         Window(
             visible = isWindowVisible,
             onCloseRequest = {
@@ -686,7 +698,7 @@ fun main(args: Array<String> = emptyArray()) {
             icon = painterResource("icons/icon.png"),
             state = miniWindowState,
             alwaysOnTop = isMiniPlayerAlwaysOnTop,
-            resizable = false,
+            resizable = true,
             onPreviewKeyEvent = { keyEvent ->
                 val isModifier = keyEvent.isCtrlPressed || keyEvent.isMetaPressed
                 if (keyEvent.type == KeyEventType.KeyDown) {
@@ -738,9 +750,42 @@ fun main(args: Array<String> = emptyArray()) {
                 } else false
             }
         ) {
+            LaunchedEffect(miniWindowState.size) {
+                delay(400L)
+                val width = miniWindowState.size.width.value.roundToInt()
+                val height = miniWindowState.size.height.value.roundToInt()
+                if (width != miniPlayerWidthDp || height != miniPlayerHeightDp) {
+                    playerViewModel.setMiniPlayerSize(width, height)
+                }
+            }
+
             DisposableEffect(window, isDarkTheme) {
                 applyNativeWindowAppearance(window, isDarkTheme)
-                onDispose {}
+                val miniDpiScale = if (isWindows) {
+                    window.graphicsConfiguration?.defaultTransform?.scaleX ?: 1.0
+                } else {
+                    1.0
+                }
+                // minimumSize/maximumSize are physical pixels on Windows, so the dp limits
+                // are multiplied by the monitor scale to keep their physical size constant
+                // whatever the OS zoom (e.g. 100% vs 150%).
+                val screenHeightDp = window.graphicsConfiguration
+                    ?.bounds
+                    ?.let { (it.height / miniDpiScale).toFloat() }
+                    ?: MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP.toFloat()
+                val maxWidthPx = (MINI_PLAYER_MAX_WIDTH_DP * miniDpiScale).roundToInt()
+                val maxHeightPx = (miniPlayerHeightCap(screenHeightDp) * miniDpiScale).roundToInt()
+
+                window.minimumSize = Dimension(
+                    (MINI_PLAYER_MIN_WIDTH_DP * miniDpiScale).roundToInt(),
+                    (MINI_PLAYER_MIN_HEIGHT_DP * miniDpiScale).roundToInt()
+                )
+
+                // AWT ignores maximumSize, so the drag limit is enforced by the OS itself.
+                // A resize listener cannot do this: it only reacts after the drag has
+                // already passed the limit, which is the spring-back this replaces.
+                val limitHandle = limitNativeMaxTrackingSize(window, maxWidthPx, maxHeightPx)
+                onDispose { restoreNativeMaxTrackingSize(limitHandle) }
             }
 
             DisposableEffect(window) {

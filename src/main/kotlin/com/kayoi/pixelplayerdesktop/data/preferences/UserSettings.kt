@@ -12,6 +12,8 @@ data class UserSettings(
     val isDynamicColorEnabled: Boolean = true,
     val isDarkMode: Boolean = true,
     val uiScale: Float = 1.0f,
+    val miniPlayerWidthDp: Int = 360,
+    val miniPlayerHeightDp: Int = 184,
     val lastKnownAccentColor: Int? = null,
     val albumArtPaletteStyle: String = "tonal_spot",
     val albumArtColorAccuracy: Int = 0,
