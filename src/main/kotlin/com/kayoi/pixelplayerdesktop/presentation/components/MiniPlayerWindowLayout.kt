@@ -10,9 +10,22 @@ internal const val ARTWORK_TIER_MAX_WIDTH_DP = 360f
 internal const val WIDE_TIER_MIN_WIDTH_DP = 680f
 internal const val WIDE_TIER_MIN_HEIGHT_DP = 200f
 
+/**
+ * How tall the standard tier is allowed to get.
+ *
+ * The standard tier is a horizontal bar: artwork, title and transport stacked to about
+ * 184 dp. Allowing it to grow to the window's height cap left it stretched, with the
+ * extra height appearing as empty space between the rows. Past this height the window
+ * reads as portrait instead and the artwork tier takes over, since it is full-bleed and
+ * letterboxes to any aspect rather than stretching.
+ *
+ * Kept above the content height so UI scaling has headroom before the tier switches.
+ */
+internal const val STANDARD_TIER_MAX_HEIGHT_DP = 240f
+
 internal fun resolveMiniPlayerTier(widthDp: Float, heightDp: Float): MiniPlayerTier = when {
-    widthDp < ARTWORK_TIER_MAX_WIDTH_DP && heightDp < ARTWORK_TIER_MAX_WIDTH_DP -> MiniPlayerTier.ARTWORK
     widthDp >= WIDE_TIER_MIN_WIDTH_DP && heightDp >= WIDE_TIER_MIN_HEIGHT_DP -> MiniPlayerTier.WIDE
+    widthDp < ARTWORK_TIER_MAX_WIDTH_DP || heightDp > STANDARD_TIER_MAX_HEIGHT_DP -> MiniPlayerTier.ARTWORK
     else -> MiniPlayerTier.STANDARD
 }
 

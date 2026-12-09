@@ -17,14 +17,22 @@ class MiniPlayerWindowLayoutTest {
     }
 
     @Test
-    fun `artwork breakpoint is exclusive at 360 on both axes`() {
+    fun `narrow windows stay artwork however tall they are`() {
         assertEquals(MiniPlayerTier.ARTWORK, resolveMiniPlayerTier(359.9f, 300f))
-        assertEquals(MiniPlayerTier.STANDARD, resolveMiniPlayerTier(360f, 300f))
+        assertEquals(MiniPlayerTier.ARTWORK, resolveMiniPlayerTier(300f, 380f))
+        assertEquals(MiniPlayerTier.ARTWORK, resolveMiniPlayerTier(240f, 240f))
     }
 
     @Test
-    fun `a tall narrow window is not artwork tier`() {
-        assertEquals(MiniPlayerTier.STANDARD, resolveMiniPlayerTier(300f, 380f))
+    fun `standard tier keeps a height band so it is never stretched`() {
+        assertEquals(MiniPlayerTier.STANDARD, resolveMiniPlayerTier(360f, 240f))
+        assertEquals(MiniPlayerTier.ARTWORK, resolveMiniPlayerTier(360f, 241f))
+        assertEquals(MiniPlayerTier.ARTWORK, resolveMiniPlayerTier(500f, 320f))
+    }
+
+    @Test
+    fun `a bar just under the wide threshold stays standard at the top of the band`() {
+        assertEquals(MiniPlayerTier.STANDARD, resolveMiniPlayerTier(679f, 240f))
     }
 
     @Test
