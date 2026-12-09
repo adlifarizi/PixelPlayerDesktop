@@ -3,7 +3,9 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.player
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -62,6 +64,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.ContainedLoadingIndi
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalWindowMinimized
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.BubblesLine
 import com.kayoi.pixelplayerdesktop.utils.MultiLangRomanizer
+import com.kayoi.pixelplayerdesktop.utils.lyricOverflowPx
 
 @Composable
 fun LyricsView(
@@ -227,13 +230,44 @@ fun LyricsView(
                     snapshotFlow { activeIndex to visibleHeightPx() }
                         .collectLatest { (index, _) ->
                             if (index !in syncedLines.indices) return@collectLatest
-                            val target = (visibleHeightPx() * 0.33f).toInt()
+                            val panel = visibleHeightPx()
+                            if (panel <= 0) return@collectLatest
+                            val anchor = (panel * 0.33f).toInt()
+                            // The anchor places the top of the line, which assumes roughly one
+                            // row. A wrapped CJK line plus its romanization is taller than the
+                            // room that leaves below it, so the top has to give way — but it
+                            // has to give way *before* the move, not after: correcting once the
+                            // scroll lands reads as the list sliding and then snapping.
+                            val measured = listState.layoutInfo.visibleItemsInfo
+                                .firstOrNull { it.index == index }
+                            val topPx = if (measured != null) {
+                                anchor.coerceAtMost(
+                                    (panel - panel / 8 - measured.size).coerceAtLeast(0)
+                                )
+                            } else {
+                                anchor
+                            }
+
                             val indexChanged = lastIndex != null && lastIndex != index
                             lastIndex = index
                             if (indexChanged) {
-                                listState.animateScrollToItem(index, scrollOffset = -target)
+                                listState.animateScrollToItem(index, scrollOffset = -topPx)
                             } else {
-                                listState.scrollToItem(index, scrollOffset = -target)
+                                listState.scrollToItem(index, scrollOffset = -topPx)
+                            }
+
+                            // A line that was off screen could not be measured up front, so
+                            // whatever it still overflows by is settled smoothly rather than
+                            // snapped.
+                            val info = listState.layoutInfo.visibleItemsInfo
+                                .firstOrNull { it.index == index } ?: return@collectLatest
+                            val overflow = lyricOverflowPx(
+                                panelHeightPx = listState.layoutInfo.viewportSize.height,
+                                itemTopPx = info.offset,
+                                itemHeightPx = info.size
+                            )
+                            if (overflow > 0) {
+                                listState.animateScrollBy(overflow.toFloat(), tween(160))
                             }
                         }
                 }

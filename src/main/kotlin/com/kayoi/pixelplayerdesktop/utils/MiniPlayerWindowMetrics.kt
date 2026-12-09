@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.utils
 
+import kotlin.math.roundToInt
+
 const val MINI_PLAYER_MIN_WIDTH_DP = 240
 const val MINI_PLAYER_MAX_WIDTH_DP = 1200
 const val MINI_PLAYER_MIN_HEIGHT_DP = 120
@@ -30,6 +32,38 @@ const val MINI_PLAYER_CLOSED_HEIGHT_DP = 200
 
 /** How tall the window may get while the lyrics drawer is showing. */
 const val MINI_PLAYER_LYRICS_HEIGHT_DP = 480
+
+/**
+ * Window height for a drawer reveal [fraction].
+ *
+ * The frame follows the panel rather than running its own curve: while the drawer moves the
+ * window's bottom edge is meant to sit on the panel's bottom edge, so the two cannot drift
+ * apart and leave either a strip of background or a clipped line. At 0 the window is closed,
+ * at 1 it is open by [panelHeightDp].
+ *
+ * [fraction] is clamped, because an interrupted animation can hand over a value slightly
+ * outside the unit range and the window must never end up shorter than its closed height.
+ */
+fun drawerWindowHeightDp(
+    fraction: Float,
+    panelHeightDp: Float,
+    closedHeightDp: Int = MINI_PLAYER_CLOSED_HEIGHT_DP
+): Int =
+    (closedHeightDp + fraction.coerceIn(0f, 1f) * panelHeightDp.coerceAtLeast(0f)).roundToInt()
+
+/**
+ * Visible height of the drawer panel for a reveal [fraction], bounded by the height the panel
+ * was measured at.
+ *
+ * Measured once at full height and then clipped, so this is the only thing that changes while
+ * the drawer opens: the lines never re-lay out or re-scroll. Clamping keeps a fraction
+ * outside the unit range — which an interrupted animation can produce — from reporting more
+ * content than was measured.
+ */
+fun drawerRevealHeightPx(fullHeightPx: Int, fraction: Float): Int =
+    (fullHeightPx * fraction.coerceIn(0f, 1f))
+        .roundToInt()
+        .coerceIn(0, fullHeightPx.coerceAtLeast(0))
 
 fun miniPlayerHeightCap(
     screenHeightDp: Float,

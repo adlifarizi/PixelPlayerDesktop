@@ -45,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,7 +74,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
@@ -103,6 +103,7 @@ import com.kayoi.pixelplayerdesktop.ui.theme.LocalPixelPlayerDarkTheme
 import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
 import com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils
+import com.kayoi.pixelplayerdesktop.utils.drawerRevealHeightPx
 
 @Composable
 fun MiniPlayerWindowView(
@@ -118,6 +119,7 @@ fun MiniPlayerWindowView(
     lyricsPanelHeight: Dp,
     revealFraction: () -> Float,
     onToggleLyrics: () -> Unit,
+    onBackgroundColor: (Color) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val currentSong by viewModel.currentSong.collectAsState()
@@ -156,6 +158,9 @@ fun MiniPlayerWindowView(
     }
 
     val colors = songColorScheme ?: MaterialTheme.colorScheme
+    // The window's own background has to be the colour that will end up at its bottom edge,
+    // because that is the strip AWT exposes while the frame is growing.
+    SideEffect { onBackgroundColor(colors.surfaceContainerLow) }
     val playerInfo by viewModel.playerInfo.collectAsState()
     val currentPositionMs by viewModel.currentPositionMs.collectAsState()
     val favoriteSongs by viewModel.favoriteSongs.collectAsState()
@@ -290,7 +295,7 @@ private fun Modifier.reveal(fullHeightPx: Int, fraction: () -> Float): Modifier 
         val placeable = measurable.measure(
             constraints.copy(minHeight = fullHeightPx, maxHeight = fullHeightPx)
         )
-        val revealed = (fullHeightPx * fraction()).roundToInt().coerceIn(0, fullHeightPx)
+        val revealed = drawerRevealHeightPx(fullHeightPx, fraction())
         layout(placeable.width, revealed) {
             placeable.place(0, 0)
         }

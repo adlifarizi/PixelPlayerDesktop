@@ -176,4 +176,85 @@ class MiniPlayerWindowMetricsTest {
             )
         )
     }
+
+    @Test
+    fun `a closed drawer sits at the closed height`() {
+        assertEquals(MINI_PLAYER_CLOSED_HEIGHT_DP, drawerWindowHeightDp(0f, 280f))
+    }
+
+    @Test
+    fun `a fully open drawer adds the whole panel`() {
+        assertEquals(
+            MINI_PLAYER_CLOSED_HEIGHT_DP + 280,
+            drawerWindowHeightDp(1f, 280f)
+        )
+    }
+
+    @Test
+    fun `the window tracks the panel between the two ends`() {
+        assertEquals(MINI_PLAYER_CLOSED_HEIGHT_DP + 140, drawerWindowHeightDp(0.5f, 280f))
+    }
+
+    @Test
+    fun `a fraction outside the unit range cannot overshoot either end`() {
+        assertEquals(MINI_PLAYER_CLOSED_HEIGHT_DP, drawerWindowHeightDp(-0.5f, 280f))
+        assertEquals(
+            MINI_PLAYER_CLOSED_HEIGHT_DP + 280,
+            drawerWindowHeightDp(1.5f, 280f)
+        )
+    }
+
+    @Test
+    fun `a panel that cannot open leaves the window closed`() {
+        assertEquals(MINI_PLAYER_CLOSED_HEIGHT_DP, drawerWindowHeightDp(1f, 0f))
+        assertEquals(MINI_PLAYER_CLOSED_HEIGHT_DP, drawerWindowHeightDp(0.5f, -120f))
+    }
+
+    @Test
+    fun `window height grows monotonically with the reveal`() {
+        var previous = drawerWindowHeightDp(0f, 280f)
+        // Fractions are built from integers, so the sweep reaches exactly 1 and cannot end
+        // short of it the way an accumulated 0.05f step does.
+        (0..20).map { it / 20f }.forEach { fraction ->
+            val height = drawerWindowHeightDp(fraction, 280f)
+            assertTrue(height >= previous, "height regressed at $fraction")
+            previous = height
+        }
+        assertEquals(MINI_PLAYER_CLOSED_HEIGHT_DP + 280, previous)
+    }
+
+    @Test
+    fun `window height lands on a whole dp`() {
+        assertEquals(MINI_PLAYER_CLOSED_HEIGHT_DP + 141, drawerWindowHeightDp(0.5f, 281f))
+    }
+
+    @Test
+    fun `a hidden panel reveals nothing`() {
+        assertEquals(0, drawerRevealHeightPx(280, 0f))
+    }
+
+    @Test
+    fun `a full reveal reports the measured height`() {
+        assertEquals(280, drawerRevealHeightPx(280, 1f))
+    }
+
+    @Test
+    fun `revealed height never exceeds what was measured`() {
+        assertEquals(280, drawerRevealHeightPx(280, 1.4f))
+        assertEquals(0, drawerRevealHeightPx(280, -0.4f))
+        assertEquals(0, drawerRevealHeightPx(0, 0.6f))
+        assertEquals(0, drawerRevealHeightPx(-40, 1f))
+    }
+
+    @Test
+    fun `the extra window height always equals the revealed panel`() {
+        // The invariant the animation relies on: the frame's bottom edge is the panel's
+        // bottom edge, so growing the window by N reveals exactly N of panel.
+        listOf(0f, 0.1f, 0.25f, 0.5f, 0.75f, 0.9f, 1f).forEach { fraction ->
+            assertEquals(
+                drawerRevealHeightPx(280, fraction),
+                drawerWindowHeightDp(fraction, 280f) - MINI_PLAYER_CLOSED_HEIGHT_DP
+            )
+        }
+    }
 }
