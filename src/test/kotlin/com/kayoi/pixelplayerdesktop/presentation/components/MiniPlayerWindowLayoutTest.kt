@@ -24,14 +24,16 @@ class MiniPlayerWindowLayoutTest {
     }
 
     @Test
-    fun `standard tier keeps a height band so it is never stretched`() {
+    fun `a tall window keeps the bar layout so the drawer has somewhere to go`() {
+        // Past the closed height the extra space is the lyrics drawer, not a stretched bar,
+        // so the tier must not change just because the window got taller.
         assertEquals(MiniPlayerTier.STANDARD, resolveMiniPlayerTier(360f, 240f))
-        assertEquals(MiniPlayerTier.ARTWORK, resolveMiniPlayerTier(360f, 241f))
-        assertEquals(MiniPlayerTier.ARTWORK, resolveMiniPlayerTier(500f, 320f))
+        assertEquals(MiniPlayerTier.STANDARD, resolveMiniPlayerTier(360f, 560f))
+        assertEquals(MiniPlayerTier.STANDARD, resolveMiniPlayerTier(500f, 320f))
     }
 
     @Test
-    fun `a bar just under the wide threshold stays standard at the top of the band`() {
+    fun `a bar just under the wide threshold stays standard`() {
         assertEquals(MiniPlayerTier.STANDARD, resolveMiniPlayerTier(679f, 240f))
     }
 

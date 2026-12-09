@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,21 +53,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
@@ -77,6 +84,7 @@ import com.kayoi.pixelplayerdesktop.generated.resources.Res
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_open_in_new
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite_border
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_lyrics
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_pause
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_play_arrow
@@ -87,10 +95,12 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_shuffle
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_skip_next
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_skip_previous
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AppTooltip
+import com.kayoi.pixelplayerdesktop.presentation.screens.player.LyricsView
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.PlaybackControlsRow
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.VerticalVolumeBar
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.LocalPixelPlayerDarkTheme
+import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
 import com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils
 
@@ -100,6 +110,14 @@ fun MiniPlayerWindowView(
     isAlwaysOnTop: Boolean,
     onToggleAlwaysOnTop: () -> Unit,
     onRestoreMainWindow: () -> Unit,
+    hasLyrics: Boolean,
+    isLyricsOpen: Boolean,
+    windowWidthDp: Float,
+    windowHeightDp: Float,
+    barHeight: Dp,
+    lyricsPanelHeight: Dp,
+    revealFraction: () -> Float,
+    onToggleLyrics: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val currentSong by viewModel.currentSong.collectAsState()
@@ -148,75 +166,183 @@ fun MiniPlayerWindowView(
 
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = colors.primaryContainer
+        color = colors.surfaceContainerLow
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val tier = resolveMiniPlayerTier(maxWidth.value, maxHeight.value)
+            // Resolved from the window's own size, not the content box: the frame is ~30 dp
+            // taller than its content, and measuring the content made a 200 dp window unable
+            // to reach the wide tier at all.
+            val tier = resolveMiniPlayerTier(windowWidthDp, windowHeightDp)
+            // The artwork tier already fills whatever height it is given, so the drawer only
+            // exists for the two bar layouts.
+            val showLyricsPanel = lyricsPanelHeight > 0.dp && tier != MiniPlayerTier.ARTWORK
+            val panelFullPx = with(LocalDensity.current) { lyricsPanelHeight.roundToPx() }
+            val effectiveBarHeight = if (showLyricsPanel) barHeight.coerceAtMost(maxHeight) else maxHeight
 
-            // Cross-fade between tiers so a threshold crossing reads as a transition
-            // rather than the layout snapping to a new composition.
-            AnimatedContent(
-                targetState = tier,
-                transitionSpec = {
-                    (fadeIn(tween(220)) + scaleIn(initialScale = 0.96f, animationSpec = tween(220)))
-                        .togetherWith(
-                            fadeOut(tween(160)) + scaleOut(targetScale = 1.02f, animationSpec = tween(160))
-                        )
-                        .using(SizeTransform(clip = false))
-                },
-                label = "miniPlayerTier",
-                modifier = Modifier.fillMaxSize()
-            ) { activeTier ->
-                when (activeTier) {
-                    MiniPlayerTier.ARTWORK -> MiniPlayerArtworkTier(
-                        song = currentSong,
-                        colors = colors,
+            Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+                if (showLyricsPanel) {
+                    // Measured at full height once; only the revealed part is reported.
+                    MiniPlayerLyricsPanel(
+                        viewModel = viewModel,
                         playerInfo = playerInfo,
-                        currentPositionMs = currentPositionMs,
-                        onPlayPause = { viewModel.togglePlayPause() },
-                        onPrevious = { viewModel.playPrevious() },
-                        onNext = { viewModel.playNext() },
-                        onSeek = { viewModel.seekTo(it) }
-                    )
-
-                    MiniPlayerTier.STANDARD -> MiniPlayerStandardTier(
-                        song = currentSong,
                         colors = colors,
-                        playerInfo = playerInfo,
-                        isFavorite = isFavorite,
-                        currentPositionMs = currentPositionMs,
-                        onPlayPause = { viewModel.togglePlayPause() },
-                        onPrevious = { viewModel.playPrevious() },
-                        onNext = { viewModel.playNext() },
-                        onSeek = { viewModel.seekTo(it) },
-                        onToggleShuffle = { viewModel.toggleShuffle() },
-                        onCycleRepeat = { viewModel.cycleRepeatMode() },
-                        onToggleFavorite = { viewModel.toggleFavoriteCurrentSong() },
-                        onRestoreMainWindow = onRestoreMainWindow,
-                        onToggleAlwaysOnTop = onToggleAlwaysOnTop,
-                        isAlwaysOnTop = isAlwaysOnTop
-                    )
-
-                    MiniPlayerTier.WIDE -> MiniPlayerWideTier(
-                        song = currentSong,
-                        colors = colors,
-                        playerInfo = playerInfo,
-                        isFavorite = isFavorite,
-                        currentPositionMs = currentPositionMs,
-                        onPlayPause = { viewModel.togglePlayPause() },
-                        onPrevious = { viewModel.playPrevious() },
-                        onNext = { viewModel.playNext() },
-                        onSeek = { viewModel.seekTo(it) },
-                        onToggleShuffle = { viewModel.toggleShuffle() },
-                        onCycleRepeat = { viewModel.cycleRepeatMode() },
-                        onToggleFavorite = { viewModel.toggleFavoriteCurrentSong() },
-                        onVolumeChange = { viewModel.setVolume(it) },
-                        onToggleMute = { viewModel.toggleMute() },
-                        onRestoreMainWindow = onRestoreMainWindow,
-                        onToggleAlwaysOnTop = onToggleAlwaysOnTop,
-                        isAlwaysOnTop = isAlwaysOnTop
+                        fullHeightPx = panelFullPx,
+                        revealFraction = revealFraction,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .offset(y = effectiveBarHeight)
+                            .reveal(panelFullPx, revealFraction)
                     )
                 }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(effectiveBarHeight)
+                        .background(colors.primaryContainer)
+                        .zIndex(1f)
+                ) {
+                    // Cross-fade between tiers so a threshold crossing reads as a transition
+                    // rather than the layout snapping to a new composition.
+                    AnimatedContent(
+                        targetState = tier,
+                        transitionSpec = {
+                            (fadeIn(tween(220)) + scaleIn(initialScale = 0.96f, animationSpec = tween(220)))
+                                .togetherWith(
+                                    fadeOut(tween(160)) + scaleOut(targetScale = 1.02f, animationSpec = tween(160))
+                                )
+                                .using(SizeTransform(clip = false))
+                        },
+                        label = "miniPlayerTier",
+                        modifier = Modifier.fillMaxSize()
+                    ) { activeTier ->
+                        when (activeTier) {
+                            MiniPlayerTier.ARTWORK -> MiniPlayerArtworkTier(
+                                song = currentSong,
+                                colors = colors,
+                                playerInfo = playerInfo,
+                                currentPositionMs = currentPositionMs,
+                                onPlayPause = { viewModel.togglePlayPause() },
+                                onPrevious = { viewModel.playPrevious() },
+                                onNext = { viewModel.playNext() },
+                                onSeek = { viewModel.seekTo(it) }
+                            )
+
+                            MiniPlayerTier.STANDARD -> MiniPlayerStandardTier(
+                                song = currentSong,
+                                colors = colors,
+                                playerInfo = playerInfo,
+                                isFavorite = isFavorite,
+                                currentPositionMs = currentPositionMs,
+                                hasLyrics = hasLyrics,
+                                isLyricsOpen = isLyricsOpen,
+                                onToggleLyrics = onToggleLyrics,
+                                onPlayPause = { viewModel.togglePlayPause() },
+                                onPrevious = { viewModel.playPrevious() },
+                                onNext = { viewModel.playNext() },
+                                onSeek = { viewModel.seekTo(it) },
+                                onToggleShuffle = { viewModel.toggleShuffle() },
+                                onCycleRepeat = { viewModel.cycleRepeatMode() },
+                                onToggleFavorite = { viewModel.toggleFavoriteCurrentSong() },
+                                onRestoreMainWindow = onRestoreMainWindow,
+                                onToggleAlwaysOnTop = onToggleAlwaysOnTop,
+                                isAlwaysOnTop = isAlwaysOnTop
+                            )
+
+                            MiniPlayerTier.WIDE -> MiniPlayerWideTier(
+                                song = currentSong,
+                                colors = colors,
+                                playerInfo = playerInfo,
+                                isFavorite = isFavorite,
+                                currentPositionMs = currentPositionMs,
+                                hasLyrics = hasLyrics,
+                                isLyricsOpen = isLyricsOpen,
+                                onToggleLyrics = onToggleLyrics,
+                                onPlayPause = { viewModel.togglePlayPause() },
+                                onPrevious = { viewModel.playPrevious() },
+                                onNext = { viewModel.playNext() },
+                                onSeek = { viewModel.seekTo(it) },
+                                onToggleShuffle = { viewModel.toggleShuffle() },
+                                onCycleRepeat = { viewModel.cycleRepeatMode() },
+                                onToggleFavorite = { viewModel.toggleFavoriteCurrentSong() },
+                                onVolumeChange = { viewModel.setVolume(it) },
+                                onToggleMute = { viewModel.toggleMute() },
+                                onRestoreMainWindow = onRestoreMainWindow,
+                                onToggleAlwaysOnTop = onToggleAlwaysOnTop,
+                                isAlwaysOnTop = isAlwaysOnTop
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Measures the child at its full height once and reports only the revealed part, so the
+ * lyrics panel never re-lays out while the drawer opens. Reading [fraction] inside the
+ * layout block keeps the animation in the layout phase: only this node is re-measured,
+ * and nothing inside the panel recomposes.
+ */
+private fun Modifier.reveal(fullHeightPx: Int, fraction: () -> Float): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(
+            constraints.copy(minHeight = fullHeightPx, maxHeight = fullHeightPx)
+        )
+        val revealed = (fullHeightPx * fraction()).roundToInt().coerceIn(0, fullHeightPx)
+        layout(placeable.width, revealed) {
+            placeable.place(0, 0)
+        }
+    }.clipToBounds()
+
+/**
+ * Everything below the bar is this panel. It is composed at its full height and clipped by
+ * the window, so the lines do not re-lay out or re-scroll while the drawer is opened; only
+ * the visible part changes.
+ */
+@Composable
+private fun MiniPlayerLyricsPanel(
+    viewModel: PlayerViewModel,
+    playerInfo: PlayerInfo,
+    colors: ColorScheme,
+    fullHeightPx: Int,
+    revealFraction: () -> Float,
+    modifier: Modifier = Modifier
+) {
+    val alignment by viewModel.lyricsAlignment.collectAsState()
+    val lyricsTextSize by viewModel.lyricsTextSize.collectAsState()
+    val showRomanization by viewModel.showLyricsRomanization.collectAsState()
+
+    Surface(color = colors.surfaceContainerLow, modifier = modifier) {
+        PixelPlayerTheme(
+            darkTheme = LocalPixelPlayerDarkTheme.current,
+            colorSchemeOverride = colors
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(colors.onPrimaryContainer.copy(alpha = 0.12f))
+                )
+
+                LyricsView(
+                    lyrics = playerInfo.lyrics,
+                    isLoading = playerInfo.isLoadingLyrics,
+                    currentPositionFlow = viewModel.currentPositionMs,
+                    isPlaying = playerInfo.isPlaying,
+                    syncOffsetMs = playerInfo.lyricsSyncOffsetMs,
+                    alignment = alignment,
+                    textSize = lyricsTextSize,
+                    textScale = 1.4f,
+                    visibleHeightPx = { (fullHeightPx * revealFraction()).toInt() },
+                    showRomanization = showRomanization,
+                    onSeekToMs = { viewModel.seekTo(it) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                )
             }
         }
     }
@@ -550,6 +676,9 @@ private fun MiniPlayerStandardTier(
     playerInfo: PlayerInfo,
     isFavorite: Boolean,
     currentPositionMs: Long,
+    hasLyrics: Boolean,
+    isLyricsOpen: Boolean,
+    onToggleLyrics: () -> Unit,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -619,6 +748,19 @@ private fun MiniPlayerStandardTier(
                         tint = if (isFavorite) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.6f),
                         modifier = Modifier.size(18.dp)
                     )
+                }
+            }
+
+            if (hasLyrics) {
+                AppTooltip(if (isLyricsOpen) "Hide Lyrics" else "Show Lyrics") {
+                    IconButton(onClick = onToggleLyrics, modifier = Modifier.size(30.dp)) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_lyrics),
+                            contentDescription = "Lyrics",
+                            tint = if (isLyricsOpen) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.6f),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
 
@@ -699,6 +841,9 @@ private fun MiniPlayerWideTier(
     playerInfo: PlayerInfo,
     isFavorite: Boolean,
     currentPositionMs: Long,
+    hasLyrics: Boolean,
+    isLyricsOpen: Boolean,
+    onToggleLyrics: () -> Unit,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -772,6 +917,30 @@ private fun MiniPlayerWideTier(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                }
+
+                AppTooltip(if (isFavorite) "Remove from favorites" else "Add to favorites") {
+                    IconButton(onClick = onToggleFavorite, modifier = Modifier.size(30.dp)) {
+                        Icon(
+                            painter = painterResource(if (isFavorite) Res.drawable.ic_rounded_favorite else Res.drawable.ic_rounded_favorite_border),
+                            contentDescription = "Favorite",
+                            tint = if (isFavorite) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.6f),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+
+                if (hasLyrics) {
+                    AppTooltip(if (isLyricsOpen) "Hide Lyrics" else "Show Lyrics") {
+                        IconButton(onClick = onToggleLyrics, modifier = Modifier.size(30.dp)) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_lyrics),
+                                contentDescription = "Lyrics",
+                                tint = if (isLyricsOpen) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.6f),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
                 }
 
                 AppTooltip(if (isAlwaysOnTop) "Always on Top: ON" else "Always on Top: OFF") {
@@ -872,24 +1041,6 @@ private fun MiniPlayerWideTier(
                     colors = colors,
                     modifier = Modifier.weight(1f)
                 )
-
-                AppTooltip(if (isFavorite) "Remove from favorites" else "Add to favorites") {
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(if (isFavorite) colors.primary else colors.onPrimary.copy(alpha = 0.45f))
-                            .clickable(onClick = onToggleFavorite),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(if (isFavorite) Res.drawable.ic_rounded_favorite else Res.drawable.ic_rounded_favorite_border),
-                            contentDescription = "Favorite",
-                            tint = if (isFavorite) colors.onPrimary else colors.primary,
-                            modifier = Modifier.size(19.dp)
-                        )
-                    }
-                }
             }
         }
 

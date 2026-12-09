@@ -28,13 +28,20 @@ private fun interface WindowProcCallback : Callback {
 }
 
 /**
+ * The tracking size the window procedure answers with. Held by reference so the limit can
+ * be moved without installing a second window procedure.
+ */
+private class TrackingSize(var maxWidthPx: Int, var maxHeightPx: Int)
+
+/**
  * Restores a window procedure installed by [limitNativeMaxTrackingSize].
  */
 private class NativeMaxTrackingLimit(
     private val hwnd: Pointer,
     private val user32: User32WindowProc,
     private val previousProc: Pointer,
-    private val callback: WindowProcCallback
+    private val callback: WindowProcCallback,
+    private val size: TrackingSize
 ) : NativeTrackingLimit {
     override fun restore() {
         try {
@@ -42,6 +49,11 @@ private class NativeMaxTrackingLimit(
         } catch (_: Throwable) {
         }
         callback.hashCode()
+    }
+
+    override fun updateMaxSize(maxWidthPx: Int, maxHeightPx: Int) {
+        size.maxWidthPx = maxWidthPx
+        size.maxHeightPx = maxHeightPx
     }
 }
 
@@ -88,11 +100,13 @@ private fun limitWindowsTrackingSize(window: Window, maxWidthPx: Int, maxHeightP
         null
     } ?: return null
 
+    val size = TrackingSize(maxWidthPx, maxHeightPx)
+
     val callback = WindowProcCallback { hWnd, msg, wParam, lParam ->
         if (msg == WM_GETMINMAXINFO && lParam != 0L) {
             val info = Pointer(lParam)
-            info.setInt(MAX_TRACK_SIZE_X_OFFSET, maxWidthPx)
-            info.setInt(MAX_TRACK_SIZE_Y_OFFSET, maxHeightPx)
+            info.setInt(MAX_TRACK_SIZE_X_OFFSET, size.maxWidthPx)
+            info.setInt(MAX_TRACK_SIZE_Y_OFFSET, size.maxHeightPx)
             0L
         } else {
             user32.CallWindowProcW(previousProc, hWnd, msg, wParam, lParam)
@@ -105,7 +119,7 @@ private fun limitWindowsTrackingSize(window: Window, maxWidthPx: Int, maxHeightP
         if (replaced == null) {
             null
         } else {
-            NativeMaxTrackingLimit(hwnd, user32, previousProc, callback)
+            NativeMaxTrackingLimit(hwnd, user32, previousProc, callback, size)
         }
     } catch (_: Throwable) {
         null
@@ -119,4 +133,11 @@ fun restoreNativeMaxTrackingSize(handle: Any?) {
 /** Implemented by each platform's limit so it can be released generically. */
 interface NativeTrackingLimit {
     fun restore()
+
+    /**
+     * Moves the cap without reinstalling the platform hook, so the window can be allowed to
+     * grow (or forced back) while it is already on screen. Only constrains future drags:
+     * a window already taller than the new cap has to be resized by the caller.
+     */
+    fun updateMaxSize(maxWidthPx: Int, maxHeightPx: Int)
 }

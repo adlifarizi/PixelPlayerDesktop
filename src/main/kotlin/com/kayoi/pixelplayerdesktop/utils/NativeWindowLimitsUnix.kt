@@ -43,6 +43,18 @@ private class MacOsTrackingLimit(
         } catch (_: Throwable) {
         }
     }
+
+    override fun updateMaxSize(maxWidthPx: Int, maxHeightPx: Int) {
+        try {
+            appKit.objc_msgSend_doubleDouble(
+                nsWindow,
+                selSetMaxSize,
+                maxWidthPx.toDouble(),
+                maxHeightPx.toDouble()
+            )
+        } catch (_: Throwable) {
+        }
+    }
 }
 
 internal fun applyMacOsTrackingLimit(window: Window, maxWidthPx: Int, maxHeightPx: Int): Any? {
@@ -134,36 +146,61 @@ internal fun applyLinuxTrackingLimit(window: Window, maxWidthPx: Int, maxHeightP
 
         val hintsAtom = x11.XInternAtom(display, "WM_NORMAL_HINTS", true) ?: return null
 
-        val longSize = if (Native.LONG_SIZE >= 8) 8 else 4
-        val fields = IcccmSizeHints.layout(
-            minWidth = (MINI_PLAYER_MIN_WIDTH_DP * density).toInt(),
-            minHeight = (MINI_PLAYER_MIN_HEIGHT_DP * density).toInt(),
-            maxWidth = maxWidthPx,
-            maxHeight = maxHeightPx
-        )
-        val bytes = IcccmSizeHints.toPropertyBytes(fields, longSize)
-
-        val memory = Memory(bytes.size.toLong())
-        memory.write(0L, bytes, 0, bytes.size)
-
-        x11.XChangeProperty(
-            display,
-            X11.Window(windowId),
-            hintsAtom,
-            X11.XA_CARDINAL,
-            32,
-            X11.PropModeReplace,
-            memory,
-            fields.size
-        )
-        x11.XFlush(display)
-        X11TrackingLimit(display)
+        publishX11Hints(x11, display, windowId, hintsAtom, density, maxWidthPx, maxHeightPx)
+        X11TrackingLimit(x11, display, windowId, hintsAtom, density)
     } catch (_: Throwable) {
         null
     }
 }
 
+private fun publishX11Hints(
+    x11: X11,
+    display: X11.Display,
+    windowId: Long,
+    hintsAtom: X11.Atom,
+    density: Double,
+    maxWidthPx: Int,
+    maxHeightPx: Int
+) {
+    val longSize = if (Native.LONG_SIZE >= 8) 8 else 4
+    val fields = IcccmSizeHints.layout(
+        minWidth = (MINI_PLAYER_MIN_WIDTH_DP * density).toInt(),
+        minHeight = (MINI_PLAYER_MIN_HEIGHT_DP * density).toInt(),
+        maxWidth = maxWidthPx,
+        maxHeight = maxHeightPx
+    )
+    val bytes = IcccmSizeHints.toPropertyBytes(fields, longSize)
+
+    val memory = Memory(bytes.size.toLong())
+    memory.write(0L, bytes, 0, bytes.size)
+
+    x11.XChangeProperty(
+        display,
+        X11.Window(windowId),
+        hintsAtom,
+        X11.XA_CARDINAL,
+        32,
+        X11.PropModeReplace,
+        memory,
+        fields.size
+    )
+    x11.XFlush(display)
+}
+
 /** The hints live on the window, so disposing the window removes them; nothing to undo. */
-private class X11TrackingLimit(val display: X11.Display) : NativeTrackingLimit {
+private class X11TrackingLimit(
+    private val x11: X11,
+    private val display: X11.Display,
+    private val windowId: Long,
+    private val hintsAtom: X11.Atom,
+    private val density: Double
+) : NativeTrackingLimit {
     override fun restore() {}
+
+    override fun updateMaxSize(maxWidthPx: Int, maxHeightPx: Int) {
+        try {
+            publishX11Hints(x11, display, windowId, hintsAtom, density, maxWidthPx, maxHeightPx)
+        } catch (_: Throwable) {
+        }
+    }
 }

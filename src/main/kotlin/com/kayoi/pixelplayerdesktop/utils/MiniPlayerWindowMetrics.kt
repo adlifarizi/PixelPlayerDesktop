@@ -18,9 +18,31 @@ fun clampMiniPlayerWidth(widthDp: Int): Int =
  */
 const val MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP = 320
 
-fun miniPlayerHeightCap(screenHeightDp: Float): Int {
+/**
+ * Height the standard and wide tiers close at.
+ *
+ * Both are bars with roughly 184 dp of content, so anything past this is not more bar: the
+ * surplus is the lyrics drawer. Keeping the closed height fixed is what stops the bar from
+ * being dragged into a stretched layout, and it means the bar itself never changes height
+ * while the drawer is being opened.
+ */
+const val MINI_PLAYER_CLOSED_HEIGHT_DP = 200
+
+/** How tall the window may get while the lyrics drawer is showing. */
+const val MINI_PLAYER_LYRICS_HEIGHT_DP = 480
+
+fun miniPlayerHeightCap(
+    screenHeightDp: Float,
+    isArtworkTier: Boolean = false,
+    hasLyrics: Boolean = false
+): Int {
+    val preferred = when {
+        isArtworkTier -> MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP
+        hasLyrics -> MINI_PLAYER_LYRICS_HEIGHT_DP
+        else -> MINI_PLAYER_CLOSED_HEIGHT_DP
+    }
     val screenBound = (screenHeightDp * 0.6f).toInt()
-    return screenBound.coerceIn(MINI_PLAYER_MIN_HEIGHT_DP, MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP)
+    return screenBound.coerceIn(MINI_PLAYER_MIN_HEIGHT_DP, preferred)
 }
 
 /**
@@ -30,3 +52,33 @@ fun miniPlayerHeightCap(screenHeightDp: Float): Int {
  */
 fun clampPersistedMiniPlayerHeight(heightDp: Int): Int =
     heightDp.coerceIn(MINI_PLAYER_MIN_HEIGHT_DP, MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP)
+
+/**
+ * Height available to the bar's own content once the window level insets are taken off the
+ * closed frame, so the bar never overflows the visible area.
+ */
+fun miniPlayerBarContentHeightDp(closedFrameDp: Int, insetsDp: Float): Float =
+    if (insetsDp <= 0f) closedFrameDp.toFloat() else (closedFrameDp - insetsDp).coerceAtLeast(0f)
+
+/** Lyrics may be shown while content exists, and also while it is still loading. */
+fun lyricsCapEligible(hasLyricsContent: Boolean, isLoading: Boolean): Boolean =
+    hasLyricsContent || isLoading
+
+enum class DrawerAction { NONE, OPEN, CLOSE }
+
+/**
+ * Decides what the lyrics drawer should do for the current state: close when an open drawer
+ * has nothing to show, open only on an explicit intent with content ready, and never move
+ * while lyrics are still loading.
+ */
+fun resolveDrawerAction(
+    intent: Boolean,
+    windowOpen: Boolean,
+    hasLyricsContent: Boolean,
+    isLoading: Boolean
+): DrawerAction = when {
+    isLoading -> DrawerAction.NONE
+    windowOpen && !hasLyricsContent -> DrawerAction.CLOSE
+    !windowOpen && intent && hasLyricsContent -> DrawerAction.OPEN
+    else -> DrawerAction.NONE
+}
