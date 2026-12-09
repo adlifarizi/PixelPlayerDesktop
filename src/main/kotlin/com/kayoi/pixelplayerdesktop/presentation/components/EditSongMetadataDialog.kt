@@ -67,6 +67,7 @@ import com.kayoi.pixelplayerdesktop.data.metadata.EditableSongMetadata
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.utils.ArtworkFormatNormalizer
+import com.kayoi.pixelplayerdesktop.utils.ArtworkPreviewBitmap
 import com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils
 import com.kayoi.pixelplayerdesktop.utils.DirectoryPicker
 import com.kayoi.pixelplayerdesktop.utils.SkiaArtworkEncoder
@@ -94,6 +95,16 @@ private fun formatFileSize(bytes: Long): String {
         String.format(Locale.US, "%.0f KB", kb)
     }
 }
+
+/**
+ * The two outcomes of picking a cover, kept together because both are produced by the
+ * same background step. [preview] is null when the bytes normalised but could not be
+ * decoded, which the dialog reports differently from an unreadable source file.
+ */
+private class PreparedEditCoverArt(
+    val normalized: ArtworkFormatNormalizer.NormalizedArtwork?,
+    val preview: ImageBitmap?
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -290,17 +301,27 @@ fun EditSongMetadataDialog(
                                 onClick = {
                                     DirectoryPicker.chooseImageFile { selectedFile ->
                                         scope.launch {
-                                            // Decoding and re-encoding a large image is far too
-                                            // slow for the main thread; the picker callback runs
-                                            // on Dispatchers.Main.
-                                            val normalized = withContext(Dispatchers.Default) {
+                                            // Normalising, decoding and rasterising a large
+                                            // cover is far too slow for the main thread; the
+                                            // picker callback runs on Dispatchers.Main. The
+                                            // preview bitmap is built here as well, at a
+                                            // sampled size, so Compose never has to decode
+                                            // the full-resolution image while drawing.
+                                            val prepared = withContext(Dispatchers.Default) {
                                                 runCatching {
-                                                    ArtworkFormatNormalizer.normalize(
+                                                    val normalized = ArtworkFormatNormalizer.normalize(
                                                         bytes = selectedFile.readBytes(),
                                                         encode = SkiaArtworkEncoder::encode
                                                     )
+                                                    PreparedEditCoverArt(
+                                                        normalized = normalized,
+                                                        preview = normalized?.let {
+                                                            ArtworkPreviewBitmap.decode(it.bytes)
+                                                        }
+                                                    )
                                                 }.getOrNull()
                                             }
+                                            val normalized = prepared?.normalized
                                             if (normalized == null) {
                                                 errorMessage = "Unsupported or unreadable image: ${selectedFile.name}"
                                                 return@launch
@@ -308,9 +329,7 @@ fun EditSongMetadataDialog(
                                             // A decode failure here means the bytes are not a valid
                                             // image, which catches truncated files that passed the
                                             // magic-byte check unchanged.
-                                            val bmp = runCatching {
-                                                SkiaImage.makeFromEncoded(normalized.bytes).toComposeImageBitmap()
-                                            }.getOrNull()
+                                            val bmp = prepared.preview
                                             if (bmp == null) {
                                                 errorMessage = "Could not decode image: ${selectedFile.name}"
                                                 return@launch
