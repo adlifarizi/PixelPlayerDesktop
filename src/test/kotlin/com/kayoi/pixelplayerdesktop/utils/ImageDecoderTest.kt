@@ -39,6 +39,21 @@ class ImageDecoderTest {
         return bytes
     }
 
+    /**
+     * A RIFF header cut off before the WEBP form type at offset 8 is complete. `formType`
+     * is placed at offset 8, clipped to the requested [totalSize], so the result can be
+     * any length from 4 bytes up — the point is what is missing, not what is present.
+     */
+    private fun truncatedRiffBytes(totalSize: Int, formType: String = ""): ByteArray {
+        val bytes = ByteArray(totalSize)
+        "RIFF".toByteArray(Charsets.US_ASCII).copyInto(bytes)
+        if (formType.isNotEmpty() && totalSize > 8) {
+            formType.toByteArray(Charsets.US_ASCII)
+                .copyInto(bytes, destinationOffset = 8, endIndex = minOf(formType.length, totalSize - 8))
+        }
+        return bytes
+    }
+
     @Test
     fun `png is recognised as lossless and embeddable`() {
         val info = assertNotNull(ImageDecoder.peek(pngBytes()))
@@ -83,6 +98,27 @@ class ImageDecoderTest {
         assertEquals("webp", ImageDecoder.cacheExtension(webpBytes("VP8 ")))
         // Unknown content must still produce a usable name rather than throwing.
         assertEquals("jpg", ImageDecoder.cacheExtension("nonsense".toByteArray()))
+    }
+
+    @Test
+    fun `cache extension of a four byte riff header falls back instead of throwing`() {
+        // "RIFF" alone: isWebp used to index offsets 8..11 without checking the length,
+        // and cacheExtension had no length guard of its own to catch it.
+        assertEquals("jpg", ImageDecoder.cacheExtension(truncatedRiffBytes(totalSize = 4)))
+    }
+
+    @Test
+    fun `cache extension of an eight byte riff header falls back instead of throwing`() {
+        // Exactly the shape that threw ArrayIndexOutOfBoundsException: offset 8 is the
+        // first byte past the end of the array.
+        assertEquals("jpg", ImageDecoder.cacheExtension(truncatedRiffBytes(totalSize = 8)))
+    }
+
+    @Test
+    fun `cache extension of an eleven byte riff header falls back instead of throwing`() {
+        // "RIFF", four size bytes, then "WEB" — one byte short of the WEBP form type, so
+        // it is not a webp and must take the unknown-content fallback.
+        assertEquals("jpg", ImageDecoder.cacheExtension(truncatedRiffBytes(totalSize = 11, formType = "WEB")))
     }
 
     @Test

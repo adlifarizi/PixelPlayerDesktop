@@ -25,30 +25,48 @@ object ImageDecoder {
      */
     private val VALID_BMP_DIB_HEADER_SIZES = setOf(12, 40, 52, 56, 64, 108, 124)
 
+    /**
+     * The formats [sniff] can recognise, each with the extension its cache file gets.
+     *
+     * Both [peek] and [cacheExtension] derive from this single list, so a format cannot be
+     * added to the sniffing chain with a MIME type but forgotten in the cache naming (or
+     * vice versa). That drift is exactly how `cacheExtension` ended up without the length
+     * guard `peek` had, letting a truncated "RIFF" header throw out of the cache writers.
+     */
+    private enum class SniffedFormat(val cacheExtension: String) {
+        PNG("png"),
+        JPEG("jpg"),
+        GIF("gif"),
+        BMP("bmp"),
+        WEBP("webp")
+    }
+
     internal fun peek(bytes: ByteArray): DecodedImageInfo? {
+        // Nothing this short can be a complete image. Every check in [sniff] is itself
+        // bounds-checked, so this early exit is about plausibility, not memory safety.
         if (bytes.size < 12) return null
 
-        return when {
-            bytes.matchesPrefix(PNG_SIGNATURE) ->
+        return when (sniff(bytes)) {
+            SniffedFormat.PNG ->
                 DecodedImageInfo(isLossless = true, embeddableMimeType = "image/png")
 
-            bytes.matchesPrefix(0xFF, 0xD8, 0xFF) ->
+            SniffedFormat.JPEG ->
                 DecodedImageInfo(isLossless = false, embeddableMimeType = "image/jpeg")
 
             // An animated GIF cannot survive a single-frame tag, so it is transcoded
             // rather than embedded: only frame one is kept.
-            bytes.startsWithAscii("GIF87a") || bytes.startsWithAscii("GIF89a") ->
+            SniffedFormat.GIF ->
                 DecodedImageInfo(isLossless = true, embeddableMimeType = null)
 
             // BMP is lossless but stored uncompressed, so passing it through would embed
             // a payload roughly ten times larger than needed. It is transcoded to PNG.
-            isBmp(bytes) ->
+            SniffedFormat.BMP ->
                 DecodedImageInfo(isLossless = true, embeddableMimeType = null)
 
-            isWebp(bytes) ->
+            SniffedFormat.WEBP ->
                 DecodedImageInfo(isLossless = isLosslessWebp(bytes), embeddableMimeType = null)
 
-            else -> null
+            null -> null
         }
     }
 
@@ -57,15 +75,29 @@ object ImageDecoder {
      *
      * Kept here so every cache writer names files the same way. Previously the scanner
      * and the metadata editor both hardcoded `.jpg`, so a PNG sat in the cache under a
-     * `.jpg` name and the same bytes could be stored twice under two extensions.
+     * `.jpg` name: the bytes were right but the name lied about them, which is what makes
+     * any extension-based lookup or tooling infer the wrong format.
+     *
+     * Unknown content falls back to "jpg" so callers always get a usable filename. That
+     * includes input too short to sniff: callers pass whatever the source file held, and
+     * a truncated artwork is not a reason to fail the scan that is caching it.
      */
-    internal fun cacheExtension(bytes: ByteArray): String = when {
-        bytes.matchesPrefix(PNG_SIGNATURE) -> "png"
-        bytes.matchesPrefix(0xFF, 0xD8, 0xFF) -> "jpg"
-        bytes.startsWithAscii("GIF87a") || bytes.startsWithAscii("GIF89a") -> "gif"
-        isBmp(bytes) -> "bmp"
-        isWebp(bytes) -> "webp"
-        else -> "jpg"
+    internal fun cacheExtension(bytes: ByteArray): String =
+        sniff(bytes)?.cacheExtension ?: "jpg"
+
+    /**
+     * The single sniffing chain both public entry points share.
+     *
+     * Bounds safety lives here and only here: every branch must tolerate arrays of any
+     * length, down to empty, because [cacheExtension] passes through unvetted bytes.
+     */
+    private fun sniff(bytes: ByteArray): SniffedFormat? = when {
+        bytes.matchesPrefix(PNG_SIGNATURE) -> SniffedFormat.PNG
+        bytes.matchesPrefix(0xFF, 0xD8, 0xFF) -> SniffedFormat.JPEG
+        bytes.startsWithAscii("GIF87a") || bytes.startsWithAscii("GIF89a") -> SniffedFormat.GIF
+        isBmp(bytes) -> SniffedFormat.BMP
+        isWebp(bytes) -> SniffedFormat.WEBP
+        else -> null
     }
 
     /**
@@ -86,9 +118,15 @@ object ImageDecoder {
         return dibHeaderSize in VALID_BMP_DIB_HEADER_SIZES
     }
 
-    /** RIFF container with a WEBP form type at offset 8. */
+    /**
+     * RIFF container with a WEBP form type at offset 8.
+     *
+     * The length check is load-bearing: the "RIFF" prefix only spans the first four bytes,
+     * so without it a truncated header (4..11 bytes) indexes past the end of the array.
+     */
     private fun isWebp(bytes: ByteArray): Boolean =
-        bytes.startsWithAscii("RIFF") &&
+        bytes.size >= 12 &&
+            bytes.startsWithAscii("RIFF") &&
             bytes[8] == 'W'.code.toByte() &&
             bytes[9] == 'E'.code.toByte() &&
             bytes[10] == 'B'.code.toByte() &&

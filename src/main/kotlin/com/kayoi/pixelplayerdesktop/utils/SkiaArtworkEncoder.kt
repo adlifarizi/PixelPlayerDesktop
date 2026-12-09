@@ -1,6 +1,5 @@
 package com.kayoi.pixelplayerdesktop.utils
 
-import androidx.compose.ui.graphics.toComposeImageBitmap
 import org.jetbrains.skia.Color
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
@@ -22,23 +21,50 @@ object SkiaArtworkEncoder {
     fun encode(bytes: ByteArray, format: ArtworkImageFormat): ByteArray? = runCatching {
         val source = Image.makeFromEncoded(bytes)
 
-        val flattened = when (format) {
-            ArtworkImageFormat.JPEG -> flattenOnBlack(source)
-            ArtworkImageFormat.PNG -> source
-        }
+        // Everything Skia hands back here (`Image`, `Surface`, `Data`) is a `Managed`
+        // handle holding native memory, so every one of them has to be released on every
+        // path, including the ones that throw. `Data.bytes` copies into a plain ByteArray,
+        // which makes it safe to close the `Data` as soon as the copy has been taken.
+        try {
+            val flattened = when (format) {
+                ArtworkImageFormat.JPEG -> flattenOnBlack(source)
+                ArtworkImageFormat.PNG -> source
+            }
 
-        flattened.encodeToData(format.toSkiaFormat(), ArtworkFormatNormalizer.JPEG_QUALITY)
-            ?.bytes
+            try {
+                flattened.encodeToData(format.toSkiaFormat(), ArtworkFormatNormalizer.JPEG_QUALITY)
+                    ?.let { data ->
+                        try {
+                            data.bytes
+                        } finally {
+                            data.close()
+                        }
+                    }
+            } finally {
+                // For PNG `flattened` is `source` itself, so it must not be closed twice;
+                // for JPEG the outer finally releases `source` after the snapshot below.
+                if (flattened !== source) flattened.close()
+            }
+        } finally {
+            source.close()
+        }
     }.getOrNull()
 
     private fun flattenOnBlack(source: Image): Image {
         val width = source.width
         val height = source.height
         val surface = Surface.makeRasterN32Premul(width, height)
-        val canvas = surface.canvas
-        canvas.clear(Color.BLACK)
-        canvas.drawImage(source, 0f, 0f)
-        return surface.makeImageSnapshot()
+        // The snapshot is a separate handle that outlives the surface, so it is returned
+        // to the caller and closed there; closing the surface first only drops its own
+        // reference to the pixels.
+        try {
+            val canvas = surface.canvas
+            canvas.clear(Color.BLACK)
+            canvas.drawImage(source, 0f, 0f)
+            return surface.makeImageSnapshot()
+        } finally {
+            surface.close()
+        }
     }
 
     private fun ArtworkImageFormat.toSkiaFormat(): EncodedImageFormat = when (this) {
