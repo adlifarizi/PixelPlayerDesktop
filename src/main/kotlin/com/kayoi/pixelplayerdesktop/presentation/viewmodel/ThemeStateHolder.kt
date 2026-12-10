@@ -63,6 +63,20 @@ class ThemeStateHolder(
         setUiScale(1.0f)
     }
 
+    val miniPlayerWidthDp: StateFlow<Int> = settingsRepository.settingsFlow
+        .map { it.miniPlayerWidthDp }
+        .stateIn(coroutineScope, SharingStarted.Eagerly, 360)
+
+    val miniPlayerHeightDp: StateFlow<Int> = settingsRepository.settingsFlow
+        .map { it.miniPlayerHeightDp }
+        .stateIn(coroutineScope, SharingStarted.Eagerly, 184)
+
+    fun setMiniPlayerSize(widthDp: Int, heightDp: Int) {
+        coroutineScope.launch {
+            settingsRepository.setMiniPlayerSize(widthDp, heightDp)
+        }
+    }
+
     val isDynamicColorEnabled: StateFlow<Boolean> = settingsRepository.settingsFlow
         .map { it.isDynamicColorEnabled }
         .stateIn(coroutineScope, SharingStarted.Eagerly, true)

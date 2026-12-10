@@ -112,6 +112,27 @@ class MpvAudioEngine(
     private var deviceListCheckJob: Job? = null
     private var pendingSeekPositionMs: Long? = null
 
+    /**
+     * Seek target while pre-seek `time-pos` events may still be in flight, else null.
+     *
+     * mpv can have already queued a time-pos event for the position the track was at when
+     * a seek is issued. That event arrives after seekTo has recorded the new position and
+     * it differs from it by far more than the 250 ms update filter allows, so the thumb
+     * visibly snaps back to where the track was before the seek. Any event that neither
+     * matches the target nor lands after [seekSettleWindowMs] is stale and dropped.
+     */
+    @Volatile
+    private var seekTargetMs: Long? = null
+
+    @Volatile
+    private var seekSettleDeadlineMs: Long = 0L
+
+    /** How long mpv's queued pre-seek position events may be discarded. */
+    private val seekSettleWindowMs: Long = 400L
+
+    /** How close an event must be to the seek target to be accepted early. */
+    private val seekTargetToleranceMs: Long = 1500L
+
     init {
         initMpvPair()
     }
@@ -187,6 +208,27 @@ class MpvAudioEngine(
         }
     }
 
+    /**
+     * Decides whether a `time-pos` event may update the reported position.
+     *
+     * Right after a seek, mpv still delivers events for the pre-seek position. They are
+     * stale by definition unless they have reached the seek target; once the settle
+     * window elapses any remaining event is trusted so playback never freezes on a seek
+     * that took longer than expected.
+     */
+    private fun acceptPositionEvent(newMs: Long): Boolean {
+        val target = seekTargetMs ?: return true
+        if (abs(newMs - target) <= seekTargetToleranceMs) {
+            seekTargetMs = null
+            return true
+        }
+        if (System.currentTimeMillis() >= seekSettleDeadlineMs) {
+            seekTargetMs = null
+            return true
+        }
+        return false
+    }
+
     private fun handleMpvEvent(sourceHandle: Pointer, event: MpvEvent.ByReference) {
         val isActivePlayer = sourceHandle == playerPair.get().active
 
@@ -200,6 +242,7 @@ class MpvAudioEngine(
                         if (prop.format == MpvApi.MPV_FORMAT_DOUBLE && prop.data != null) {
                             val seconds = prop.data!!.getDouble(0)
                             val newMs = (seconds * 1000).toLong().coerceAtLeast(0L)
+                            if (!acceptPositionEvent(newMs)) return
                             val current = _currentPositionMs.value
                             if (abs(newMs - current) >= 250L) {
                                 _currentPositionMs.value = newMs
@@ -354,6 +397,7 @@ class MpvAudioEngine(
         _currentPositionMs.value = 0L
         _durationMs.value = 0L
         pendingSeekPositionMs = null
+        seekTargetMs = null
 
         val file = File(mediaPathOrUri)
         val validPath = if (file.exists()) file.absolutePath else mediaPathOrUri
@@ -518,6 +562,7 @@ class MpvAudioEngine(
 
         _playbackState.value = PlaybackState.IDLE
         _currentPositionMs.value = 0L
+        seekTargetMs = null
         currentTrackPath = null
     }
 
@@ -541,6 +586,8 @@ class MpvAudioEngine(
         val seconds = (clampedMs / 1000.0).toString()
         api.mpv_command(player, arrayOf("seek", seconds, "absolute"))
         _currentPositionMs.value = clampedMs
+        seekTargetMs = clampedMs
+        seekSettleDeadlineMs = System.currentTimeMillis() + seekSettleWindowMs
     }
 
     override fun setVolume(volume: Float): Unit = synchronized(commandLock) {

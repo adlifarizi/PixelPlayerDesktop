@@ -333,6 +333,9 @@ class PlayerViewModel(
     fun setUiScale(scale: Float) = themeStateHolder.setUiScale(scale)
     fun adjustUiScale(delta: Float) = themeStateHolder.adjustUiScale(delta)
     fun resetUiScale() = themeStateHolder.resetUiScale()
+    val miniPlayerWidthDp = themeStateHolder.miniPlayerWidthDp
+    val miniPlayerHeightDp = themeStateHolder.miniPlayerHeightDp
+    fun setMiniPlayerSize(widthDp: Int, heightDp: Int) = themeStateHolder.setMiniPlayerSize(widthDp, heightDp)
     fun toggleDynamicColor() = themeStateHolder.toggleDynamicColor()
     fun setAlbumArtPaletteStyle(style: AlbumArtPaletteStyle) = themeStateHolder.setAlbumArtPaletteStyle(style)
     fun setAlbumArtColorAccuracy(accuracy: Int) = themeStateHolder.setAlbumArtColorAccuracy(accuracy)

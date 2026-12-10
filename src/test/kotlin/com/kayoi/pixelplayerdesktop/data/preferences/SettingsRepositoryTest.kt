@@ -82,6 +82,10 @@ class SettingsRepositoryTest {
         assertEquals(2.00f, repository.getSettings().uiScale)
         repository.setUiScale(1.20f)
 
+        repository.setMiniPlayerSize(700, 240)
+        assertEquals(700, repository.getSettings().miniPlayerWidthDp)
+        assertEquals(240, repository.getSettings().miniPlayerHeightDp)
+
         // Create new repository instance from the same file to verify persistence
         val reloaded = SettingsRepositoryImpl(settingsFile = tempFile)
         val reloadedSettings = reloaded.getSettings()
@@ -95,6 +99,8 @@ class SettingsRepositoryTest {
         assertEquals(true, reloadedSettings.isFoldersPlaylistView)
         assertEquals("center", reloadedSettings.lyricsAlignment)
         assertEquals(-300, reloadedSettings.lyricsSyncOffsets["song_456"])
+        assertEquals(700, reloadedSettings.miniPlayerWidthDp)
+        assertEquals(240, reloadedSettings.miniPlayerHeightDp)
     }
 
     @Test

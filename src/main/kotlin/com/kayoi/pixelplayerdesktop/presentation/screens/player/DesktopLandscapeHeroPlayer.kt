@@ -505,9 +505,9 @@ fun VerticalVolumeBar(
     isMuted: Boolean,
     onVolumeChange: (Float) -> Unit,
     onToggleMute: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    colors: ColorScheme = MaterialTheme.colorScheme
 ) {
-    val colors = MaterialTheme.colorScheme
     var isDraggingVolume by remember { mutableStateOf(false) }
     var localVolume by remember(volume) { mutableFloatStateOf(volume) }
     val displayVolume = if (isMuted) 0f else if (isDraggingVolume) localVolume else volume
@@ -797,12 +797,9 @@ private fun HeroPlayerProgressTrack(
         WavySliderExpressive(
             value = scrubFraction ?: progress,
             onValueChange = { scrubFraction = it },
-            onValueChangeFinished = {
-                val fraction = scrubFraction
+            onValueChangeFinished = { fraction ->
                 scrubFraction = null
-                if (fraction != null) {
-                    onSeek(fraction)
-                }
+                onSeek(fraction)
             },
             isPlaying = isPlaying,
             activeTrackColor = colors.primary,

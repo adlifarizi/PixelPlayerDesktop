@@ -3,7 +3,9 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.player
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,6 +37,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +51,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 
 import com.kayoi.pixelplayerdesktop.data.model.Lyrics
@@ -60,6 +64,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.ContainedLoadingIndi
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalWindowMinimized
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.BubblesLine
 import com.kayoi.pixelplayerdesktop.utils.MultiLangRomanizer
+import com.kayoi.pixelplayerdesktop.utils.lyricOverflowPx
 
 @Composable
 fun LyricsView(
@@ -74,6 +79,16 @@ fun LyricsView(
     textSize: String = "medium",
     syncOffsetMs: Int = 0,
     showRomanization: Boolean = true,
+    /** Multiplies the type scale. The mini player shows lyrics in a small panel and needs
+     *  its own reading size without changing the full player's preference. */
+    textScale: Float = 1f,
+    /** How many lines to keep above the active one when auto-scrolling. Null keeps the
+     *  default, which varies with the available height. */
+    linesAboveActive: Int? = null,
+    /** Visible height in px when the list is taller than what the user can actually see,
+     *  e.g. a panel that is clipped while being revealed. When set, the active line is
+     *  scrolled to a fixed fraction of this rather than of the list's own height. */
+    visibleHeightPx: (() -> Int)? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
@@ -188,12 +203,15 @@ fun LyricsView(
                 isCompact -> 28.dp
                 else -> 64.dp
             }
-            val itemSpacing = if (isCompact) 8.dp else 12.dp
-            val (baseMainSize, baseRomanSize) = when (textSize.lowercase()) {
+            val itemSpacing = (if (isCompact) 8.dp else 12.dp) * textScale
+
+            val (rawMainSize, rawRomanSize) = when (textSize.lowercase()) {
                 "small" -> 18.sp to 13.5.sp
                 "large" -> 28.sp to 19.5.sp
                 else -> 23.sp to 16.5.sp
             }
+            val baseMainSize = (rawMainSize.value * textScale).sp
+            val baseRomanSize = (rawRomanSize.value * textScale).sp
             val mainFontSize = when {
                 isVeryCompact -> (baseMainSize.value - 4f).sp
                 isCompact -> (baseMainSize.value - 2f).sp
@@ -204,16 +222,68 @@ fun LyricsView(
                 else -> baseRomanSize
             }
 
-            LaunchedEffect(activeIndex, isCompact, isVeryCompact) {
-                if (activeIndex in syncedLines.indices) {
-                    val targetIndex = when {
-                        isVeryCompact -> activeIndex
-                        isCompact -> (activeIndex - 1).coerceAtLeast(0)
-                        else -> (activeIndex - 2).coerceAtLeast(0)
+            if (visibleHeightPx != null) {
+                // Offset from the active line's own top, so variable item heights (wrapped
+                // lines, romanization, background vocals) do not shift the target.
+                LaunchedEffect(syncedLines) {
+                    var lastIndex: Int? = null
+                    snapshotFlow { activeIndex to visibleHeightPx() }
+                        .collectLatest { (index, _) ->
+                            if (index !in syncedLines.indices) return@collectLatest
+                            val panel = visibleHeightPx()
+                            if (panel <= 0) return@collectLatest
+                            val anchor = (panel * 0.33f).toInt()
+                            // The anchor places the top of the line, which assumes roughly one
+                            // row. A wrapped CJK line plus its romanization is taller than the
+                            // room that leaves below it, so the top has to give way — but it
+                            // has to give way *before* the move, not after: correcting once the
+                            // scroll lands reads as the list sliding and then snapping.
+                            val measured = listState.layoutInfo.visibleItemsInfo
+                                .firstOrNull { it.index == index }
+                            val topPx = if (measured != null) {
+                                anchor.coerceAtMost(
+                                    (panel - panel / 8 - measured.size).coerceAtLeast(0)
+                                )
+                            } else {
+                                anchor
+                            }
+
+                            val indexChanged = lastIndex != null && lastIndex != index
+                            lastIndex = index
+                            if (indexChanged) {
+                                listState.animateScrollToItem(index, scrollOffset = -topPx)
+                            } else {
+                                listState.scrollToItem(index, scrollOffset = -topPx)
+                            }
+
+                            // A line that was off screen could not be measured up front, so
+                            // whatever it still overflows by is settled smoothly rather than
+                            // snapped.
+                            val info = listState.layoutInfo.visibleItemsInfo
+                                .firstOrNull { it.index == index } ?: return@collectLatest
+                            val overflow = lyricOverflowPx(
+                                panelHeightPx = listState.layoutInfo.viewportSize.height,
+                                itemTopPx = info.offset,
+                                itemHeightPx = info.size
+                            )
+                            if (overflow > 0) {
+                                listState.animateScrollBy(overflow.toFloat(), tween(160))
+                            }
+                        }
+                }
+            } else {
+                LaunchedEffect(activeIndex, isCompact, isVeryCompact, linesAboveActive) {
+                    if (activeIndex in syncedLines.indices) {
+                        val targetIndex = when {
+                            linesAboveActive != null -> (activeIndex - linesAboveActive).coerceAtLeast(0)
+                            isVeryCompact -> activeIndex
+                            isCompact -> (activeIndex - 1).coerceAtLeast(0)
+                            else -> (activeIndex - 2).coerceAtLeast(0)
+                        }
+                        listState.animateScrollToItem(targetIndex)
+                    } else if (activeIndex < 0) {
+                        listState.animateScrollToItem(0)
                     }
-                    listState.animateScrollToItem(targetIndex)
-                } else if (activeIndex < 0) {
-                    listState.animateScrollToItem(0)
                 }
             }
 
@@ -278,7 +348,7 @@ fun LyricsView(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { onSeekToMs(((line.time - syncOffsetMs).toLong()).coerceAtLeast(0L)) }
-                            .padding(vertical = 4.dp, horizontal = 10.dp)
+                            .padding(vertical = 4.dp * textScale, horizontal = 10.dp)
                             .graphicsLayer {
                                 scaleX = scaleAnim.value
                                 scaleY = scaleAnim.value
@@ -292,6 +362,7 @@ fun LyricsView(
                                 Text(
                                     text = line.line,
                                     fontSize = mainFontSize,
+                                    lineHeight = mainFontSize * 1.3f,
                                     fontWeight = if (isActive) FontWeight.ExtraBold else FontWeight.Medium,
                                     color = textColor,
                                     textAlign = lyricTextAlign,
@@ -356,11 +427,13 @@ fun LyricsView(
             val bottomPadding = if (isCompact) 20.dp else 56.dp
             val itemSpacing = if (isCompact) 8.dp else 12.dp
 
-            val (plainMainFontSize, plainRomanFontSize) = when (textSize.lowercase()) {
+            val (rawPlainMainSize, rawPlainRomanSize) = when (textSize.lowercase()) {
                 "small" -> 15.sp to 12.5.sp
                 "large" -> 21.sp to 17.sp
                 else -> 18.sp to 14.5.sp
             }
+            val plainMainFontSize = (rawPlainMainSize.value * textScale).sp
+            val plainRomanFontSize = (rawPlainRomanSize.value * textScale).sp
 
             LazyColumn(
                 modifier = Modifier

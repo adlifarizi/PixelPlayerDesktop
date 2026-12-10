@@ -36,7 +36,7 @@ fun WavySliderExpressive(
     value: Float,
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
-    onValueChangeFinished: (() -> Unit)? = null,
+    onValueChangeFinished: ((Float) -> Unit)? = null,
     isPlaying: Boolean = true,
     isMinimized: Boolean = LocalWindowMinimized.current,
     enabled: Boolean = true,
@@ -106,7 +106,7 @@ fun WavySliderExpressive(
                     val trackWidth = (size.width - 2f * edgePadPx).coerceAtLeast(1f)
                     val progress = ((offset.x - edgePadPx) / trackWidth).coerceIn(0f, 1f)
                     onValueChange(progress)
-                    onValueChangeFinished?.invoke()
+                    onValueChangeFinished?.invoke(progress)
                 }
             }
             .pointerInput(enabled) {
@@ -122,8 +122,9 @@ fun WavySliderExpressive(
                     },
                     onDragEnd = {
                         isDragging = false
+                        val finishedFraction = dragFraction
                         dragFraction = null
-                        onValueChangeFinished?.invoke()
+                        onValueChangeFinished?.invoke(finishedFraction ?: value)
                     },
                     onDragCancel = {
                         isDragging = false

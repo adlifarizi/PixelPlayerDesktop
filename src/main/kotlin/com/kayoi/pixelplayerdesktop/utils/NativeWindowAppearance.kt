@@ -1,5 +1,8 @@
 package com.kayoi.pixelplayerdesktop.utils
 
+import java.awt.Color
+import java.awt.Component
+import java.awt.Container
 import java.awt.Window
 import java.nio.charset.StandardCharsets
 import javax.swing.RootPaneContainer
@@ -38,6 +41,30 @@ fun applyNativeWindowAppearance(window: Window, darkTheme: Boolean) {
         Platform.isMac() -> applyMacOsAppearance(window, darkTheme)
         Platform.isWindows() -> applyWindowsAppearance(window, darkTheme)
         Platform.isLinux() -> applyLinuxAppearance(window, darkTheme)
+    }
+}
+
+/**
+ * Paints the surfaces AWT owns behind the Compose canvas.
+ *
+ * Growing the window exposes a strip below the current content before Compose's next frame
+ * lands, and AWT fills that strip with the peer's background — white under the default
+ * Look-and-Feel. Matching it to the colour that is about to be painted there makes the
+ * exposed strip indistinguishable from the panel replacing it, so the resize reads as one
+ * surface sliding rather than as a flash.
+ */
+fun applyWindowBackground(window: Window, argb: Int) {
+    val color = Color(argb)
+    runCatching { if (window.background != color) window.background = color }
+    val container = window as? RootPaneContainer ?: return
+    paintBackground(container.contentPane, color, depth = 3)
+}
+
+private fun paintBackground(component: Component?, color: Color, depth: Int) {
+    if (component == null || depth < 0) return
+    runCatching { if (component.background != color) component.background = color }
+    (component as? Container)?.components?.forEach { child ->
+        paintBackground(child, color, depth - 1)
     }
 }
 

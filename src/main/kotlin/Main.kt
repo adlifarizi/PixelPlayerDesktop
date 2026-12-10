@@ -1,6 +1,9 @@
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -9,10 +12,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
@@ -26,6 +33,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
@@ -43,7 +51,23 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray
 import com.kayoi.pixelplayerdesktop.presentation.components.InputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalInputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.ARTWORK_TIER_MAX_WIDTH_DP
 import com.kayoi.pixelplayerdesktop.presentation.components.MiniPlayerWindowView
+import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MIN_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MIN_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_CLOSED_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MAX_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.NativeTrackingLimit
+import com.kayoi.pixelplayerdesktop.utils.miniPlayerHeightCap
+import com.kayoi.pixelplayerdesktop.utils.miniPlayerBarContentHeightDp
+import com.kayoi.pixelplayerdesktop.utils.drawerWindowHeightDp
+import com.kayoi.pixelplayerdesktop.utils.lyricsCapEligible
+import com.kayoi.pixelplayerdesktop.utils.DrawerAction
+import com.kayoi.pixelplayerdesktop.utils.resolveDrawerAction
+import com.kayoi.pixelplayerdesktop.utils.limitNativeMaxTrackingSize
+import com.kayoi.pixelplayerdesktop.utils.applyWindowBackground
+import com.kayoi.pixelplayerdesktop.utils.restoreNativeMaxTrackingSize
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopBackDispatcher
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavDestination
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavigator
@@ -81,6 +105,17 @@ import com.kayoi.pixelplayerdesktop.lifecycle.AppShutdownCoordinator
 // 600 x 400 keeps the window inside a half-screen snap zone on a 1280-dp-wide display.
 private const val MIN_CONTENT_WIDTH_DP = 600
 private const val MIN_CONTENT_HEIGHT_DP = 400
+
+/**
+ * Drawer timings. The frame leads its content on the way out: the panel starts revealing
+ * while the window is still growing, but stays behind its bottom edge, so the strip being
+ * uncovered is always window background rather than lyrics. Closing runs both on the same
+ * clock instead, with the bottom edge of the frame pinned to the bottom edge of the panel.
+ */
+private const val DRAWER_GROW_MS = 200
+private const val DRAWER_REVEAL_MS = 240
+private const val DRAWER_REVEAL_LEAD_MS = 70L
+private const val DRAWER_CONCEAL_MS = 180
 
 /**
  * Parses an ICO resource into a list of [BufferedImage] at every embedded resolution.
@@ -210,6 +245,8 @@ fun main(args: Array<String> = emptyArray()) {
     val closeToTray by playerViewModel.closeToTray.collectAsState()
     val isMiniPlayerMode by playerViewModel.isMiniPlayerMode.collectAsState()
     val isMiniPlayerAlwaysOnTop by playerViewModel.isMiniPlayerAlwaysOnTop.collectAsState()
+    val miniPlayerWidthDp by playerViewModel.miniPlayerWidthDp.collectAsState()
+    val miniPlayerHeightDp by playerViewModel.miniPlayerHeightDp.collectAsState()
     var isWindowVisible by remember { mutableStateOf(true) }
     var isExiting by remember { mutableStateOf(false) }
 
@@ -672,11 +709,12 @@ fun main(args: Array<String> = emptyArray()) {
         }
     }
 
+    val miniWindowState = rememberWindowState(
+        width = miniPlayerWidthDp.dp,
+        height = miniPlayerHeightDp.dp
+    )
+
     if (isMiniPlayerMode && !isExiting) {
-        val miniWindowState = rememberWindowState(
-            width = 360.dp,
-            height = 184.dp
-        )
         Window(
             visible = isWindowVisible,
             onCloseRequest = {
@@ -686,7 +724,7 @@ fun main(args: Array<String> = emptyArray()) {
             icon = painterResource("icons/icon.png"),
             state = miniWindowState,
             alwaysOnTop = isMiniPlayerAlwaysOnTop,
-            resizable = false,
+            resizable = true,
             onPreviewKeyEvent = { keyEvent ->
                 val isModifier = keyEvent.isCtrlPressed || keyEvent.isMetaPressed
                 if (keyEvent.type == KeyEventType.KeyDown) {
@@ -738,9 +776,227 @@ fun main(args: Array<String> = emptyArray()) {
                 } else false
             }
         ) {
+            // The window's own height says where the drawer is right now; the separate intent
+            // flag remembers whether the user wants it open, so loading cannot close it.
+            val miniDpiScale = remember(window) {
+                if (isWindows) {
+                    window.graphicsConfiguration?.defaultTransform?.scaleX ?: 1.0
+                } else {
+                    1.0
+                }
+            }
+            val screenHeightDp = remember(window) {
+                window.graphicsConfiguration
+                    ?.bounds
+                    ?.let { (it.height / miniDpiScale).toFloat() }
+                    ?: MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP.toFloat()
+            }
+            val miniHeightDp = miniWindowState.size.height.value
+            val hasLyricsContent =
+                !playerInfo.lyrics?.synced.isNullOrEmpty() ||
+                    !playerInfo.lyrics?.plain.isNullOrEmpty()
+            val isLoadingLyrics = playerInfo.isLoadingLyrics
+            val isArtworkTier = miniWindowState.size.width.value < ARTWORK_TIER_MAX_WIDTH_DP
+            val heightCapDp = miniPlayerHeightCap(
+                screenHeightDp,
+                isArtworkTier,
+                lyricsCapEligible(hasLyricsContent, isLoadingLyrics)
+            )
+            val isLyricsOpen = miniHeightDp > MINI_PLAYER_CLOSED_HEIGHT_DP + 1
+
+            val scope = rememberCoroutineScope()
+            val limitHandle = remember(window) { mutableStateOf<Any?>(null) }
+
+            // What the user last asked the drawer to do, as opposed to where it currently is.
+            // Kept apart from the window height so loading and auto-close cannot overwrite it.
+            var drawerIntent by remember { mutableStateOf(false) }
+
+            // The window frame is taller than the bar it contains by the title bar / borders,
+            // so the bar's own content height is measured off the insets.
+            var decorationDp by remember(window) { mutableStateOf(0f) }
+            DisposableEffect(window) {
+                fun updateDecoration() {
+                    val insets = window.insets ?: Insets(0, 0, 0, 0)
+                    decorationDp = (insets.top + insets.bottom).toFloat()
+                }
+                updateDecoration()
+                // Insets can be zero before the window is displayable.
+                SwingUtilities.invokeLater(::updateDecoration)
+                val decorationListener = object : ComponentAdapter() {
+                    override fun componentResized(e: ComponentEvent?) {
+                        updateDecoration()
+                    }
+                }
+                window.addComponentListener(decorationListener)
+                onDispose {
+                    window.removeComponentListener(decorationListener)
+                }
+            }
+            val barHeightDp =
+                miniPlayerBarContentHeightDp(MINI_PLAYER_CLOSED_HEIGHT_DP, decorationDp)
+
+            // Only the closed height is persisted. An expanded window is meant to be
+            // transient, and reopening at drawer height on a track with no lyrics would
+            // leave a panel with nothing in it.
+            LaunchedEffect(miniWindowState.size) {
+                delay(400L)
+                val width = miniWindowState.size.width.value.roundToInt()
+                val height = miniWindowState.size.height.value.roundToInt()
+                    .coerceAtMost(MINI_PLAYER_CLOSED_HEIGHT_DP)
+                if (width != miniPlayerWidthDp || height != miniPlayerHeightDp) {
+                    playerViewModel.setMiniPlayerSize(width, height)
+                }
+            }
+
             DisposableEffect(window, isDarkTheme) {
                 applyNativeWindowAppearance(window, isDarkTheme)
-                onDispose {}
+                // minimumSize/maximumSize are physical pixels on Windows, so the dp limits
+                // are multiplied by the monitor scale to keep their physical size constant
+                // whatever the OS zoom (e.g. 100% vs 150%).
+                window.minimumSize = Dimension(
+                    (MINI_PLAYER_MIN_WIDTH_DP * miniDpiScale).roundToInt(),
+                    (MINI_PLAYER_MIN_HEIGHT_DP * miniDpiScale).roundToInt()
+                )
+
+                // AWT ignores maximumSize, so the drag limit is enforced by the OS itself.
+                // A resize listener cannot do this: it only reacts after the drag has
+                // already passed the limit, which is the spring-back this replaces.
+                limitHandle.value = limitNativeMaxTrackingSize(
+                    window,
+                    (MINI_PLAYER_MAX_WIDTH_DP * miniDpiScale).roundToInt(),
+                    (heightCapDp * miniDpiScale).roundToInt(),
+                    miniDpiScale
+                )
+                onDispose {
+                    restoreNativeMaxTrackingSize(limitHandle.value)
+                    limitHandle.value = null
+                }
+            }
+
+            // The cap follows the track (lyrics or not) and the tier (artwork keeps the
+            // taller cap). Moving a cap down does not shrink a window that is already past
+            // it, so the second half of this does that. The cap no longer drops while lyrics
+            // load, so a real decrease means the track or tier changed; the one case left out
+            // is an open drawer with no lyrics, which the animated close handles instead of
+            // snapping shut.
+            LaunchedEffect(heightCapDp) {
+                (limitHandle.value as? NativeTrackingLimit)?.updateMaxSize(
+                    (MINI_PLAYER_MAX_WIDTH_DP * miniDpiScale).roundToInt(),
+                    (heightCapDp * miniDpiScale).roundToInt()
+                )
+                val isAnimatedCloseCase =
+                    !isArtworkTier && isLyricsOpen && !hasLyricsContent && !isLoadingLyrics
+                if (!isAnimatedCloseCase && miniWindowState.size.height.value > heightCapDp) {
+                    miniWindowState.size = DpSize(miniWindowState.size.width, heightCapDp.dp)
+                }
+            }
+
+            // The drawer's frame and its content run on two clocks on purpose. Resizing the OS
+            // window every frame is what the compositor punishes: it keeps presenting the
+            // previous frame scaled into the new bounds until the next one lands, so anything
+            // sitting under the moving edge smears. The frame therefore leads and the panel
+            // follows inside it, which keeps the strip being uncovered pure window background
+            // — a flat colour that stretches invisibly.
+            val lyricsReveal = remember { Animatable(0f) }
+            var isAnimatingLyrics by remember { mutableStateOf(false) }
+            var drawerJob by remember { mutableStateOf<Job?>(null) }
+            val panelFullDp =
+                (heightCapDp - MINI_PLAYER_CLOSED_HEIGHT_DP).coerceAtLeast(0).toFloat()
+
+            // Dragging the edge moves the drawer directly; only the button animates.
+            LaunchedEffect(miniHeightDp) {
+                if (!isAnimatingLyrics) {
+                    lyricsReveal.snapTo(
+                        if (panelFullDp <= 0f) {
+                            0f
+                        } else {
+                            ((miniHeightDp - MINI_PLAYER_CLOSED_HEIGHT_DP) / panelFullDp)
+                                .coerceIn(0f, 1f)
+                        }
+                    )
+                    if (!isLoadingLyrics && !isArtworkTier) {
+                        drawerIntent = isLyricsOpen
+                    }
+                }
+            }
+
+            /**
+             * Walks the window height to [targetDp] one whole dp per frame. Whole dp keeps
+             * the frame edge on device-pixel boundaries while it travels, so the border does
+             * not shimmer on fractional scale factors.
+             */
+            suspend fun animateWindowHeightTo(targetDp: Float, durationMs: Int) {
+                val width = miniWindowState.size.width
+                Animatable(miniWindowState.size.height.value).animateTo(
+                    targetValue = targetDp,
+                    animationSpec = tween(durationMs, easing = FastOutSlowInEasing)
+                ) {
+                    miniWindowState.size = DpSize(width, value.roundToInt().dp)
+                }
+            }
+
+            fun animateDrawer(open: Boolean) {
+                drawerJob?.cancel()
+                isAnimatingLyrics = true
+                drawerJob = scope.launch {
+                    val self = coroutineContext[Job]
+                    try {
+                        if (open) {
+                            // The frame gets a head start and the reveal follows it up.
+                            launch {
+                                animateWindowHeightTo(
+                                    drawerWindowHeightDp(1f, panelFullDp).toFloat(),
+                                    DRAWER_GROW_MS
+                                )
+                            }
+                            delay(DRAWER_REVEAL_LEAD_MS)
+                            lyricsReveal.animateTo(1f, tween(DRAWER_REVEAL_MS))
+                        } else {
+                            // One clock for both: the window's bottom edge is the panel's
+                            // bottom edge on every frame, so the drawer reads as sliding up
+                            // into the bar instead of collapsing and then jumping. Shrinking
+                            // exposes no new area, so there is no strip to cover here.
+                            val width = miniWindowState.size.width
+                            lyricsReveal.animateTo(0f, tween(DRAWER_CONCEAL_MS)) {
+                                miniWindowState.size = DpSize(
+                                    width,
+                                    drawerWindowHeightDp(value, panelFullDp).dp
+                                )
+                            }
+                        }
+                    } finally {
+                        if (drawerJob === self) {
+                            isAnimatingLyrics = false
+                        }
+                    }
+                }
+            }
+
+            fun toggleLyrics() {
+                drawerIntent = !isLyricsOpen
+                animateDrawer(!isLyricsOpen)
+            }
+
+            LaunchedEffect(
+                hasLyricsContent,
+                isLoadingLyrics,
+                drawerIntent,
+                isLyricsOpen,
+                isArtworkTier
+            ) {
+                if (isArtworkTier || isAnimatingLyrics) return@LaunchedEffect
+                when (
+                    resolveDrawerAction(
+                        drawerIntent,
+                        isLyricsOpen,
+                        hasLyricsContent,
+                        isLoadingLyrics
+                    )
+                ) {
+                    DrawerAction.OPEN -> animateDrawer(true)
+                    DrawerAction.CLOSE -> animateDrawer(false)
+                    DrawerAction.NONE -> Unit
+                }
             }
 
             DisposableEffect(window) {
@@ -758,7 +1014,17 @@ fun main(args: Array<String> = emptyArray()) {
                     viewModel = playerViewModel,
                     isAlwaysOnTop = isMiniPlayerAlwaysOnTop,
                     onToggleAlwaysOnTop = { playerViewModel.toggleMiniPlayerAlwaysOnTop() },
-                    onRestoreMainWindow = { playerViewModel.setMiniPlayerMode(false) }
+                    onRestoreMainWindow = { playerViewModel.setMiniPlayerMode(false) },
+                    hasLyrics = (hasLyricsContent && !isLoadingLyrics) || isLyricsOpen,
+                    isLyricsOpen = isLyricsOpen,
+                    windowWidthDp = miniWindowState.size.width.value,
+                    windowHeightDp = miniHeightDp,
+                    barHeight = barHeightDp.dp,
+                    lyricsPanelHeight = (heightCapDp - MINI_PLAYER_CLOSED_HEIGHT_DP)
+                        .coerceAtLeast(0).dp,
+                    revealFraction = { lyricsReveal.value },
+                    onToggleLyrics = { toggleLyrics() },
+                    onBackgroundColor = { applyWindowBackground(window, it.toArgb()) }
                 )
             }
         }

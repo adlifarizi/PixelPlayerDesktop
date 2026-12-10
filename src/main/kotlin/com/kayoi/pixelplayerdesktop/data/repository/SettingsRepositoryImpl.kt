@@ -22,6 +22,8 @@ import com.kayoi.pixelplayerdesktop.data.preferences.LyricsSourcePreference
 import com.kayoi.pixelplayerdesktop.data.preferences.UserSettings
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
 import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.clampPersistedMiniPlayerHeight
+import com.kayoi.pixelplayerdesktop.utils.clampMiniPlayerWidth
 
 class SettingsRepositoryImpl(
     private val settingsFile: File = DesktopPathProvider.settingsFile,
@@ -99,6 +101,15 @@ class SettingsRepositoryImpl(
     override suspend fun setUiScale(scale: Float) {
         val clamped = ((scale * 100).roundToInt() / 100f).coerceIn(0.70f, 2.00f)
         updateSettings { it.copy(uiScale = clamped) }
+    }
+
+    override suspend fun setMiniPlayerSize(widthDp: Int, heightDp: Int) {
+        updateSettings {
+            it.copy(
+                miniPlayerWidthDp = clampMiniPlayerWidth(widthDp),
+                miniPlayerHeightDp = clampPersistedMiniPlayerHeight(heightDp)
+            )
+        }
     }
 
     override suspend fun setAlbumArtPaletteStyle(style: AlbumArtPaletteStyle) {
@@ -466,7 +477,11 @@ class SettingsRepositoryImpl(
             if (settingsFile.exists()) {
                 val content = settingsFile.readText(Charsets.UTF_8)
                 val loaded = json.decodeFromString(UserSettings.serializer(), content)
-                loaded.copy(uiScale = loaded.uiScale.coerceIn(0.70f, 2.00f))
+                loaded.copy(
+                    uiScale = loaded.uiScale.coerceIn(0.70f, 2.00f),
+                    miniPlayerWidthDp = clampMiniPlayerWidth(loaded.miniPlayerWidthDp),
+                    miniPlayerHeightDp = clampPersistedMiniPlayerHeight(loaded.miniPlayerHeightDp)
+                )
             } else {
                 val defaultSettings = UserSettings(
                     musicDirectories = DesktopPathProvider.defaultMusicDirectories

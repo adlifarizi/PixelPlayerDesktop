@@ -20,6 +20,7 @@ interface SettingsRepository {
     suspend fun setDynamicColoringEnabled(enabled: Boolean)
     suspend fun setDarkMode(isDark: Boolean)
     suspend fun setUiScale(scale: Float)
+    suspend fun setMiniPlayerSize(widthDp: Int, heightDp: Int)
     suspend fun setAlbumArtPaletteStyle(style: AlbumArtPaletteStyle)
     suspend fun setAlbumArtColorAccuracy(accuracy: Int)
     suspend fun setVolume(volume: Float)
