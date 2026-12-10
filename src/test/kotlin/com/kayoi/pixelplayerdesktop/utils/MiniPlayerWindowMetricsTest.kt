@@ -257,4 +257,81 @@ class MiniPlayerWindowMetricsTest {
             )
         }
     }
+
+    @Test
+    fun `the drag strip is a thin band on a closed bar`() {
+        // A closed bar is 200 dp tall and loses only the window insets; the strip stays the
+        // same slender band in both cases rather than scaling with the bar.
+        assertEquals(MINI_PLAYER_DRAG_STRIP_HEIGHT_DP, miniPlayerDragStripHeightDp(200f))
+        assertEquals(
+            MINI_PLAYER_DRAG_STRIP_HEIGHT_DP,
+            miniPlayerDragStripHeightDp(miniPlayerBarContentHeightDp(MINI_PLAYER_CLOSED_HEIGHT_DP, 30f))
+        )
+    }
+
+    @Test
+    fun `the drag strip shrinks on a bar too short to carry it`() {
+        assertEquals(10f, miniPlayerDragStripHeightDp(40f))
+        assertEquals(0f, miniPlayerDragStripHeightDp(0f))
+        assertEquals(0f, miniPlayerDragStripHeightDp(-8f))
+    }
+
+    @Test
+    fun `the drag strip never eats the bar content height`() {
+        // The strip overlays the bar instead of stacking above it, so the bar still reports its
+        // full content height and the strip only has to fit inside it. This is the invariant the
+        // window size contract depends on: no strip height is ever added to the closed frame.
+        listOf(0f, 30f).forEach { insets ->
+            val barHeight = miniPlayerBarContentHeightDp(MINI_PLAYER_CLOSED_HEIGHT_DP, insets)
+            val strip = miniPlayerDragStripHeightDp(barHeight)
+            assertTrue(strip < barHeight, "strip of $strip dp covers a bar of $barHeight dp")
+            assertTrue(
+                strip <= barHeight * MINI_PLAYER_DRAG_STRIP_MAX_BAR_FRACTION + 0.001f,
+                "strip of $strip dp claims more than a quarter of a bar of $barHeight dp"
+            )
+        }
+        assertEquals(
+            MINI_PLAYER_CLOSED_HEIGHT_DP.toFloat(),
+            miniPlayerBarContentHeightDp(MINI_PLAYER_CLOSED_HEIGHT_DP, 0f)
+        )
+    }
+
+    @Test
+    fun `the hover window controls fit on the artwork tier`() {
+        // The artwork tier stops just short of 360 dp and is the only tier whose top edge is
+        // free, so it is the one that shows the pill.
+        assertTrue(miniPlayerWindowControlsFit(340f))
+        assertTrue(miniPlayerWindowControlsFit(320f))
+    }
+
+    @Test
+    fun `the narrowest window cannot carry the hover window controls`() {
+        // At the 240 dp minimum the pill plus its margins would take most of the top edge and
+        // leave no drag surface, so the frame stays drag-only.
+        assertFalse(miniPlayerWindowControlsFit(MINI_PLAYER_MIN_WIDTH_DP.toFloat()))
+        assertFalse(miniPlayerWindowControlsFit(300f))
+        assertFalse(miniPlayerWindowControlsFit(314f))
+    }
+
+    @Test
+    fun `the hover window controls appear once the pill claims under a third of the edge`() {
+        // The boundary is where the pill and its margins stop being more than 35 % of the width.
+        assertTrue(miniPlayerWindowControlsFit(315f))
+        assertTrue(miniPlayerWindowControlsFit(360f))
+        assertTrue(miniPlayerWindowControlsFit(1200f))
+    }
+
+    @Test
+    fun `a bar with its own trailing actions never gets overlay window controls`() {
+        // The standard and wide tiers put favorite, lyrics, always-on-top and restore in their
+        // top row: there is no free top-end to put the pill in, whatever the width.
+        assertFalse(miniPlayerWindowControlsFit(360f, barHasTrailingActions = true))
+        assertFalse(miniPlayerWindowControlsFit(1200f, barHasTrailingActions = true))
+    }
+
+    @Test
+    fun `the hover window controls never fit a non-positive width`() {
+        assertFalse(miniPlayerWindowControlsFit(0f))
+        assertFalse(miniPlayerWindowControlsFit(-20f))
+    }
 }

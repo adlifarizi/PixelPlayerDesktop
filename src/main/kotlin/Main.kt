@@ -56,6 +56,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.LocalWindowMinimized
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalWindowChrome
 import com.kayoi.pixelplayerdesktop.presentation.components.WindowChrome
 import com.kayoi.pixelplayerdesktop.presentation.components.ARTWORK_TIER_MAX_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.presentation.components.MiniPlayerWindowFrame
 import com.kayoi.pixelplayerdesktop.presentation.components.MiniPlayerWindowView
 import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MIN_HEIGHT_DP
 import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MIN_WIDTH_DP
@@ -86,6 +87,10 @@ import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.SystemAccentColorProvider
 import com.kayoi.pixelplayerdesktop.utils.applyNativeWindowAppearance
 import com.kayoi.pixelplayerdesktop.utils.applyNativeWindowTransition
 import com.kayoi.pixelplayerdesktop.utils.AwtWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.installWindowsWindowFrame
+import com.kayoi.pixelplayerdesktop.utils.isWindowsNativeFrameSupported
+import com.kayoi.pixelplayerdesktop.utils.releaseWindowsWindowFrame
+import com.kayoi.pixelplayerdesktop.utils.startNativeWindowMove
 import io.github.vinceglb.filekit.FileKit
 import java.awt.AWTEvent
 import java.awt.Dimension
@@ -305,6 +310,11 @@ fun main(args: Array<String> = emptyArray()) {
 
     val isWindows = remember { System.getProperty("os.name").startsWith("Windows", ignoreCase = true) }
 
+    // Windows keeps a real frame and only hides its caption (see WindowsWindowFrame.kt), which
+    // is what gives the drag the native snap previews and layouts flyout. Everywhere else the
+    // frame is removed outright and the Compose drag stands in for it.
+    val usesNativeFrame = remember { isWindowsNativeFrameSupported }
+
     val icoIconImages = remember {
         if (isWindows) loadMultiResolutionIcoImages("icons/icon.ico") else emptyList()
     }
@@ -435,10 +445,16 @@ fun main(args: Array<String> = emptyArray()) {
         title = "PixelPlayer",
         icon = painterResource("icons/icon.png"),
         state = windowState,
-        // The app draws its own title bar (see AppTopBar), so the OS frame is replaced. Compose
-        // keeps the edge resizers for an undecorated window, which is why the thickness is
-        // only about the grab band, not about any decoration the app has to paint.
-        decoration = WindowDecoration.Undecorated(resizerThickness = 6.dp),
+        // The app draws its own title bar (see AppTopBar), so the OS caption is removed. On
+        // Windows the frame itself stays — hidden by the window procedure — because that is
+        // what keeps snapping, the maximize animation and the resize border native. Elsewhere
+        // the frame goes and Compose's edge resizers take over, which is why the thickness is
+        // only about the grab band.
+        decoration = if (usesNativeFrame) {
+            WindowDecoration.SystemDefault
+        } else {
+            WindowDecoration.Undecorated(resizerThickness = 6.dp)
+        },
         onPreviewKeyEvent = { keyEvent ->
             val isModifier = keyEvent.isCtrlPressed || keyEvent.isMetaPressed
             if (keyEvent.type == KeyEventType.KeyDown) {
@@ -563,6 +579,13 @@ fun main(args: Array<String> = emptyArray()) {
             }
          }
     ) {
+        // Hide the caption of the real frame before the window is first shown, so the bar the
+        // app paints is the only title bar there is.
+        DisposableEffect(window, usesNativeFrame) {
+            val frameHandle = if (usesNativeFrame) installWindowsWindowFrame(window) else null
+            onDispose { releaseWindowsWindowFrame(frameHandle) }
+        }
+
         DisposableEffect(window) {
             if (icoIconImages.isNotEmpty()) {
                 window.iconImages = icoIconImages
@@ -612,9 +635,11 @@ fun main(args: Array<String> = emptyArray()) {
             updateMaximizedBounds()
 
             // Restoring from maximized should not shrink back to the previous floating
-            // height on Windows; stretch the window to the full available height of its monitor.
+            // height on Windows; stretch the window to the full available height of its
+            // monitor. With the real frame installed the window manager restores the bounds
+            // it remembers, including a snapped half, so this correction would undo it.
             val windowStateListener = WindowStateListener { event ->
-                if (!isWindows) return@WindowStateListener
+                if (!isWindows || usesNativeFrame) return@WindowStateListener
                 val wasMaximized = (event.oldState and Frame.MAXIMIZED_BOTH) != 0
                 val isMaximized = (event.newState and Frame.MAXIMIZED_BOTH) != 0
                 if (wasMaximized && !isMaximized) {
@@ -708,7 +733,7 @@ fun main(args: Array<String> = emptyArray()) {
                 windowState.placement = WindowPlacement.Floating
             }
         }
-        val windowDrag = remember(window) {
+        val windowDrag = remember(window, usesNativeFrame) {
             AwtWindowDrag(
                 window = window,
                 canStart = { windowState.placement != WindowPlacement.Fullscreen },
@@ -723,6 +748,12 @@ fun main(args: Array<String> = emptyArray()) {
                     if (windowState.placement != WindowPlacement.Maximized) {
                         maximizeWindow()
                     }
+                },
+                // With the real frame the window manager runs the drag, snap previews and all.
+                nativeMove = if (usesNativeFrame) {
+                    { startNativeWindowMove(window) }
+                } else {
+                    null
                 }
             )
         }
@@ -797,6 +828,14 @@ fun main(args: Array<String> = emptyArray()) {
             state = miniWindowState,
             alwaysOnTop = isMiniPlayerAlwaysOnTop,
             resizable = true,
+            // Same treatment as the main window: on Windows the caption is hidden while the
+            // frame — and with it the native resize border and shadow — stays; elsewhere the
+            // frame goes entirely and Compose keeps the edge resizers.
+            decoration = if (usesNativeFrame) {
+                WindowDecoration.SystemDefault
+            } else {
+                WindowDecoration.Undecorated(resizerThickness = 4.dp)
+            },
             onPreviewKeyEvent = { keyEvent ->
                 val isModifier = keyEvent.isCtrlPressed || keyEvent.isMetaPressed
                 if (keyEvent.type == KeyEventType.KeyDown) {
@@ -1078,26 +1117,57 @@ fun main(args: Array<String> = emptyArray()) {
                 onDispose {}
             }
 
+            DisposableEffect(window, usesNativeFrame) {
+                val frameHandle = if (usesNativeFrame) installWindowsWindowFrame(window) else null
+                onDispose { releaseWindowsWindowFrame(frameHandle) }
+            }
+
+            // The mini player gets the same frame as the main window: the app paints its own
+            // chrome here too, so the OS caption is hidden and the controls live in the bar.
+            val miniChrome = WindowChrome(
+                isAvailable = true,
+                onMinimize = { miniWindowState.isMinimized = true },
+                onClose = { playerViewModel.setMiniPlayerMode(false) },
+                drag = remember(window, usesNativeFrame) {
+                    AwtWindowDrag(
+                        window = window,
+                        nativeMove = if (usesNativeFrame) {
+                            { startNativeWindowMove(window) }
+                        } else {
+                            null
+                        }
+                    )
+                }
+            )
+
             PixelPlayerTheme(
                 darkTheme = isDarkTheme,
                 colorSchemeOverride = systemColorScheme
             ) {
-                MiniPlayerWindowView(
-                    viewModel = playerViewModel,
-                    isAlwaysOnTop = isMiniPlayerAlwaysOnTop,
-                    onToggleAlwaysOnTop = { playerViewModel.toggleMiniPlayerAlwaysOnTop() },
-                    onRestoreMainWindow = { playerViewModel.setMiniPlayerMode(false) },
-                    hasLyrics = (hasLyricsContent && !isLoadingLyrics) || isLyricsOpen,
-                    isLyricsOpen = isLyricsOpen,
-                    windowWidthDp = miniWindowState.size.width.value,
-                    windowHeightDp = miniHeightDp,
-                    barHeight = barHeightDp.dp,
-                    lyricsPanelHeight = (heightCapDp - MINI_PLAYER_CLOSED_HEIGHT_DP)
-                        .coerceAtLeast(0).dp,
-                    revealFraction = { lyricsReveal.value },
-                    onToggleLyrics = { toggleLyrics() },
-                    onBackgroundColor = { applyWindowBackground(window, it.toArgb()) }
-                )
+                CompositionLocalProvider(LocalWindowChrome provides miniChrome) {
+                    MiniPlayerWindowFrame(
+                        modifier = Modifier.fillMaxSize(),
+                        barHeight = barHeightDp.dp,
+                        barHasTrailingActions = !isArtworkTier
+                    ) {
+                        MiniPlayerWindowView(
+                            viewModel = playerViewModel,
+                            isAlwaysOnTop = isMiniPlayerAlwaysOnTop,
+                            onToggleAlwaysOnTop = { playerViewModel.toggleMiniPlayerAlwaysOnTop() },
+                            onRestoreMainWindow = { playerViewModel.setMiniPlayerMode(false) },
+                            hasLyrics = (hasLyricsContent && !isLoadingLyrics) || isLyricsOpen,
+                            isLyricsOpen = isLyricsOpen,
+                            windowWidthDp = miniWindowState.size.width.value,
+                            windowHeightDp = miniHeightDp,
+                            barHeight = barHeightDp.dp,
+                            lyricsPanelHeight = (heightCapDp - MINI_PLAYER_CLOSED_HEIGHT_DP)
+                                .coerceAtLeast(0).dp,
+                            revealFraction = { lyricsReveal.value },
+                            onToggleLyrics = { toggleLyrics() },
+                            onBackgroundColor = { applyWindowBackground(window, it.toArgb()) }
+                        )
+                    }
+                }
             }
         }
     }

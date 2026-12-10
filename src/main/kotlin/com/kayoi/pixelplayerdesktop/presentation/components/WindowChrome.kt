@@ -41,6 +41,7 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_minimize
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_restore
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AppTooltip
 import com.kayoi.pixelplayerdesktop.utils.WINDOW_CONTROLS_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.utils.DragStart
 import com.kayoi.pixelplayerdesktop.utils.WindowDrag
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.runtime.compositionLocalOf
@@ -93,21 +94,33 @@ fun Modifier.windowDragArea(): Modifier {
             val down = awaitFirstDown(requireUnconsumed = true)
             var travelled = Offset.Zero
             var isDragging = false
+            var isNativeDragging = false
 
             while (true) {
                 val event = awaitPointerEvent()
                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
 
                 if (change.pressed) {
+                    if (isNativeDragging) continue
                     travelled += change.positionChange()
                     if (!isDragging) {
                         if (travelled.getDistance() <= viewConfiguration.touchSlop) continue
-                        if (!drag.begin()) {
-                            // Maximized or fullscreen: the bar stays pinned, and the
-                            // double-click below is how it gets restored.
-                            break
+                        when (drag.begin()) {
+                            // A fullscreen window stays pinned; the double-click below is how
+                            // it gets restored.
+                            DragStart.Refused -> break
+
+                            // The window manager ran the drag itself, snap previews included,
+                            // and returned once the button was released. Wait for that release
+                            // so the gesture ends the way every other one does.
+                            DragStart.Native -> {
+                                drag.end()
+                                isNativeDragging = true
+                                continue
+                            }
+
+                            DragStart.Managed -> isDragging = true
                         }
-                        isDragging = true
                     }
                     change.consume()
                     drag.update()
@@ -115,7 +128,7 @@ fun Modifier.windowDragArea(): Modifier {
                     if (isDragging) {
                         change.consume()
                         drag.end()
-                    } else {
+                    } else if (!isNativeDragging) {
                         val uptime = change.uptimeMillis
                         val isDoubleTap =
                             lastTapUptime != 0L &&

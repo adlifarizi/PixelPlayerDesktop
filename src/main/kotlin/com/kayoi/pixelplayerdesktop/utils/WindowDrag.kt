@@ -12,6 +12,20 @@ import java.awt.Window
 import kotlin.math.roundToInt
 
 /**
+ * The outcome of starting a drag.
+ */
+enum class DragStart {
+    /** The window manager took the gesture over and is moving the window itself. */
+    Native,
+
+    /** The drag is being driven from here by following the pointer. */
+    Managed,
+
+    /** The window cannot be dragged right now; the caller should abandon the gesture. */
+    Refused
+}
+
+/**
  * Moves a window along with the mouse.
  *
  * Compose reports pointer deltas in canvas pixels, while the window lives in AWT's screen
@@ -23,11 +37,10 @@ import kotlin.math.roundToInt
  */
 interface WindowDrag {
     /**
-     * Starts a drag at the current pointer position. Returns `false` when the window cannot
-     * be dragged right now (a fullscreen window, for example), in which case the caller
-     * should abandon the gesture.
+     * Starts a drag at the current pointer position and reports who owns the gesture from
+     * here on.
      */
-    fun begin(): Boolean
+    fun begin(): DragStart
 
     /** Moves the window so it keeps the offset it had when [begin] was called. */
     fun update()
@@ -70,14 +83,19 @@ fun restoredDragLocation(
 /**
  * [WindowDrag] for an AWT window.
  *
- * Beyond following the cursor it implements the edge gestures a native title bar has: when
- * the pointer reaches the top of the work area the window shows the maximized layout while
- * the button is held, and releasing there maximizes it; the left and right edges do the same
- * with a half of the screen. Leaving a zone puts the window back where it was, so the zone is
- * a preview rather than a commitment until the drag ends.
+ * When [nativeMove] is supplied — the Windows frame that keeps the real frame and only hides
+ * the caption — the drag is handed to the window manager, which brings the native snap
+ * previews, the snap layouts flyout, the restore-then-move gesture for a maximized window and
+ * the remembered restore position with it.
  *
- * The preview is the window itself: a separate always-on-top rectangle would either sit under
- * the cursor and swallow the drag, or need click-through support that does not exist portably.
+ * Otherwise the drag is driven from here: it follows the cursor and implements the edge
+ * gestures a native title bar has. When the pointer reaches the top of the work area the
+ * window shows the maximized layout while the button is held, and releasing there maximizes
+ * it; the left and right edges do the same with a half of the screen. Leaving a zone puts the
+ * window back where it was, so the zone is a preview rather than a commitment until the drag
+ * ends. The preview is the window itself: a separate always-on-top rectangle would either sit
+ * under the cursor and swallow the drag, or need click-through support that does not exist
+ * portably.
  *
  * [canStart] is consulted once per gesture, [restoreFromMaximized] is called when the gesture
  * begins on a maximized window, and [onMaximizeCommitted] is called when a drag released in
@@ -88,7 +106,9 @@ class AwtWindowDrag(
     private val canStart: () -> Boolean = { true },
     private val restoreFromMaximized: () -> Unit = {},
     private val onMaximizeCommitted: () -> Unit = {},
-    private val edgeThresholdPx: Int = SNAP_EDGE_PX
+    private val edgeThresholdPx: Int = SNAP_EDGE_PX,
+    /** Hands the gesture to the window manager; returns `false` when that is not possible. */
+    private val nativeMove: (() -> Boolean)? = null
 ) : WindowDrag {
 
     private var pointerOrigin: Point? = null
@@ -103,9 +123,29 @@ class AwtWindowDrag(
     private var freeBounds: Rectangle? = null
     private var snapTarget = SnapTarget.None
 
-    override fun begin(): Boolean {
-        if (!canStart()) return false
-        val pointer = MouseInfo.getPointerInfo()?.location ?: return false
+    /**
+     * Set once the window manager has been asked to run a drag and did not move the window.
+     * From then on the drag is driven from here, so a platform that cannot be talked into its
+     * own move loop still gets a draggable window.
+     */
+    private var nativeMoveUnavailable = false
+
+    override fun begin(): DragStart {
+        if (!canStart()) return DragStart.Refused
+
+        // The window manager handles a maximized window's restore-then-move itself, so there
+        // is nothing to prepare here before handing the gesture over.
+        val move = nativeMove
+        if (move != null && !nativeMoveUnavailable) {
+            val before = window.location
+            val started = runCatching(move).getOrDefault(false)
+            // A move loop that ran has moved the window by the time it returns; anything else
+            // means the message was answered without entering one.
+            if (started && window.location != before) return DragStart.Native
+            nativeMoveUnavailable = true
+        }
+
+        val pointer = MouseInfo.getPointerInfo()?.location ?: return DragStart.Refused
         pointerOrigin = Point(pointer)
         freeBounds = null
         snapTarget = SnapTarget.None
@@ -120,11 +160,11 @@ class AwtWindowDrag(
             restoreDeadline = System.currentTimeMillis() + RESTORE_TIMEOUT_MS
             windowOrigin = null
             runCatching(restoreFromMaximized)
-            return true
+            return DragStart.Managed
         }
 
         windowOrigin = window.location
-        return true
+        return DragStart.Managed
     }
 
     override fun update() {
