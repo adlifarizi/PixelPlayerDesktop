@@ -77,13 +77,28 @@ object DirectoryPicker {
         }
     }
 
+    /**
+     * Image formats accepted for cover art.
+     *
+     * `FileKitType.Image` is a fixed enum that only offers png/jpg/jpeg/gif/bmp, so it
+     * cannot be widened. Listing the extensions explicitly is what lets WebP through;
+     * the picker's result is normalised before it is embedded, so everything listed here
+     * is something the app can actually decode and re-encode.
+     *
+     * TIFF and AVIF are deliberately excluded: Skia cannot decode either in this build,
+     * so listing them would only produce a file the user can select and then watch fail.
+     */
+    private val coverArtExtensions = listOf(
+        "png", "jpg", "jpeg", "webp", "gif", "bmp"
+    )
+
     fun chooseImageFile(
         title: String = "Select Album Artwork",
         onSelected: (File) -> Unit
     ) {
         scope.launch {
             val file = FileKit.openFilePicker(
-                type = FileKitType.Image,
+                type = FileKitType.File(coverArtExtensions),
                 dialogSettings = FileKitDialogSettings(title = title)
             )
             if (file != null) {

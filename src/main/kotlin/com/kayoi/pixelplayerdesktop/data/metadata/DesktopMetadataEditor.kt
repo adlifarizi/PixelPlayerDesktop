@@ -7,6 +7,7 @@ import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.utils.DEFAULT_ARTIST_DELIMITERS
 import com.kayoi.pixelplayerdesktop.utils.DEFAULT_WORD_DELIMITERS
 import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.ImageDecoder
 import com.kayoi.pixelplayerdesktop.utils.collectArtistNames
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -990,7 +991,10 @@ class DesktopMetadataEditor(
         return try {
             val md = MessageDigest.getInstance("SHA-256")
             val hash = md.digest(binaryData).joinToString("") { "%02x".format(it) }
-            val cachedFile = File(artworkCacheDir, "$hash.jpg")
+            // The extension has to match the payload. Naming every entry "<hash>.jpg" was
+            // only survivable because Skia sniffs content, and it let the same bytes be
+            // stored twice under two extensions by the scan and edit paths.
+            val cachedFile = File(artworkCacheDir, "$hash.${ImageDecoder.cacheExtension(binaryData)}")
             if (!cachedFile.exists()) {
                 cachedFile.writeBytes(binaryData)
             }
