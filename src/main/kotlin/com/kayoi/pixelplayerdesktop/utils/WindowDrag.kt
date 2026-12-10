@@ -2,8 +2,12 @@ package com.kayoi.pixelplayerdesktop.utils
 
 import java.awt.Dimension
 import java.awt.Frame
+import java.awt.GraphicsEnvironment
+import java.awt.Insets
 import java.awt.MouseInfo
 import java.awt.Point
+import java.awt.Rectangle
+import java.awt.Toolkit
 import java.awt.Window
 import kotlin.math.roundToInt
 
@@ -28,7 +32,7 @@ interface WindowDrag {
     /** Moves the window so it keeps the offset it had when [begin] was called. */
     fun update()
 
-    /** Ends the drag and forgets the recorded origins. */
+    /** Ends the drag and commits whatever snap zone the window is currently in. */
     fun end()
 }
 
@@ -66,15 +70,25 @@ fun restoredDragLocation(
 /**
  * [WindowDrag] for an AWT window.
  *
- * [canStart] is consulted once per gesture, and [restoreFromMaximized] is called when the
- * gesture begins on a maximized window: the window is put back to floating and the first
- * frame that reports it as restored re-anchors the grab, so the rest of the drag behaves like
- * any other.
+ * Beyond following the cursor it implements the edge gestures a native title bar has: when
+ * the pointer reaches the top of the work area the window shows the maximized layout while
+ * the button is held, and releasing there maximizes it; the left and right edges do the same
+ * with a half of the screen. Leaving a zone puts the window back where it was, so the zone is
+ * a preview rather than a commitment until the drag ends.
+ *
+ * The preview is the window itself: a separate always-on-top rectangle would either sit under
+ * the cursor and swallow the drag, or need click-through support that does not exist portably.
+ *
+ * [canStart] is consulted once per gesture, [restoreFromMaximized] is called when the gesture
+ * begins on a maximized window, and [onMaximizeCommitted] is called when a drag released in
+ * the top zone should leave the window maximized.
  */
 class AwtWindowDrag(
     private val window: Window,
     private val canStart: () -> Boolean = { true },
-    private val restoreFromMaximized: () -> Unit = {}
+    private val restoreFromMaximized: () -> Unit = {},
+    private val onMaximizeCommitted: () -> Unit = {},
+    private val edgeThresholdPx: Int = SNAP_EDGE_PX
 ) : WindowDrag {
 
     private var pointerOrigin: Point? = null
@@ -85,14 +99,20 @@ class AwtWindowDrag(
     private var restoreSourceSize: Dimension? = null
     private var restoreDeadline = 0L
 
+    /** Bounds the window had before the live snap preview took it over. */
+    private var freeBounds: Rectangle? = null
+    private var snapTarget = SnapTarget.None
+
     override fun begin(): Boolean {
         if (!canStart()) return false
         val pointer = MouseInfo.getPointerInfo()?.location ?: return false
         pointerOrigin = Point(pointer)
+        freeBounds = null
+        snapTarget = SnapTarget.None
         restoreGrabOffset = null
         restoreSourceSize = null
 
-        if (isMaximized()) {
+        if (isMaximized(window)) {
             // The window is pinned to the screen edges, so there is nothing to move yet: ask
             // for the restore and re-anchor once AWT reports the new frame.
             restoreGrabOffset = Point(pointer.x - window.x, pointer.y - window.y)
@@ -114,7 +134,7 @@ class AwtWindowDrag(
         val grabOffset = restoreGrabOffset
         val sourceSize = restoreSourceSize
         if (grabOffset != null && sourceSize != null) {
-            if (isMaximized()) {
+            if (isMaximized(window)) {
                 if (System.currentTimeMillis() > restoreDeadline) end()
                 return
             }
@@ -128,6 +148,16 @@ class AwtWindowDrag(
             return
         }
 
+        if (snapTarget != SnapTarget.None) {
+            val next = snapTargetFor(pointer, workAreaAt(pointer), edgeThresholdPx)
+            when {
+                next == snapTarget -> Unit
+                next == SnapTarget.None -> leaveSnap(pointer)
+                else -> applySnap(next, pointer)
+            }
+            return
+        }
+
         val startWindow = windowOrigin ?: return
         val target = Point(
             startWindow.x + (pointer.x - startPointer.x),
@@ -136,18 +166,69 @@ class AwtWindowDrag(
         if (window.location != target) {
             window.location = target
         }
+
+        val zone = snapTargetFor(pointer, workAreaAt(pointer), edgeThresholdPx)
+        if (zone != SnapTarget.None) {
+            applySnap(zone, pointer)
+        }
     }
 
     override fun end() {
+        val committed = snapTarget
         pointerOrigin = null
         windowOrigin = null
         restoreGrabOffset = null
         restoreSourceSize = null
+        snapTarget = SnapTarget.None
+        freeBounds = null
+
+        // A half-screen drop is already in place: the preview bounds are the result. The top
+        // zone is a window state, not a rectangle, so the app is asked for it.
+        if (committed == SnapTarget.Maximize) {
+            runCatching(onMaximizeCommitted)
+        }
     }
 
-    private fun isMaximized(): Boolean {
-        val frame = window as? Frame ?: return false
-        return (frame.extendedState and Frame.MAXIMIZED_BOTH) != 0
+    private fun applySnap(target: SnapTarget, pointer: Point) {
+        if (freeBounds == null) {
+            freeBounds = window.bounds
+        }
+        snapTarget = target
+        val area = workAreaAt(pointer)
+        val bounds = snapBounds(target, area) ?: area
+        if (window.bounds != bounds) {
+            window.bounds = bounds
+        }
+    }
+
+    private fun leaveSnap(pointer: Point) {
+        freeBounds?.let { previous ->
+            if (window.bounds != previous) {
+                window.bounds = previous
+            }
+        }
+        freeBounds = null
+        snapTarget = SnapTarget.None
+        // The window was pinned while the zone was active, so the follow offset has to be
+        // taken again from where it landed.
+        pointerOrigin = Point(pointer)
+        windowOrigin = window.location
+    }
+
+    /** Work area of the screen the pointer is on, falling back to the window's own screen. */
+    private fun workAreaAt(pointer: Point): Rectangle {
+        val configuration = GraphicsEnvironment.getLocalGraphicsEnvironment()
+            .screenDevices
+            .firstOrNull { it.defaultConfiguration.bounds.contains(pointer) }
+            ?.defaultConfiguration
+            ?: window.graphicsConfiguration
+            ?: return Rectangle(0, 0, 0, 0)
+        val insets = try {
+            Toolkit.getDefaultToolkit().getScreenInsets(configuration)
+        } catch (_: Throwable) {
+            Insets(0, 0, 0, 0)
+        }
+        return workArea(configuration.bounds, insets)
     }
 
     private companion object {

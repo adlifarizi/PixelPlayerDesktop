@@ -84,6 +84,7 @@ import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.SystemAccentColorProvider
 import com.kayoi.pixelplayerdesktop.utils.applyNativeWindowAppearance
+import com.kayoi.pixelplayerdesktop.utils.applyNativeWindowTransition
 import com.kayoi.pixelplayerdesktop.utils.AwtWindowDrag
 import io.github.vinceglb.filekit.FileKit
 import java.awt.AWTEvent
@@ -688,6 +689,25 @@ fun main(args: Array<String> = emptyArray()) {
         // Everything the OS frame used to provide, wired to the Compose title bar the app
         // paints itself. A fullscreen window is pinned; a maximized one is restored the way a
         // native title bar restores it, so pulling the bar down brings the window back.
+        //
+        // Maximizing asks the window manager first: that is the path that carries the
+        // platform's own maximize/restore transition, and the state listeners bring the
+        // result back into WindowState. Setting the placement directly stays as the fallback
+        // for platforms that do not expose the command.
+        val maximizeWindow: () -> Unit = {
+            if (!applyNativeWindowTransition(window, maximize = true) &&
+                windowState.placement != WindowPlacement.Maximized
+            ) {
+                windowState.placement = WindowPlacement.Maximized
+            }
+        }
+        val restoreWindow: () -> Unit = {
+            if (!applyNativeWindowTransition(window, maximize = false) &&
+                windowState.placement != WindowPlacement.Floating
+            ) {
+                windowState.placement = WindowPlacement.Floating
+            }
+        }
         val windowDrag = remember(window) {
             AwtWindowDrag(
                 window = window,
@@ -695,6 +715,13 @@ fun main(args: Array<String> = emptyArray()) {
                 restoreFromMaximized = {
                     if (windowState.placement == WindowPlacement.Maximized) {
                         windowState.placement = WindowPlacement.Floating
+                    }
+                },
+                onMaximizeCommitted = {
+                    // The drag has already laid the window out over the work area; this only
+                    // turns that into the maximized state so a later drag restores it again.
+                    if (windowState.placement != WindowPlacement.Maximized) {
+                        maximizeWindow()
                     }
                 }
             )
@@ -705,10 +732,10 @@ fun main(args: Array<String> = emptyArray()) {
             isFullscreen = windowState.placement == WindowPlacement.Fullscreen,
             onMinimize = { windowState.isMinimized = true },
             onToggleMaximize = {
-                windowState.placement = if (windowState.placement == WindowPlacement.Maximized) {
-                    WindowPlacement.Floating
+                if (windowState.placement == WindowPlacement.Maximized) {
+                    restoreWindow()
                 } else {
-                    WindowPlacement.Maximized
+                    maximizeWindow()
                 }
             },
             onClose = requestClose,
