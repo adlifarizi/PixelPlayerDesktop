@@ -123,27 +123,8 @@ class AwtWindowDrag(
     private var freeBounds: Rectangle? = null
     private var snapTarget = SnapTarget.None
 
-    /**
-     * Set once the window manager has been asked to run a drag and did not move the window.
-     * From then on the drag is driven from here, so a platform that cannot be talked into its
-     * own move loop still gets a draggable window.
-     */
-    private var nativeMoveUnavailable = false
-
     override fun begin(): DragStart {
         if (!canStart()) return DragStart.Refused
-
-        // The window manager handles a maximized window's restore-then-move itself, so there
-        // is nothing to prepare here before handing the gesture over.
-        val move = nativeMove
-        if (move != null && !nativeMoveUnavailable) {
-            val before = window.location
-            val started = runCatching(move).getOrDefault(false)
-            // A move loop that ran has moved the window by the time it returns; anything else
-            // means the message was answered without entering one.
-            if (started && window.location != before) return DragStart.Native
-            nativeMoveUnavailable = true
-        }
 
         val pointer = MouseInfo.getPointerInfo()?.location ?: return DragStart.Refused
         pointerOrigin = Point(pointer)
@@ -152,17 +133,37 @@ class AwtWindowDrag(
         restoreGrabOffset = null
         restoreSourceSize = null
 
+        // The window manager handles a maximized window's restore-then-move itself, but only
+        // from a real caption press; a move command cannot move a window that is pinned to the
+        // work area. So a maximized window is restored here first, and the drag continues from
+        // the restored bounds with the bar still under the pointer.
         if (isMaximized(window)) {
-            // The window is pinned to the screen edges, so there is nothing to move yet: ask
-            // for the restore and re-anchor once AWT reports the new frame.
             restoreGrabOffset = Point(pointer.x - window.x, pointer.y - window.y)
             restoreSourceSize = window.size
             restoreDeadline = System.currentTimeMillis() + RESTORE_TIMEOUT_MS
             windowOrigin = null
             runCatching(restoreFromMaximized)
+            frameTrace { "drag starts by restoring a maximized window" }
             return DragStart.Managed
         }
 
+        // A floating window's drag is handed to the window manager: that is what brings the
+        // snap previews, the snap layouts flyout and the platform's own move loop. The request
+        // is queued, so it starts as soon as this handler returns and the window pump dispatches
+        // it; there is nothing to observe yet, which is why the handover is taken on the call
+        // having been accepted rather than on the window having moved.
+        val move = nativeMove
+        if (move != null) {
+            if (runCatching(move).getOrDefault(false)) {
+                frameTrace { "drag handed to the window manager" }
+                return DragStart.Native
+            }
+            frameTrace { "window manager refused the drag; driving it from Compose" }
+        } else {
+            frameTrace { "drag driven from Compose (no native move hook)" }
+        }
+
+        pointerOrigin = Point(MouseInfo.getPointerInfo()?.location ?: pointer)
         windowOrigin = window.location
         return DragStart.Managed
     }

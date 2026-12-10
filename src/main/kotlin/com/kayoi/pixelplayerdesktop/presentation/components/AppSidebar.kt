@@ -129,7 +129,7 @@ fun AppSidebar(
                 color = colors.surfaceContainerHighest.copy(alpha = 0.60f),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .windowDragArea()
+                    .windowDragArea(nativeCaption = true)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),

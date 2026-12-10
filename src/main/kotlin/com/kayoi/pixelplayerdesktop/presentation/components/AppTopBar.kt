@@ -90,7 +90,7 @@ fun AppTopBar(
         modifier = modifier
             .fillMaxWidth()
             .height(64.dp)
-            .windowDragArea()
+            .windowDragArea(nativeCaption = true)
     ) {
         val availableWidth = maxWidth
         val isNarrow = availableWidth < 780.dp
@@ -140,41 +140,45 @@ fun AppTopBar(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AppTooltip(
-                    text = "Back (Alt+Left)",
-                    alignment = Alignment.BottomCenter,
-                    offset = DpOffset(0.dp, 6.dp)
-                ) {
-                    IconButton(
-                        onClick = onGoBack,
-                        enabled = canGoBack,
-                        modifier = Modifier.size(32.dp)
+                Box(modifier = Modifier.windowInteractiveArea()) {
+                    AppTooltip(
+                        text = "Back (Alt+Left)",
+                        alignment = Alignment.BottomCenter,
+                        offset = DpOffset(0.dp, 6.dp)
                     ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_automirrored_rounded_arrow_back),
-                            contentDescription = "Back (Alt+Left)",
-                            tint = if (canGoBack) colors.onSurface else colors.onSurface.copy(alpha = 0.25f),
-                            modifier = Modifier.size(18.dp)
-                        )
+                        IconButton(
+                            onClick = onGoBack,
+                            enabled = canGoBack,
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_automirrored_rounded_arrow_back),
+                                contentDescription = "Back (Alt+Left)",
+                                tint = if (canGoBack) colors.onSurface else colors.onSurface.copy(alpha = 0.25f),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
 
-                AppTooltip(
-                    text = "Forward (Alt+Right)",
-                    alignment = Alignment.BottomCenter,
-                    offset = DpOffset(0.dp, 6.dp)
-                ) {
-                    IconButton(
-                        onClick = onGoForward,
-                        enabled = canGoForward,
-                        modifier = Modifier.size(32.dp)
+                Box(modifier = Modifier.windowInteractiveArea()) {
+                    AppTooltip(
+                        text = "Forward (Alt+Right)",
+                        alignment = Alignment.BottomCenter,
+                        offset = DpOffset(0.dp, 6.dp)
                     ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_automirrored_rounded_arrow_forward),
-                            contentDescription = "Forward (Alt+Right)",
-                            tint = if (canGoForward) colors.onSurface else colors.onSurface.copy(alpha = 0.25f),
-                            modifier = Modifier.size(18.dp)
-                        )
+                        IconButton(
+                            onClick = onGoForward,
+                            enabled = canGoForward,
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_automirrored_rounded_arrow_forward),
+                                contentDescription = "Forward (Alt+Right)",
+                                tint = if (canGoForward) colors.onSurface else colors.onSurface.copy(alpha = 0.25f),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
 
@@ -192,18 +196,20 @@ fun AppTopBar(
             }
 
             if (searchBarWidth > 0.dp) {
-                TopBarSearchField(
-                    query = searchQuery,
-                    onQueryChange = onSearchQueryChange,
-                    placeholder = placeholder,
-                    width = searchBarWidth,
-                    focusRequester = searchFocusRequester,
-                    onFocusChange = { isFocused ->
-                        isSearchFocused = isFocused
-                        onSearchFocusChange(isFocused)
-                    },
-                    isFocused = isSearchFocused
-                )
+                Box(modifier = Modifier.windowInteractiveArea()) {
+                    TopBarSearchField(
+                        query = searchQuery,
+                        onQueryChange = onSearchQueryChange,
+                        placeholder = placeholder,
+                        width = searchBarWidth,
+                        focusRequester = searchFocusRequester,
+                        onFocusChange = { isFocused ->
+                            isSearchFocused = isFocused
+                            onSearchFocusChange(isFocused)
+                        },
+                        isFocused = isSearchFocused
+                    )
+                }
             }
 
             Row(
@@ -211,20 +217,24 @@ fun AppTopBar(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                QueueToggleButton(
-                    visible = showQueueToggle && queueCount > 0,
-                    isQueueOpen = isQueueOpen,
-                    queueCount = queueCount,
-                    onClick = onToggleQueue,
-                    showLabel = !isCompactQueue
-                )
+                Box(modifier = Modifier.windowInteractiveArea()) {
+                    QueueToggleButton(
+                        visible = showQueueToggle && queueCount > 0,
+                        isQueueOpen = isQueueOpen,
+                        queueCount = queueCount,
+                        onClick = onToggleQueue,
+                        showLabel = !isCompactQueue
+                    )
+                }
 
                 if (controlsVisible) {
                     Spacer(modifier = Modifier.width(if (queueWidth > 0.dp) 8.dp else 0.dp))
-                    WindowControls(
-                        compact = availableWidth < 900.dp,
-                        chrome = windowChrome
-                    )
+                    Box(modifier = Modifier.windowInteractiveArea()) {
+                        WindowControls(
+                            compact = availableWidth < 900.dp,
+                            chrome = windowChrome
+                        )
+                    }
                 }
             }
         }

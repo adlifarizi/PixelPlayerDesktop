@@ -63,6 +63,7 @@ import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MIN_WIDTH_DP
 import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_CLOSED_HEIGHT_DP
 import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MAX_WIDTH_DP
 import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.CaptionHitAreas
 import com.kayoi.pixelplayerdesktop.utils.NativeTrackingLimit
 import com.kayoi.pixelplayerdesktop.utils.miniPlayerHeightCap
 import com.kayoi.pixelplayerdesktop.utils.miniPlayerBarContentHeightDp
@@ -91,7 +92,6 @@ import com.kayoi.pixelplayerdesktop.utils.AwtWindowDrag
 import com.kayoi.pixelplayerdesktop.utils.installWindowsWindowFrame
 import com.kayoi.pixelplayerdesktop.utils.isWindowsNativeFrameSupported
 import com.kayoi.pixelplayerdesktop.utils.releaseWindowsWindowFrame
-import com.kayoi.pixelplayerdesktop.utils.startNativeWindowMove
 import io.github.vinceglb.filekit.FileKit
 import java.awt.AWTEvent
 import java.awt.Dimension
@@ -315,6 +315,12 @@ fun main(args: Array<String> = emptyArray()) {
     // is what gives the drag the native snap previews and layouts flyout. Everywhere else the
     // frame is removed outright and the Compose drag stands in for it.
     val usesNativeFrame = remember { isWindowsNativeFrameSupported }
+
+    // Where Compose draws the window controls, published to the window procedure so Windows can
+    // treat those points as the window's own caption buttons (snap layouts flyout on maximize,
+    // system menu on right-click, the platform's click handling). Without it they are just
+    // client-side buttons that happen to sit in the title bar row.
+    val captionAreas = remember { if (usesNativeFrame) CaptionHitAreas() else null }
 
     val icoIconImages = remember {
         if (isWindows) loadMultiResolutionIcoImages("icons/icon.ico") else emptyList()
@@ -583,7 +589,7 @@ fun main(args: Array<String> = emptyArray()) {
         // Hide the caption of the real frame before the window is first shown, so the bar the
         // app paints is the only title bar there is.
         DisposableEffect(window, usesNativeFrame) {
-            val frameHandle = if (usesNativeFrame) installWindowsWindowFrame(window) else null
+            val frameHandle = if (usesNativeFrame) installWindowsWindowFrame(window, captionAreas) else null
             onDispose { releaseWindowsWindowFrame(frameHandle) }
         }
 
@@ -750,16 +756,14 @@ fun main(args: Array<String> = emptyArray()) {
                         maximizeWindow()
                     }
                 },
-                // With the real frame the window manager runs the drag, snap previews and all.
-                nativeMove = if (usesNativeFrame) {
-                    { startNativeWindowMove(window) }
-                } else {
-                    null
-                }
+                // No message-driven move loop here: the title bar's own drag regions answer
+                // HTCAPTION to the shell, which is what runs the real move loop. Everything
+                // else (the mini player, the setup wizard) keeps the Compose drag.
             )
         }
         val windowChrome = WindowChrome(
             isAvailable = true,
+            captionAreas = captionAreas,
             isMaximized = windowState.placement == WindowPlacement.Maximized,
             isFullscreen = windowState.placement == WindowPlacement.Fullscreen,
             onMinimize = {
@@ -1123,6 +1127,8 @@ fun main(args: Array<String> = emptyArray()) {
             }
 
             DisposableEffect(window, usesNativeFrame) {
+                // The mini window's own controls stay client-drawn for now: it has no caption
+                // buttons of its own to publish, and its drag strip is enough window furniture.
                 val frameHandle = if (usesNativeFrame) installWindowsWindowFrame(window) else null
                 onDispose { releaseWindowsWindowFrame(frameHandle) }
             }
@@ -1138,14 +1144,7 @@ fun main(args: Array<String> = emptyArray()) {
                 },
                 onClose = { playerViewModel.setMiniPlayerMode(false) },
                 drag = remember(window, usesNativeFrame) {
-                    AwtWindowDrag(
-                        window = window,
-                        nativeMove = if (usesNativeFrame) {
-                            { startNativeWindowMove(window) }
-                        } else {
-                            null
-                        }
-                    )
+                    AwtWindowDrag(window = window)
                 }
             )
 

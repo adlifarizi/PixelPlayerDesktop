@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -30,6 +32,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -40,6 +44,8 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_maximize
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_minimize
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_restore
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AppTooltip
+import com.kayoi.pixelplayerdesktop.utils.CaptionButton
+import com.kayoi.pixelplayerdesktop.utils.CaptionHitAreas
 import com.kayoi.pixelplayerdesktop.utils.WINDOW_CONTROLS_WIDTH_DP
 import com.kayoi.pixelplayerdesktop.utils.DragStart
 import com.kayoi.pixelplayerdesktop.utils.WindowDrag
@@ -67,7 +73,12 @@ class WindowChrome(
     val onToggleMaximize: () -> Unit = {},
     val onClose: () -> Unit = {},
     /** `null` when the window cannot be dragged, which hides every drag affordance. */
-    val drag: WindowDrag? = null
+    val drag: WindowDrag? = null,
+    /**
+     * Where this window's caption buttons are, when the platform can treat them as real ones.
+     * `null` keeps them client-drawn: clickable, but invisible to the shell.
+     */
+    val captionAreas: CaptionHitAreas? = null
 )
 
 val LocalWindowChrome = compositionLocalOf { WindowChrome() }
@@ -82,10 +93,23 @@ val LocalWindowChrome = compositionLocalOf { WindowChrome() }
  * a native title bar does.
  */
 @Composable
-fun Modifier.windowDragArea(): Modifier {
+fun Modifier.windowDragArea(nativeCaption: Boolean = false): Modifier {
     val chrome = LocalWindowChrome.current
     val drag = chrome.drag ?: return this
+    val areas = chrome.captionAreas
     val onDoubleClick by rememberUpdatedState(chrome.onToggleMaximize)
+
+    // On a window whose frame answers non-client hit tests, the drag belongs to the shell: the
+    // region is published, the procedure reports it as a caption, and Windows runs the move
+    // loop — snap previews, layouts flyout and double-click maximize included. Compose never
+    // sees those points, so there is no gesture to install.
+    if (nativeCaption && areas != null) {
+        val key = remember { Any() }
+        DisposableEffect(key) {
+            onDispose { areas.removeDragRegion(key) }
+        }
+        return this.onGloballyPositioned { areas.setDragRegion(key, it.boundsInWindow()) }
+    }
 
     return this.pointerInput(drag) {
         var lastTapUptime = 0L
@@ -150,30 +174,95 @@ fun Modifier.windowDragArea(): Modifier {
 }
 
 /**
- * Minimize / maximize / close, drawn as a Material 3 expressive pill.
+ * Marks a control that sits inside a drag region and must keep its own clicks.
  *
- * The pill groups the three actions on a tonal container so they read as window furniture
- * rather than as another app action, and their state is expressed with M3 state layers:
- * reduce and maximize tint on `onSurface` over a translucent surface layer, close becomes a
- * solid error container. Hidden while the window is fullscreen, where the frame has no
- * bounds to control.
+ * The shell decides from geometry alone, so a search field drawn on top of the caption row
+ * would be swallowed by it. Publishing the control's bounds carves it back out.
+ */
+@Composable
+fun Modifier.windowInteractiveArea(): Modifier {
+    val areas = LocalWindowChrome.current.captionAreas ?: return this
+    val key = remember { Any() }
+    DisposableEffect(key) {
+        onDispose { areas.removeExclusion(key) }
+    }
+    return this.onGloballyPositioned { areas.setExclusion(key, it.boundsInWindow()) }
+}
+
+/**
+ * The colours a [WindowControls] pill draws with.
+ *
+ * Two presets exist because the pill appears in two very different places: on a normal bar it
+ * is theme furniture and has to follow the Material palette, while over album art it has to
+ * stay legible against a colour it knows nothing about. The second case therefore uses a dark
+ * scrim and white glyphs instead of theme tokens, which is what keeps it readable on any
+ * artwork rather than turning grey on top of it.
+ */
+private class ControlPalette(
+    val shell: Color,
+    val hover: Color,
+    val glyph: Color,
+    val glyphActive: Color,
+    val destructiveHover: Color,
+    val destructiveGlyph: Color
+)
+
+private fun themeControlPalette(colors: ColorScheme) = ControlPalette(
+    shell = colors.surfaceContainerHighest.copy(alpha = 0.55f),
+    hover = colors.onSurface.copy(alpha = 0.10f),
+    glyph = colors.onSurfaceVariant,
+    glyphActive = colors.onSurface,
+    destructiveHover = colors.error,
+    destructiveGlyph = colors.onError
+)
+
+private val mediaControlPalette = ControlPalette(
+    shell = Color.Black.copy(alpha = 0.42f),
+    hover = Color.White.copy(alpha = 0.20f),
+    glyph = Color.White.copy(alpha = 0.90f),
+    glyphActive = Color.White,
+    destructiveHover = Color(0xFFC93C3C),
+    destructiveGlyph = Color.White
+)
+
+/**
+ * Minimize / close, and maximize where the window has a maximized state.
+ *
+ * The pill groups the actions on a tonal container so they read as window furniture rather
+ * than as another app action, and their state is expressed with M3 state layers: reduce and
+ * maximize tint on `onSurface` over a translucent surface layer, close becomes a solid error
+ * container. Hidden while the window is fullscreen, where the frame has no bounds to control.
+ *
+ * @param includeMaximize `false` for a window that cannot be maximized — the mini player. A
+ *        restore button there would be a control with no state to act on, which is worse than
+ *        not drawing it at all.
+ * @param onMedia draws the pill over album art with the scrim palette instead of the theme's.
  */
 @Composable
 fun WindowControls(
     modifier: Modifier = Modifier,
     chrome: WindowChrome = LocalWindowChrome.current,
-    compact: Boolean = false
+    compact: Boolean = false,
+    includeMaximize: Boolean = true,
+    onMedia: Boolean = false
 ) {
     if (!chrome.isAvailable || chrome.isFullscreen) return
 
-    val colors = MaterialTheme.colorScheme
+    val palette = if (onMedia) mediaControlPalette else themeControlPalette(MaterialTheme.colorScheme)
     val buttonSize = if (compact) 28.dp else 30.dp
     val glyphSize = if (compact) 14.dp else 15.dp
+    val areas = chrome.captionAreas
+
+    // The rects belong to whoever draws the bar: once this one leaves the composition (another
+    // screen took the top edge, or the window closed) its points must stop answering as caption.
+    DisposableEffect(areas) {
+        onDispose { areas?.clear() }
+    }
 
     Surface(
         modifier = modifier,
         shape = CircleShape,
-        color = colors.surfaceContainerHighest.copy(alpha = 0.55f),
+        color = palette.shell,
         tonalElevation = 0.dp
     ) {
         Row(
@@ -186,24 +275,35 @@ fun WindowControls(
                 contentDescription = "Minimize",
                 buttonSize = buttonSize,
                 glyphSize = glyphSize,
-                onClick = chrome.onMinimize
+                onClick = chrome.onMinimize,
+                palette = palette,
+                captionButton = CaptionButton.Minimize,
+                areas = areas
             )
-            WindowControlButton(
-                painter = painterResource(
-                    if (chrome.isMaximized) Res.drawable.ic_window_restore else Res.drawable.ic_window_maximize
-                ),
-                contentDescription = if (chrome.isMaximized) "Restore" else "Maximize",
-                buttonSize = buttonSize,
-                glyphSize = glyphSize,
-                onClick = chrome.onToggleMaximize
-            )
+            if (includeMaximize) {
+                WindowControlButton(
+                    painter = painterResource(
+                        if (chrome.isMaximized) Res.drawable.ic_window_restore else Res.drawable.ic_window_maximize
+                    ),
+                    contentDescription = if (chrome.isMaximized) "Restore" else "Maximize",
+                    buttonSize = buttonSize,
+                    glyphSize = glyphSize,
+                    onClick = chrome.onToggleMaximize,
+                    palette = palette,
+                    captionButton = CaptionButton.Maximize,
+                    areas = areas
+                )
+            }
             WindowControlButton(
                 painter = painterResource(Res.drawable.ic_rounded_close),
                 contentDescription = "Close",
                 buttonSize = buttonSize,
                 glyphSize = glyphSize,
                 onClick = chrome.onClose,
-                destructive = true
+                destructive = true,
+                palette = palette,
+                captionButton = CaptionButton.Close,
+                areas = areas
             )
         }
     }
@@ -216,18 +316,23 @@ private fun WindowControlButton(
     buttonSize: Dp,
     glyphSize: Dp,
     onClick: () -> Unit,
-    destructive: Boolean = false
+    palette: ControlPalette,
+    destructive: Boolean = false,
+    captionButton: CaptionButton? = null,
+    areas: CaptionHitAreas? = null
 ) {
-    val colors = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
     val isPressed by interactionSource.collectIsPressedAsState()
-    val isActive = isHovered || isPressed
+    // A point on a caption button is non-client to the shell, so Compose never sees the
+    // pointer there; the window procedure publishes the hover instead.
+    val isNativeHovered = captionButton != null && areas?.hovered == captionButton
+    val isActive = isHovered || isPressed || isNativeHovered
 
     val containerColor by animateColorAsState(
         targetValue = when {
-            destructive && isActive -> colors.error
-            isActive -> colors.onSurface.copy(alpha = 0.10f)
+            destructive && isActive -> palette.destructiveHover
+            isActive -> palette.hover
             else -> Color.Transparent
         },
         animationSpec = tween(durationMillis = 140),
@@ -235,9 +340,9 @@ private fun WindowControlButton(
     )
     val glyphColor by animateColorAsState(
         targetValue = when {
-            destructive && isActive -> colors.onError
-            isActive -> colors.onSurface
-            else -> colors.onSurfaceVariant
+            destructive && isActive -> palette.destructiveGlyph
+            isActive -> palette.glyphActive
+            else -> palette.glyph
         },
         animationSpec = tween(durationMillis = 140),
         label = "windowControlGlyph"
@@ -251,6 +356,9 @@ private fun WindowControlButton(
         Box(
             modifier = Modifier
                 .size(buttonSize)
+                .onGloballyPositioned { coordinates ->
+                    if (captionButton != null) areas?.set(captionButton, coordinates.boundsInWindow())
+                }
                 .clip(CircleShape)
                 .background(containerColor)
                 .clickable(
