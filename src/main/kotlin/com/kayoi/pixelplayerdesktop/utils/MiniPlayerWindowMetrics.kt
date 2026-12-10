@@ -4,7 +4,20 @@ import kotlin.math.roundToInt
 
 const val MINI_PLAYER_MIN_WIDTH_DP = 240
 const val MINI_PLAYER_MAX_WIDTH_DP = 1200
-const val MINI_PLAYER_MIN_HEIGHT_DP = 120
+
+/**
+ * Smallest height the mini window may be given, in dp.
+ *
+ * This is a sanity floor, not a design size: the mini player is deliberately user-resizable,
+ * and a size the user picked has to be the size it keeps. It used to be 120 dp, which turned
+ * into a rule the window enforced on itself — a player dragged down to ~96 dp snapped back up
+ * to 120 on the next move, or on the next open, because the stored height had been raised to
+ * the floor along the way. The floor now only guards against a window too small to hit.
+ *
+ * Tiers still lay themselves out from the height they are given, so a short window clips rather
+ * than grows: clipping is the user's choice, being resized behind their back is not.
+ */
+const val MINI_PLAYER_MIN_HEIGHT_DP = 64
 
 fun clampMiniPlayerWidth(widthDp: Int): Int =
     widthDp.coerceIn(MINI_PLAYER_MIN_WIDTH_DP, MINI_PLAYER_MAX_WIDTH_DP)

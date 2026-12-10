@@ -107,6 +107,12 @@ class AwtWindowDrag(
     private val restoreFromMaximized: () -> Unit = {},
     private val onMaximizeCommitted: () -> Unit = {},
     private val edgeThresholdPx: Int = SNAP_EDGE_PX,
+    /**
+     * Whether the drag implements the work-area edge gestures. `false` for a window whose size
+     * is the user's business: a mini player pulled to a screen edge must move there, not be
+     * thrown into half the screen.
+     */
+    private val snapping: Boolean = true,
     /** Hands the gesture to the window manager; returns `false` when that is not possible. */
     private val nativeMove: (() -> Boolean)? = null
 ) : WindowDrag {
@@ -189,7 +195,7 @@ class AwtWindowDrag(
             return
         }
 
-        if (snapTarget != SnapTarget.None) {
+        if (snapping && snapTarget != SnapTarget.None) {
             val next = snapTargetFor(pointer, workAreaAt(pointer), edgeThresholdPx)
             when {
                 next == snapTarget -> Unit
@@ -208,6 +214,7 @@ class AwtWindowDrag(
             window.location = target
         }
 
+        if (!snapping) return
         val zone = snapTargetFor(pointer, workAreaAt(pointer), edgeThresholdPx)
         if (zone != SnapTarget.None) {
             applySnap(zone, pointer)

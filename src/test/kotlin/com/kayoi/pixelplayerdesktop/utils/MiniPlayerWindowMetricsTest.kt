@@ -33,6 +33,16 @@ class MiniPlayerWindowMetricsTest {
     }
 
     @Test
+    fun `a slim height the user chose is stored as it is`() {
+        // The mini player is resizable on purpose. A window dragged down to a slim bar used to
+        // be stored at the old 120 dp floor, so the next open (or the next move) grew it back.
+        // Whatever the user picked has to survive the round trip unchanged.
+        assertEquals(96, clampPersistedMiniPlayerHeight(96))
+        assertEquals(88, clampPersistedMiniPlayerHeight(88))
+        assertEquals(MINI_PLAYER_CLOSED_HEIGHT_DP, clampPersistedMiniPlayerHeight(MINI_PLAYER_CLOSED_HEIGHT_DP))
+    }
+
+    @Test
     fun `persisted height above the cap clamps down`() {
         assertEquals(MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP, clampPersistedMiniPlayerHeight(400))
     }

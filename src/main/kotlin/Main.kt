@@ -985,7 +985,11 @@ fun main(args: Array<String> = emptyArray()) {
                     window,
                     (MINI_PLAYER_MAX_WIDTH_DP * miniDpiScale).roundToInt(),
                     (heightCapDp * miniDpiScale).roundToInt(),
-                    miniDpiScale
+                    miniDpiScale,
+                    // The same floor the app persists, so the drag limits and the stored size
+                    // can never disagree about how small the window is allowed to be.
+                    (MINI_PLAYER_MIN_WIDTH_DP * miniDpiScale).roundToInt(),
+                    (MINI_PLAYER_MIN_HEIGHT_DP * miniDpiScale).roundToInt()
                 )
                 onDispose {
                     restoreNativeMaxTrackingSize(limitHandle.value)
@@ -1144,7 +1148,9 @@ fun main(args: Array<String> = emptyArray()) {
                 },
                 onClose = { playerViewModel.setMiniPlayerMode(false) },
                 drag = remember(window, usesNativeFrame) {
-                    AwtWindowDrag(window = window)
+                    // No edge snapping: the mini player is a size the user chose, so dragging
+                    // it to a screen edge must move it there, not throw it into half the screen.
+                    AwtWindowDrag(window = window, snapping = false)
                 }
             )
 
