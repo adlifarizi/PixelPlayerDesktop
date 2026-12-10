@@ -12,8 +12,19 @@ import java.awt.Window
 private const val GWL_WNDPROC = -4
 
 private const val WM_NCCALCSIZE = 0x0083
+private const val WM_NCHITTEST = 0x0084
 private const val WM_NCLBUTTONDOWN = 0x00A1
 private const val HTCAPTION = 2
+
+private const val HTCLIENT = 1L
+private const val HTLEFT = 10L
+private const val HTRIGHT = 11L
+private const val HTTOP = 12L
+private const val HTTOPLEFT = 13L
+private const val HTTOPRIGHT = 14L
+private const val HTBOTTOM = 15L
+private const val HTBOTTOMLEFT = 16L
+private const val HTBOTTOMRIGHT = 17L
 
 
 private const val SWP_NOSIZE = 0x0001
@@ -38,6 +49,7 @@ private interface User32Frame : Library {
     fun CallWindowProcW(prevProc: Pointer, hWnd: Pointer, msg: Int, wParam: Long, lParam: Long): Long
     fun DefWindowProcW(hWnd: Pointer, msg: Int, wParam: Long, lParam: Long): Long
     fun SetWindowPos(hWnd: Pointer, after: Pointer?, x: Int, y: Int, cx: Int, cy: Int, flags: Int): Boolean
+    fun GetWindowRect(hWnd: Pointer, rect: Pointer): Boolean
     fun IsZoomed(hWnd: Pointer): Boolean
     fun GetSystemMetrics(index: Int): Int
     fun GetCursorPos(point: Pointer): Boolean
@@ -118,6 +130,20 @@ fun installWindowsWindowFrame(window: Window): Any? {
                 runCatching { user32.DefWindowProcW(hWnd, msg, wParam, lParam) }.getOrDefault(0L)
             } else {
                 callPrevious(user32, previousProc, hWnd, msg, wParam, lParam)
+            }
+
+            // With the client area covering the whole window, nothing reports the frame's edge
+            // band as a resize border any more, so the window would lose the ability to be
+            // resized by its edges. The band is restored here: AWT answers every point as
+            // HTCLIENT, and the outer frame width is turned back into the matching resize
+            // cursor, which the window manager then drags natively.
+            WM_NCHITTEST -> {
+                val result = callPrevious(user32, previousProc, hWnd, msg, wParam, lParam)
+                if (result != HTCLIENT) {
+                    result
+                } else {
+                    resizeHitTest(user32, hWnd, lParam) ?: result
+                }
             }
 
             else -> callPrevious(user32, previousProc, hWnd, msg, wParam, lParam)
@@ -226,6 +252,55 @@ private fun applyMaximizedClientInset(user32: User32Frame, hwnd: Pointer, lParam
     clientRect.setInt(4L, clientRect.getInt(4L) + frameY)
     clientRect.setInt(8L, clientRect.getInt(8L) - frameX)
     clientRect.setInt(12L, clientRect.getInt(12L) - frameY)
+}
+
+/**
+ * The resize border code for a point on the window edge, or `null` when the point is not on
+ * it.
+ *
+ * Only meaningful while the window floats: a maximized window has no edge left on screen.
+ */
+private fun resizeHitTest(user32: User32Frame, hwnd: Pointer, lParam: Long): Long? {
+    val isZoomed = runCatching { user32.IsZoomed(hwnd) }.getOrDefault(false)
+    if (isZoomed) return null
+
+    val borderX = runCatching {
+        user32.GetSystemMetrics(SM_CXSIZEFRAME) + user32.GetSystemMetrics(SM_CXPADDEDBORDER)
+    }.getOrDefault(0)
+    val borderY = runCatching {
+        user32.GetSystemMetrics(SM_CYSIZEFRAME) + user32.GetSystemMetrics(SM_CXPADDEDBORDER)
+    }.getOrDefault(0)
+    if (borderX <= 0 || borderY <= 0) return null
+
+    val rect = Memory(16)
+    val hasRect = runCatching { user32.GetWindowRect(hwnd, rect) }.getOrDefault(false)
+    if (!hasRect) return null
+
+    val left = rect.getInt(0L)
+    val top = rect.getInt(4L)
+    val right = rect.getInt(8L)
+    val bottom = rect.getInt(12L)
+
+    // WM_NCHITTEST packs the pointer position as two signed 16-bit values.
+    val x = (lParam and 0xFFFF).toShort().toInt()
+    val y = ((lParam shr 16) and 0xFFFF).toShort().toInt()
+
+    val atLeft = x - left <= borderX
+    val atRight = right - x <= borderX
+    val atTop = y - top <= borderY
+    val atBottom = bottom - y <= borderY
+
+    return when {
+        atTop && atLeft -> HTTOPLEFT
+        atTop && atRight -> HTTOPRIGHT
+        atBottom && atLeft -> HTBOTTOMLEFT
+        atBottom && atRight -> HTBOTTOMRIGHT
+        atLeft -> HTLEFT
+        atRight -> HTRIGHT
+        atTop -> HTTOP
+        atBottom -> HTBOTTOM
+        else -> null
+    }
 }
 
 /**

@@ -297,7 +297,7 @@ class MiniPlayerWindowMetricsTest {
     }
 
     @Test
-    fun `the hover window controls fit on the artwork tier`() {
+    fun `the window controls pill belongs to the artwork tier`() {
         // The artwork tier stops just short of 360 dp and is the only tier whose top edge is
         // free, so it is the one that shows the pill.
         assertTrue(miniPlayerWindowControlsFit(340f))
@@ -305,17 +305,16 @@ class MiniPlayerWindowMetricsTest {
     }
 
     @Test
-    fun `the narrowest window cannot carry the hover window controls`() {
-        // At the 240 dp minimum the pill plus its margins would take most of the top edge and
-        // leave no drag surface, so the frame stays drag-only.
-        assertFalse(miniPlayerWindowControlsFit(MINI_PLAYER_MIN_WIDTH_DP.toFloat()))
-        assertFalse(miniPlayerWindowControlsFit(300f))
-        assertFalse(miniPlayerWindowControlsFit(314f))
+    fun `the narrowest window still offers the window controls`() {
+        // A frameless window with nothing else to click has to keep a way to reduce or close it,
+        // so the pill is not gated on the edge share it takes.
+        assertTrue(miniPlayerWindowControlsFit(MINI_PLAYER_MIN_WIDTH_DP.toFloat()))
+        assertTrue(miniPlayerWindowControlsFit(300f))
+        assertTrue(miniPlayerWindowControlsFit(314f))
     }
 
     @Test
-    fun `the hover window controls appear once the pill claims under a third of the edge`() {
-        // The boundary is where the pill and its margins stop being more than 35 % of the width.
+    fun `the window controls pill does not depend on the window width`() {
         assertTrue(miniPlayerWindowControlsFit(315f))
         assertTrue(miniPlayerWindowControlsFit(360f))
         assertTrue(miniPlayerWindowControlsFit(1200f))
@@ -324,13 +323,14 @@ class MiniPlayerWindowMetricsTest {
     @Test
     fun `a bar with its own trailing actions never gets overlay window controls`() {
         // The standard and wide tiers put favorite, lyrics, always-on-top and restore in their
-        // top row: there is no free top-end to put the pill in, whatever the width.
+        // top row and carry the window's own reduce/close there, so there is no free top-end to
+        // put the pill in, whatever the width.
         assertFalse(miniPlayerWindowControlsFit(360f, barHasTrailingActions = true))
         assertFalse(miniPlayerWindowControlsFit(1200f, barHasTrailingActions = true))
     }
 
     @Test
-    fun `the hover window controls never fit a non-positive width`() {
+    fun `the window controls pill never fits a non-positive width`() {
         assertFalse(miniPlayerWindowControlsFit(0f))
         assertFalse(miniPlayerWindowControlsFit(-20f))
     }

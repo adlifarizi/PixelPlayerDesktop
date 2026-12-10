@@ -85,6 +85,7 @@ import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.SystemAccentColorProvider
 import com.kayoi.pixelplayerdesktop.utils.applyNativeWindowAppearance
+import com.kayoi.pixelplayerdesktop.utils.applyNativeWindowMinimize
 import com.kayoi.pixelplayerdesktop.utils.applyNativeWindowTransition
 import com.kayoi.pixelplayerdesktop.utils.AwtWindowDrag
 import com.kayoi.pixelplayerdesktop.utils.installWindowsWindowFrame
@@ -761,7 +762,11 @@ fun main(args: Array<String> = emptyArray()) {
             isAvailable = true,
             isMaximized = windowState.placement == WindowPlacement.Maximized,
             isFullscreen = windowState.placement == WindowPlacement.Fullscreen,
-            onMinimize = { windowState.isMinimized = true },
+            onMinimize = {
+                if (!applyNativeWindowMinimize(window)) {
+                    windowState.isMinimized = true
+                }
+            },
             onToggleMaximize = {
                 if (windowState.placement == WindowPlacement.Maximized) {
                     restoreWindow()
@@ -1126,7 +1131,11 @@ fun main(args: Array<String> = emptyArray()) {
             // chrome here too, so the OS caption is hidden and the controls live in the bar.
             val miniChrome = WindowChrome(
                 isAvailable = true,
-                onMinimize = { miniWindowState.isMinimized = true },
+                onMinimize = {
+                    if (!applyNativeWindowMinimize(window)) {
+                        miniWindowState.isMinimized = true
+                    }
+                },
                 onClose = { playerViewModel.setMiniPlayerMode(false) },
                 drag = remember(window, usesNativeFrame) {
                     AwtWindowDrag(

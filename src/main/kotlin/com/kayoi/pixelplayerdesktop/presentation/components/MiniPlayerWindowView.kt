@@ -94,6 +94,8 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_repeat_one
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_shuffle
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_skip_next
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_skip_previous
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_minimize
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AppTooltip
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.LyricsView
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.PlaybackControlsRow
@@ -674,6 +676,42 @@ private fun MiniPlayerProgressSection(
     )
 }
 
+/**
+ * The mini window's own reduce/close, for the tiers whose action row already owns the bar's
+ * top edge.
+ *
+ * The frame draws a floating controls pill only where that edge is free (the artwork tier).
+ * Everywhere else these two live at the end of the row that is already there, so the window
+ * furniture stays reachable without covering the player actions.
+ */
+@Composable
+private fun MiniPlayerWindowActions(contentColor: Color) {
+    val chrome = LocalWindowChrome.current
+    if (!chrome.isAvailable || chrome.isFullscreen) return
+
+    AppTooltip("Minimize") {
+        IconButton(onClick = chrome.onMinimize, modifier = Modifier.size(30.dp)) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_window_minimize),
+                contentDescription = "Minimize",
+                tint = contentColor,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+
+    AppTooltip("Close Mini Player") {
+        IconButton(onClick = chrome.onClose, modifier = Modifier.size(30.dp)) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_rounded_close),
+                contentDescription = "Close Mini Player",
+                tint = contentColor,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
 @Composable
 private fun MiniPlayerStandardTier(
     song: Song?,
@@ -790,6 +828,10 @@ private fun MiniPlayerStandardTier(
                     )
                 }
             }
+
+            // The standard tier owns the bar's top edge, so the frame's floating controls stay
+            // out of its way and the window's own reduce/close sit in this row instead.
+            MiniPlayerWindowActions(contentColor = colors.onPrimaryContainer.copy(alpha = 0.75f))
         }
 
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
@@ -969,6 +1011,8 @@ private fun MiniPlayerWideTier(
                         )
                     }
                 }
+
+                MiniPlayerWindowActions(contentColor = colors.onPrimaryContainer.copy(alpha = 0.75f))
             }
 
             Spacer(modifier = Modifier.height(8.dp))

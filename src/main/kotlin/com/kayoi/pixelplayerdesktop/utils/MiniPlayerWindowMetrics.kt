@@ -128,46 +128,24 @@ fun miniPlayerDragStripHeightDp(barContentHeightDp: Float): Float {
         .coerceAtMost(barContentHeightDp * MINI_PLAYER_DRAG_STRIP_MAX_BAR_FRACTION)
 }
 
-/**
- * Width the compact window-controls pill occupies: three 28 dp buttons, the two 2 dp gaps
- * between them and the pill's 3 dp padding on either side.
- *
- * Mirrors [WINDOW_CONTROLS_WIDTH_DP], which gives the same figure for the non-compact pill, so
- * the mini frame can budget for the controls without measuring them.
- */
-const val MINI_PLAYER_WINDOW_CONTROLS_WIDTH_DP = 94f
-
-/** Gap between the hover-revealed window controls and the window's top-end corner. */
+/** Gap between the frame's window controls pill and the window's top-end corner. */
 const val MINI_PLAYER_WINDOW_CONTROLS_MARGIN_DP = 8f
 
 /**
- * Largest share of the top edge the hover-revealed window controls may claim.
+ * Whether the frame may draw its controls pill over the bar's top edge.
  *
- * At 35 % the pill still fits on an artwork-tier window while two thirds of the top edge stay a
- * drag surface. Above that the pill is most of the edge, and artwork covered by window furniture
- * stops being a frame around the player and starts being the player.
- */
-const val MINI_PLAYER_WINDOW_CONTROLS_MAX_TOP_EDGE_FRACTION = 0.35f
-
-/**
- * Whether the hover-revealed window controls fit at [windowWidthDp].
+ * Only the tiers that leave that edge free can carry it. The standard and wide tiers draw their
+ * own action row there ([barHasTrailingActions]) and hold the window's reduce/close at the end of
+ * that row instead, so the pill would cover live controls.
  *
- * Two independent answers. A bar that already draws its own buttons in its top row
- * ([barHasTrailingActions] — true for the standard and wide tiers, which carry favorite, lyrics,
- * always-on-top and restore there) has no free top-end for the frame to put window furniture in,
- * so the controls are off there however wide the window is. On a free top edge the pill fits once
- * it plus its margins stay under [MINI_PLAYER_WINDOW_CONTROLS_MAX_TOP_EDGE_FRACTION] of the
- * width, which is also what keeps a drag surface reachable beside it.
+ * Width is deliberately not part of the answer. A frameless window with nothing else to click has
+ * to offer some way to reduce or close it, and on a free edge the pill lies over artwork rather
+ * than over a control, so it may take the edge share it needs.
  */
 fun miniPlayerWindowControlsFit(
     windowWidthDp: Float,
     barHasTrailingActions: Boolean = false
-): Boolean {
-    if (barHasTrailingActions) return false
-    if (windowWidthDp <= 0f) return false
-    val occupied = MINI_PLAYER_WINDOW_CONTROLS_WIDTH_DP + 2f * MINI_PLAYER_WINDOW_CONTROLS_MARGIN_DP
-    return occupied <= windowWidthDp * MINI_PLAYER_WINDOW_CONTROLS_MAX_TOP_EDGE_FRACTION
-}
+): Boolean = !barHasTrailingActions && windowWidthDp > 0f
 
 
 /** Lyrics may be shown while content exists, and also while it is still loading. */

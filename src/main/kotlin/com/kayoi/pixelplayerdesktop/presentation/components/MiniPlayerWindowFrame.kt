@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -113,13 +114,15 @@ fun MiniPlayerWindowFrame(
         content()
 
         val stripHeight = miniPlayerDragStripHeightDp(barHeight.value).dp
+        // The pill is always there on the edge it is allowed to use: hover-only would leave a
+        // frameless window with no visible way to reduce or close it. It rests dimmed so it
+        // stays out of the artwork, and comes up to full strength when the pointer is on it.
         val controlsVisible = chrome.isAvailable &&
             !chrome.isFullscreen &&
             miniPlayerWindowControlsFit(
                 windowWidthDp = maxWidth.value,
                 barHasTrailingActions = barHasTrailingActions
-            ) &&
-            (isHovered || isControlsFocused)
+            )
 
         // A sibling of the content, not a row inside it: it lies over the bar's top edge and
         // takes no height from the window. A press that starts here is a window drag (or a
@@ -142,6 +145,7 @@ fun MiniPlayerWindowFrame(
         // window control must not start a drag.
         MiniPlayerWindowControlsReveal(
             visible = controlsVisible,
+            isEngaged = isHovered || isControlsFocused,
             chrome = chrome,
             onFocusWithinChange = { isControlsFocused = it },
             modifier = Modifier
@@ -215,6 +219,7 @@ private fun MiniPlayerDragHint(
 @Composable
 private fun MiniPlayerWindowControlsReveal(
     visible: Boolean,
+    isEngaged: Boolean,
     chrome: WindowChrome,
     onFocusWithinChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
@@ -239,7 +244,17 @@ private fun MiniPlayerWindowControlsReveal(
             onDispose { onFocusChange(false) }
         }
 
-        Box(modifier = Modifier.onFocusChanged { onFocusChange(it.hasFocus) }) {
+        val alpha by animateFloatAsState(
+            targetValue = if (isEngaged) 1f else CONTROLS_RESTING_ALPHA,
+            animationSpec = tween(REVEAL_MS, easing = FastOutSlowInEasing),
+            label = "miniPlayerWindowControlsAlpha"
+        )
+
+        Box(
+            modifier = Modifier
+                .graphicsLayer { this.alpha = alpha }
+                .onFocusChanged { onFocusChange(it.hasFocus) }
+        ) {
             // Compact: the pill is 94 dp wide, which is what the fit check budgets for.
             WindowControls(compact = true, chrome = chrome)
         }
@@ -251,6 +266,9 @@ private const val REVEAL_MS = 160
 
 /** Dismiss duration, matching the app's tooltip fade out. */
 private const val HIDE_MS = 140
+
+/** How visible the pill is while it rests: present, but not competing with the artwork. */
+private const val CONTROLS_RESTING_ALPHA = 0.72f
 
 private val DRAG_HINT_WIDTH = 28.dp
 private val DRAG_HINT_HEIGHT = 3.dp
