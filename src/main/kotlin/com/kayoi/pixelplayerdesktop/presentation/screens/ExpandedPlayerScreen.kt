@@ -91,6 +91,8 @@ import com.kayoi.pixelplayerdesktop.presentation.components.QueueToggleButton
 import com.kayoi.pixelplayerdesktop.presentation.components.SaveLyricsDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.SleepTimerDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.TrackDialogInput
+import com.kayoi.pixelplayerdesktop.presentation.components.WindowControls
+import com.kayoi.pixelplayerdesktop.presentation.components.windowDragArea
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AppTooltip
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LyricsOptionsMenu
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LyricsSyncControls
@@ -245,10 +247,13 @@ fun ExpandedPlayerScreen(
                     .fillMaxSize()
                     .padding(horizontal = 24.dp, vertical = 16.dp)
             ) {
+                // The expanded player covers the whole window, including the top bar, so the
+                // header carries the window controls and doubles as the title bar here.
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 12.dp),
+                        .padding(bottom = 12.dp)
+                        .windowDragArea(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AppTooltip(
@@ -438,6 +443,10 @@ fun ExpandedPlayerScreen(
                             contentColor = colors.onSurface
                         )
                     }
+
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    WindowControls(compact = true)
                 }
 
                 BoxWithConstraints(

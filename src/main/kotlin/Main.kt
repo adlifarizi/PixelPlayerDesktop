@@ -21,6 +21,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowDecoration
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
@@ -51,6 +53,8 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray
 import com.kayoi.pixelplayerdesktop.presentation.components.InputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalInputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.LocalWindowChrome
+import com.kayoi.pixelplayerdesktop.presentation.components.WindowChrome
 import com.kayoi.pixelplayerdesktop.presentation.components.ARTWORK_TIER_MAX_WIDTH_DP
 import com.kayoi.pixelplayerdesktop.presentation.components.MiniPlayerWindowView
 import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MIN_HEIGHT_DP
@@ -80,6 +84,7 @@ import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.SystemAccentColorProvider
 import com.kayoi.pixelplayerdesktop.utils.applyNativeWindowAppearance
+import com.kayoi.pixelplayerdesktop.utils.AwtWindowDrag
 import io.github.vinceglb.filekit.FileKit
 import java.awt.AWTEvent
 import java.awt.Dimension
@@ -200,6 +205,7 @@ private fun isIgnorableSkikoDisposalException(throwable: Throwable?): Boolean {
     return false
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String> = emptyArray()) {
     val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
     Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
@@ -412,18 +418,26 @@ fun main(args: Array<String> = emptyArray()) {
         )
     }
 
+    // Closing the window hides it to the tray when that is enabled, and quits otherwise. The
+    // custom frame's close button goes through the same door.
+    val requestClose: () -> Unit = {
+        if (closeToTray) {
+            isWindowVisible = false
+        } else {
+            exitApp()
+        }
+    }
+
     Window(
         visible = isWindowVisible && !isMiniPlayerMode,
-        onCloseRequest = {
-            if (closeToTray) {
-                isWindowVisible = false
-            } else {
-                exitApp()
-            }
-        },
+        onCloseRequest = requestClose,
         title = "PixelPlayer",
         icon = painterResource("icons/icon.png"),
         state = windowState,
+        // The app draws its own title bar (see AppTopBar), so the OS frame is replaced. Compose
+        // keeps the edge resizers for an undecorated window, which is why the thickness is
+        // only about the grab band, not about any decoration the app has to paint.
+        decoration = WindowDecoration.Undecorated(resizerThickness = 6.dp),
         onPreviewKeyEvent = { keyEvent ->
             val isModifier = keyEvent.isCtrlPressed || keyEvent.isMetaPressed
             if (keyEvent.type == KeyEventType.KeyDown) {
@@ -671,11 +685,42 @@ fun main(args: Array<String> = emptyArray()) {
             )
         }
 
+        // Everything the OS frame used to provide, wired to the Compose title bar the app
+        // paints itself. A fullscreen window is pinned; a maximized one is restored the way a
+        // native title bar restores it, so pulling the bar down brings the window back.
+        val windowDrag = remember(window) {
+            AwtWindowDrag(
+                window = window,
+                canStart = { windowState.placement != WindowPlacement.Fullscreen },
+                restoreFromMaximized = {
+                    if (windowState.placement == WindowPlacement.Maximized) {
+                        windowState.placement = WindowPlacement.Floating
+                    }
+                }
+            )
+        }
+        val windowChrome = WindowChrome(
+            isAvailable = true,
+            isMaximized = windowState.placement == WindowPlacement.Maximized,
+            isFullscreen = windowState.placement == WindowPlacement.Fullscreen,
+            onMinimize = { windowState.isMinimized = true },
+            onToggleMaximize = {
+                windowState.placement = if (windowState.placement == WindowPlacement.Maximized) {
+                    WindowPlacement.Floating
+                } else {
+                    WindowPlacement.Maximized
+                }
+            },
+            onClose = requestClose,
+            drag = windowDrag
+        )
+
         CompositionLocalProvider(
             LocalDensity provides scaledDensity,
             LocalWindowMinimized provides windowState.isMinimized,
             LocalInputFocusTracker provides inputFocusTracker,
-            LocalBackDispatcher provides backDispatcher
+            LocalBackDispatcher provides backDispatcher,
+            LocalWindowChrome provides windowChrome
         ) {
             PixelPlayerTheme(
                 darkTheme = isDarkTheme,
