@@ -59,7 +59,7 @@ import com.kayoi.pixelplayerdesktop.utils.miniPlayerWindowControlsFit
  * Both are drawn over the content, never above it: the frame adds no height, so the size
  * contract in `MiniPlayerWindowMetrics` — the closed height, the drawer height, the bar's
  * content height — keeps meaning exactly what it meant before. The mini player's own buttons
- * (lyrics, always-on-top, restore) are untouched and stay where the bar puts them.
+ * (lyrics, always-on-top) and its reduce/close are untouched and stay where the bar puts them.
  *
  * Wiring, from the mini window's content:
  * ```
@@ -81,9 +81,9 @@ import com.kayoi.pixelplayerdesktop.utils.miniPlayerWindowControlsFit
  * @param barHeight the height of the bar the strip overlays, in the same units the size
  *        contract uses ([com.kayoi.pixelplayerdesktop.utils.miniPlayerBarContentHeightDp]).
  * @param barHasTrailingActions `true` when the content already draws its own buttons in the
- *        bar's top row — the standard and wide tiers do (favorite, lyrics, always-on-top,
- *        restore). The frame then leaves that edge alone instead of covering them; the artwork
- *        tier has an empty top edge, so it keeps the default.
+ *        bar's top row — the standard and wide tiers do (favorite, lyrics, always-on-top, and
+ *        the window's own reduce/close). The frame then leaves that edge alone instead of
+ *        covering them; the artwork tier has an empty top edge, so it keeps the default.
  * @param chrome the mini window's own frame actions. Defaults to [LocalWindowChrome], which the
  *        mini window's composition has to provide: the default value is inert and draws nothing.
  */

@@ -1168,7 +1168,6 @@ fun main(args: Array<String> = emptyArray()) {
                             viewModel = playerViewModel,
                             isAlwaysOnTop = isMiniPlayerAlwaysOnTop,
                             onToggleAlwaysOnTop = { playerViewModel.toggleMiniPlayerAlwaysOnTop() },
-                            onRestoreMainWindow = { playerViewModel.setMiniPlayerMode(false) },
                             hasLyrics = (hasLyricsContent && !isLoadingLyrics) || isLyricsOpen,
                             isLyricsOpen = isLyricsOpen,
                             windowWidthDp = miniWindowState.size.width.value,
