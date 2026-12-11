@@ -44,6 +44,8 @@ class TelegramClient(
     private var savedApiId: Int = 0
     private var savedApiHash: String = ""
 
+    fun hasExistingSession(): Boolean = sessionDir.resolve("db").toFile().exists()
+
     fun start(apiId: Int, apiHash: String) {
         if (client != null) return
         savedApiId = apiId
@@ -156,16 +158,27 @@ class TelegramClient(
         }
     }
 
+    private fun normalizeUsername(input: String): String {
+        return input.trim()
+            .removePrefix("https://")
+            .removePrefix("http://")
+            .removePrefix("t.me/")
+            .removePrefix("telegram.me/")
+            .removePrefix("@")
+            .substringBefore("?")
+            .trimEnd('/')
+    }
+
     suspend fun resolveChannelChatId(username: String): Long? = withContext(Dispatchers.IO) {
         val activeClient = client ?: return@withContext null
-        val clean = username.trim().removePrefix("@")
+        val clean = normalizeUsername(username)
         runCatching { activeClient.send(TdApi.SearchPublicChat(clean)).await().id }.getOrNull()
     }
 
     suspend fun getChannelAudio(username: String, limit: Int = 200): Result<List<TelegramAudioItem>> = withContext(Dispatchers.IO) {
         runCatching {
             val activeClient = client ?: error("Telegram client not initialized")
-            val clean = username.trim().removePrefix("@")
+            val clean = normalizeUsername(username)
             val chat = activeClient.send(TdApi.SearchPublicChat(clean)).await()
             fetchAudioFromChat(activeClient, chat.id, limit)
         }

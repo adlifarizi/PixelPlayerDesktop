@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -50,6 +51,7 @@ internal fun ServerAccountCard(
     isConnected: Boolean,
     syncedSongCount: Int? = null,
     syncProgress: Pair<Float, String>?,
+    shape: Shape = RoundedCornerShape(24.dp),
     onConnectClick: () -> Unit,
     onDisconnectClick: () -> Unit,
     onSyncClick: () -> Unit
@@ -66,7 +68,7 @@ internal fun ServerAccountCard(
     val isSmallScreen = with(density) { windowInfo.containerSize.width.toDp() } < 800.dp
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = shape,
         color = colors.surfaceContainer,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -213,6 +215,7 @@ internal fun ServerActionButtons(
     isConnected: Boolean,
     syncedSongCount: Int? = null,
     syncProgress: Pair<Float, String>?,
+    shape: Shape = RoundedCornerShape(24.dp),
     onConnectClick: () -> Unit,
     onDisconnectClick: () -> Unit,
     onSyncClick: () -> Unit,

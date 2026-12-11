@@ -3,6 +3,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -67,12 +68,6 @@ fun AccountsSectionContent(
     val isTelegramLoggedIn by telegramRepository.isLoggedInFlow.collectAsState()
     val telegramAuthState by telegramRepository.authStateFlow.collectAsState()
     val telegramSyncProgress by telegramRepository.syncProgressFlow.collectAsState()
-
-    LaunchedEffect(Unit) {
-        if (!isTelegramLoggedIn && BuildConfig.TELEGRAM_API_ID != 0 && BuildConfig.TELEGRAM_API_HASH.isNotBlank()) {
-            telegramRepository.startAuth(BuildConfig.TELEGRAM_API_ID, BuildConfig.TELEGRAM_API_HASH)
-        }
-    }
     val jellyfinSyncProgress by jellyfinRepository.syncProgressFlow.collectAsState()
 
     val lbAccountState by listenBrainzRepository.accountState.collectAsState()
@@ -98,9 +93,23 @@ fun AccountsSectionContent(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        ServerAccountCard(
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Streaming Services",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurface
+            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                ServerAccountCard(
             title = "Subsonic / Navidrome",
             subtitle = if (isNavidromeLoggedIn) {
                 "${settings.navidromeUsername} @ ${settings.navidromeServerUrl}"
@@ -111,6 +120,7 @@ fun AccountsSectionContent(
             isConnected = isNavidromeLoggedIn,
             syncedSongCount = streamSongCounts.first,
             syncProgress = navidromeSyncProgress,
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 6.dp, bottomEnd = 6.dp),
             onConnectClick = { showNavidromeDialog = true },
             onDisconnectClick = { disconnectConfirmTarget = "Navidrome" },
             onSyncClick = { coroutineScope.launch { navidromeRepository.syncLibrary() } }
@@ -127,6 +137,7 @@ fun AccountsSectionContent(
             isConnected = isJellyfinLoggedIn,
             syncedSongCount = streamSongCounts.second,
             syncProgress = jellyfinSyncProgress,
+            shape = RoundedCornerShape(6.dp),
             onConnectClick = { showJellyfinDialog = true },
             onDisconnectClick = { disconnectConfirmTarget = "Jellyfin" },
             onSyncClick = { coroutineScope.launch { jellyfinRepository.syncLibrary() } }
@@ -142,6 +153,7 @@ fun AccountsSectionContent(
             isConnected = isTelegramLoggedIn,
             syncedSongCount = streamSongCounts.third,
             syncProgress = telegramSyncProgress,
+            shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
             onConnectClick = {
                 if (BuildConfig.TELEGRAM_API_ID != 0 && BuildConfig.TELEGRAM_API_HASH.isNotBlank()) {
                     telegramRepository.startAuth(BuildConfig.TELEGRAM_API_ID, BuildConfig.TELEGRAM_API_HASH)
@@ -151,6 +163,19 @@ fun AccountsSectionContent(
             onDisconnectClick = { disconnectConfirmTarget = "Telegram" },
             onSyncClick = onOpenTelegramSync
         )
+            }
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Scrobbling",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSurface
+            )
 
         ListenBrainzCard(
             accountState = lbAccountState,
@@ -174,6 +199,7 @@ fun AccountsSectionContent(
                 coroutineScope.launch { settingsRepository.updateSettings { it.copy(listenBrainzScrobbleJellyfin = enabled) } }
             }
         )
+        }
     }
 
     if (showNavidromeDialog) {

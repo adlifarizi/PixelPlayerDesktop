@@ -11,13 +11,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -39,9 +42,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.TelegramRepository
+import com.kayoi.pixelplayerdesktop.generated.resources.Res
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_add
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_delete
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_sync
 import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveCircularProgressIndicator
+import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AppTooltip
+import com.kayoi.pixelplayerdesktop.presentation.components.trackInputFocus
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsHeader
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 
 @Composable
@@ -66,19 +76,30 @@ fun TelegramSyncDetailScreen(
     }
 
     fun addChannel() {
-        val trimmed = channelInput.trim()
-        if (trimmed.isEmpty() || trimmed in channels || isSyncing) return
-        if (trimmed.contains(" ")) {
+        val raw = channelInput.trim()
+        if (raw.isEmpty() || isSyncing) return
+        if (raw.contains(" ")) {
             errorMessage = "Channel username or link cannot contain spaces"
             return
         }
+        val clean = raw
+            .removePrefix("https://")
+            .removePrefix("http://")
+            .removePrefix("t.me/")
+            .removePrefix("telegram.me/")
+            .removePrefix("@")
+            .substringBefore("?")
+            .trimEnd('/')
+        if (clean.isEmpty()) return
+        val normalized = "@$clean"
+        if (normalized in channels) return
         errorMessage = null
         scope.launch {
-            telegramRepository.syncChannel(trimmed)
+            telegramRepository.syncChannel(normalized)
                 .onSuccess {
                     settingsRepository.updateSettings {
-                        if (trimmed !in it.telegramChannels) {
-                            it.copy(telegramChannels = it.telegramChannels + trimmed)
+                        if (normalized !in it.telegramChannels) {
+                            it.copy(telegramChannels = it.telegramChannels + normalized)
                         } else {
                             it
                         }
@@ -106,28 +127,9 @@ fun TelegramSyncDetailScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = horizontalPadding, vertical = 16.dp),
+                    .padding(horizontal = horizontalPadding, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                if (channels.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        FilledTonalButton(
-                            onClick = {
-                                scope.launch {
-                                    telegramRepository.syncSavedMessages()
-                                    channels.forEach { telegramRepository.syncChannel(it) }
-                                }
-                            },
-                            enabled = !isSyncing,
-                            shape = CircleShape
-                        ) {
-                            Text("Sync All")
-                        }
-                    }
-                }
 
         syncProgress?.let { progress ->
             Surface(
@@ -166,59 +168,107 @@ fun TelegramSyncDetailScreen(
         }
 
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Row(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(16.dp)
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = "Saved Messages",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = if (savedMessagesCount > 0) {
-                            "Sync audio files saved in your personal Saved Messages chat • $savedMessagesCount songs synced"
-                        } else {
-                            "Sync audio files saved in your personal Saved Messages chat."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                val isCompact = maxWidth < 520.dp
+                val savedInfo: @Composable (Modifier) -> Unit = { infoModifier ->
+                    Column(modifier = infoModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "Saved Messages",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (savedMessagesCount > 0) {
+                                "Sync audio files saved in your personal Saved Messages chat • $savedMessagesCount songs synced"
+                            } else {
+                                "Sync audio files saved in your personal Saved Messages chat."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-                Spacer(modifier = Modifier.width(12.dp))
-                Button(
-                    onClick = {
-                        errorMessage = null
-                        scope.launch {
-                            telegramRepository.syncSavedMessages().onFailure {
-                                errorMessage = it.message ?: "Failed to sync Saved Messages"
+                val savedAction: @Composable (Modifier) -> Unit = { actionModifier ->
+                    Button(
+                        onClick = {
+                            errorMessage = null
+                            scope.launch {
+                                telegramRepository.syncSavedMessages().onFailure {
+                                    errorMessage = it.message ?: "Failed to sync Saved Messages"
+                                }
                             }
-                        }
-                    },
-                    enabled = !isSyncing,
-                    shape = CircleShape
-                ) {
-                    Text("Sync")
+                        },
+                        enabled = !isSyncing,
+                        shape = CircleShape,
+                        modifier = actionModifier
+                    ) {
+                        Text("Sync")
+                    }
+                }
+
+                if (isCompact) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        savedInfo(Modifier.fillMaxWidth())
+                        savedAction(Modifier.fillMaxWidth())
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        savedInfo(Modifier.weight(1f).padding(end = 12.dp))
+                        savedAction(Modifier)
+                    }
                 }
             }
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                text = "Channels",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Channels",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (channels.isNotEmpty()) {
+                    FilledTonalButton(
+                        onClick = {
+                            scope.launch {
+                                telegramRepository.syncSavedMessages()
+                                channels.forEach { telegramRepository.syncChannel(it) }
+                            }
+                        },
+                        enabled = !isSyncing,
+                        shape = CircleShape
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_rounded_sync),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Sync All")
+                    }
+                }
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -228,19 +278,34 @@ fun TelegramSyncDetailScreen(
                 OutlinedTextField(
                     value = channelInput,
                     onValueChange = { channelInput = it },
-                    label = { Text("Channel (@username or link)") },
+                    label = {
+                        Text(
+                            text = "Channel (@username or link)",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { addChannel() }),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).trackInputFocus()
                 )
-                FilledTonalButton(
-                    onClick = { addChannel() },
-                    enabled = channelInput.trim().isNotEmpty() && channelInput.trim() !in channels,
-                    shape = CircleShape
-                ) {
-                    Text("Add")
+                AppTooltip(text = "Add channel") {
+                    FilledIconButton(
+                        onClick = { addChannel() },
+                        enabled = channelInput.trim().isNotEmpty() && channelInput.trim() !in channels,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .padding(top = 6.dp)
+                            .size(56.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_rounded_add),
+                            contentDescription = "Add channel",
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
                 }
             }
 
@@ -253,45 +318,50 @@ fun TelegramSyncDetailScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    items(channels, key = { it }) { channel ->
+                    itemsIndexed(channels, key = { _, ch -> ch }) { index, channel ->
                         val songCount = channelCounts[channel] ?: 0
+                        val itemShape = when {
+                            channels.size == 1 -> RoundedCornerShape(24.dp)
+                            index == 0 -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
+                            index == channels.lastIndex -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+                            else -> RoundedCornerShape(6.dp)
+                        }
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = itemShape,
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            BoxWithConstraints(
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                val isCompact = maxWidth < 520.dp
-                                val channelInfo: @Composable (Modifier) -> Unit = { infoModifier ->
-                                    Column(
-                                        modifier = infoModifier,
-                                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                                    ) {
+                                Column(
+                                    modifier = Modifier.weight(1f).trackInputFocus().padding(end = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        text = channel,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    if (songCount > 0) {
                                         Text(
-                                            text = channel,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                            text = "$songCount songs synced",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
-                                        if (songCount > 0) {
-                                            Text(
-                                                text = "$songCount songs synced",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
                                     }
                                 }
-                                val channelActions: @Composable () -> Unit = {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        FilledTonalButton(
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    AppTooltip(text = "Sync channel") {
+                                        IconButton(
                                             onClick = {
                                                 errorMessage = null
                                                 scope.launch {
@@ -300,12 +370,18 @@ fun TelegramSyncDetailScreen(
                                                     }
                                                 }
                                             },
-                                            enabled = !isSyncing,
-                                            shape = CircleShape
+                                            enabled = !isSyncing
                                         ) {
-                                            Text("Sync")
+                                            Icon(
+                                                painter = painterResource(Res.drawable.ic_rounded_sync),
+                                                contentDescription = "Sync $channel",
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(20.dp)
+                                            )
                                         }
-                                        TextButton(
+                                    }
+                                    AppTooltip(text = "Remove channel") {
+                                        IconButton(
                                             onClick = {
                                                 scope.launch {
                                                     telegramRepository.removeChannel(channel)
@@ -316,27 +392,13 @@ fun TelegramSyncDetailScreen(
                                             },
                                             enabled = !isSyncing
                                         ) {
-                                            Text("Remove")
+                                            Icon(
+                                                painter = painterResource(Res.drawable.ic_rounded_delete),
+                                                contentDescription = "Remove $channel",
+                                                tint = MaterialTheme.colorScheme.error,
+                                                modifier = Modifier.size(20.dp)
+                                            )
                                         }
-                                    }
-                                }
-
-                                if (isCompact) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                                    ) {
-                                        channelInfo(Modifier.fillMaxWidth())
-                                        channelActions()
-                                    }
-                                } else {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        channelInfo(Modifier.weight(1f).padding(end = 12.dp))
-                                        channelActions()
                                     }
                                 }
                             }

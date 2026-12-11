@@ -1,7 +1,10 @@
 package com.kayoi.pixelplayerdesktop.data.network.telegram
 
+import com.kayoi.pixelplayerdesktop.BuildConfig
 import com.kayoi.pixelplayerdesktop.data.database.MusicDao
+import com.kayoi.pixelplayerdesktop.data.model.ArtistRef
 import com.kayoi.pixelplayerdesktop.data.model.Song
+import com.kayoi.pixelplayerdesktop.utils.collectArtistNames
 import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.TelegramAuthState
@@ -16,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class TelegramRepositoryImpl(
@@ -27,6 +31,14 @@ class TelegramRepositoryImpl(
 ) : TelegramRepository {
 
     override val authStateFlow: StateFlow<TelegramAuthState> = client.authStateFlow
+
+    init {
+        if (client.hasExistingSession() && BuildConfig.TELEGRAM_API_ID != 0 && BuildConfig.TELEGRAM_API_HASH.isNotBlank()) {
+            coroutineScope.launch {
+                startAuth(BuildConfig.TELEGRAM_API_ID, BuildConfig.TELEGRAM_API_HASH)
+            }
+        }
+    }
 
     override val isLoggedInFlow: StateFlow<Boolean> = client.authStateFlow
         .map { it is TelegramAuthState.Ready }
@@ -90,18 +102,37 @@ class TelegramRepositoryImpl(
         _syncProgressFlow.value = 0.7f to "Saving ${items.size} tracks..."
         onProgress?.invoke(0.7f, "Saving ${items.size} tracks...")
 
+        val currentSettings = settingsRepository.settingsFlow.value
         val songs = items.map { item ->
             val artworkUri = item.thumbnailFileId?.let { thumbId ->
                 "telegram_cover://${item.chatId}_${item.messageId}_$thumbId"
             }
+            val parsedArtists = collectArtistNames(
+                rawArtistName = item.artist,
+                title = item.title,
+                artistDelimiters = currentSettings.artistDelimiters,
+                wordDelimiters = currentSettings.wordDelimiters,
+                extractFromTitle = currentSettings.extractArtistFromTitle
+            )
+            val primaryArtist = parsedArtists.firstOrNull()?.ifBlank { null } ?: item.artist
+            val artistRefs = parsedArtists.mapIndexed { index, name ->
+                val hash = name.trim().lowercase().hashCode().toLong()
+                val stableId = (if (hash < 0) -hash else hash).coerceAtLeast(1L)
+                ArtistRef(id = stableId, name = name, isPrimary = index == 0)
+            }
+            val primaryArtistId = artistRefs.firstOrNull()?.id ?: run {
+                val hash = primaryArtist.trim().lowercase().hashCode().toLong()
+                (if (hash < 0) -hash else hash).coerceAtLeast(1L)
+            }
             Song(
                 id = "tg_${item.chatId}_${item.messageId}",
                 title = item.title,
-                artist = item.artist,
+                artist = primaryArtist,
                 album = "Telegram",
                 albumArtist = "Telegram",
                 albumId = -1L,
-                artistId = -1L,
+                artistId = primaryArtistId,
+                artists = artistRefs,
                 path = "telegram://${item.fileId}",
                 albumArtUriString = artworkUri,
                 duration = item.durationMs,
