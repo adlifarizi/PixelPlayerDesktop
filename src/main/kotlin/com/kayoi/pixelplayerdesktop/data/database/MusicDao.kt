@@ -638,7 +638,7 @@ class MusicDao(
                     MAX(album_art_uri_string) as album_art_uri_string,
                     COUNT(*) as song_count
                 FROM songs
-                WHERE album != '' $durationFilter
+                WHERE album != '' AND id NOT LIKE 'tg_%' $durationFilter
                 GROUP BY album, artist
                 HAVING COUNT(*) >= ?
                 ORDER BY $orderByClause
@@ -686,7 +686,7 @@ class MusicDao(
                     MAX(album_art_uri_string) as album_art_uri_string,
                     COUNT(*) as song_count
                 FROM songs
-                WHERE album_id = ? $durationFilter
+                WHERE album_id = ? AND id NOT LIKE 'tg_%' $durationFilter
                 GROUP BY album, artist
                 LIMIT 1
             """.trimIndent()

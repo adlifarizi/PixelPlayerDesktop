@@ -226,7 +226,8 @@ fun SongOptionsDropdownMenu(
 
             customItems?.invoke(this)
 
-            if (onRemoveFromPlaylist != null || onRemoveFromQueue != null || onDelete != null) {
+            val isCloudSong = song.navidromeId != null || song.jellyfinId != null || song.path.startsWith("telegram://")
+            if (onRemoveFromPlaylist != null || onRemoveFromQueue != null || (onDelete != null && !isCloudSong)) {
                 HorizontalDivider(
                     color = colors.outlineVariant.copy(alpha = 0.35f),
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
@@ -287,7 +288,7 @@ fun SongOptionsDropdownMenu(
                 )
             }
 
-            if (onDelete != null) {
+            if (onDelete != null && !isCloudSong) {
                 DropdownMenuItem(
                     text = {
                         Text(

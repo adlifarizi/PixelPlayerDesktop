@@ -28,7 +28,8 @@ data class TelegramAudioItem(
     val artist: String,
     val durationMs: Long,
     val fileSize: Long,
-    val mimeType: String
+    val mimeType: String,
+    val thumbnailFileId: Int? = null
 )
 
 class TelegramClient(
@@ -193,7 +194,8 @@ class TelegramClient(
                         artist = audio.performer.ifBlank { "Unknown Artist" },
                         durationMs = audio.duration * 1000L,
                         fileSize = audio.audio.size,
-                        mimeType = audio.mimeType
+                        mimeType = audio.mimeType,
+                        thumbnailFileId = audio.albumCoverThumbnail?.file?.id
                     )
                 )
             }
@@ -204,7 +206,7 @@ class TelegramClient(
 
     suspend fun downloadFile(fileId: Int): File? = withContext(Dispatchers.IO) {
         val activeClient = client ?: return@withContext null
-        val file = activeClient.send(TdApi.DownloadFile(fileId, 1, 0, 0, true)).await()
+        val file = activeClient.send(TdApi.DownloadFile(fileId, 32, 0, 0, true)).await()
         val path = file.local?.path
         if (path.isNullOrBlank()) null else File(path)
     }

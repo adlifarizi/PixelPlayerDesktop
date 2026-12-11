@@ -136,9 +136,7 @@ fun SettingsScreen(
                 )
             }
             section == SettingsSection.ACCOUNTS && subDetail == LibrarySubDetail.TELEGRAM_SYNC -> {
-                TelegramSyncDetailScreen(
-                    onBack = onBack
-                )
+                TelegramSyncDetailScreen()
             }
             else -> {
                 SettingsCategoryDetail(

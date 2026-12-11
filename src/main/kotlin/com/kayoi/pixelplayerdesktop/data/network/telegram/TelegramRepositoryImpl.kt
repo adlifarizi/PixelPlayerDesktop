@@ -2,6 +2,7 @@ package com.kayoi.pixelplayerdesktop.data.network.telegram
 
 import com.kayoi.pixelplayerdesktop.data.database.MusicDao
 import com.kayoi.pixelplayerdesktop.data.model.Song
+import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.TelegramAuthState
 import com.kayoi.pixelplayerdesktop.domain.repository.TelegramRepository
@@ -51,6 +52,11 @@ class TelegramRepositoryImpl(
         streamProxy.stop()
         musicDao.clearTelegramSongs()
         settingsRepository.updateSettings { it.copy(telegramChannels = emptyList()) }
+        runCatching {
+            DesktopPathProvider.artworkCacheDir.listFiles { file ->
+                file.name.startsWith("tg_")
+            }?.forEach { it.delete() }
+        }
     }
 
     override suspend fun syncSavedMessages(onProgress: ((Float, String) -> Unit)?): Result<Int> {
@@ -85,14 +91,19 @@ class TelegramRepositoryImpl(
         onProgress?.invoke(0.7f, "Saving ${items.size} tracks...")
 
         val songs = items.map { item ->
+            val artworkUri = item.thumbnailFileId?.let { thumbId ->
+                "telegram_cover://${item.chatId}_${item.messageId}_$thumbId"
+            }
             Song(
                 id = "tg_${item.chatId}_${item.messageId}",
                 title = item.title,
                 artist = item.artist,
                 album = "Telegram",
+                albumArtist = "Telegram",
                 albumId = -1L,
                 artistId = -1L,
                 path = "telegram://${item.fileId}",
+                albumArtUriString = artworkUri,
                 duration = item.durationMs,
                 mimeType = item.mimeType
             )
@@ -110,6 +121,11 @@ class TelegramRepositoryImpl(
     override suspend fun removeChannel(username: String) {
         val chatId = client.resolveChannelChatId(username) ?: return
         musicDao.deleteSongsByIdPrefix("tg_${chatId}_")
+        runCatching {
+            DesktopPathProvider.artworkCacheDir.listFiles { file ->
+                file.name.startsWith("tg_${chatId}_")
+            }?.forEach { it.delete() }
+        }
     }
 
     override suspend fun getSavedMessagesSongCount(): Int {

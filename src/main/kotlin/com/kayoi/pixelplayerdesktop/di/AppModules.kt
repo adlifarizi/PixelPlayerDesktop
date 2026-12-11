@@ -142,7 +142,7 @@ val repositoryModule: Module = module {
     single { TelegramStreamProxy(resolveFile = { fileId -> get<TelegramClient>().downloadFile(fileId) }) }
     single<TelegramRepository> { TelegramRepositoryImpl(client = get(), streamProxy = get(), musicDao = get(), settingsRepository = get(), coroutineScope = get()) }
     single { ScrobbleManager(listenBrainzRepository = get(), navidromeRepository = get(), settingsRepository = get(), coroutineScope = get()) }
-    single { RemoteArtworkResolver(navidromeRepository = get(), jellyfinRepository = get(), okHttpClient = get()) }
+    single { RemoteArtworkResolver(navidromeRepository = get(), jellyfinRepository = get(), telegramClient = get(), okHttpClient = get()) }
     single { PlaybackUriResolver(navidromeRepository = get(), jellyfinRepository = get(), telegramRepository = get()) }
     single { DesktopMusicScanner(musicDao = get(), lyricsDao = get(), ioDispatcher = get()) }
     single { DesktopMetadataEditor(musicDao = get(), ioDispatcher = get()) }
