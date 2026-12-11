@@ -51,7 +51,7 @@ class AlbumSearchStateHolder(
         val offlineAlbumTitles = HashSet<String>()
 
         for (song in songs) {
-            val isOnline = song.navidromeId != null || song.jellyfinId != null
+            val isOnline = song.navidromeId != null || song.jellyfinId != null || song.path.startsWith("telegram://")
             val isOffline = song.navidromeId == null && song.jellyfinId == null
             if (isOnline) {
                 if (song.albumId != 0L) onlineAlbumIds.add(song.albumId)

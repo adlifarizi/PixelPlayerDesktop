@@ -35,9 +35,13 @@ import com.kayoi.pixelplayerdesktop.data.network.listenbrainz.ListenBrainzReposi
 import com.kayoi.pixelplayerdesktop.data.network.listenbrainz.ScrobbleManager
 import com.kayoi.pixelplayerdesktop.data.network.navidrome.NavidromeApiClient
 import com.kayoi.pixelplayerdesktop.data.network.navidrome.NavidromeRepositoryImpl
+import com.kayoi.pixelplayerdesktop.data.network.telegram.TelegramClient
+import com.kayoi.pixelplayerdesktop.data.network.telegram.TelegramRepositoryImpl
+import com.kayoi.pixelplayerdesktop.data.network.telegram.TelegramStreamProxy
 import com.kayoi.pixelplayerdesktop.domain.repository.JellyfinRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.ListenBrainzRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.NavidromeRepository
+import com.kayoi.pixelplayerdesktop.domain.repository.TelegramRepository
 import com.kayoi.pixelplayerdesktop.data.network.RemoteArtworkResolver
 import com.kayoi.pixelplayerdesktop.data.player.PlaybackUriResolver
 import com.kayoi.pixelplayerdesktop.data.player.QueueManager
@@ -134,9 +138,12 @@ val repositoryModule: Module = module {
     single<NavidromeRepository> { NavidromeRepositoryImpl(apiClient = get(), musicDao = get(), playlistDao = get(), settingsRepository = get(), coroutineScope = get()) }
     single { JellyfinApiClient(okHttpClient = get(), json = get()) }
     single<JellyfinRepository> { JellyfinRepositoryImpl(apiClient = get(), musicDao = get(), playlistDao = get(), settingsRepository = get(), coroutineScope = get()) }
+    single { TelegramClient(sessionDir = DesktopPathProvider.databaseFile.parentFile.toPath().resolve("telegram")) }
+    single { TelegramStreamProxy(resolveFile = { fileId -> get<TelegramClient>().downloadFile(fileId) }) }
+    single<TelegramRepository> { TelegramRepositoryImpl(client = get(), streamProxy = get(), musicDao = get(), settingsRepository = get(), coroutineScope = get()) }
     single { ScrobbleManager(listenBrainzRepository = get(), navidromeRepository = get(), settingsRepository = get(), coroutineScope = get()) }
     single { RemoteArtworkResolver(navidromeRepository = get(), jellyfinRepository = get(), okHttpClient = get()) }
-    single { PlaybackUriResolver(navidromeRepository = get(), jellyfinRepository = get()) }
+    single { PlaybackUriResolver(navidromeRepository = get(), jellyfinRepository = get(), telegramRepository = get()) }
     single { DesktopMusicScanner(musicDao = get(), lyricsDao = get(), ioDispatcher = get()) }
     single { DesktopMetadataEditor(musicDao = get(), ioDispatcher = get()) }
     single { GitHubReleaseClient(okHttpClient = get(), json = get(), ioDispatcher = get()) }

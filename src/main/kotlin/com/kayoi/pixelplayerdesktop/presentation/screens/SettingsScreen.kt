@@ -24,6 +24,7 @@ import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsOvervi
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsSearchCatalog
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsSearchResults
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsSection
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.accounts.TelegramSyncDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 
 enum class LibrarySubDetail {
@@ -32,7 +33,8 @@ enum class LibrarySubDetail {
     ARTISTS,
     DUPLICATES,
     PALETTE_STYLE,
-    LICENSES
+    LICENSES,
+    TELEGRAM_SYNC
 }
 
 @Composable
@@ -133,6 +135,11 @@ fun SettingsScreen(
                     onBack = onBack
                 )
             }
+            section == SettingsSection.ACCOUNTS && subDetail == LibrarySubDetail.TELEGRAM_SYNC -> {
+                TelegramSyncDetailScreen(
+                    onBack = onBack
+                )
+            }
             else -> {
                 SettingsCategoryDetail(
                     section = section,
@@ -147,6 +154,7 @@ fun SettingsScreen(
                     onOpenDuplicatesDetail = { onNavigate(section, LibrarySubDetail.DUPLICATES) },
                     onOpenPaletteStyleDetail = { onNavigate(section, LibrarySubDetail.PALETTE_STYLE) },
                     onOpenLicensesDetail = { onNavigate(section, LibrarySubDetail.LICENSES) },
+                    onOpenTelegramSync = { onNavigate(section, LibrarySubDetail.TELEGRAM_SYNC) },
                     onBack = onBack
                 )
             }
