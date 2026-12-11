@@ -140,6 +140,7 @@ class TelegramRepositoryImpl(
 
     override fun getStreamUrl(fileId: String): String? {
         val numericId = fileId.toIntOrNull() ?: return null
+        streamProxy.start()
         return streamProxy.streamUrlFor(numericId)
     }
 }
