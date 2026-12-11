@@ -33,6 +33,16 @@ class MiniPlayerWindowMetricsTest {
     }
 
     @Test
+    fun `a slim height the user chose is stored as it is`() {
+        // The mini player is resizable on purpose. A window dragged down to a slim bar used to
+        // be stored at the old 120 dp floor, so the next open (or the next move) grew it back.
+        // Whatever the user picked has to survive the round trip unchanged.
+        assertEquals(96, clampPersistedMiniPlayerHeight(96))
+        assertEquals(88, clampPersistedMiniPlayerHeight(88))
+        assertEquals(MINI_PLAYER_CLOSED_HEIGHT_DP, clampPersistedMiniPlayerHeight(MINI_PLAYER_CLOSED_HEIGHT_DP))
+    }
+
+    @Test
     fun `persisted height above the cap clamps down`() {
         assertEquals(MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP, clampPersistedMiniPlayerHeight(400))
     }
@@ -256,5 +266,82 @@ class MiniPlayerWindowMetricsTest {
                 drawerWindowHeightDp(fraction, 280f) - MINI_PLAYER_CLOSED_HEIGHT_DP
             )
         }
+    }
+
+    @Test
+    fun `the drag strip is a thin band on a closed bar`() {
+        // A closed bar is 200 dp tall and loses only the window insets; the strip stays the
+        // same slender band in both cases rather than scaling with the bar.
+        assertEquals(MINI_PLAYER_DRAG_STRIP_HEIGHT_DP, miniPlayerDragStripHeightDp(200f))
+        assertEquals(
+            MINI_PLAYER_DRAG_STRIP_HEIGHT_DP,
+            miniPlayerDragStripHeightDp(miniPlayerBarContentHeightDp(MINI_PLAYER_CLOSED_HEIGHT_DP, 30f))
+        )
+    }
+
+    @Test
+    fun `the drag strip shrinks on a bar too short to carry it`() {
+        assertEquals(10f, miniPlayerDragStripHeightDp(40f))
+        assertEquals(0f, miniPlayerDragStripHeightDp(0f))
+        assertEquals(0f, miniPlayerDragStripHeightDp(-8f))
+    }
+
+    @Test
+    fun `the drag strip never eats the bar content height`() {
+        // The strip overlays the bar instead of stacking above it, so the bar still reports its
+        // full content height and the strip only has to fit inside it. This is the invariant the
+        // window size contract depends on: no strip height is ever added to the closed frame.
+        listOf(0f, 30f).forEach { insets ->
+            val barHeight = miniPlayerBarContentHeightDp(MINI_PLAYER_CLOSED_HEIGHT_DP, insets)
+            val strip = miniPlayerDragStripHeightDp(barHeight)
+            assertTrue(strip < barHeight, "strip of $strip dp covers a bar of $barHeight dp")
+            assertTrue(
+                strip <= barHeight * MINI_PLAYER_DRAG_STRIP_MAX_BAR_FRACTION + 0.001f,
+                "strip of $strip dp claims more than a quarter of a bar of $barHeight dp"
+            )
+        }
+        assertEquals(
+            MINI_PLAYER_CLOSED_HEIGHT_DP.toFloat(),
+            miniPlayerBarContentHeightDp(MINI_PLAYER_CLOSED_HEIGHT_DP, 0f)
+        )
+    }
+
+    @Test
+    fun `the window controls pill belongs to the artwork tier`() {
+        // The artwork tier stops just short of 360 dp and is the only tier whose top edge is
+        // free, so it is the one that shows the pill.
+        assertTrue(miniPlayerWindowControlsFit(340f))
+        assertTrue(miniPlayerWindowControlsFit(320f))
+    }
+
+    @Test
+    fun `the narrowest window still offers the window controls`() {
+        // A frameless window with nothing else to click has to keep a way to reduce or close it,
+        // so the pill is not gated on the edge share it takes.
+        assertTrue(miniPlayerWindowControlsFit(MINI_PLAYER_MIN_WIDTH_DP.toFloat()))
+        assertTrue(miniPlayerWindowControlsFit(300f))
+        assertTrue(miniPlayerWindowControlsFit(314f))
+    }
+
+    @Test
+    fun `the window controls pill does not depend on the window width`() {
+        assertTrue(miniPlayerWindowControlsFit(315f))
+        assertTrue(miniPlayerWindowControlsFit(360f))
+        assertTrue(miniPlayerWindowControlsFit(1200f))
+    }
+
+    @Test
+    fun `a bar with its own trailing actions never gets overlay window controls`() {
+        // The standard and wide tiers put favorite, lyrics, always-on-top and restore in their
+        // top row and carry the window's own reduce/close there, so there is no free top-end to
+        // put the pill in, whatever the width.
+        assertFalse(miniPlayerWindowControlsFit(360f, barHasTrailingActions = true))
+        assertFalse(miniPlayerWindowControlsFit(1200f, barHasTrailingActions = true))
+    }
+
+    @Test
+    fun `the window controls pill never fits a non-positive width`() {
+        assertFalse(miniPlayerWindowControlsFit(0f))
+        assertFalse(miniPlayerWindowControlsFit(-20f))
     }
 }

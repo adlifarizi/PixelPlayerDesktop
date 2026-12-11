@@ -122,10 +122,14 @@ fun AppSidebar(
                 .padding(horizontal = 12.dp, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // The brand pill is the only non-interactive strip at the top of the window on
+            // the sidebar side, so it doubles as a grab handle for the custom frame.
             Surface(
                 shape = RoundedCornerShape(999.dp),
                 color = colors.surfaceContainerHighest.copy(alpha = 0.60f),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowDragArea(nativeCaption = true)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),

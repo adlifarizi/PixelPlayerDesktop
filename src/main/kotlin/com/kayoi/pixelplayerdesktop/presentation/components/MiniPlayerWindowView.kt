@@ -81,10 +81,9 @@ import org.jetbrains.compose.resources.painterResource
 import com.kayoi.pixelplayerdesktop.data.model.PlayerInfo
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_open_in_new
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_lyrics
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite_border
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_lyrics
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_pause
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_play_arrow
@@ -94,6 +93,8 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_repeat_one
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_shuffle
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_skip_next
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_skip_previous
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_minimize
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AppTooltip
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.LyricsView
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.PlaybackControlsRow
@@ -110,7 +111,6 @@ fun MiniPlayerWindowView(
     viewModel: PlayerViewModel,
     isAlwaysOnTop: Boolean,
     onToggleAlwaysOnTop: () -> Unit,
-    onRestoreMainWindow: () -> Unit,
     hasLyrics: Boolean,
     isLyricsOpen: Boolean,
     windowWidthDp: Float,
@@ -249,7 +249,6 @@ fun MiniPlayerWindowView(
                                 onToggleShuffle = { viewModel.toggleShuffle() },
                                 onCycleRepeat = { viewModel.cycleRepeatMode() },
                                 onToggleFavorite = { viewModel.toggleFavoriteCurrentSong() },
-                                onRestoreMainWindow = onRestoreMainWindow,
                                 onToggleAlwaysOnTop = onToggleAlwaysOnTop,
                                 isAlwaysOnTop = isAlwaysOnTop
                             )
@@ -272,7 +271,6 @@ fun MiniPlayerWindowView(
                                 onToggleFavorite = { viewModel.toggleFavoriteCurrentSong() },
                                 onVolumeChange = { viewModel.setVolume(it) },
                                 onToggleMute = { viewModel.toggleMute() },
-                                onRestoreMainWindow = onRestoreMainWindow,
                                 onToggleAlwaysOnTop = onToggleAlwaysOnTop,
                                 isAlwaysOnTop = isAlwaysOnTop
                             )
@@ -674,6 +672,42 @@ private fun MiniPlayerProgressSection(
     )
 }
 
+/**
+ * The mini window's own reduce/close, for the tiers whose action row already owns the bar's
+ * top edge.
+ *
+ * The frame draws a floating controls pill only where that edge is free (the artwork tier).
+ * Everywhere else these two live at the end of the row that is already there, so the window
+ * furniture stays reachable without covering the player actions.
+ */
+@Composable
+private fun MiniPlayerWindowActions(contentColor: Color) {
+    val chrome = LocalWindowChrome.current
+    if (!chrome.isAvailable || chrome.isFullscreen) return
+
+    AppTooltip("Minimize") {
+        IconButton(onClick = chrome.onMinimize, modifier = Modifier.size(30.dp)) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_window_minimize),
+                contentDescription = "Minimize",
+                tint = contentColor,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+
+    AppTooltip("Close Mini Player") {
+        IconButton(onClick = chrome.onClose, modifier = Modifier.size(30.dp)) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_rounded_close),
+                contentDescription = "Close Mini Player",
+                tint = contentColor,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
 @Composable
 private fun MiniPlayerStandardTier(
     song: Song?,
@@ -691,7 +725,6 @@ private fun MiniPlayerStandardTier(
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onRestoreMainWindow: () -> Unit,
     onToggleAlwaysOnTop: () -> Unit,
     isAlwaysOnTop: Boolean
 ) {
@@ -780,16 +813,9 @@ private fun MiniPlayerStandardTier(
                 }
             }
 
-            AppTooltip("Restore Full Player") {
-                IconButton(onClick = onRestoreMainWindow, modifier = Modifier.size(30.dp)) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_automirrored_rounded_open_in_new),
-                        contentDescription = "Restore Full Player",
-                        tint = colors.onPrimaryContainer.copy(alpha = 0.75f),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
+            // The standard tier owns the bar's top edge, so the frame's floating controls stay
+            // out of its way and the window's own reduce/close sit in this row instead.
+            MiniPlayerWindowActions(contentColor = colors.onPrimaryContainer.copy(alpha = 0.75f))
         }
 
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
@@ -858,7 +884,6 @@ private fun MiniPlayerWideTier(
     onToggleFavorite: () -> Unit,
     onVolumeChange: (Float) -> Unit,
     onToggleMute: () -> Unit,
-    onRestoreMainWindow: () -> Unit,
     onToggleAlwaysOnTop: () -> Unit,
     isAlwaysOnTop: Boolean
 ) {
@@ -959,16 +984,7 @@ private fun MiniPlayerWideTier(
                     }
                 }
 
-                AppTooltip("Restore Full Player") {
-                    IconButton(onClick = onRestoreMainWindow, modifier = Modifier.size(30.dp)) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_automirrored_rounded_open_in_new),
-                            contentDescription = "Restore Full Player",
-                            tint = colors.onPrimaryContainer.copy(alpha = 0.75f),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
+                MiniPlayerWindowActions(contentColor = colors.onPrimaryContainer.copy(alpha = 0.75f))
             }
 
             Spacer(modifier = Modifier.height(8.dp))

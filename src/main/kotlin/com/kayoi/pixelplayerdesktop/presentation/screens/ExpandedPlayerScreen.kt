@@ -91,6 +91,9 @@ import com.kayoi.pixelplayerdesktop.presentation.components.QueueToggleButton
 import com.kayoi.pixelplayerdesktop.presentation.components.SaveLyricsDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.SleepTimerDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.TrackDialogInput
+import com.kayoi.pixelplayerdesktop.presentation.components.WindowControls
+import com.kayoi.pixelplayerdesktop.presentation.components.windowDragArea
+import com.kayoi.pixelplayerdesktop.presentation.components.windowInteractiveArea
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AppTooltip
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LyricsOptionsMenu
 import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LyricsSyncControls
@@ -210,6 +213,10 @@ fun ExpandedPlayerScreen(
     }
 
     val activePlayerColorScheme = songColorScheme ?: MaterialTheme.colorScheme
+    // The expanded player covers the whole window, top bar included, so it is the caption while
+    // it is open. Its own token makes its bar the one the frame hit-tests, instead of the top
+    // bar still answering for pixels it no longer has.
+    val captionOwner = remember { Any() }
     PixelPlayerTheme(
         darkTheme = isDarkTheme,
         colorSchemeOverride = activePlayerColorScheme
@@ -243,12 +250,17 @@ fun ExpandedPlayerScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 24.dp, vertical = 16.dp)
+                    .padding(horizontal = 24.dp)
             ) {
+                // The expanded player covers the whole window, including the top bar, so the
+                // header carries the window controls and doubles as the title bar here. The
+                // caption starts above the header's own padding, so the band along the top edge
+                // — where a title bar is normally grabbed — moves the window too.
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 12.dp),
+                        .windowDragArea(nativeCaption = true, owner = captionOwner)
+                        .padding(top = 16.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AppTooltip(
@@ -259,6 +271,7 @@ fun ExpandedPlayerScreen(
                         Box(
                             modifier = Modifier
                                 .size(42.dp)
+                                .windowInteractiveArea(captionOwner)
                                 .clip(CircleShape)
                                 .background(colors.surfaceContainerHighest)
                                 .clickable(onClick = onClose),
@@ -284,7 +297,12 @@ fun ExpandedPlayerScreen(
 
                     Spacer(modifier = Modifier.weight(1f))
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    // This cluster is the one place in the header that is not a title bar: every
+                    // control in it keeps its own clicks, so a press lands instead of dragging.
+                    Row(
+                        modifier = Modifier.windowInteractiveArea(captionOwner),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         val equalizerContainerColor = if (equalizerEnabled) colors.primary else colors.surfaceContainerHighest
                         val equalizerContentColor = if (equalizerEnabled) colors.onPrimary else colors.onSurface
 
@@ -438,12 +456,17 @@ fun ExpandedPlayerScreen(
                             contentColor = colors.onSurface
                         )
                     }
+
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    WindowControls(compact = true, owner = captionOwner)
                 }
 
                 BoxWithConstraints(
                     modifier = Modifier
-                        .fillMaxSize()
                         .weight(1f)
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp)
                         .clipToBounds()
                 ) {
                     val queueWidth = if (screenWidth < 960.dp) 320.dp else 360.dp
