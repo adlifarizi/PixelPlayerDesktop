@@ -84,6 +84,22 @@ class WindowChrome(
 val LocalWindowChrome = compositionLocalOf { WindowChrome() }
 
 /**
+ * Which bar is publishing the window's furniture right now.
+ *
+ * More than one bar in a window can know how to be a title bar: the main top bar and the
+ * expanded player's header both draw window controls, and the expanded player is drawn over the
+ * window, bar included. The one registered last owns the caption, which is why the expanded
+ * player provides its own token instead of inheriting the main chrome's — otherwise the bar
+ * underneath it would keep answering hit tests for pixels it no longer has.
+ *
+ * The default is a single shared token, so every bar that does not override it still groups
+ * into one surface: the top bar, the sidebar's brand pill and the setup header are one chrome.
+ */
+val LocalCaptionOwner = compositionLocalOf<Any> { MainCaptionOwner }
+
+private object MainCaptionOwner
+
+/**
  * Turns the modified area into a window drag surface.
  *
  * The gesture only starts on space that nothing interactive has claimed: a down that a child
@@ -93,7 +109,10 @@ val LocalWindowChrome = compositionLocalOf { WindowChrome() }
  * a native title bar does.
  */
 @Composable
-fun Modifier.windowDragArea(nativeCaption: Boolean = false): Modifier {
+fun Modifier.windowDragArea(
+    nativeCaption: Boolean = false,
+    owner: Any = LocalCaptionOwner.current
+): Modifier {
     val chrome = LocalWindowChrome.current
     val drag = chrome.drag ?: return this
     val areas = chrome.captionAreas
@@ -105,10 +124,10 @@ fun Modifier.windowDragArea(nativeCaption: Boolean = false): Modifier {
     // sees those points, so there is no gesture to install.
     if (nativeCaption && areas != null) {
         val key = remember { Any() }
-        DisposableEffect(key) {
-            onDispose { areas.removeDragRegion(key) }
+        DisposableEffect(owner, key) {
+            onDispose { areas.removeDragRegion(owner, key) }
         }
-        return this.onGloballyPositioned { areas.setDragRegion(key, it.boundsInWindow()) }
+        return this.onGloballyPositioned { areas.setDragRegion(owner, key, it.boundsInWindow()) }
     }
 
     return this.pointerInput(drag) {
@@ -180,13 +199,13 @@ fun Modifier.windowDragArea(nativeCaption: Boolean = false): Modifier {
  * would be swallowed by it. Publishing the control's bounds carves it back out.
  */
 @Composable
-fun Modifier.windowInteractiveArea(): Modifier {
+fun Modifier.windowInteractiveArea(owner: Any = LocalCaptionOwner.current): Modifier {
     val areas = LocalWindowChrome.current.captionAreas ?: return this
     val key = remember { Any() }
-    DisposableEffect(key) {
-        onDispose { areas.removeExclusion(key) }
+    DisposableEffect(owner, key) {
+        onDispose { areas.removeExclusion(owner, key) }
     }
-    return this.onGloballyPositioned { areas.setExclusion(key, it.boundsInWindow()) }
+    return this.onGloballyPositioned { areas.setExclusion(owner, key, it.boundsInWindow()) }
 }
 
 /**
@@ -244,7 +263,8 @@ fun WindowControls(
     chrome: WindowChrome = LocalWindowChrome.current,
     compact: Boolean = false,
     includeMaximize: Boolean = true,
-    onMedia: Boolean = false
+    onMedia: Boolean = false,
+    owner: Any = LocalCaptionOwner.current
 ) {
     if (!chrome.isAvailable || chrome.isFullscreen) return
 
@@ -255,8 +275,10 @@ fun WindowControls(
 
     // The rects belong to whoever draws the bar: once this one leaves the composition (another
     // screen took the top edge, or the window closed) its points must stop answering as caption.
-    DisposableEffect(areas) {
-        onDispose { areas?.clear() }
+    // Only this bar's buttons are dropped — the bar underneath may be publishing its own, and a
+    // blanket clear would take those with it.
+    DisposableEffect(areas, owner) {
+        onDispose { areas?.removeButtons(owner) }
     }
 
     Surface(
@@ -278,7 +300,8 @@ fun WindowControls(
                 onClick = chrome.onMinimize,
                 palette = palette,
                 captionButton = CaptionButton.Minimize,
-                areas = areas
+                areas = areas,
+                owner = owner
             )
             if (includeMaximize) {
                 WindowControlButton(
@@ -291,7 +314,8 @@ fun WindowControls(
                     onClick = chrome.onToggleMaximize,
                     palette = palette,
                     captionButton = CaptionButton.Maximize,
-                    areas = areas
+                    areas = areas,
+                    owner = owner
                 )
             }
             WindowControlButton(
@@ -303,7 +327,8 @@ fun WindowControls(
                 destructive = true,
                 palette = palette,
                 captionButton = CaptionButton.Close,
-                areas = areas
+                areas = areas,
+                owner = owner
             )
         }
     }
@@ -319,7 +344,8 @@ private fun WindowControlButton(
     palette: ControlPalette,
     destructive: Boolean = false,
     captionButton: CaptionButton? = null,
-    areas: CaptionHitAreas? = null
+    areas: CaptionHitAreas? = null,
+    owner: Any = LocalCaptionOwner.current
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
@@ -357,7 +383,7 @@ private fun WindowControlButton(
             modifier = Modifier
                 .size(buttonSize)
                 .onGloballyPositioned { coordinates ->
-                    if (captionButton != null) areas?.set(captionButton, coordinates.boundsInWindow())
+                    if (captionButton != null) areas?.set(owner, captionButton, coordinates.boundsInWindow())
                 }
                 .clip(CircleShape)
                 .background(containerColor)
