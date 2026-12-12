@@ -88,6 +88,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kayoi.pixelplayerdesktop.presentation.components.WindowControls
+import com.kayoi.pixelplayerdesktop.presentation.components.windowDragArea
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.countAudioFilesDeep
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.RoundedSans
@@ -149,11 +151,14 @@ fun SetupScreen(
             .background(colors.surfaceContainerLowest)
             .background(backgroundBrush)
     ) {
+        // The wizard draws no top bar, so this row carries the window's own furniture: it is
+        // the drag handle and the place the reduce/maximize/close controls live.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
-                .padding(horizontal = 20.dp, vertical = 6.dp),
+                .padding(horizontal = 20.dp, vertical = 6.dp)
+                .windowDragArea(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -192,6 +197,8 @@ fun SetupScreen(
                     )
                 }
             }
+
+            WindowControls(compact = true)
         }
 
         BoxWithConstraints(

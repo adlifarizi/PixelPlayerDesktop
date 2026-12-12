@@ -4,7 +4,20 @@ import kotlin.math.roundToInt
 
 const val MINI_PLAYER_MIN_WIDTH_DP = 240
 const val MINI_PLAYER_MAX_WIDTH_DP = 1200
-const val MINI_PLAYER_MIN_HEIGHT_DP = 120
+
+/**
+ * Smallest height the mini window may be given, in dp.
+ *
+ * This is a sanity floor, not a design size: the mini player is deliberately user-resizable,
+ * and a size the user picked has to be the size it keeps. It used to be 120 dp, which turned
+ * into a rule the window enforced on itself — a player dragged down to ~96 dp snapped back up
+ * to 120 on the next move, or on the next open, because the stored height had been raised to
+ * the floor along the way. The floor now only guards against a window too small to hit.
+ *
+ * Tiers still lay themselves out from the height they are given, so a short window clips rather
+ * than grows: clipping is the user's choice, being resized behind their back is not.
+ */
+const val MINI_PLAYER_MIN_HEIGHT_DP = 64
 
 fun clampMiniPlayerWidth(widthDp: Int): Int =
     widthDp.coerceIn(MINI_PLAYER_MIN_WIDTH_DP, MINI_PLAYER_MAX_WIDTH_DP)
@@ -93,6 +106,60 @@ fun clampPersistedMiniPlayerHeight(heightDp: Int): Int =
  */
 fun miniPlayerBarContentHeightDp(closedFrameDp: Int, insetsDp: Float): Float =
     if (insetsDp <= 0f) closedFrameDp.toFloat() else (closedFrameDp - insetsDp).coerceAtLeast(0f)
+
+/**
+ * Height of the window-drag strip drawn across the top edge of the mini bar.
+ *
+ * The strip is an overlay inside the bar's own bounds, never a row above it: the window keeps
+ * the height its size contract gives it ([MINI_PLAYER_CLOSED_HEIGHT_DP], [drawerWindowHeightDp],
+ * [miniPlayerBarContentHeightDp]) and the strip is drawn over the top of that content instead of
+ * being added to it. It is deliberately slender, because the band only has to be grabbable with
+ * a pointer and on a two-hundred-dp bar a thicker one would read as a second title bar.
+ */
+const val MINI_PLAYER_DRAG_STRIP_HEIGHT_DP = 18f
+
+/**
+ * Largest share of the bar the drag strip may cover before it stops being an edge band.
+ *
+ * A quarter still leaves three quarters of the bar's own content visible under it, which is the
+ * contract that lets the strip overlay the bar rather than stack on top of it.
+ */
+const val MINI_PLAYER_DRAG_STRIP_MAX_BAR_FRACTION = 0.25f
+
+/**
+ * Height of the drag strip for a bar that is [barContentHeightDp] tall.
+ *
+ * Returns [MINI_PLAYER_DRAG_STRIP_HEIGHT_DP] for any normal bar, and shrinks it for a bar too
+ * short to carry the full band. That is the "overlay, do not stack" contract expressed where it
+ * can be tested: the strip never claims more than [MINI_PLAYER_DRAG_STRIP_MAX_BAR_FRACTION] of
+ * the bar, so whatever is composed underneath keeps the height it was given. This is how tall
+ * the strip draws, not a height added to the frame.
+ */
+fun miniPlayerDragStripHeightDp(barContentHeightDp: Float): Float {
+    if (barContentHeightDp <= 0f) return 0f
+    return MINI_PLAYER_DRAG_STRIP_HEIGHT_DP
+        .coerceAtMost(barContentHeightDp * MINI_PLAYER_DRAG_STRIP_MAX_BAR_FRACTION)
+}
+
+/** Gap between the frame's window controls pill and the window's top-end corner. */
+const val MINI_PLAYER_WINDOW_CONTROLS_MARGIN_DP = 8f
+
+/**
+ * Whether the frame may draw its controls pill over the bar's top edge.
+ *
+ * Only the tiers that leave that edge free can carry it. The standard and wide tiers draw their
+ * own action row there ([barHasTrailingActions]) and hold the window's reduce/close at the end of
+ * that row instead, so the pill would cover live controls.
+ *
+ * Width is deliberately not part of the answer. A frameless window with nothing else to click has
+ * to offer some way to reduce or close it, and on a free edge the pill lies over artwork rather
+ * than over a control, so it may take the edge share it needs.
+ */
+fun miniPlayerWindowControlsFit(
+    windowWidthDp: Float,
+    barHasTrailingActions: Boolean = false
+): Boolean = !barHasTrailingActions && windowWidthDp > 0f
+
 
 /** Lyrics may be shown while content exists, and also while it is still loading. */
 fun lyricsCapEligible(hasLyricsContent: Boolean, isLoading: Boolean): Boolean =

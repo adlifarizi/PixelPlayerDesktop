@@ -13,7 +13,10 @@ private const val GWL_WNDPROC = -4
 private const val WM_GETMINMAXINFO = 0x0024
 
 // MINMAXINFO holds five POINTs: ptReserved, ptMaxSize, ptMaxPosition, ptMinTrackSize,
-// ptMaxTrackSize. A POINT is two 32-bit ints, so ptMaxTrackSize starts at byte 32.
+// ptMaxTrackSize. A POINT is two 32-bit ints, so ptMinTrackSize starts at byte 24 and
+// ptMaxTrackSize at byte 32.
+private const val MIN_TRACK_SIZE_X_OFFSET = 24L
+private const val MIN_TRACK_SIZE_Y_OFFSET = 28L
 private const val MAX_TRACK_SIZE_X_OFFSET = 32L
 private const val MAX_TRACK_SIZE_Y_OFFSET = 36L
 
@@ -30,8 +33,18 @@ private fun interface WindowProcCallback : Callback {
 /**
  * The tracking size the window procedure answers with. Held by reference so the limit can
  * be moved without installing a second window procedure.
+ *
+ * Both ends are held: the maximum is what a drag may grow the window to, and the minimum is
+ * what stops a drag shrinking it below what the content can be. Answering only the maximum
+ * leaves the minimum to whoever else replies, which is how a window could be dragged smaller
+ * than the app's own floor and then be pushed back up to it later.
  */
-private class TrackingSize(var maxWidthPx: Int, var maxHeightPx: Int)
+private class TrackingSize(
+    val minWidthPx: Int,
+    val minHeightPx: Int,
+    var maxWidthPx: Int,
+    var maxHeightPx: Int
+)
 
 /**
  * Restores a window procedure installed by [limitNativeMaxTrackingSize].
@@ -72,16 +85,29 @@ private class NativeMaxTrackingLimit(
  * Returns an opaque handle for [restoreNativeMaxTrackingSize], or null when the platform
  * hook is unavailable, in which case no drag limit applies.
  */
-fun limitNativeMaxTrackingSize(window: Window, maxWidthPx: Int, maxHeightPx: Int, density: Double = 1.0): Any? {
+fun limitNativeMaxTrackingSize(
+    window: Window,
+    maxWidthPx: Int,
+    maxHeightPx: Int,
+    density: Double = 1.0,
+    minWidthPx: Int = 0,
+    minHeightPx: Int = 0
+): Any? {
     return when {
-        Platform.isWindows() -> limitWindowsTrackingSize(window, maxWidthPx, maxHeightPx)
+        Platform.isWindows() -> limitWindowsTrackingSize(window, maxWidthPx, maxHeightPx, minWidthPx, minHeightPx)
         Platform.isMac() -> applyMacOsTrackingLimit(window, maxWidthPx, maxHeightPx)
         Platform.isLinux() -> applyLinuxTrackingLimit(window, maxWidthPx, maxHeightPx, density)
         else -> null
     }
 }
 
-private fun limitWindowsTrackingSize(window: Window, maxWidthPx: Int, maxHeightPx: Int): Any? {
+private fun limitWindowsTrackingSize(
+    window: Window,
+    maxWidthPx: Int,
+    maxHeightPx: Int,
+    minWidthPx: Int,
+    minHeightPx: Int
+): Any? {
     val hwnd = try {
         Native.getComponentPointer(window)
     } catch (_: Throwable) {
@@ -100,11 +126,13 @@ private fun limitWindowsTrackingSize(window: Window, maxWidthPx: Int, maxHeightP
         null
     } ?: return null
 
-    val size = TrackingSize(maxWidthPx, maxHeightPx)
+    val size = TrackingSize(minWidthPx, minHeightPx, maxWidthPx, maxHeightPx)
 
     val callback = WindowProcCallback { hWnd, msg, wParam, lParam ->
         if (msg == WM_GETMINMAXINFO && lParam != 0L) {
             val info = Pointer(lParam)
+            if (size.minWidthPx > 0) info.setInt(MIN_TRACK_SIZE_X_OFFSET, size.minWidthPx)
+            if (size.minHeightPx > 0) info.setInt(MIN_TRACK_SIZE_Y_OFFSET, size.minHeightPx)
             info.setInt(MAX_TRACK_SIZE_X_OFFSET, size.maxWidthPx)
             info.setInt(MAX_TRACK_SIZE_Y_OFFSET, size.maxHeightPx)
             0L
