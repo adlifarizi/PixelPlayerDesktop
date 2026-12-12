@@ -1,6 +1,7 @@
 package com.kayoi.pixelplayerdesktop.data.network.telegram
 
 import com.kayoi.pixelplayerdesktop.domain.repository.TelegramAuthState
+import com.kayoi.pixelplayerdesktop.utils.trimDirectoryLru
 import it.tdlight.Init
 import it.tdlight.client.APIToken
 import it.tdlight.client.AuthenticationSupplier
@@ -146,6 +147,7 @@ class TelegramClient(
             factory?.close()
             factory = null
             sessionDir.resolve("db").toFile().deleteRecursively()
+            sessionDir.resolve("downloads").toFile().deleteRecursively()
             _authStateFlow.value = TelegramAuthState.Disconnected
         }
     }
@@ -221,6 +223,14 @@ class TelegramClient(
         val activeClient = client ?: return@withContext null
         val file = activeClient.send(TdApi.DownloadFile(fileId, 32, 0, 0, true)).await()
         val path = file.local?.path
-        if (path.isNullOrBlank()) null else File(path)
+        if (path.isNullOrBlank()) return@withContext null
+        val downloaded = File(path)
+        trimDirectoryLru(
+            dir = sessionDir.resolve("downloads").toFile(),
+            maxBytes = 500L * 1024 * 1024,
+            targetBytes = 400L * 1024 * 1024,
+            excludeFile = downloaded
+        )
+        downloaded
     }
 }

@@ -4,6 +4,7 @@ import com.kayoi.pixelplayerdesktop.data.network.telegram.TelegramClient
 import com.kayoi.pixelplayerdesktop.domain.repository.JellyfinRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.NavidromeRepository
 import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.trimDirectoryLru
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -41,6 +42,12 @@ class RemoteArtworkResolver(
                     val downloaded = telegramClient.downloadFile(fileId) ?: return@runCatching null
                     cacheDir.mkdirs()
                     downloaded.copyTo(cacheFile, overwrite = true)
+                    trimDirectoryLru(
+                        dir = cacheDir,
+                        maxBytes = 150L * 1024 * 1024,
+                        targetBytes = 120L * 1024 * 1024,
+                        excludeFile = cacheFile
+                    )
                     cacheFile.readBytes()
                 }.getOrNull()
             }
