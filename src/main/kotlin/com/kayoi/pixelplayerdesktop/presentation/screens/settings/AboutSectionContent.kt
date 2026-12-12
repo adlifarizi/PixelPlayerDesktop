@@ -46,6 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.skia.Image as SkiaImage
@@ -131,6 +134,54 @@ private val ProjectLinks = listOf(
 )
 
 private val avatarMemoryCache = mutableMapOf<String, ImageBitmap>()
+private var contributorsMemoryCache: List<Contributor>? = null
+
+private val githubJson = Json {
+    ignoreUnknownKeys = true
+}
+
+@Serializable
+private data class GitHubContributorResponse(
+    val id: Long,
+    val login: String,
+    @SerialName("avatar_url")
+    val avatarUrl: String,
+    @SerialName("html_url")
+    val htmlUrl: String,
+    val contributions: Int
+)
+
+private suspend fun fetchGitHubContributors(): List<Contributor> {
+    contributorsMemoryCache?.let { return it }
+    return withContext(Dispatchers.IO) {
+        runCatching {
+            val uri = URI("https://api.github.com/repos/adlifarizi/PixelPlayerDesktop/contributors")
+            val connection = uri.toURL().openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 5000
+            connection.readTimeout = 5000
+            connection.setRequestProperty("User-Agent", "PixelPlayerDesktop")
+            connection.setRequestProperty("Accept", "application/vnd.github+json")
+            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            val parsed = githubJson.decodeFromString<List<GitHubContributorResponse>>(body)
+            val contributors = parsed
+                .filterNot { it.login.equals("adlifarizi", ignoreCase = true) }
+                .map { item ->
+                Contributor(
+                    id = item.id.toString(),
+                    displayName = "@${item.login}",
+                    role = "Community contributor",
+                    detail = "",
+                    badge = if (item.contributions == 1) "1 contribution" else "${item.contributions} contributions",
+                    avatarUrl = item.avatarUrl,
+                    githubUrl = item.htmlUrl
+                )
+            }
+            contributorsMemoryCache = contributors
+            contributors
+        }.getOrDefault(emptyList())
+    }
+}
 
 private suspend fun fetchAvatarBitmap(url: String): ImageBitmap? {
     avatarMemoryCache[url]?.let { return it }
@@ -530,6 +581,75 @@ fun AboutSectionContent(
                 }
             }
         }
+
+        var openSourceContributors by remember { mutableStateOf(contributorsMemoryCache.orEmpty()) }
+        var isLoadingContributors by remember { mutableStateOf(contributorsMemoryCache == null) }
+
+        LaunchedEffect(Unit) {
+            if (contributorsMemoryCache == null) {
+                openSourceContributors = fetchGitHubContributors()
+                isLoadingContributors = false
+            }
+        }
+
+        SettingsSubsection(title = "OPEN SOURCE CONTRIBUTORS") {
+            when {
+                isLoadingContributors -> {
+                    Surface(
+                        shape = getGroupShape(0, 1),
+                        color = colors.surfaceContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            ExpressiveCircularProgressIndicator(
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = "Loading contributors...",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                openSourceContributors.isEmpty() -> {
+                    Surface(
+                        shape = getGroupShape(0, 1),
+                        color = colors.surfaceContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "Unable to load contributors right now",
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
+                }
+
+                else -> {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        openSourceContributors.forEachIndexed { index, contributor ->
+                            ContributorCard(
+                                contributor = contributor,
+                                shape = getGroupShape(index, openSourceContributors.size),
+                                onOpenUrl = BrowserUtils::openBrowser
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -612,12 +732,14 @@ private fun ContributorCard(
                     fontWeight = FontWeight.Medium,
                     color = colors.primary
                 )
-                Text(
-                    text = contributor.detail,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                    lineHeight = 20.sp
-                )
+                if (contributor.detail.isNotBlank()) {
+                    Text(
+                        text = contributor.detail,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant,
+                        lineHeight = 20.sp
+                    )
+                }
 
                 Surface(
                     shape = CircleShape,
