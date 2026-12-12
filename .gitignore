@@ -20,5 +20,7 @@ hs_err_pid*
 src/main/resources-packaged/
 /mpv/
 
-# Local agent config
+# Local config
 AGENTS.md
+.codegraph/
+local.properties

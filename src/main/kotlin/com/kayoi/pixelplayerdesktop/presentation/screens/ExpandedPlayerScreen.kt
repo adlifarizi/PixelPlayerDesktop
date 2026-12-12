@@ -2,6 +2,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens
 
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_lyrics
 import com.kayoi.pixelplayerdesktop.generated.resources.Res
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_cloud
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_graphic_eq
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_keyboard
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_keyboard_arrow_down
@@ -281,6 +282,21 @@ fun ExpandedPlayerScreen(
                         fontWeight = FontWeight.Bold,
                         color = colors.onSurface
                     )
+
+                    val isCloudSong = currentSong?.let { song ->
+                        song.navidromeId != null ||
+                            song.jellyfinId != null ||
+                            song.path.startsWith("telegram://")
+                    } == true
+                    if (isCloudSong) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_rounded_cloud),
+                            contentDescription = "Cloud song",
+                            tint = colors.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
 
                     Spacer(modifier = Modifier.weight(1f))
 

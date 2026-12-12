@@ -49,7 +49,7 @@ enum class SettingsSection(
     ACCOUNTS(
         id = "accounts",
         title = "Accounts",
-        subtitle = "Manage Navidrome and Jellyfin services",
+        subtitle = "Manage Navidrome, Jellyfin, Telegram, and ListenBrainz",
         icon = Res.drawable.ic_rounded_account_circle
     ),
     SHORTCUTS(

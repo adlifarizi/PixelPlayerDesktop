@@ -138,6 +138,29 @@ class MusicDao(
                         lyrics, is_favorite, track_number, disc_number, year, date_added,
                         date_modified, mime_type, bitrate, sample_rate, navidrome_id, jellyfin_id
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO UPDATE SET
+                        title = excluded.title,
+                        artist = excluded.artist,
+                        artist_id = excluded.artist_id,
+                        artists_json = excluded.artists_json,
+                        album = excluded.album,
+                        album_id = excluded.album_id,
+                        album_artist = excluded.album_artist,
+                        path = excluded.path,
+                        content_uri_string = excluded.content_uri_string,
+                        album_art_uri_string = excluded.album_art_uri_string,
+                        duration = excluded.duration,
+                        genre = excluded.genre,
+                        lyrics = excluded.lyrics,
+                        track_number = excluded.track_number,
+                        disc_number = excluded.disc_number,
+                        year = excluded.year,
+                        date_modified = excluded.date_modified,
+                        mime_type = excluded.mime_type,
+                        bitrate = excluded.bitrate,
+                        sample_rate = excluded.sample_rate,
+                        navidrome_id = COALESCE(excluded.navidrome_id, songs.navidrome_id),
+                        jellyfin_id = COALESCE(excluded.jellyfin_id, songs.jellyfin_id)
                     ON CONFLICT(path) DO UPDATE SET
                         title = excluded.title,
                         artist = excluded.artist,
@@ -414,6 +437,64 @@ class MusicDao(
         }
     }
 
+    suspend fun getStreamSongCounts(): Triple<Int, Int, Int> = withContext(ioDispatcher) {
+        database.withConnection { conn ->
+            conn.createStatement().use { stmt ->
+                stmt.executeQuery(
+                    """
+                    SELECT
+                        SUM(CASE WHEN navidrome_id IS NOT NULL THEN 1 ELSE 0 END),
+                        SUM(CASE WHEN jellyfin_id IS NOT NULL THEN 1 ELSE 0 END),
+                        SUM(CASE WHEN id LIKE 'tg_%' THEN 1 ELSE 0 END)
+                    FROM songs
+                    """.trimIndent()
+                ).use { rs ->
+                    if (rs.next()) {
+                        Triple(rs.getInt(1), rs.getInt(2), rs.getInt(3))
+                    } else {
+                        Triple(0, 0, 0)
+                    }
+                }
+            }
+        }
+    }
+
+    suspend fun countSongsByIdPrefix(prefix: String): Int = withContext(ioDispatcher) {
+        database.withConnection { conn ->
+            conn.prepareStatement("SELECT COUNT(*) FROM songs WHERE id LIKE ?").use { stmt ->
+                stmt.setString(1, "$prefix%")
+                stmt.executeQuery().use { rs ->
+                    if (rs.next()) rs.getInt(1) else 0
+                }
+            }
+        }
+    }
+
+    suspend fun clearTelegramSongs() = deleteSongsByIdPrefix("tg_")
+
+    suspend fun deleteSongsByIdPrefix(prefix: String) = withContext(ioDispatcher) {
+        database.withConnection { conn ->
+            conn.autoCommit = false
+            try {
+                conn.prepareStatement("DELETE FROM songs WHERE id LIKE ?").use { stmt ->
+                    stmt.setString(1, "$prefix%")
+                    stmt.executeUpdate()
+                }
+                conn.createStatement().use { stmt ->
+                    stmt.executeUpdate("DELETE FROM song_artists WHERE song_id NOT IN (SELECT id FROM songs)")
+                    stmt.executeUpdate("DELETE FROM artists WHERE id NOT IN (SELECT DISTINCT artist_id FROM song_artists)")
+                }
+                conn.commit()
+                database.notifyTableChanged("songs")
+            } catch (e: Exception) {
+                conn.rollback()
+                throw e
+            } finally {
+                conn.autoCommit = true
+            }
+        }
+    }
+
     suspend fun clearNavidromeSongs() = withContext(ioDispatcher) {
         database.withConnection { conn ->
             conn.autoCommit = false
@@ -557,7 +638,7 @@ class MusicDao(
                     MAX(album_art_uri_string) as album_art_uri_string,
                     COUNT(*) as song_count
                 FROM songs
-                WHERE album != '' $durationFilter
+                WHERE album != '' AND id NOT LIKE 'tg_%' $durationFilter
                 GROUP BY album, artist
                 HAVING COUNT(*) >= ?
                 ORDER BY $orderByClause
@@ -605,7 +686,7 @@ class MusicDao(
                     MAX(album_art_uri_string) as album_art_uri_string,
                     COUNT(*) as song_count
                 FROM songs
-                WHERE album_id = ? $durationFilter
+                WHERE album_id = ? AND id NOT LIKE 'tg_%' $durationFilter
                 GROUP BY album, artist
                 LIMIT 1
             """.trimIndent()
