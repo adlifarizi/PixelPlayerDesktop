@@ -282,6 +282,21 @@ object SettingsSearchCatalog {
             keywords = listOf("jellyfin", "emby", "stream", "server", "remote", "cloud"),
             icon = Res.drawable.ic_rounded_account_circle
         ),
+        SettingSearchItem(
+            title = "Telegram Streaming",
+            description = "Connect Telegram account to stream audio from Saved Messages and channels",
+            section = SettingsSection.ACCOUNTS,
+            keywords = listOf("telegram", "stream", "cloud", "saved messages", "channel"),
+            icon = Res.drawable.ic_rounded_account_circle
+        ),
+        SettingSearchItem(
+            title = "Telegram Sync",
+            description = "Sync Saved Messages and manage Telegram channels",
+            section = SettingsSection.ACCOUNTS,
+            subDetail = LibrarySubDetail.TELEGRAM_SYNC,
+            keywords = listOf("telegram", "sync", "channel", "saved messages"),
+            icon = Res.drawable.ic_rounded_account_circle
+        ),
 
         // --- ABOUT ---
         SettingSearchItem(

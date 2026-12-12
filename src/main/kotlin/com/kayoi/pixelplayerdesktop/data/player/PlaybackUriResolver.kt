@@ -3,10 +3,12 @@ package com.kayoi.pixelplayerdesktop.data.player
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.domain.repository.JellyfinRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.NavidromeRepository
+import com.kayoi.pixelplayerdesktop.domain.repository.TelegramRepository
 
 class PlaybackUriResolver(
     private val navidromeRepository: NavidromeRepository,
-    private val jellyfinRepository: JellyfinRepository
+    private val jellyfinRepository: JellyfinRepository,
+    private val telegramRepository: TelegramRepository? = null
 ) {
 
     fun resolve(song: Song): String {
@@ -19,6 +21,12 @@ class PlaybackUriResolver(
         val jfId = song.jellyfinId ?: song.path.takeIf { it.startsWith("jellyfin://") }?.removePrefix("jellyfin://")
         if (jfId != null) {
             val streamUrl = jellyfinRepository.getStreamUrl(jfId)
+            if (streamUrl != null) return streamUrl
+        }
+
+        val tgId = song.path.takeIf { it.startsWith("telegram://") }?.removePrefix("telegram://")
+        if (tgId != null) {
+            val streamUrl = telegramRepository?.getStreamUrl(tgId)
             if (streamUrl != null) return streamUrl
         }
 

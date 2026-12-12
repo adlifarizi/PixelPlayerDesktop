@@ -72,6 +72,7 @@ data class UserSettings(
     val navidromeAuthMethod: String = "TOKEN",
     val navidromeEnabled: Boolean = false,
     val jellyfinServerUrl: String? = null,
+    val telegramChannels: List<String> = emptyList(),
     val jellyfinUsername: String? = null,
     val jellyfinAccessToken: String? = null,
     val jellyfinUserId: String? = null,

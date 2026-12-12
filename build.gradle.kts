@@ -1,4 +1,5 @@
 import java.net.URI
+import java.util.Properties
 
 plugins {
     kotlin("jvm") version "2.4.20"
@@ -41,6 +42,7 @@ repositories {
     google()
     mavenCentral()
     maven("https://jitpack.io")
+    maven("https://mvn.mchv.eu/repository/mchv/")
 }
 
 dependencies {
@@ -93,6 +95,23 @@ dependencies {
     implementation("com.github.hypfvieh:dbus-java-core:5.1.0")
     implementation("com.github.hypfvieh:dbus-java-transport-native-unixsocket:5.1.0")
 
+    // Telegram (TDLib)
+    implementation(platform("it.tdlight:tdlight-java-bom:3.4.0+td.1.8.26"))
+    implementation("it.tdlight:tdlight-java")
+    val osName = System.getProperty("os.name").lowercase()
+    val osArch = System.getProperty("os.arch").lowercase()
+    val tdlightClassifier = when {
+        osName.contains("linux") && (osArch.contains("aarch64") || osArch.contains("arm64")) -> "linux_arm64_gnu_ssl3"
+        osName.contains("linux") -> "linux_amd64_gnu_ssl3"
+        osName.contains("win") -> "windows_amd64"
+        osName.contains("mac") && (osArch.contains("aarch64") || osArch.contains("arm64")) -> "macos_arm64"
+        osName.contains("mac") -> "macos_amd64"
+        else -> null
+    }
+    if (tdlightClassifier != null) {
+        runtimeOnly("it.tdlight", "tdlight-natives", classifier = tdlightClassifier)
+    }
+
     // Testing
     testImplementation(kotlin("test"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1")
@@ -115,9 +134,17 @@ val generateBuildConfig = tasks.register("generateBuildConfig") {
     val outputDir = layout.buildDirectory.dir("generated/sources/buildConfig/main")
     val vName = appVersionName
     val vCode = appVersionCode
+    val localPropsFile = rootProject.file("local.properties")
+    val localProps = Properties().apply {
+        if (localPropsFile.exists()) localPropsFile.inputStream().use { load(it) }
+    }
+    val tgApiId = (localProps.getProperty("TELEGRAM_API_ID") ?: System.getenv("TELEGRAM_API_ID"))?.toIntOrNull() ?: 0
+    val tgApiHash = localProps.getProperty("TELEGRAM_API_HASH") ?: System.getenv("TELEGRAM_API_HASH") ?: ""
 
     inputs.property("versionName", vName)
     inputs.property("versionCode", vCode)
+    inputs.property("telegramApiId", tgApiId)
+    inputs.property("telegramApiHash", tgApiHash)
     outputs.dir(outputDir)
 
     doLast {
@@ -133,6 +160,8 @@ val generateBuildConfig = tasks.register("generateBuildConfig") {
                 const val APP_VERSION_NAME: String = "$vName"
                 const val APP_VERSION_CODE: Int = $vCode
                 const val APPLICATION_ID: String = "com.kayoi.pixelplayerdesktop"
+                const val TELEGRAM_API_ID: Int = $tgApiId
+                const val TELEGRAM_API_HASH: String = "$tgApiHash"
             }
             """.trimIndent() + "\n"
         )

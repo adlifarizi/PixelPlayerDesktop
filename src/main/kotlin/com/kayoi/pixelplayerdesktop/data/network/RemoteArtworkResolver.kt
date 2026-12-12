@@ -1,8 +1,10 @@
 package com.kayoi.pixelplayerdesktop.data.network
 
+import com.kayoi.pixelplayerdesktop.data.network.telegram.TelegramClient
 import com.kayoi.pixelplayerdesktop.domain.repository.JellyfinRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.NavidromeRepository
 import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.trimDirectoryLru
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -13,6 +15,7 @@ import java.security.MessageDigest
 class RemoteArtworkResolver(
     private val navidromeRepository: NavidromeRepository,
     private val jellyfinRepository: JellyfinRepository,
+    private val telegramClient: TelegramClient,
     private val okHttpClient: OkHttpClient,
     private val cacheDir: File = DesktopPathProvider.artworkCacheDir
 ) {
@@ -24,6 +27,32 @@ class RemoteArtworkResolver(
 
     suspend fun resolveArtworkBytes(uri: String): ByteArray? = withContext(Dispatchers.IO) {
         if (uri.isBlank()) return@withContext null
+
+        if (uri.startsWith("telegram_cover://")) {
+            val parts = uri.removePrefix("telegram_cover://").split("_")
+            if (parts.size >= 3) {
+                val chatId = parts[0]
+                val messageId = parts[1]
+                val fileId = parts[2].toIntOrNull() ?: return@withContext null
+                val cacheFile = File(cacheDir, "tg_${chatId}_${messageId}.jpg")
+                if (cacheFile.exists() && cacheFile.length() > 0) {
+                    return@withContext runCatching { cacheFile.readBytes() }.getOrNull()
+                }
+                return@withContext runCatching {
+                    val downloaded = telegramClient.downloadFile(fileId) ?: return@runCatching null
+                    cacheDir.mkdirs()
+                    downloaded.copyTo(cacheFile, overwrite = true)
+                    trimDirectoryLru(
+                        dir = cacheDir,
+                        maxBytes = 150L * 1024 * 1024,
+                        targetBytes = 120L * 1024 * 1024,
+                        excludeFile = cacheFile
+                    )
+                    cacheFile.readBytes()
+                }.getOrNull()
+            }
+            return@withContext null
+        }
 
         val cleanUri = if (uri.startsWith("file://")) uri.removePrefix("file://") else uri
         val filePath = cleanUri.substringBefore("?")

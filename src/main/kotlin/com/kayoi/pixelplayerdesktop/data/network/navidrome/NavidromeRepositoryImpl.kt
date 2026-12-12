@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -120,6 +121,7 @@ class NavidromeRepositoryImpl(
         }
 
         val deferred = coroutineScope.async {
+            val syncStartedAt = System.currentTimeMillis()
             try {
                 onProgress?.invoke(0.05f, "Fetching album catalog...")
                 _syncProgressFlow.value = 0.05f to "Fetching album catalog..."
@@ -200,6 +202,8 @@ class NavidromeRepositoryImpl(
                 _syncProgressFlow.value = null
                 Result.failure(e)
             } finally {
+                val elapsed = System.currentTimeMillis() - syncStartedAt
+                if (elapsed < 900L) delay(900L - elapsed)
                 _syncProgressFlow.value = null
             }
         }

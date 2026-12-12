@@ -111,6 +111,7 @@ fun SettingsCategoryDetail(
     onOpenDuplicatesDetail: () -> Unit,
     onOpenPaletteStyleDetail: () -> Unit,
     onOpenLicensesDetail: () -> Unit = {},
+    onOpenTelegramSync: () -> Unit = {},
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -1229,7 +1230,7 @@ fun SettingsCategoryDetail(
 
             SettingsSection.ACCOUNTS -> {
                 item {
-                    AccountsSectionContent()
+                    AccountsSectionContent(onOpenTelegramSync = onOpenTelegramSync)
                 }
             }
 

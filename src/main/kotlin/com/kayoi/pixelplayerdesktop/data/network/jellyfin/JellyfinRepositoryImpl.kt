@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 class JellyfinRepositoryImpl(
@@ -122,6 +123,7 @@ class JellyfinRepositoryImpl(
         }
 
         val deferred = coroutineScope.async {
+            val syncStartedAt = System.currentTimeMillis()
             try {
                 onProgress?.invoke(0.05f, "Connecting to Jellyfin...")
                 _syncProgressFlow.value = 0.05f to "Connecting to Jellyfin..."
@@ -194,6 +196,8 @@ class JellyfinRepositoryImpl(
                 _syncProgressFlow.value = null
                 Result.failure(e)
             } finally {
+                val elapsed = System.currentTimeMillis() - syncStartedAt
+                if (elapsed < 900L) delay(900L - elapsed)
                 _syncProgressFlow.value = null
             }
         }

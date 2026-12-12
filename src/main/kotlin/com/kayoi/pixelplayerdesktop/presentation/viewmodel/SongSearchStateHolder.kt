@@ -45,7 +45,7 @@ class SongSearchStateHolder(
             SearchableSong(
                 song = song,
                 normalizedKey = normalizeSearchKey(song.title, song.artist, song.album),
-                isOnline = song.navidromeId != null || song.jellyfinId != null
+                isOnline = song.navidromeId != null || song.jellyfinId != null || song.path.startsWith("telegram://")
             )
         }
     }.flowOn(dispatcher)
@@ -56,7 +56,7 @@ class SongSearchStateHolder(
             SearchableSong(
                 song = song,
                 normalizedKey = normalizeSearchKey(song.title, song.artist, song.album),
-                isOnline = song.navidromeId != null || song.jellyfinId != null
+                isOnline = song.navidromeId != null || song.jellyfinId != null || song.path.startsWith("telegram://")
             )
         }
     )
@@ -124,7 +124,7 @@ class SongSearchStateHolder(
         ): List<Song> {
             val base = when (storageFilter) {
                 StorageFilter.ALL -> songs
-                StorageFilter.ONLINE -> songs.filter { it.navidromeId != null || it.jellyfinId != null }
+                StorageFilter.ONLINE -> songs.filter { it.navidromeId != null || it.jellyfinId != null || it.path.startsWith("telegram://") }
                 StorageFilter.OFFLINE -> songs.filter { it.navidromeId == null && it.jellyfinId == null }
             }
             if (query.isBlank()) return base
