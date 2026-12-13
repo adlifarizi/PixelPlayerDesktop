@@ -1,6 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
 import androidx.compose.animation.core.Spring
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -141,13 +143,13 @@ fun QuickAccessSettingsDialog(
                     Spacer(modifier = Modifier.width(14.dp))
                     Column {
                         Text(
-                            text = "Customize Quick Access",
+                            text = stringResource(Res.string.sidebar_customize_quick_access),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = colors.onSurface
                         )
                         Text(
-                            text = "Toggle visibility and drag to reorder items",
+                            text = stringResource(Res.string.quick_access_settings_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant
                         )
@@ -205,7 +207,7 @@ fun QuickAccessSettingsDialog(
                                     ) {
                                         Icon(
                                             painter = painterResource(Res.drawable.ic_rounded_drag_indicator),
-                                            contentDescription = "Reorder item",
+                                            contentDescription = stringResource(Res.string.quick_access_reorder_cd),
                                             tint = if (isDragging) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.5f),
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -272,7 +274,7 @@ fun QuickAccessSettingsDialog(
                                         ) {
                                             Icon(
                                                 painter = painterResource(Res.drawable.ic_rounded_delete),
-                                                contentDescription = "Unpin",
+                                                contentDescription = stringResource(Res.string.quick_access_unpin_cd),
                                                 modifier = Modifier.size(14.dp)
                                             )
                                         }
@@ -305,7 +307,7 @@ fun QuickAccessSettingsDialog(
                             workingList = QuickAccessItem.DEFAULT_ITEMS
                         }
                     ) {
-                        Text("Reset to Defaults", color = colors.primary)
+                        Text(stringResource(Res.string.action_reset_defaults), color = colors.primary)
                     }
 
                     Button(
@@ -315,7 +317,7 @@ fun QuickAccessSettingsDialog(
                         },
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Done", fontWeight = FontWeight.Bold)
+                        Text(stringResource(Res.string.action_done), fontWeight = FontWeight.Bold)
                     }
                 }
             }

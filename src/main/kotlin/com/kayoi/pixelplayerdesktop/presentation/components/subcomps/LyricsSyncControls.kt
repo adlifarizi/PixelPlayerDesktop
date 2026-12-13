@@ -1,9 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_tune
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -77,14 +76,14 @@ fun LyricsSyncControls(
         ) {
             SyncStepButton(
                 text = "-0.5s",
-                tooltip = "Lyrics 0.5s earlier",
+                tooltip = stringResource(Res.string.lyrics_sync_earlier_05),
                 onClick = { onOffsetChange(offsetMillis - 500) },
                 modifier = Modifier.weight(1f)
             )
 
             SyncStepButton(
                 text = "-0.1s",
-                tooltip = "Lyrics 0.1s earlier",
+                tooltip = stringResource(Res.string.lyrics_sync_earlier_01),
                 onClick = { onOffsetChange(offsetMillis - 100) },
                 modifier = Modifier.weight(1f)
             )
@@ -105,7 +104,7 @@ fun LyricsSyncControls(
                 label = "centerTextColor"
             )
 
-            AppTooltip(if (isOffsetActive) "Click to reset offset to 0s" else "Timing synced (0.0s)") {
+            AppTooltip(if (isOffsetActive) stringResource(Res.string.lyrics_sync_reset_tooltip) else stringResource(Res.string.lyrics_sync_synced_tooltip)) {
                 Box(
                     modifier = Modifier
                         .weight(1.2f)
@@ -136,28 +135,28 @@ fun LyricsSyncControls(
 
             SyncStepButton(
                 text = "+0.1s",
-                tooltip = "Lyrics 0.1s later",
+                tooltip = stringResource(Res.string.lyrics_sync_later_01),
                 onClick = { onOffsetChange(offsetMillis + 100) },
                 modifier = Modifier.weight(1f)
             )
 
             SyncStepButton(
                 text = "+0.5s",
-                tooltip = "Lyrics 0.5s later",
+                tooltip = stringResource(Res.string.lyrics_sync_later_05),
                 onClick = { onOffsetChange(offsetMillis + 500) },
                 modifier = Modifier.weight(1f)
             )
         }
 
         if (onClose != null) {
-            AppTooltip("Close sync tuning") {
+            AppTooltip(stringResource(Res.string.lyrics_sync_close_tooltip)) {
                 IconButton(
                     onClick = onClose,
                     modifier = Modifier.size(28.dp)
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_close),
-                        contentDescription = "Close",
+                        contentDescription = stringResource(Res.string.action_close),
                         tint = colors.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )

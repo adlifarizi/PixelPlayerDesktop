@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -149,11 +151,12 @@ fun ArtistDetailScreen(
         }
     }
 
+    val selectArtistImageTitle = stringResource(Res.string.artist_select_image_title)
     val pickCustomImage: () -> Unit = {
         scope.launch {
             val file = FileKit.openFilePicker(
                 type = FileKitType.Image,
-                dialogSettings = FileKitDialogSettings(title = "Select Artist Image")
+                dialogSettings = FileKitDialogSettings(title = selectArtistImageTitle)
             )
             if (file != null) {
                 val internalPath = viewModel.setCustomArtistImage(artist.id, file.file)
@@ -216,8 +219,9 @@ fun ArtistDetailScreen(
         val favoriteIds = remember(favoriteSongs) { favoriteSongs.map { it.id }.toSet() }
         val listState = rememberLazyListState()
 
-        val albumSections = remember(artistSongs) {
-            artistSongs.groupBy { it.album.ifBlank { "Unknown Album" } }
+        val unknownAlbum = stringResource(Res.string.common_unknown_album)
+        val albumSections = remember(artistSongs, unknownAlbum) {
+            artistSongs.groupBy { it.album.ifBlank { unknownAlbum } }
                 .map { (albumTitle, songsInAlbum) ->
                     val firstSong = songsInAlbum.firstOrNull()
                     val maxYear = songsInAlbum.map { it.year }.filter { it > 0 }.maxOrNull()
@@ -315,7 +319,7 @@ fun ArtistDetailScreen(
                             placeholderIconSize = 52.dp,
                             containerColor = colors.surfaceContainerHighest,
                             contentColor = colors.onSurfaceVariant,
-                            contentDescription = "${artist.name} portrait"
+                            contentDescription = stringResource(Res.string.artist_portrait_cd, artist.name)
                         )
 
                         Spacer(modifier = Modifier.width(if (isWide) 22.dp else 16.dp))
@@ -335,7 +339,7 @@ fun ArtistDetailScreen(
 
                             Spacer(modifier = Modifier.height(if (isWide) 6.dp else 4.dp))
 
-                            val songsCountText = if (artistSongs.size == 1) "1 Song" else "${artistSongs.size} Songs"
+                            val songsCountText = if (artistSongs.size == 1) stringResource(Res.string.artist_song_count_one) else stringResource(Res.string.artist_song_count_other, artistSongs.size)
                             Text(
                                 text = songsCountText,
                                 style = subtitleStyle,
@@ -363,7 +367,7 @@ fun ArtistDetailScreen(
                                 ) {
                                     Icon(
                                         painter = painterResource(Res.drawable.ic_rounded_more_vert),
-                                        contentDescription = "Artist options",
+                                        contentDescription = stringResource(Res.string.artist_options_cd),
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }
@@ -373,7 +377,7 @@ fun ArtistDetailScreen(
                                     onDismissRequest = { isOptionsExpanded = false }
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Change artist image") },
+                                        text = { Text(stringResource(Res.string.artist_change_image)) },
                                         leadingIcon = {
                                             Icon(
                                                 painter = painterResource(Res.drawable.ic_rounded_image),
@@ -388,7 +392,7 @@ fun ArtistDetailScreen(
                                     )
                                     if (hasCustomImage) {
                                         DropdownMenuItem(
-                                            text = { Text("Reset to default image") },
+                                            text = { Text(stringResource(Res.string.artist_reset_image)) },
                                             leadingIcon = {
                                                 Icon(
                                                     painter = painterResource(Res.drawable.ic_rounded_restart_alt),
@@ -424,7 +428,7 @@ fun ArtistDetailScreen(
                             ) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_shuffle),
-                                    contentDescription = "Shuffle",
+                                    contentDescription = stringResource(Res.string.action_shuffle),
                                     modifier = Modifier.size(28.dp)
                                 )
                             }
@@ -458,7 +462,7 @@ fun ArtistDetailScreen(
                             modifier = Modifier.size(54.dp)
                         )
                         Text(
-                            text = "No songs found for this artist",
+                            text = stringResource(Res.string.artist_empty_songs),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.onSurfaceVariant
@@ -591,8 +595,8 @@ private fun CollapsibleAlbumHeader(
         label = "AlbumExpandRotation"
     )
 
-    val subtitle = remember(section.year, section.songs.size) {
-        val songCountText = if (section.songs.size == 1) "1 Song" else "${section.songs.size} Songs"
+    val songCountText = if (section.songs.size == 1) stringResource(Res.string.artist_song_count_one) else stringResource(Res.string.artist_song_count_other, section.songs.size)
+    val subtitle = remember(section.year, songCountText) {
         if (section.year != null && section.year > 0) {
             "${section.year} • $songCountText"
         } else {
@@ -653,14 +657,14 @@ private fun CollapsibleAlbumHeader(
         ) {
             Icon(
                 painter = painterResource(Res.drawable.ic_rounded_play_arrow),
-                contentDescription = "Play Album",
+                contentDescription = stringResource(Res.string.artist_play_album_cd),
                 modifier = Modifier.size(22.dp)
             )
         }
 
         Icon(
             painter = painterResource(Res.drawable.ic_rounded_expand_more),
-            contentDescription = if (isExpanded) "Collapse" else "Expand",
+            contentDescription = if (isExpanded) stringResource(Res.string.action_collapse) else stringResource(Res.string.action_expand),
             tint = colors.onSurfaceVariant,
             modifier = Modifier
                 .size(24.dp)

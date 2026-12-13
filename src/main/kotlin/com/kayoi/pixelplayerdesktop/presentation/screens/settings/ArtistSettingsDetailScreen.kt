@@ -1,6 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_arrow_forward
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_lightbulb
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_add
@@ -95,7 +96,7 @@ fun ArtistSettingsDetailScreen(
 
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsHeader(
-                title = "Artists",
+                title = stringResource(Res.string.settings_artists_title),
                 horizontalPadding = horizontalPadding
             )
 
@@ -120,7 +121,7 @@ fun ArtistSettingsDetailScreen(
         }
 
         item {
-            SettingsSubsection(title = "MULTI-ARTIST PARSING") {
+            SettingsSubsection(title = stringResource(Res.string.settings_section_multi_artist)) {
                 // 1. Character Delimiters Card
                 Surface(
                     shape = getGroupShape(0, 3),
@@ -145,7 +146,7 @@ fun ArtistSettingsDetailScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "Character Delimiters",
+                                            text = stringResource(Res.string.settings_artists_char_delimiters_title),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = colors.onSurface
@@ -158,12 +159,12 @@ fun ArtistSettingsDetailScreen(
                                         ) {
                                             Icon(painterResource(Res.drawable.ic_rounded_restart_alt), contentDescription = null, modifier = Modifier.size(15.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Reset", style = MaterialTheme.typography.labelSmall)
+                                            Text(stringResource(Res.string.action_reset), style = MaterialTheme.typography.labelSmall)
                                         }
                                     }
 
                                     Text(
-                                        text = "Single symbols used to split multiple artists in song tags",
+                                        text = stringResource(Res.string.settings_artists_char_delimiters_subtitle),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = colors.onSurfaceVariant
                                     )
@@ -176,13 +177,13 @@ fun ArtistSettingsDetailScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                         Text(
-                                            text = "Character Delimiters",
+                                            text = stringResource(Res.string.settings_artists_char_delimiters_title),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = colors.onSurface
                                         )
                                         Text(
-                                            text = "Single symbols used to split multiple artists in song tags",
+                                            text = stringResource(Res.string.settings_artists_char_delimiters_subtitle),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = colors.onSurfaceVariant
                                         )
@@ -195,7 +196,7 @@ fun ArtistSettingsDetailScreen(
                                     ) {
                                         Icon(painterResource(Res.drawable.ic_rounded_restart_alt), contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Reset", style = MaterialTheme.typography.labelMedium)
+                                        Text(stringResource(Res.string.action_reset), style = MaterialTheme.typography.labelMedium)
                                     }
                                 }
                             }
@@ -215,7 +216,7 @@ fun ArtistSettingsDetailScreen(
                                     },
                                     label = {
                                         Text(
-                                            text = if (delimiter == " ") "Space ( )" else "\"$delimiter\"",
+                                            text = if (delimiter == " ") stringResource(Res.string.settings_artists_space_delimiter) else "\"$delimiter\"",
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium
                                         )
@@ -224,7 +225,7 @@ fun ArtistSettingsDetailScreen(
                                         {
                                             Icon(
                                                 painter = painterResource(Res.drawable.ic_rounded_close),
-                                                contentDescription = "Remove delimiter",
+                                                contentDescription = stringResource(Res.string.settings_artists_remove_delimiter_cd),
                                                 modifier = Modifier.size(16.dp)
                                             )
                                         }
@@ -247,7 +248,7 @@ fun ArtistSettingsDetailScreen(
                                 value = newCharDelimiter,
                                 onValueChange = { newCharDelimiter = it },
                                 placeholder = {
-                                    Text("Add character delimiter (e.g. / or ;)", style = MaterialTheme.typography.bodyMedium)
+                                    Text(stringResource(Res.string.settings_artists_add_char_placeholder), style = MaterialTheme.typography.bodyMedium)
                                 },
                                 singleLine = true,
                                 shape = RoundedCornerShape(12.dp),
@@ -275,7 +276,7 @@ fun ArtistSettingsDetailScreen(
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.size(48.dp)
                             ) {
-                                Icon(painterResource(Res.drawable.ic_rounded_add), contentDescription = "Add character delimiter")
+                                Icon(painterResource(Res.drawable.ic_rounded_add), contentDescription = stringResource(Res.string.settings_artists_add_char_cd))
                             }
                         }
                     }
@@ -305,7 +306,7 @@ fun ArtistSettingsDetailScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "Word Delimiters",
+                                            text = stringResource(Res.string.settings_artists_word_delimiters_title),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = colors.onSurface
@@ -318,12 +319,12 @@ fun ArtistSettingsDetailScreen(
                                         ) {
                                             Icon(painterResource(Res.drawable.ic_rounded_restart_alt), contentDescription = null, modifier = Modifier.size(15.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Reset", style = MaterialTheme.typography.labelSmall)
+                                            Text(stringResource(Res.string.action_reset), style = MaterialTheme.typography.labelSmall)
                                         }
                                     }
 
                                     Text(
-                                        text = "Phrases separating featured or collaborating artists",
+                                        text = stringResource(Res.string.settings_artists_word_delimiters_subtitle),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = colors.onSurfaceVariant
                                     )
@@ -336,13 +337,13 @@ fun ArtistSettingsDetailScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                         Text(
-                                            text = "Word Delimiters",
+                                            text = stringResource(Res.string.settings_artists_word_delimiters_title),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = colors.onSurface
                                         )
                                         Text(
-                                            text = "Phrases separating featured or collaborating artists",
+                                            text = stringResource(Res.string.settings_artists_word_delimiters_subtitle),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = colors.onSurfaceVariant
                                         )
@@ -355,7 +356,7 @@ fun ArtistSettingsDetailScreen(
                                     ) {
                                         Icon(painterResource(Res.drawable.ic_rounded_restart_alt), contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Reset", style = MaterialTheme.typography.labelMedium)
+                                        Text(stringResource(Res.string.action_reset), style = MaterialTheme.typography.labelMedium)
                                     }
                                 }
                             }
@@ -379,7 +380,7 @@ fun ArtistSettingsDetailScreen(
                                     trailingIcon = {
                                         Icon(
                                             painter = painterResource(Res.drawable.ic_rounded_close),
-                                            contentDescription = "Remove delimiter",
+                                            contentDescription = stringResource(Res.string.settings_artists_remove_delimiter_cd),
                                             modifier = Modifier.size(16.dp)
                                         )
                                     },
@@ -401,7 +402,7 @@ fun ArtistSettingsDetailScreen(
                                 value = newWordDelimiter,
                                 onValueChange = { newWordDelimiter = it },
                                 placeholder = {
-                                    Text("Add word delimiter (e.g. feat. or with)", style = MaterialTheme.typography.bodyMedium)
+                                    Text(stringResource(Res.string.settings_artists_add_word_placeholder), style = MaterialTheme.typography.bodyMedium)
                                 },
                                 singleLine = true,
                                 shape = RoundedCornerShape(12.dp),
@@ -429,7 +430,7 @@ fun ArtistSettingsDetailScreen(
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.size(48.dp)
                             ) {
-                                Icon(painterResource(Res.drawable.ic_rounded_add), contentDescription = "Add word delimiter")
+                                Icon(painterResource(Res.drawable.ic_rounded_add), contentDescription = stringResource(Res.string.settings_artists_add_word_cd))
                             }
                         }
                     }
@@ -437,8 +438,8 @@ fun ArtistSettingsDetailScreen(
 
                 // 3. Extract Artists from Title Switch
                 ExpressiveSwitchRow(
-                    title = "Extract Artists from Title",
-                    subtitle = "Extract featured artists from titles like 'Song (feat. Artist)' or 'Track [with Guest]'",
+                    title = stringResource(Res.string.settings_artists_extract_title),
+                    subtitle = stringResource(Res.string.settings_artists_extract_subtitle),
                     checked = extractArtistFromTitle,
                     onCheckedChange = { viewModel.setExtractArtistFromTitle(it) },
                     leadingIcon = {
@@ -450,7 +451,7 @@ fun ArtistSettingsDetailScreen(
         }
 
         item {
-            SettingsSubsection(title = "EXAMPLES & TIPS") {
+            SettingsSubsection(title = stringResource(Res.string.settings_section_examples_tips)) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = colors.tertiaryContainer.copy(alpha = 0.35f),
@@ -471,7 +472,7 @@ fun ArtistSettingsDetailScreen(
                                 modifier = Modifier.size(22.dp)
                             )
                             Text(
-                                text = "How parsing works",
+                                text = stringResource(Res.string.settings_artists_how_it_works),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.onSurface
@@ -479,7 +480,7 @@ fun ArtistSettingsDetailScreen(
                         }
 
                         Text(
-                            text = "To preserve a delimiter as part of an artist name without splitting, escape it with a double backslash (\\\\). Example: AC\\\\+DC with delimiter \"+\".",
+                            text = stringResource(Res.string.settings_artists_escape_tip),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant,
                             lineHeight = 18.sp
@@ -610,13 +611,13 @@ private fun RescanRequiredBanner(
 
                         Column {
                             Text(
-                                text = "Library rescan required",
+                                text = stringResource(Res.string.settings_artists_rescan_required),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.onTertiaryContainer
                             )
                             Text(
-                                text = "Artist delimiter changes will apply after rescanning your media library",
+                                text = stringResource(Res.string.settings_artists_rescan_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.onTertiaryContainer.copy(alpha = 0.85f)
                             )
@@ -649,7 +650,7 @@ private fun RescanRequiredBanner(
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (isResyncing) "Scanning..." else "Rescan",
+                            text = if (isResyncing) stringResource(Res.string.settings_artists_scanning) else stringResource(Res.string.settings_artists_rescan),
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
@@ -670,13 +671,13 @@ private fun RescanRequiredBanner(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Library rescan required",
+                            text = stringResource(Res.string.settings_artists_rescan_required),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = colors.onTertiaryContainer
                         )
                         Text(
-                            text = "Artist delimiter changes will apply after rescanning your media library",
+                            text = stringResource(Res.string.settings_artists_rescan_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onTertiaryContainer.copy(alpha = 0.85f)
                         )
@@ -709,7 +710,7 @@ private fun RescanRequiredBanner(
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (isResyncing) "Scanning..." else "Rescan",
+                            text = if (isResyncing) stringResource(Res.string.settings_artists_scanning) else stringResource(Res.string.settings_artists_rescan),
                             style = MaterialTheme.typography.labelMedium
                         )
                     }

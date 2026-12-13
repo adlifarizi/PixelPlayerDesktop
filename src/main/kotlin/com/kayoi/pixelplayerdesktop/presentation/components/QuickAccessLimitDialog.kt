@@ -9,10 +9,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 import com.kayoi.pixelplayerdesktop.data.model.QuickAccessItem
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_push_pin
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 
 @Composable
 fun QuickAccessLimitDialog(
@@ -34,13 +34,13 @@ fun QuickAccessLimitDialog(
         },
         title = {
             Text(
-                text = "Quick Access Limit Reached",
+                text = stringResource(Res.string.quick_access_limit_title),
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
             Text(
-                text = "You can pin up to $maxLimit custom items to Quick Access. Unpin an existing item or manage your pinned items to add more."
+                text = stringResource(Res.string.quick_access_limit_message, maxLimit)
             )
         },
         confirmButton = {
@@ -50,12 +50,12 @@ fun QuickAccessLimitDialog(
                     onManageQuickAccess()
                 }
             ) {
-                Text("Manage Quick Access")
+                Text(stringResource(Res.string.quick_access_manage))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("OK")
+                Text(stringResource(Res.string.action_ok))
             }
         }
     )

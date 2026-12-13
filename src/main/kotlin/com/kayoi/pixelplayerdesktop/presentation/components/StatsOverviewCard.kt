@@ -1,8 +1,8 @@
-package com.kayoi.pixelplayerdesktop.presentation.components
+﻿package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_arrow_forward
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -73,7 +73,7 @@ fun StatsOverviewCard(
                         modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 20.dp)
                     ) {
                         Text(
-                            text = "Listening Stats",
+                            text = stringResource(Res.string.home_stats_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -95,7 +95,7 @@ fun StatsOverviewCard(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_automirrored_rounded_arrow_forward),
-                            contentDescription = "View Listening Stats",
+                            contentDescription = stringResource(Res.string.home_stats_view_all),
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(20.dp)
                         )
@@ -133,7 +133,7 @@ private fun OverviewContent(summary: PlaybackStatsSummary) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Total Plays",
+                    text = stringResource(Res.string.home_stats_total_plays),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -146,7 +146,7 @@ private fun OverviewContent(summary: PlaybackStatsSummary) {
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Avg per Day",
+                    text = stringResource(Res.string.home_stats_avg_per_day),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -163,7 +163,7 @@ private fun OverviewContent(summary: PlaybackStatsSummary) {
         if (topTrack != null) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    text = "Top Track",
+                    text = stringResource(Res.string.home_stats_top_track),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -176,7 +176,11 @@ private fun OverviewContent(summary: PlaybackStatsSummary) {
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${topTrack.artist} • ${topTrack.playCount} plays",
+                    text = stringResource(
+                        Res.string.home_stats_top_track_plays,
+                        topTrack.artist,
+                        topTrack.playCount
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

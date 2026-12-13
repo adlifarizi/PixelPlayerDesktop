@@ -1,10 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_keyboard_arrow_right
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_folder
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_play_arrow
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -113,11 +111,20 @@ fun FolderListItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                val subtitle = buildString {
-                    append("${folder.totalSongCount} ${if (folder.totalSongCount == 1) "song" else "songs"}")
-                    if (folder.subFolders.isNotEmpty()) {
-                        append(" • ${folder.subFolders.size} ${if (folder.subFolders.size == 1) "subfolder" else "subfolders"}")
-                    }
+                val songCountText = if (folder.totalSongCount == 1) {
+                    stringResource(Res.string.common_song_count_one)
+                } else {
+                    stringResource(Res.string.common_song_count_other, folder.totalSongCount)
+                }
+                val subfolderCountText = if (folder.subFolders.size == 1) {
+                    stringResource(Res.string.folder_subfolder_count_one)
+                } else {
+                    stringResource(Res.string.folder_subfolder_count_other, folder.subFolders.size)
+                }
+                val subtitle = if (folder.subFolders.isNotEmpty()) {
+                    "$songCountText • $subfolderCountText"
+                } else {
+                    songCountText
                 }
                 Text(
                     text = subtitle,
@@ -156,7 +163,7 @@ fun FolderListItem(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_rounded_play_arrow),
-                                contentDescription = "Play folder",
+                                contentDescription = stringResource(Res.string.folder_play_cd),
                                 modifier = Modifier.size(20.dp)
                             )
                         }

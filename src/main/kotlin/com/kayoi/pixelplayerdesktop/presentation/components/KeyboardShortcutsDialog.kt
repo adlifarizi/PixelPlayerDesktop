@@ -1,9 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_keyboard
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,13 +91,13 @@ fun KeyboardShortcutsDialog(
                         }
                         Column {
                             Text(
-                                text = "Keyboard Shortcuts",
+                                text = stringResource(Res.string.shortcuts_title),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.onSurface
                             )
                             Text(
-                                text = "Quick hotkeys reference for PixelPlayer",
+                                text = stringResource(Res.string.shortcuts_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.onSurfaceVariant
                             )
@@ -114,7 +113,7 @@ fun KeyboardShortcutsDialog(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_close),
-                            contentDescription = "Close",
+                            contentDescription = stringResource(Res.string.action_close),
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -150,7 +149,7 @@ fun KeyboardShortcutsDialog(
                         onClick = onDismiss,
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Got it")
+                        Text(stringResource(Res.string.action_got_it))
                     }
                 }
             }

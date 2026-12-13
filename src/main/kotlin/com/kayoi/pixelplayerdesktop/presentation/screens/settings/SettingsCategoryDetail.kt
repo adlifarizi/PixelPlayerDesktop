@@ -1,18 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings
 
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_align_justify_space_even
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_lyrics
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_queue_music
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_volume_down
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_volume_up
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_clear_all
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_content_copy
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_delete
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_delete_forever
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_folder
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_person
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_sync
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_attach_file
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_auto_awesome
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_chevron_right
@@ -123,7 +112,7 @@ fun SettingsCategoryDetail(
 
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsHeader(
-                title = section.title,
+                title = stringResource(section.title),
                 horizontalPadding = horizontalPadding
             )
 
@@ -142,16 +131,16 @@ fun SettingsCategoryDetail(
                     val wordDelimiters by viewModel.wordDelimiters.collectAsState()
 
                     val folderSubtitle = when {
-                        musicDirectories.isEmpty() -> "No folders configured"
-                        excludedDirectories.isEmpty() -> "${musicDirectories.size} configured ${if (musicDirectories.size == 1) "directory" else "directories"}"
-                        else -> "${musicDirectories.size} configured • ${excludedDirectories.size} excluded"
+                        musicDirectories.isEmpty() -> stringResource(Res.string.settings_music_folders_none)
+                        excludedDirectories.isEmpty() -> if (musicDirectories.size == 1) stringResource(Res.string.settings_music_folders_one, musicDirectories.size) else stringResource(Res.string.settings_music_folders_other, musicDirectories.size)
+                        else -> stringResource(Res.string.settings_music_folders_excluded, musicDirectories.size, excludedDirectories.size)
                     }
 
-                    val artistSubtitle = "${artistDelimiters.joinToString(" ")} • ${wordDelimiters.size} word delimiters"
+                    val artistSubtitle = stringResource(Res.string.settings_artists_subtitle, artistDelimiters.joinToString(" "), wordDelimiters.size)
 
-                    SettingsSubsection(title = "LIBRARY STRUCTURE") {
+                    SettingsSubsection(title = stringResource(Res.string.settings_section_library_structure)) {
                         ExpressiveSettingsRow(
-                            title = "Music Folders",
+                            title = stringResource(Res.string.settings_music_folders_title),
                             subtitle = folderSubtitle,
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_outlined_folder), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
@@ -164,7 +153,7 @@ fun SettingsCategoryDetail(
                         )
 
                         ExpressiveSettingsRow(
-                            title = "Artists",
+                            title = stringResource(Res.string.settings_artists_title),
                             subtitle = artistSubtitle,
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_outlined_person), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
@@ -193,9 +182,11 @@ fun SettingsCategoryDetail(
                         mutableStateOf(albumArtCacheLimitMb.toFloat())
                     }
 
-                    SettingsSubsection(title = "FILTERING") {
+                    val secondsTemplate = stringResource(Res.string.common_duration_s, 999)
+val mbTemplate = stringResource(Res.string.settings_value_mb, 999)
+SettingsSubsection(title = stringResource(Res.string.settings_section_filtering)) {
                         ExpressiveSliderSettingsRow(
-                            title = "Minimum Song Duration",
+                            title = stringResource(Res.string.settings_min_song_duration_title),
                             value = minSongDurationDraft,
                             valueRange = 0f..120000f,
                             steps = 23,
@@ -206,12 +197,12 @@ fun SettingsCategoryDetail(
                                     viewModel.setMinSongDuration(selected)
                                 }
                             },
-                            valueText = { value -> "${(value / 1000).toInt()}s" },
+                            valueText = { value -> secondsTemplate.replace("999", "${(value / 1000).toInt()}") },
                             shape = getGroupShape(0, 3)
                         )
 
                         ExpressiveSliderSettingsRow(
-                            title = "Minimum Tracks per Album",
+                            title = stringResource(Res.string.settings_min_tracks_album_title),
                             value = minTracksPerAlbumDraft,
                             valueRange = 1f..5f,
                             steps = 3,
@@ -227,7 +218,7 @@ fun SettingsCategoryDetail(
                         )
 
                         ExpressiveSliderSettingsRow(
-                            title = "Album Art Cache Limit",
+                            title = stringResource(Res.string.settings_album_art_cache_title),
                             value = albumArtCacheLimitDraft,
                             valueRange = 50f..1500f,
                             steps = 28,
@@ -238,7 +229,7 @@ fun SettingsCategoryDetail(
                                     viewModel.setAlbumArtCacheLimitMb(selected)
                                 }
                             },
-                            valueText = { value -> "${value.roundToInt()} MB" },
+                            valueText = { value -> mbTemplate.replace("999", "${value.roundToInt()}") },
                             shape = getGroupShape(2, 3)
                         )
                     }
@@ -263,14 +254,14 @@ fun SettingsCategoryDetail(
                             },
                             title = {
                                 Text(
-                                    text = "Rebuild Database?",
+                                    text = stringResource(Res.string.settings_rebuild_db_title),
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.Bold
                                 )
                             },
                             text = {
                                 Text(
-                                    text = "This will delete all songs and artists from your local database and perform a clean rescan. Playlists and favorites will be preserved. Are you sure?",
+                                    text = stringResource(Res.string.settings_rebuild_db_message),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = colors.onSurfaceVariant
                                 )
@@ -286,18 +277,18 @@ fun SettingsCategoryDetail(
                                         contentColor = colors.onError
                                     )
                                 ) {
-                                    Text("Rebuild")
+                                    Text(stringResource(Res.string.settings_rebuild_action))
                                 }
                             },
                             dismissButton = {
                                 TextButton(onClick = { showRebuildDialog = false }) {
-                                    Text("Cancel")
+                                    Text(stringResource(Res.string.action_cancel))
                                 }
                             }
                         )
                     }
 
-                    SettingsSubsection(title = "SYNC & SCANNING") {
+                    SettingsSubsection(title = stringResource(Res.string.settings_section_sync_scanning)) {
                         Surface(
                             shape = getGroupShape(0, 3),
                             color = colors.surfaceContainer,
@@ -318,13 +309,13 @@ fun SettingsCategoryDetail(
 
                                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(
-                                            text = "Refresh Library",
+                                            text = stringResource(Res.string.settings_refresh_library_title),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = colors.onSurface
                                         )
                                         Text(
-                                            text = "Scan entire library for new and modified files.",
+                                            text = stringResource(Res.string.settings_refresh_library_subtitle),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = colors.onSurfaceVariant
                                         )
@@ -347,7 +338,7 @@ fun SettingsCategoryDetail(
                                             ) {
                                                 Icon(painterResource(Res.drawable.ic_rounded_refresh), contentDescription = null, modifier = Modifier.size(18.dp))
                                                 Spacer(modifier = Modifier.width(8.dp))
-                                                Text("Full Rescan", textAlign = TextAlign.Center)
+                                                Text(stringResource(Res.string.settings_full_rescan), textAlign = TextAlign.Center)
                                             }
 
                                             OutlinedButton(
@@ -362,7 +353,7 @@ fun SettingsCategoryDetail(
                                             ) {
                                                 Icon(painterResource(Res.drawable.ic_outlined_delete_forever), contentDescription = null, modifier = Modifier.size(18.dp))
                                                 Spacer(modifier = Modifier.width(8.dp))
-                                                Text("Rebuild Database", textAlign = TextAlign.Center)
+                                                Text(stringResource(Res.string.settings_rebuild_database), textAlign = TextAlign.Center)
                                             }
                                         }
                                     } else {
@@ -378,7 +369,7 @@ fun SettingsCategoryDetail(
                                             ) {
                                                 Icon(painterResource(Res.drawable.ic_rounded_refresh), contentDescription = null, modifier = Modifier.size(18.dp))
                                                 Spacer(modifier = Modifier.width(8.dp))
-                                                Text("Full Rescan", textAlign = TextAlign.Center)
+                                                Text(stringResource(Res.string.settings_full_rescan), textAlign = TextAlign.Center)
                                             }
 
                                             OutlinedButton(
@@ -393,7 +384,7 @@ fun SettingsCategoryDetail(
                                             ) {
                                                 Icon(painterResource(Res.drawable.ic_outlined_delete_forever), contentDescription = null, modifier = Modifier.size(18.dp))
                                                 Spacer(modifier = Modifier.width(8.dp))
-                                                Text("Rebuild Database", textAlign = TextAlign.Center)
+                                                Text(stringResource(Res.string.settings_rebuild_database), textAlign = TextAlign.Center)
                                             }
                                         }
                                     }
@@ -419,7 +410,7 @@ fun SettingsCategoryDetail(
                                         )
                                     }
                                     Text(
-                                        text = "Scanning ${progress.scannedCount} of ${progress.totalDiscovered} songs…",
+                                        text = stringResource(Res.string.settings_scanning_progress, progress.scannedCount, progress.totalDiscovered),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = colors.onSurfaceVariant
                                     )
@@ -428,8 +419,8 @@ fun SettingsCategoryDetail(
                         }
 
                         ExpressiveSwitchRow(
-                            title = "Auto-scan lyric files",
-                            subtitle = "Automatically scan and assign .lrc and .ttml files in the same folder during library sync.",
+                            title = stringResource(Res.string.settings_auto_scan_lyrics_title),
+                            subtitle = stringResource(Res.string.settings_auto_scan_lyrics_subtitle),
                             checked = autoScanLrcFiles,
                             onCheckedChange = { viewModel.setAutoScanLrcFiles(it) },
                             leadingIcon = {
@@ -439,8 +430,8 @@ fun SettingsCategoryDetail(
                         )
 
                         ExpressiveSettingsRow(
-                            title = "Find duplicate songs",
-                            subtitle = "Scan your library for songs that appear more than once.",
+                            title = stringResource(Res.string.settings_find_duplicates_title),
+                            subtitle = stringResource(Res.string.settings_find_duplicates_subtitle),
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_outlined_content_copy), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
                             },
@@ -457,10 +448,10 @@ fun SettingsCategoryDetail(
                     val fetchDeezerImages by viewModel.fetchDeezerArtistImages.collectAsState()
                     val fetchOnlineLyrics by viewModel.fetchOnlineLyrics.collectAsState()
 
-                    SettingsSubsection(title = "ONLINE SERVICES") {
+                    SettingsSubsection(title = stringResource(Res.string.settings_section_online_services)) {
                         ExpressiveSwitchRow(
-                            title = "Fetch Artist Portraits from Deezer",
-                            subtitle = "Automatically download and cache missing artist portraits",
+                            title = stringResource(Res.string.settings_deezer_portraits_title),
+                            subtitle = stringResource(Res.string.settings_deezer_portraits_subtitle),
                             checked = fetchDeezerImages,
                             onCheckedChange = { viewModel.setFetchDeezerArtistImages(it) },
                             leadingIcon = {
@@ -470,8 +461,8 @@ fun SettingsCategoryDetail(
                         )
 
                         ExpressiveSwitchRow(
-                            title = "Fetch Online Lyrics (LRCLIB)",
-                            subtitle = "Automatically fetch and sync lyrics from LRCLIB online database",
+                            title = stringResource(Res.string.settings_lrclib_title),
+                            subtitle = stringResource(Res.string.settings_lrclib_subtitle),
                             checked = fetchOnlineLyrics,
                             onCheckedChange = { viewModel.setFetchOnlineLyrics(it) },
                             leadingIcon = {
@@ -499,14 +490,14 @@ fun SettingsCategoryDetail(
                             },
                             title = {
                                 Text(
-                                    text = "Reset imported lyrics?",
+                                    text = stringResource(Res.string.settings_reset_lyrics_confirm_title),
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.Bold
                                 )
                             },
                             text = {
                                 Text(
-                                    text = "This will remove all cached lyrics from the local database. Songs will re-fetch lyrics according to your source priority.",
+                                    text = stringResource(Res.string.settings_reset_lyrics_confirm_message),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = colors.onSurfaceVariant
                                 )
@@ -522,18 +513,18 @@ fun SettingsCategoryDetail(
                                         contentColor = colors.onError
                                     )
                                 ) {
-                                    Text("Reset")
+                                    Text(stringResource(Res.string.action_reset))
                                 }
                             },
                             dismissButton = {
                                 TextButton(onClick = { showResetLyricsDialog = false }) {
-                                    Text("Cancel")
+                                    Text(stringResource(Res.string.action_cancel))
                                 }
                             }
                         )
                     }
 
-                    SettingsSubsection(title = "LYRICS MANAGEMENT") {
+                    SettingsSubsection(title = stringResource(Res.string.settings_section_lyrics_management)) {
                         Surface(
                             shape = getGroupShape(0, 2),
                             color = colors.surfaceContainer,
@@ -559,13 +550,13 @@ fun SettingsCategoryDetail(
 
                                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(
-                                            text = "Lyrics Source Priority",
+                                            text = stringResource(Res.string.settings_lyrics_priority_title),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = colors.onSurface
                                         )
                                         Text(
-                                            text = "Choose which lyrics source to prioritize when searching",
+                                            text = stringResource(Res.string.settings_lyrics_priority_subtitle),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = colors.onSurfaceVariant
                                         )
@@ -615,8 +606,8 @@ fun SettingsCategoryDetail(
                         }
 
                         ExpressiveSettingsRow(
-                            title = "Reset Imported Lyrics",
-                            subtitle = "Remove all imported lyrics from the database",
+                            title = stringResource(Res.string.settings_reset_lyrics_title),
+                            subtitle = stringResource(Res.string.settings_reset_lyrics_subtitle),
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_outlined_clear_all), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
                             },
@@ -632,10 +623,10 @@ fun SettingsCategoryDetail(
 
             SettingsSection.APPEARANCE -> {
                 item {
-                    SettingsSubsection(title = "GLOBAL THEME") {
+                    SettingsSubsection(title = stringResource(Res.string.settings_section_global_theme)) {
                         ExpressiveSwitchRow(
-                            title = "Dark Theme",
-                            subtitle = "Switch between Material You Dark and Light theme",
+                            title = stringResource(Res.string.settings_dark_theme_title),
+                            subtitle = stringResource(Res.string.settings_dark_theme_subtitle),
                             checked = isDarkTheme,
                             onCheckedChange = { onToggleDarkTheme() },
                             leadingIcon = {
@@ -650,10 +641,10 @@ fun SettingsCategoryDetail(
                     val uiScale by viewModel.uiScale.collectAsState()
                     var uiScaleDraft by remember(uiScale) { mutableStateOf(uiScale) }
 
-                    SettingsSubsection(title = "INTERFACE SCALE") {
+                    SettingsSubsection(title = stringResource(Res.string.settings_section_interface_scale)) {
                         ExpressiveSliderSettingsRow(
-                            title = "Display Scale",
-                            subtitle = "Adjust UI zoom level (Ctrl/Cmd + Plus / Minus to zoom, Ctrl/Cmd + 0 to reset)",
+                            title = stringResource(Res.string.settings_display_scale_title),
+                            subtitle = stringResource(Res.string.settings_display_scale_subtitle),
                             value = uiScaleDraft,
                             valueRange = 0.70f..2.00f,
                             steps = 12,
@@ -673,10 +664,10 @@ fun SettingsCategoryDetail(
                     val currentPaletteStyle by viewModel.albumArtPaletteStyle.collectAsState()
                     val showPlayerFileInfo by viewModel.showPlayerFileInfo.collectAsState()
 
-                    SettingsSubsection(title = "NOW PLAYING") {
+                    SettingsSubsection(title = stringResource(Res.string.settings_section_now_playing)) {
                         ExpressiveSwitchRow(
-                            title = "Dynamic Color Theme",
-                            subtitle = "Tint interface colors dynamically based on active album artwork",
+                            title = stringResource(Res.string.settings_dynamic_color_title),
+                            subtitle = stringResource(Res.string.settings_dynamic_color_subtitle),
                             checked = isDynamicColor,
                             onCheckedChange = { onToggleDynamicColor() },
                             leadingIcon = {
@@ -691,8 +682,8 @@ fun SettingsCategoryDetail(
                             exit = shrinkVertically() + fadeOut()
                         ) {
                             ExpressiveSettingsRow(
-                                title = "Album Art Palette Style",
-                                subtitle = "Current: ${currentPaletteStyle.label}. Open live preview and choose style.",
+                                title = stringResource(Res.string.settings_palette_style_title),
+                                subtitle = stringResource(Res.string.settings_palette_style_subtitle, currentPaletteStyle.label),
                                 leadingIcon = {
                                     Icon(painterResource(Res.drawable.ic_rounded_palette), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
                                 },
@@ -705,8 +696,8 @@ fun SettingsCategoryDetail(
                         }
 
                         ExpressiveSwitchRow(
-                            title = "Show Player File Info",
-                            subtitle = "Show codec, bitrate, and sample rate in the player progress section",
+                            title = stringResource(Res.string.settings_player_file_info_title),
+                            subtitle = stringResource(Res.string.settings_player_file_info_subtitle),
                             checked = showPlayerFileInfo,
                             onCheckedChange = { viewModel.setShowPlayerFileInfo(it) },
                             leadingIcon = {
@@ -742,7 +733,7 @@ fun SettingsCategoryDetail(
                             },
                             title = {
                                 Text(
-                                    text = "Default Tab",
+                                    text = stringResource(Res.string.settings_default_tab_title),
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -777,7 +768,7 @@ fun SettingsCategoryDetail(
                                                 )
                                                 Spacer(modifier = Modifier.width(12.dp))
                                                 Text(
-                                                    text = destination.title,
+                                                    text = stringResource(destination.title),
                                                     style = MaterialTheme.typography.bodyLarge,
                                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                                     color = if (isSelected) colors.onPrimaryContainer else colors.onSurface
@@ -789,16 +780,16 @@ fun SettingsCategoryDetail(
                             },
                             confirmButton = {
                                 TextButton(onClick = { showDefaultTabDialog = false }) {
-                                    Text("Close")
+                                    Text(stringResource(Res.string.action_close))
                                 }
                             }
                         )
                     }
 
-                    SettingsSubsection(title = "NAVIGATION BAR") {
+                    SettingsSubsection(title = stringResource(Res.string.settings_section_navigation_bar)) {
                         ExpressiveSwitchRow(
-                            title = "Compact Mode",
-                            subtitle = "Show only icons and reduce navigation bar width",
+                            title = stringResource(Res.string.settings_compact_mode_title),
+                            subtitle = stringResource(Res.string.settings_compact_mode_subtitle),
                             checked = navBarCompactMode,
                             onCheckedChange = { viewModel.setNavBarCompactMode(it) },
                             leadingIcon = {
@@ -808,8 +799,8 @@ fun SettingsCategoryDetail(
                         )
 
                         ExpressiveSettingsRow(
-                            title = "Default Tab",
-                            subtitle = "Choose the default launch destination (Current: ${currentSelectedTab.title})",
+                            title = stringResource(Res.string.settings_default_tab_title),
+                            subtitle = stringResource(Res.string.settings_default_tab_subtitle, currentSelectedTab.title),
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_tab), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
                             },
@@ -829,12 +820,12 @@ fun SettingsCategoryDetail(
                     val availableAudioDevices by viewModel.availableAudioDevices.collectAsState()
                     var showAudioDeviceDialog by remember { mutableStateOf(false) }
 
-                    SettingsSubsection(title = "AUDIO OUTPUT") {
+                    SettingsSubsection(title = stringResource(Res.string.settings_section_audio_output)) {
                         val currentDesc = availableAudioDevices.firstOrNull { it.name == selectedAudioDevice }?.description
-                            ?: if (selectedAudioDevice == "auto") "Autoselect device (System Default)" else selectedAudioDevice
+                            ?: if (selectedAudioDevice == "auto") stringResource(Res.string.audio_device_auto_desc) else selectedAudioDevice
 
                         ExpressiveSettingsRow(
-                            title = "Audio Output Device",
+                            title = stringResource(Res.string.player_audio_output_device),
                             subtitle = currentDesc,
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_speaker), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
@@ -862,10 +853,10 @@ fun SettingsCategoryDetail(
                     val replayGainEnabled by viewModel.replayGainEnabled.collectAsState()
                     val replayGainMode by viewModel.replayGainMode.collectAsState()
 
-                    SettingsSubsection(title = "VOLUME NORMALIZATION (REPLAYGAIN)") {
+                    SettingsSubsection(title = stringResource(Res.string.settings_section_replaygain)) {
                         ExpressiveSwitchRow(
-                            title = "Enable ReplayGain",
-                            subtitle = "Normalize volume levels using ReplayGain metadata from audio files.",
+                            title = stringResource(Res.string.settings_replaygain_title),
+                            subtitle = stringResource(Res.string.settings_replaygain_subtitle),
                             checked = replayGainEnabled,
                             onCheckedChange = { viewModel.setReplayGainEnabled(it) },
                             leadingIcon = {
@@ -904,13 +895,13 @@ fun SettingsCategoryDetail(
 
                                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text(
-                                                text = "Gain Mode",
+                                                text = stringResource(Res.string.settings_gain_mode_title),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = colors.onSurface
                                             )
                                             Text(
-                                                text = "Track: normalize each song. Album: normalize per album.",
+                                                text = stringResource(Res.string.settings_gain_mode_subtitle),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = colors.onSurfaceVariant
                                             )
@@ -922,7 +913,7 @@ fun SettingsCategoryDetail(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        listOf("track" to "Track", "album" to "Album").forEach { (modeKey, modeLabel) ->
+                                        listOf("track" to stringResource(Res.string.settings_gain_mode_track), "album" to stringResource(Res.string.settings_gain_mode_album)).forEach { (modeKey, modeLabel) ->
                                             val isSelected = replayGainMode == modeKey
                                             val animatedContainerColor by animateColorAsState(
                                                 targetValue = if (isSelected) colors.primary else colors.surfaceContainerHighest,
@@ -972,15 +963,16 @@ fun SettingsCategoryDetail(
                         mutableStateOf(crossfadeDuration.toFloat())
                     }
 
-                    SettingsSubsection(title = "QUEUE AND TRANSITIONS") {
+                    val crossfadeSecondsTemplate = stringResource(Res.string.common_duration_s, 999)
+SettingsSubsection(title = stringResource(Res.string.settings_section_queue_transitions)) {
                         val crossfadeShape = when {
                             crossfadeEnabled -> getGroupShape(0, 4)
                             else -> getGroupShape(0, 3)
                         }
 
                         ExpressiveSwitchRow(
-                            title = "Crossfade",
-                            subtitle = "Enable smooth transition between songs.",
+                            title = stringResource(Res.string.settings_crossfade_title),
+                            subtitle = stringResource(Res.string.settings_crossfade_subtitle),
                             checked = crossfadeEnabled,
                             onCheckedChange = { viewModel.setCrossfadeEnabled(it) },
                             leadingIcon = {
@@ -995,7 +987,7 @@ fun SettingsCategoryDetail(
                             exit = shrinkVertically() + fadeOut()
                         ) {
                             ExpressiveSliderSettingsRow(
-                                title = "Crossfade Duration",
+                                title = stringResource(Res.string.settings_crossfade_duration_title),
                                 value = crossfadeDurationDraft,
                                 valueRange = 1f..12f,
                                 steps = 10,
@@ -1006,7 +998,7 @@ fun SettingsCategoryDetail(
                                         viewModel.setCrossfadeDurationSeconds(selected)
                                     }
                                 },
-                                valueText = { value -> "${value.roundToInt()}s" },
+                                valueText = { value -> crossfadeSecondsTemplate.replace("999", "${value.roundToInt()}") },
                                 shape = getGroupShape(1, 4)
                             )
                         }
@@ -1017,8 +1009,8 @@ fun SettingsCategoryDetail(
                         }
 
                         ExpressiveSwitchRow(
-                            title = "Audio Fade on Play/Pause",
-                            subtitle = "Smoothly fade audio in and out when playing or pausing",
+                            title = stringResource(Res.string.settings_audio_fade_title),
+                            subtitle = stringResource(Res.string.settings_audio_fade_subtitle),
                             checked = audioFadeOnPlayPause,
                             onCheckedChange = { viewModel.setAudioFadeOnPlayPause(it) },
                             leadingIcon = {
@@ -1033,8 +1025,8 @@ fun SettingsCategoryDetail(
                         }
 
                         ExpressiveSwitchRow(
-                            title = "Show queue history",
-                            subtitle = "Show previously played songs in the queue.",
+                            title = stringResource(Res.string.settings_show_queue_history_title),
+                            subtitle = stringResource(Res.string.settings_show_queue_history_subtitle),
                             checked = showQueueHistory,
                             onCheckedChange = { viewModel.setShowQueueHistory(it) },
                             leadingIcon = {
@@ -1049,7 +1041,7 @@ fun SettingsCategoryDetail(
                     val savedSpeedsCount by viewModel.savedSongSpeedsCount.collectAsState()
                     var showClearConfirmDialog by remember { mutableStateOf(false) }
 
-                    SettingsSubsection(title = "PLAYBACK SPEED") {
+                    SettingsSubsection(title = stringResource(Res.string.settings_section_playback_speed)) {
                         val windowInfo = LocalWindowInfo.current
                         val density = LocalDensity.current
                         val isSmallScreen = with(density) { windowInfo.containerSize.width.toDp() } < 800.dp
@@ -1084,7 +1076,7 @@ fun SettingsCategoryDetail(
 
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
-                                                    text = "Saved Song Speeds",
+                                                    text = stringResource(Res.string.settings_saved_speeds_title),
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = colors.onSurface
@@ -1092,9 +1084,9 @@ fun SettingsCategoryDetail(
                                                 Spacer(modifier = Modifier.height(2.dp))
                                                 Text(
                                                     text = if (savedSpeedsCount > 0) {
-                                                        "$savedSpeedsCount song${if (savedSpeedsCount > 1) "s" else ""} with custom playback speed"
+                                                        if (savedSpeedsCount == 1) stringResource(Res.string.settings_saved_speeds_one, savedSpeedsCount) else stringResource(Res.string.settings_saved_speeds_other, savedSpeedsCount)
                                                     } else {
-                                                        "No individual songs saved with custom speed"
+                                                        stringResource(Res.string.settings_saved_speeds_none)
                                                     },
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     color = colors.onSurfaceVariant
@@ -1112,7 +1104,7 @@ fun SettingsCategoryDetail(
                                                     contentColor = colors.onErrorContainer
                                                 )
                                             ) {
-                                                Text("Clear All")
+                                                Text(stringResource(Res.string.settings_clear_all))
                                             }
                                         }
                                     }
@@ -1145,16 +1137,16 @@ fun SettingsCategoryDetail(
                                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                                             ) {
                                                 Text(
-                                                    text = "Saved Song Speeds",
+                                                    text = stringResource(Res.string.settings_saved_speeds_title),
                                                     style = MaterialTheme.typography.titleMedium,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = colors.onSurface
                                                 )
                                                 Text(
                                                     text = if (savedSpeedsCount > 0) {
-                                                        "$savedSpeedsCount song${if (savedSpeedsCount > 1) "s" else ""} with custom playback speed"
+                                                        if (savedSpeedsCount == 1) stringResource(Res.string.settings_saved_speeds_one, savedSpeedsCount) else stringResource(Res.string.settings_saved_speeds_other, savedSpeedsCount)
                                                     } else {
-                                                        "No individual songs saved with custom speed"
+                                                        stringResource(Res.string.settings_saved_speeds_none)
                                                     },
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     color = colors.onSurfaceVariant
@@ -1171,7 +1163,7 @@ fun SettingsCategoryDetail(
                                                     contentColor = colors.onErrorContainer
                                                 )
                                             ) {
-                                                Text("Clear All")
+                                                Text(stringResource(Res.string.settings_clear_all))
                                             }
                                         }
                                     }
@@ -1182,8 +1174,8 @@ fun SettingsCategoryDetail(
                         if (showClearConfirmDialog) {
                             AlertDialog(
                                 onDismissRequest = { showClearConfirmDialog = false },
-                                title = { Text("Clear All Saved Speeds?") },
-                                text = { Text("This will remove custom playback speeds for all $savedSpeedsCount saved songs and revert them to default.") },
+                                title = { Text(stringResource(Res.string.settings_clear_speeds_title)) },
+                                text = { Text(stringResource(Res.string.settings_clear_speeds_message, savedSpeedsCount)) },
                                 confirmButton = {
                                     TextButton(
                                         onClick = {
@@ -1191,12 +1183,12 @@ fun SettingsCategoryDetail(
                                             showClearConfirmDialog = false
                                         }
                                     ) {
-                                        Text("Clear", color = colors.error)
+                                        Text(stringResource(Res.string.action_clear), color = colors.error)
                                     }
                                 },
                                 dismissButton = {
                                     TextButton(onClick = { showClearConfirmDialog = false }) {
-                                        Text("Cancel")
+                                        Text(stringResource(Res.string.action_cancel))
                                     }
                                 }
                             )
@@ -1207,10 +1199,10 @@ fun SettingsCategoryDetail(
                 item {
                     val closeToTray by viewModel.closeToTray.collectAsState()
 
-                    SettingsSubsection(title = "BACKGROUND PLAYBACK") {
+                    SettingsSubsection(title = stringResource(Res.string.settings_section_background_playback)) {
                         ExpressiveSwitchRow(
-                            title = "Close to system tray",
-                            subtitle = "Keep music playing in system tray when closing the window.",
+                            title = stringResource(Res.string.settings_close_to_tray_title),
+                            subtitle = stringResource(Res.string.settings_close_to_tray_subtitle),
                             checked = closeToTray,
                             onCheckedChange = { viewModel.setCloseToTray(it) },
                             leadingIcon = {

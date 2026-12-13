@@ -1,8 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_queue_music
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,7 +42,7 @@ fun PlaylistArtCollage(
         ) {
             Icon(
                 painter = painterResource(Res.drawable.ic_automirrored_rounded_queue_music),
-                contentDescription = "Playlist",
+                contentDescription = stringResource(Res.string.playlist_cd),
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(12.dp),

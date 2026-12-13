@@ -1,18 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.setup
 
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_app_logo
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_arrow_back
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_arrow_forward
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_check_circle
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_cloud_download
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_folder
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_library_music
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_palette
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_person
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_security
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_add
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_check
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_dark_mode
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_folder
@@ -101,11 +91,11 @@ import java.io.File
 import kotlin.math.PI
 import kotlin.math.sin
 
-private enum class SetupStep(val index: Int, val title: String) {
-    WELCOME(0, "Welcome"),
-    FOLDERS(1, "Music Folders"),
-    PREFERENCES(2, "Preferences"),
-    ALL_SET(3, "Ready")
+private enum class SetupStep(val index: Int, val titleRes: StringResource) {
+    WELCOME(0, Res.string.setup_step_welcome),
+    FOLDERS(1, Res.string.settings_music_folders_title),
+    PREFERENCES(2, Res.string.setup_step_preferences),
+    ALL_SET(3, Res.string.setup_step_ready)
 }
 
 @Composable
@@ -190,7 +180,7 @@ fun SetupScreen(
                         color = colors.outline
                     )
                     Text(
-                        text = "Setup Wizard",
+                        text = stringResource(Res.string.setup_wizard_subtitle),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
                         color = colors.onSurfaceVariant
@@ -298,7 +288,7 @@ fun SetupScreen(
                             ) {
                                 Icon(painterResource(Res.drawable.ic_automirrored_rounded_arrow_back), contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Back")
+                                Text(stringResource(Res.string.setup_action_back))
                             }
                         } else {
                             Spacer(modifier = Modifier.width(1.dp))
@@ -331,9 +321,9 @@ fun SetupScreen(
                             if (currentStep == SetupStep.ALL_SET) {
                                 Icon(painterResource(Res.drawable.ic_rounded_check), contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Start Playing", fontWeight = FontWeight.Bold)
+                                Text(stringResource(Res.string.setup_action_start_playing), fontWeight = FontWeight.Bold)
                             } else {
-                                Text(if (currentStep == SetupStep.WELCOME) "Get Started" else "Continue", fontWeight = FontWeight.SemiBold)
+                                Text(if (currentStep == SetupStep.WELCOME) stringResource(Res.string.setup_action_get_started) else stringResource(Res.string.setup_action_continue), fontWeight = FontWeight.SemiBold)
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Icon(painterResource(Res.drawable.ic_automirrored_rounded_arrow_forward), contentDescription = null, modifier = Modifier.size(18.dp))
                             }
@@ -424,7 +414,7 @@ private fun SetupStepProgressIndicator(
                         }
 
                         Text(
-                            text = step.title,
+                            text = stringResource(step.titleRes),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium
                         )
@@ -492,7 +482,7 @@ private fun WelcomeStepContent() {
             Spacer(modifier = Modifier.height(18.dp))
 
             Text(
-                text = "Welcome to PixelPlayer",
+                text = stringResource(Res.string.home_welcome_title),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontFamily = RoundedSans,
                     fontWeight = FontWeight.Bold,
@@ -505,7 +495,7 @@ private fun WelcomeStepContent() {
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "An expressive desktop music player built with Material You aesthetics.",
+                text = stringResource(Res.string.setup_welcome_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -519,20 +509,20 @@ private fun WelcomeStepContent() {
         ) {
             FeatureHighlightCard(
                 icon = Res.drawable.ic_outlined_library_music,
-                title = "Local Audio",
-                description = "Local indexing for FLAC, MP3, Opus, Ogg, and metadata tags.",
+                title = stringResource(Res.string.setup_feature_local_title),
+                description = stringResource(Res.string.setup_feature_local_desc),
                 modifier = Modifier.weight(1f)
             )
             FeatureHighlightCard(
                 icon = Res.drawable.ic_outlined_palette,
-                title = "Material You",
-                description = "Adaptive dynamic theming matching album art and your desktop palette.",
+                title = stringResource(Res.string.setup_feature_material_title),
+                description = stringResource(Res.string.setup_feature_material_desc),
                 modifier = Modifier.weight(1f)
             )
             FeatureHighlightCard(
                 icon = Res.drawable.ic_outlined_security,
-                title = "Offline First",
-                description = "Offline-first design without unsolicited remote data tracking.",
+                title = stringResource(Res.string.setup_feature_offline_title),
+                description = stringResource(Res.string.setup_feature_offline_desc),
                 modifier = Modifier.weight(1f)
             )
         }
@@ -602,7 +592,7 @@ private fun FoldersStepContent(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Music Library Location",
+                text = stringResource(Res.string.setup_folders_title),
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontFamily = RoundedSans,
                     fontWeight = FontWeight.Bold
@@ -610,7 +600,7 @@ private fun FoldersStepContent(
                 color = colors.onSurface
             )
             Text(
-                text = "Add the directories containing your music files. PixelPlayer will index these into your library.",
+                text = stringResource(Res.string.setup_folders_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant
             )
@@ -622,15 +612,16 @@ private fun FoldersStepContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "CONFIGURED DIRECTORIES (${directories.size})",
+                text = stringResource(Res.string.setup_folders_configured, directories.size),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.primary,
                 fontWeight = FontWeight.Bold
             )
 
+            val selectMusicDirTitle = stringResource(Res.string.setup_folders_picker_title)
             FilledTonalButton(
                 onClick = {
-                    DirectoryPicker.chooseDirectory(title = "Select Music Directory") { dir ->
+                    DirectoryPicker.chooseDirectory(title = selectMusicDirTitle) { dir ->
                         onAddDirectory(dir)
                     }
                 },
@@ -638,7 +629,7 @@ private fun FoldersStepContent(
             ) {
                 Icon(painterResource(Res.drawable.ic_rounded_add), contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Add Folder")
+                Text(stringResource(Res.string.settings_folders_add_button))
             }
         }
 
@@ -663,14 +654,14 @@ private fun FoldersStepContent(
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "No music folders added yet",
+                        text = stringResource(Res.string.setup_folders_empty_title),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                         color = colors.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Click \"Add Folder\" to pick your music collection folder.",
+                        text = stringResource(Res.string.setup_folders_empty_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant.copy(alpha = 0.7f)
                     )
@@ -710,7 +701,7 @@ private fun FoldersStepContent(
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
-                    text = "You can add more folders or exclude specific subfolders anytime in Settings > Music Folders.",
+                    text = stringResource(Res.string.setup_folders_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
@@ -778,7 +769,7 @@ private fun DirectoryItemCard(
                 )
                 if (trackCount != null) {
                     Text(
-                        text = "$trackCount audio file(s) found",
+                        text = stringResource(Res.string.setup_folders_audio_count, trackCount ?: 0),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.primary
                     )
@@ -791,7 +782,7 @@ private fun DirectoryItemCard(
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_rounded_close),
-                    contentDescription = "Remove",
+                    contentDescription = stringResource(Res.string.action_remove),
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
                 )
@@ -817,7 +808,7 @@ private fun PreferencesStepContent(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Preferences & Privacy",
+                text = stringResource(Res.string.setup_prefs_title),
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontFamily = RoundedSans,
                     fontWeight = FontWeight.Bold
@@ -825,14 +816,14 @@ private fun PreferencesStepContent(
                 color = colors.onSurface
             )
             Text(
-                text = "Customize theme and optional online services (both default to off for maximum privacy).",
+                text = stringResource(Res.string.setup_prefs_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant
             )
         }
 
         Text(
-            text = "APPEARANCE",
+            text = stringResource(Res.string.setup_prefs_section_appearance),
             style = MaterialTheme.typography.labelMedium,
             color = colors.primary,
             fontWeight = FontWeight.Bold
@@ -868,13 +859,13 @@ private fun PreferencesStepContent(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Dark Theme",
+                        text = stringResource(Res.string.settings_dark_theme_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.onSurface
                     )
                     Text(
-                        text = if (isDarkTheme) "Currently using dark theme" else "Currently using light theme",
+                        text = if (isDarkTheme) stringResource(Res.string.setup_prefs_dark_on) else stringResource(Res.string.setup_prefs_dark_off),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant
                     )
@@ -888,7 +879,7 @@ private fun PreferencesStepContent(
         }
 
         Text(
-            text = "ONLINE SERVICES (OFFLINE FIRST)",
+            text = stringResource(Res.string.setup_prefs_section_online),
             style = MaterialTheme.typography.labelMedium,
             color = colors.primary,
             fontWeight = FontWeight.Bold
@@ -928,13 +919,13 @@ private fun PreferencesStepContent(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Fetch Artist Portraits from Deezer",
+                            text = stringResource(Res.string.settings_deezer_portraits_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.onSurface
                         )
                         Text(
-                            text = "Download missing artist avatars online when not present in local tags",
+                            text = stringResource(Res.string.setup_prefs_deezer_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant
                         )
@@ -977,13 +968,13 @@ private fun PreferencesStepContent(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Fetch Online Lyrics (LRCLIB)",
+                            text = stringResource(Res.string.settings_lrclib_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.onSurface
                         )
                         Text(
-                            text = "Download synchronized and plain lyrics automatically from LRCLIB",
+                            text = stringResource(Res.string.setup_prefs_lrclib_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant
                         )
@@ -1015,7 +1006,7 @@ private fun PreferencesStepContent(
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
-                    text = "You can customize your theme, audio settings, and online services anytime in Settings.",
+                    text = stringResource(Res.string.setup_prefs_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
@@ -1052,7 +1043,7 @@ private fun AllSetStepContent() {
         Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = "Everything is Ready!",
+            text = stringResource(Res.string.setup_ready_title),
             style = MaterialTheme.typography.headlineMedium.copy(
                 fontFamily = RoundedSans,
                 fontWeight = FontWeight.Bold,
@@ -1065,7 +1056,7 @@ private fun AllSetStepContent() {
         Spacer(modifier = Modifier.height(10.dp))
 
         Text(
-            text = "Click below to begin indexing your library and enjoy your collection.",
+            text = stringResource(Res.string.setup_ready_desc),
             style = MaterialTheme.typography.bodyLarge,
             color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center,

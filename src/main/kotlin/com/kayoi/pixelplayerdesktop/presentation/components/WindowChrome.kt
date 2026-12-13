@@ -1,6 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
 import androidx.compose.animation.animateColorAsState
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -294,7 +296,7 @@ fun WindowControls(
         ) {
             WindowControlButton(
                 painter = painterResource(Res.drawable.ic_window_minimize),
-                contentDescription = "Minimize",
+                contentDescription = stringResource(Res.string.action_minimize),
                 buttonSize = buttonSize,
                 glyphSize = glyphSize,
                 onClick = chrome.onMinimize,
@@ -308,7 +310,7 @@ fun WindowControls(
                     painter = painterResource(
                         if (chrome.isMaximized) Res.drawable.ic_window_restore else Res.drawable.ic_window_maximize
                     ),
-                    contentDescription = if (chrome.isMaximized) "Restore" else "Maximize",
+                    contentDescription = if (chrome.isMaximized) stringResource(Res.string.window_restore_cd) else stringResource(Res.string.window_maximize_cd),
                     buttonSize = buttonSize,
                     glyphSize = glyphSize,
                     onClick = chrome.onToggleMaximize,
@@ -320,7 +322,7 @@ fun WindowControls(
             }
             WindowControlButton(
                 painter = painterResource(Res.drawable.ic_rounded_close),
-                contentDescription = "Close",
+                contentDescription = stringResource(Res.string.action_close),
                 buttonSize = buttonSize,
                 glyphSize = glyphSize,
                 onClick = chrome.onClose,

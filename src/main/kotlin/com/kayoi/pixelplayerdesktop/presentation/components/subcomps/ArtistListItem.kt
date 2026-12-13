@@ -1,9 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
 
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_artist
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_more_vert
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.PointerMatcher
 import androidx.compose.foundation.background
@@ -123,7 +122,7 @@ fun ArtistListItem(
                         placeholderIconSize = 24.dp,
                         containerColor = colors.primaryContainer,
                         contentColor = colors.onPrimaryContainer,
-                        contentDescription = "${artist.name} portrait",
+                        contentDescription = stringResource(Res.string.artist_portrait_cd, artist.name),
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
@@ -152,7 +151,11 @@ fun ArtistListItem(
                     color = colors.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                val songCountText = if (artist.songCount == 1) "1 song" else "${artist.songCount} songs"
+                val songCountText = if (artist.songCount == 1) {
+                    stringResource(Res.string.common_song_count_one)
+                } else {
+                    stringResource(Res.string.common_song_count_other, artist.songCount)
+                }
                 Text(
                     text = songCountText,
                     style = MaterialTheme.typography.bodySmall,
@@ -175,7 +178,7 @@ fun ArtistListItem(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_more_vert),
-                        contentDescription = "Artist options",
+                        contentDescription = stringResource(Res.string.artist_options_cd),
                         modifier = Modifier.size(18.dp)
                     )
                 }

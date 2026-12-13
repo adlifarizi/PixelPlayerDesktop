@@ -1,9 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_search
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -105,13 +104,13 @@ fun AddSongsToPlaylistDialog(
                 ) {
                     Column {
                         Text(
-                            text = "Add Songs to Playlist",
+                            text = stringResource(Res.string.playlist_add_songs_title),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = colors.onSurface
                         )
                         Text(
-                            text = "${selectedSongIds.size} selected",
+                            text = stringResource(Res.string.playlist_selected_count, selectedSongIds.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant
                         )
@@ -125,7 +124,7 @@ fun AddSongsToPlaylistDialog(
                             contentColor = colors.onSurfaceVariant
                         )
                     ) {
-                        Icon(painterResource(Res.drawable.ic_rounded_close), contentDescription = "Close")
+                        Icon(painterResource(Res.drawable.ic_rounded_close), contentDescription = stringResource(Res.string.action_close))
                     }
                 }
 
@@ -134,7 +133,7 @@ fun AddSongsToPlaylistDialog(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search songs, artists, or albums...") },
+                    placeholder = { Text(stringResource(Res.string.playlist_search_songs_placeholder)) },
                     leadingIcon = {
                         Icon(painterResource(Res.drawable.ic_rounded_search), contentDescription = null, tint = colors.onSurfaceVariant)
                     },
@@ -149,7 +148,7 @@ fun AddSongsToPlaylistDialog(
                                     contentColor = colors.onSurfaceVariant
                                 )
                             ) {
-                                Icon(painterResource(Res.drawable.ic_rounded_close), contentDescription = "Clear", modifier = Modifier.size(16.dp))
+                                Icon(painterResource(Res.drawable.ic_rounded_close), contentDescription = stringResource(Res.string.action_clear), modifier = Modifier.size(16.dp))
                             }
                         }
                     } else null,
@@ -177,7 +176,7 @@ fun AddSongsToPlaylistDialog(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (searchQuery.isNotBlank()) "No matching songs found" else "All library songs are already in this playlist",
+                                text = if (searchQuery.isNotBlank()) stringResource(Res.string.playlist_no_matching_songs) else stringResource(Res.string.playlist_all_songs_added),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.onSurfaceVariant
                             )
@@ -274,7 +273,7 @@ fun AddSongsToPlaylistDialog(
                         onClick = onDismiss,
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Cancel", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(Res.string.action_cancel), fontWeight = FontWeight.SemiBold)
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))
@@ -290,7 +289,10 @@ fun AddSongsToPlaylistDialog(
                             contentColor = colors.onPrimary
                         )
                     ) {
-                        Text("Add ${selectedSongIds.size} ${if (selectedSongIds.size == 1) "song" else "songs"}", fontWeight = FontWeight.Bold)
+                        Text(
+                            if (selectedSongIds.size == 1) stringResource(Res.string.playlist_add_song_count_one) else stringResource(Res.string.playlist_add_song_count_other, selectedSongIds.size),
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }

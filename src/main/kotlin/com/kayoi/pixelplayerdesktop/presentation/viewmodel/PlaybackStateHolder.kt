@@ -1,6 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.viewmodel
 
 import java.io.File
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.getString
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -268,7 +270,7 @@ class PlaybackStateHolder(
                     _lyricsSearchUiState.value = LyricsSearchUiState.PickResult(query, results)
                 }
             } catch (e: Exception) {
-                _lyricsSearchUiState.value = LyricsSearchUiState.Error(e.message ?: "Failed to search lyrics")
+                _lyricsSearchUiState.value = LyricsSearchUiState.Error(e.message ?: getString(Res.string.lyrics_search_failed))
             }
         }
     }

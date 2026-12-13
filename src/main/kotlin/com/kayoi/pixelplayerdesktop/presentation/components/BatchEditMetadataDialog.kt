@@ -1,14 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_album
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_auto_fix_high
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_cloud
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_cloud_download
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_drive_file_rename_outline
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_format_list_numbered
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.defaultScrollbarStyle
@@ -220,13 +214,13 @@ fun BatchEditMetadataDialog(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Batch Edit Metadata",
+                            text = stringResource(Res.string.metadata_batch_edit_title),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = colors.onSurface
                         )
                         Text(
-                            text = "${songs.size} songs selected",
+                            text = stringResource(Res.string.metadata_songs_selected, songs.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant
                         )
@@ -243,12 +237,12 @@ fun BatchEditMetadataDialog(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Search Album Online", fontSize = 13.sp)
+                        Text(stringResource(Res.string.metadata_search_album_online), fontSize = 13.sp)
                     }
                     IconButton(onClick = onDismiss, enabled = !isSaving) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_close),
-                            contentDescription = "Close",
+                            contentDescription = stringResource(Res.string.action_close),
                             tint = colors.onSurfaceVariant
                         )
                     }
@@ -280,7 +274,7 @@ fun BatchEditMetadataDialog(
                                 previewBitmap != null -> {
                                     Image(
                                         bitmap = previewBitmap!!,
-                                        contentDescription = "Artwork Preview",
+                                        contentDescription = stringResource(Res.string.metadata_artwork_preview_cd),
                                         modifier = Modifier.fillMaxSize(),
                                         contentScale = ContentScale.Crop
                                     )
@@ -298,7 +292,7 @@ fun BatchEditMetadataDialog(
                                         )
                                         Spacer(modifier = Modifier.height(6.dp))
                                         Text(
-                                            text = "Artwork will be removed",
+                                            text = stringResource(Res.string.metadata_artwork_will_be_removed),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = colors.error,
                                             textAlign = TextAlign.Center,
@@ -312,7 +306,7 @@ fun BatchEditMetadataDialog(
                                         AsyncArtworkImage(
                                             artworkUri = commonArt,
                                             modifier = Modifier.fillMaxSize(),
-                                            contentDescription = "Existing artwork",
+                                            contentDescription = stringResource(Res.string.metadata_existing_artwork_cd),
                                             placeholderIcon = Res.drawable.ic_rounded_album,
                                             placeholderIconSize = 64.dp
                                         )
@@ -398,7 +392,7 @@ fun BatchEditMetadataDialog(
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
                             ) {
-                                Text("Change", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(Res.string.metadata_change), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                             }
 
                             OutlinedButton(
@@ -410,7 +404,7 @@ fun BatchEditMetadataDialog(
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
                             ) {
-                                Text("Remove", fontSize = 11.sp, color = colors.error)
+                                Text(stringResource(Res.string.action_remove), fontSize = 11.sp, color = colors.error)
                             }
                         }
 
@@ -424,7 +418,7 @@ fun BatchEditMetadataDialog(
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                             ) {
-                                Text("Reset Artwork", fontSize = 11.sp)
+                                Text(stringResource(Res.string.metadata_reset_artwork), fontSize = 11.sp)
                             }
                         }
 
@@ -441,23 +435,23 @@ fun BatchEditMetadataDialog(
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = "Selection Summary",
+                                    text = stringResource(Res.string.metadata_selection_summary),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.primary
                                 )
                                 Text(
-                                    text = "Total: ${songs.size} tracks",
+                                    text = stringResource(Res.string.metadata_total_tracks, songs.size),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "Artists: ${songs.map { it.artist }.distinct().size}",
+                                    text = stringResource(Res.string.metadata_artists_count, songs.map { it.artist }.distinct().size),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "Albums: ${songs.map { it.album }.distinct().size}",
+                                    text = stringResource(Res.string.metadata_albums_count, songs.map { it.album }.distinct().size),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.onSurfaceVariant
                                 )
@@ -480,7 +474,7 @@ fun BatchEditMetadataDialog(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(
-                                text = "Select fields to apply to all selected tracks:",
+                                text = stringResource(Res.string.metadata_select_fields_hint),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = colors.onSurfaceVariant
                             )
@@ -499,7 +493,7 @@ fun BatchEditMetadataDialog(
                                 OutlinedTextField(
                                     value = album,
                                     onValueChange = { album = it },
-                                    label = { Text("Album") },
+                                    label = { Text(stringResource(Res.string.metadata_field_album)) },
                                     enabled = applyAlbum,
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
@@ -526,7 +520,7 @@ fun BatchEditMetadataDialog(
                                 OutlinedTextField(
                                     value = artist,
                                     onValueChange = { artist = it },
-                                    label = { Text("Artist") },
+                                    label = { Text(stringResource(Res.string.metadata_field_artist)) },
                                     enabled = applyArtist,
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
@@ -553,7 +547,7 @@ fun BatchEditMetadataDialog(
                                 OutlinedTextField(
                                     value = albumArtist,
                                     onValueChange = { albumArtist = it },
-                                    label = { Text("Album Artist") },
+                                    label = { Text(stringResource(Res.string.metadata_field_album_artist)) },
                                     enabled = applyAlbumArtist,
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
@@ -580,7 +574,7 @@ fun BatchEditMetadataDialog(
                                 OutlinedTextField(
                                     value = genre,
                                     onValueChange = { genre = it },
-                                    label = { Text("Genre") },
+                                    label = { Text(stringResource(Res.string.metadata_field_genre)) },
                                     enabled = applyGenre,
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
@@ -611,7 +605,7 @@ fun BatchEditMetadataDialog(
                                     OutlinedTextField(
                                         value = year,
                                         onValueChange = { if (it.all { ch -> ch.isDigit() }) year = it },
-                                        label = { Text("Year") },
+                                        label = { Text(stringResource(Res.string.metadata_field_year)) },
                                         enabled = applyYear,
                                         modifier = Modifier.fillMaxWidth(),
                                         singleLine = true,
@@ -637,7 +631,7 @@ fun BatchEditMetadataDialog(
                                     OutlinedTextField(
                                         value = discNumber,
                                         onValueChange = { if (it.all { ch -> ch.isDigit() }) discNumber = it },
-                                        label = { Text("Disc") },
+                                        label = { Text(stringResource(Res.string.metadata_field_disc)) },
                                         enabled = applyDiscNumber,
                                         modifier = Modifier.fillMaxWidth(),
                                         singleLine = true,
@@ -677,13 +671,13 @@ fun BatchEditMetadataDialog(
                                         Spacer(modifier = Modifier.width(12.dp))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "Auto-Renumber Track Numbers",
+                                                text = stringResource(Res.string.metadata_auto_renumber_title),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = colors.onSurface
                                             )
                                             Text(
-                                                text = "Sequentially number tracks 1 to ${songs.size}",
+                                                text = stringResource(Res.string.metadata_auto_renumber_subtitle, songs.size),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = colors.onSurfaceVariant
                                             )
@@ -704,7 +698,7 @@ fun BatchEditMetadataDialog(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                text = "Order by:",
+                                                text = stringResource(Res.string.metadata_order_by),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = colors.onSurfaceVariant
@@ -727,7 +721,7 @@ fun BatchEditMetadataDialog(
                                         Spacer(modifier = Modifier.height(10.dp))
 
                                         Text(
-                                            text = "Numbered Tracklist Preview:",
+                                            text = stringResource(Res.string.metadata_numbered_tracklist_preview),
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = colors.primary
@@ -835,13 +829,13 @@ fun BatchEditMetadataDialog(
                                         Spacer(modifier = Modifier.width(12.dp))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "Rename Audio Files",
+                                                text = stringResource(Res.string.metadata_rename_files_title),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = colors.onSurface
                                             )
                                             Text(
-                                                text = "Standardize file names on disk using a pattern",
+                                                text = stringResource(Res.string.metadata_rename_files_subtitle),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = colors.onSurfaceVariant
                                             )
@@ -857,7 +851,7 @@ fun BatchEditMetadataDialog(
                                         OutlinedTextField(
                                             value = filenamePattern,
                                             onValueChange = { filenamePattern = it },
-                                            label = { Text("Filename Pattern") },
+                                            label = { Text(stringResource(Res.string.metadata_filename_pattern_label)) },
                                             modifier = Modifier.fillMaxWidth(),
                                             singleLine = true,
                                             shape = RoundedCornerShape(12.dp),
@@ -902,7 +896,7 @@ fun BatchEditMetadataDialog(
                                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
                                                 Text(
-                                                    text = "Filename Preview (First 2 tracks):",
+                                                    text = stringResource(Res.string.metadata_filename_preview_title),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
                                                     color = colors.primary
@@ -934,7 +928,7 @@ fun BatchEditMetadataDialog(
                                                             verticalAlignment = Alignment.Top
                                                         ) {
                                                             Text(
-                                                                text = "Original: ",
+                                                                text = stringResource(Res.string.metadata_filename_original),
                                                                 style = MaterialTheme.typography.labelSmall,
                                                                 color = colors.onSurfaceVariant,
                                                                 fontWeight = FontWeight.SemiBold
@@ -954,7 +948,7 @@ fun BatchEditMetadataDialog(
                                                             verticalAlignment = Alignment.Top
                                                         ) {
                                                             Text(
-                                                                text = "Renamed:  ",
+                                                                text = stringResource(Res.string.metadata_filename_renamed),
                                                                 style = MaterialTheme.typography.labelSmall,
                                                                 color = colors.primary,
                                                                 fontWeight = FontWeight.Bold
@@ -1025,7 +1019,7 @@ fun BatchEditMetadataDialog(
                             trackColor = colors.surfaceContainerHighest
                         )
                         Text(
-                            text = "Saving tag $savedProgress of ${songs.size}...",
+                            text = stringResource(Res.string.metadata_saving_progress, savedProgress, songs.size),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.primary,
                             fontWeight = FontWeight.Medium
@@ -1052,7 +1046,7 @@ fun BatchEditMetadataDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss, enabled = !isSaving) {
-                        Text("Cancel")
+                        Text(stringResource(Res.string.action_cancel))
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))
@@ -1108,9 +1102,9 @@ fun BatchEditMetadataDialog(
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Saving...")
+                            Text(stringResource(Res.string.metadata_saving))
                         } else {
-                            Text("Save Changes")
+                            Text(stringResource(Res.string.metadata_save_changes))
                         }
                     }
                 }

@@ -1,5 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings.accounts
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,7 +73,7 @@ internal fun NavidromeLoginDialog(
             val result = onLogin(serverUrl, username, password)
             isLoading = false
             result.onSuccess { onDismiss() }
-                .onFailure { errorMessage = it.message ?: "Connection failed" }
+                .onFailure { errorMessage = it.message ?: getString(Res.string.account_login_connection_failed) }
         }
     }
 
@@ -98,7 +101,7 @@ internal fun NavidromeLoginDialog(
         },
         title = {
             Text(
-                text = "Subsonic / Navidrome",
+                text = stringResource(Res.string.account_navidrome_title),
                 style = MaterialTheme.typography.headlineSmall
             )
         },
@@ -111,14 +114,14 @@ internal fun NavidromeLoginDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Connect to your Navidrome, Subsonic, or Airsonic server.",
+                    text = stringResource(Res.string.navidrome_login_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(
                     value = serverUrl,
                     onValueChange = { serverUrl = it; errorMessage = null },
-                    label = { Text("Server URL") },
+                    label = { Text(stringResource(Res.string.account_login_server_url)) },
                     placeholder = { Text("https://music.example.com") },
                     singleLine = true,
                     enabled = !isLoading,
@@ -133,7 +136,7 @@ internal fun NavidromeLoginDialog(
                 OutlinedTextField(
                     value = username,
                     onValueChange = { username = it; errorMessage = null },
-                    label = { Text("Username") },
+                    label = { Text(stringResource(Res.string.account_login_username)) },
                     singleLine = true,
                     enabled = !isLoading,
                     isError = errorMessage != null,
@@ -144,7 +147,7 @@ internal fun NavidromeLoginDialog(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it; errorMessage = null },
-                    label = { Text("Password") },
+                    label = { Text(stringResource(Res.string.account_login_password)) },
                     singleLine = true,
                     enabled = !isLoading,
                     isError = errorMessage != null,
@@ -152,7 +155,7 @@ internal fun NavidromeLoginDialog(
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
                         TextButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Text(if (passwordVisible) "Hide" else "Show")
+                            Text(if (passwordVisible) stringResource(Res.string.account_login_hide) else stringResource(Res.string.account_login_show))
                         }
                     },
                     keyboardOptions = KeyboardOptions(
@@ -180,15 +183,15 @@ internal fun NavidromeLoginDialog(
                 if (isLoading) {
                     ExpressiveCircularProgressIndicator(modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Connecting…")
+                    Text(stringResource(Res.string.account_login_connecting))
                 } else {
-                    Text("Connect")
+                    Text(stringResource(Res.string.account_login_connect))
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isLoading) {
-                Text("Cancel")
+                Text(stringResource(Res.string.action_cancel))
             }
         }
     )

@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import java.io.File
 
 import androidx.compose.foundation.background
@@ -120,7 +122,7 @@ fun LyricsSearchDialog(
                             modifier = Modifier.size(24.dp)
                         )
                         Text(
-                            text = "Search Lyrics",
+                            text = stringResource(Res.string.lyrics_search_cd),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = colors.onSurface
@@ -130,7 +132,7 @@ fun LyricsSearchDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_close),
-                            contentDescription = "Close",
+                            contentDescription = stringResource(Res.string.action_close),
                             tint = colors.onSurfaceVariant
                         )
                     }
@@ -146,7 +148,7 @@ fun LyricsSearchDialog(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Song title or artist...") },
+                        placeholder = { Text(stringResource(Res.string.lyrics_search_placeholder)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = {
@@ -185,7 +187,7 @@ fun LyricsSearchDialog(
                     ) {
                         Icon(painterResource(Res.drawable.ic_rounded_search), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Search")
+                        Text(stringResource(Res.string.action_search))
                     }
                 }
 
@@ -200,7 +202,7 @@ fun LyricsSearchDialog(
                     when (uiState) {
                         is LyricsSearchUiState.Idle -> {
                             Text(
-                                text = "Enter search terms above or import a local lyric file",
+                                text = stringResource(Res.string.lyrics_search_empty_hint),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.onSurfaceVariant
                             )
@@ -216,7 +218,7 @@ fun LyricsSearchDialog(
                                     indicatorColor = colors.primary
                                 )
                                 Text(
-                                    text = "Searching online...",
+                                    text = stringResource(Res.string.lyrics_searching_online),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = colors.onSurfaceVariant
                                 )
@@ -229,13 +231,13 @@ fun LyricsSearchDialog(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = "No lyrics found for \"${uiState.query}\"",
+                                    text = stringResource(Res.string.lyrics_search_no_results, uiState.query),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = colors.onSurface
                                 )
                                 Text(
-                                    text = "Try adjusting the title or artist name above",
+                                    text = stringResource(Res.string.lyrics_search_no_results_hint),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.onSurfaceVariant
                                 )
@@ -300,7 +302,7 @@ fun LyricsSearchDialog(
                                                 color = if (candidate.isSynced) colors.primaryContainer else colors.secondaryContainer
                                             ) {
                                                 Text(
-                                                    text = if (candidate.isSynced) "SYNCED" else "PLAIN",
+                                                    text = if (candidate.isSynced) stringResource(Res.string.lyrics_badge_synced) else stringResource(Res.string.lyrics_badge_plain),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
                                                     color = if (candidate.isSynced) colors.onPrimaryContainer else colors.onSecondaryContainer,
@@ -336,14 +338,14 @@ fun LyricsSearchDialog(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Import Lyrics")
+                        Text(stringResource(Res.string.lyrics_import))
                     }
 
                     TextButton(
                         onClick = onDismiss,
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Close")
+                        Text(stringResource(Res.string.action_close))
                     }
                 }
             }

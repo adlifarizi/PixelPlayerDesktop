@@ -1,6 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
 import androidx.compose.animation.AnimatedContent
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -140,13 +142,13 @@ fun QueueToggleButton(
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_automirrored_rounded_queue_music),
-                    contentDescription = "Toggle Queue Panel",
+                    contentDescription = stringResource(Res.string.queue_toggle_panel_cd),
                     tint = contentColorState,
                     modifier = Modifier.size(17.dp)
                 )
                 if (showLabel) {
                     Text(
-                        text = "Queue",
+                        text = stringResource(Res.string.player_queue),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = if (isQueueOpen) FontWeight.Bold else FontWeight.Medium,
                         color = contentColorState

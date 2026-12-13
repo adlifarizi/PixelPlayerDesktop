@@ -7,6 +7,8 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 import androidx.compose.animation.AnimatedVisibility
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -171,7 +173,7 @@ fun StatsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Listening Stats",
+                            text = stringResource(Res.string.home_stats_title),
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 32.sp
@@ -199,7 +201,7 @@ fun StatsScreen(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_rounded_refresh),
-                                contentDescription = "Refresh Stats",
+                                contentDescription = stringResource(Res.string.stats_refresh_cd),
                                 modifier = Modifier
                                     .size(20.dp)
                                     .graphicsLayer { rotationZ = refreshRotation }
@@ -525,7 +527,7 @@ private fun ListeningTimelineSection(
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_rounded_info),
-                    contentDescription = "Rhythm Info",
+                    contentDescription = stringResource(Res.string.stats_rhythm_info_cd),
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(22.dp)
                 )
@@ -559,7 +561,7 @@ private fun ListeningTimelineSection(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_close),
-                        contentDescription = "Close",
+                        contentDescription = stringResource(Res.string.action_close),
                         tint = colors.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
@@ -632,7 +634,7 @@ private fun ListeningTimelineSection(
                     )
 
                     Text(
-                        text = "$percentOfTotal% of total",
+                        text = stringResource(Res.string.stats_percent_of_total, percentOfTotal),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.onSurfaceVariant
@@ -905,13 +907,13 @@ private fun HeavyRotationSection(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Heavy rotation",
+                text = stringResource(Res.string.stats_heavy_rotation_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = colors.onSurface
             )
             Text(
-                text = "What you kept coming back to in this range.",
+                text = stringResource(Res.string.stats_heavy_rotation_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant
             )
@@ -1075,7 +1077,7 @@ private fun RotationSpotlightCard(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
-                text = "Top pick",
+                text = stringResource(Res.string.stats_top_pick),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = content.copy(alpha = 0.76f)
@@ -1312,7 +1314,7 @@ private fun ListeningHabitsGrid(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Listening habits",
+            text = stringResource(Res.string.stats_listening_habits),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
@@ -1510,13 +1512,13 @@ private fun ListeningVarietyCard(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Listening variety",
+                text = stringResource(Res.string.stats_listening_variety_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "How your listening time is distributed across your top tracks.",
+                text = stringResource(Res.string.stats_listening_variety_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1553,13 +1555,13 @@ private fun ListeningVarietyCard(
                             )
                         }
                         Text(
-                            text = "No concentration data yet",
+                            text = stringResource(Res.string.stats_no_concentration_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Play more tracks to see how focused your listening is.",
+                            text = stringResource(Res.string.stats_no_concentration_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -1746,14 +1748,14 @@ private fun StatsEmptyState(
                 }
 
                 Text(
-                    text = "No Activity for ${range.displayName}",
+                    text = stringResource(Res.string.stats_no_activity_title, range.displayName),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface
                 )
 
                 Text(
-                    text = "Play songs in PixelPlayer to track your listening statistics and habits.",
+                    text = stringResource(Res.string.stats_no_activity_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                     textAlign = TextAlign.Center

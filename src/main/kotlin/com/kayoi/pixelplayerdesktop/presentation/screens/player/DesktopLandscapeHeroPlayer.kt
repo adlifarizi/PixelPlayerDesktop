@@ -1,6 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.player
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_volume_down
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_volume_off
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_volume_up
@@ -143,7 +144,7 @@ fun DesktopLandscapeHeroPlayer(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AppTooltip(if (onAlbumClick != null) "View album" else "") {
+                    AppTooltip(if (onAlbumClick != null) stringResource(Res.string.player_view_album) else "") {
                         Box(
                             modifier = Modifier
                                 .size(72.dp)
@@ -163,7 +164,7 @@ fun DesktopLandscapeHeroPlayer(
                                 placeholderIconSize = 36.dp,
                                 containerColor = colors.primaryContainer,
                                 contentColor = colors.onPrimaryContainer,
-                                contentDescription = "${song.title} artwork"
+                                contentDescription = stringResource(Res.string.player_artwork_cd, song.title)
                             )
                         }
                     }
@@ -250,7 +251,7 @@ fun DesktopLandscapeHeroPlayer(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
-                                AppTooltip(if (isFavorite) "Remove from favorites" else "Add to favorites") {
+                                AppTooltip(if (isFavorite) stringResource(Res.string.player_favorite_remove) else stringResource(Res.string.player_favorite_add)) {
                                     Box(
                                         modifier = Modifier
                                             .size(32.dp)
@@ -261,14 +262,14 @@ fun DesktopLandscapeHeroPlayer(
                                     ) {
                                         Icon(
                                             painter = painterResource(if (isFavorite) Res.drawable.ic_rounded_favorite else Res.drawable.ic_rounded_favorite_border),
-                                            contentDescription = "Favorite",
+                                            contentDescription = stringResource(Res.string.player_favorite),
                                             tint = stackedFavTint,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
                                 }
 
-                                AppTooltip(if (isMuted) "Unmute" else "Mute") {
+                                AppTooltip(if (isMuted) stringResource(Res.string.player_unmute) else stringResource(Res.string.player_mute)) {
                                     IconButton(
                                         onClick = onToggleMute,
                                         modifier = Modifier.size(32.dp)
@@ -280,7 +281,7 @@ fun DesktopLandscapeHeroPlayer(
                                         }
                                         Icon(
                                             painter = painterResource(volIcon),
-                                            contentDescription = "Volume",
+                                            contentDescription = stringResource(Res.string.player_volume),
                                             tint = if (isMuted) colors.error else colors.onPrimaryContainer.copy(alpha = 0.75f),
                                             modifier = Modifier.size(19.dp)
                                         )
@@ -363,7 +364,7 @@ fun DesktopLandscapeHeroPlayer(
                     horizontalArrangement = Arrangement.spacedBy(gap),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AppTooltip(if (onAlbumClick != null) "View album" else "") {
+                    AppTooltip(if (onAlbumClick != null) stringResource(Res.string.player_view_album) else "") {
                         Box(
                             modifier = Modifier
                                 .size(artworkSize)
@@ -384,7 +385,7 @@ fun DesktopLandscapeHeroPlayer(
                                 placeholderIconSize = if (isCompactHero) 40.dp else 56.dp,
                                 containerColor = colors.primaryContainer,
                                 contentColor = colors.onPrimaryContainer,
-                                contentDescription = "${song.title} artwork"
+                                contentDescription = stringResource(Res.string.player_artwork_cd, song.title)
                             )
                         }
                     }
@@ -434,7 +435,7 @@ fun DesktopLandscapeHeroPlayer(
                                 )
                             }
 
-                            AppTooltip(if (isFavorite) "Remove from favorites" else "Add to favorites") {
+                            AppTooltip(if (isFavorite) stringResource(Res.string.player_favorite_remove) else stringResource(Res.string.player_favorite_add)) {
                                 Box(
                                     modifier = Modifier
                                         .size(favButtonSize)
@@ -445,7 +446,7 @@ fun DesktopLandscapeHeroPlayer(
                                 ) {
                                     Icon(
                                         painter = painterResource(if (isFavorite) Res.drawable.ic_rounded_favorite else Res.drawable.ic_rounded_favorite_border),
-                                        contentDescription = "Favorite",
+                                        contentDescription = stringResource(Res.string.player_favorite),
                                         tint = favTint,
                                         modifier = Modifier.size(if (isCompactHero) 20.dp else 24.dp)
                                     )
@@ -550,7 +551,7 @@ fun VerticalVolumeBar(
             )
         }
 
-        AppTooltip(if (isMuted) "Unmute" else "Mute") {
+        AppTooltip(if (isMuted) stringResource(Res.string.player_unmute) else stringResource(Res.string.player_mute)) {
             IconButton(
                 onClick = onToggleMute,
                 modifier = Modifier.size(36.dp)
@@ -562,7 +563,7 @@ fun VerticalVolumeBar(
                 }
                 Icon(
                     painter = painterResource(volIcon),
-                    contentDescription = "Volume",
+                    contentDescription = stringResource(Res.string.player_volume),
                     tint = if (isMuted) colors.error else colors.onPrimaryContainer.copy(alpha = 0.75f),
                     modifier = Modifier.size(22.dp)
                 )
@@ -638,7 +639,7 @@ fun PlaybackControlsRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        AppTooltip(if (isShuffle) "Shuffle: On" else "Shuffle: Off") {
+        AppTooltip(if (isShuffle) stringResource(Res.string.player_shuffle_on) else stringResource(Res.string.player_shuffle_off)) {
             Box(
                 modifier = Modifier
                     .size(shuffleRepeatSize)
@@ -649,7 +650,7 @@ fun PlaybackControlsRow(
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_rounded_shuffle),
-                    contentDescription = "Shuffle",
+                    contentDescription = stringResource(Res.string.action_shuffle),
                     tint = if (isShuffle) colors.onPrimary else colors.primary,
                     modifier = Modifier.size(if (shuffleRepeatSize < 40.dp) 18.dp else 20.dp)
                 )
@@ -663,7 +664,7 @@ fun PlaybackControlsRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppTooltip("Previous", modifier = Modifier.weight(prevWeight).fillMaxHeight()) {
+            AppTooltip(stringResource(Res.string.player_previous), modifier = Modifier.weight(prevWeight).fillMaxHeight()) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -678,14 +679,14 @@ fun PlaybackControlsRow(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_skip_previous),
-                        contentDescription = "Previous Song",
+                        contentDescription = stringResource(Res.string.player_previous_song_cd),
                         tint = colors.primary,
                         modifier = Modifier.size(if (buttonHeight < 50.dp) 24.dp else 28.dp)
                     )
                 }
             }
 
-            AppTooltip(if (isBuffering) "Buffering..." else if (isPlaying) "Pause" else "Play", modifier = Modifier.weight(playWeight * 1.35f).fillMaxHeight()) {
+            AppTooltip(if (isBuffering) stringResource(Res.string.player_buffering) else if (isPlaying) stringResource(Res.string.player_pause) else stringResource(Res.string.action_play), modifier = Modifier.weight(playWeight * 1.35f).fillMaxHeight()) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -707,7 +708,7 @@ fun PlaybackControlsRow(
                     } else {
                         Icon(
                             painter = painterResource(if (isPlaying) Res.drawable.ic_rounded_pause else Res.drawable.ic_rounded_play_arrow),
-                            contentDescription = if (isPlaying) "Pause" else "Play",
+                            contentDescription = if (isPlaying) stringResource(Res.string.player_pause) else stringResource(Res.string.action_play),
                             tint = colors.onPrimary,
                             modifier = Modifier.size(if (buttonHeight < 50.dp) 28.dp else 34.dp)
                         )
@@ -715,7 +716,7 @@ fun PlaybackControlsRow(
                 }
             }
 
-            AppTooltip("Next", modifier = Modifier.weight(nextWeight).fillMaxHeight()) {
+            AppTooltip(stringResource(Res.string.player_next), modifier = Modifier.weight(nextWeight).fillMaxHeight()) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -730,7 +731,7 @@ fun PlaybackControlsRow(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_skip_next),
-                        contentDescription = "Next Song",
+                        contentDescription = stringResource(Res.string.player_next_song_cd),
                         tint = colors.primary,
                         modifier = Modifier.size(if (buttonHeight < 50.dp) 24.dp else 28.dp)
                     )
@@ -740,9 +741,9 @@ fun PlaybackControlsRow(
 
         val repIcon = if (repeatMode == 2) Res.drawable.ic_rounded_repeat_one else Res.drawable.ic_rounded_repeat
         val repLabel = when (repeatMode) {
-            1 -> "Repeat: All"
-            2 -> "Repeat: One"
-            else -> "Repeat: Off"
+            1 -> stringResource(Res.string.player_repeat_all)
+            2 -> stringResource(Res.string.player_repeat_one)
+            else -> stringResource(Res.string.player_repeat_off)
         }
         AppTooltip(repLabel) {
             Box(
@@ -755,7 +756,7 @@ fun PlaybackControlsRow(
             ) {
                 Icon(
                     painter = painterResource(repIcon),
-                    contentDescription = "Repeat",
+                    contentDescription = stringResource(Res.string.player_repeat),
                     tint = if (repeatMode > 0) colors.onPrimary else colors.primary,
                     modifier = Modifier.size(if (shuffleRepeatSize < 40.dp) 18.dp else 20.dp)
                 )

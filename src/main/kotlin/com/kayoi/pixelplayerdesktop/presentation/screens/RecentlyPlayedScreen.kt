@@ -7,6 +7,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 import androidx.compose.animation.animateColorAsState
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -136,14 +138,18 @@ fun RecentlyPlayedScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = "Recently Played",
+                            text = stringResource(Res.string.home_recently_played_title),
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 32.sp
                             ),
                             color = colors.onSurface
                         )
-                        val subtitle = if (filteredSongs.size == 1) "1 track played" else "${filteredSongs.size} tracks played"
+                        val subtitle = if (filteredSongs.size == 1) {
+                            stringResource(Res.string.recently_played_count_one)
+                        } else {
+                            stringResource(Res.string.recently_played_count_other, filteredSongs.size)
+                        }
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodyMedium,
@@ -368,7 +374,7 @@ private fun RecentlyPlayedActions(
             )
             Spacer(Modifier.width(if (isVeryCompact) 4.dp else 8.dp))
             Text(
-                text = "Play Latest",
+                text = stringResource(Res.string.recently_played_play_latest),
                 style = if (isVeryCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -393,7 +399,7 @@ private fun RecentlyPlayedActions(
             )
             Spacer(Modifier.width(if (isVeryCompact) 4.dp else 8.dp))
             Text(
-                text = "Shuffle",
+                text = stringResource(Res.string.action_shuffle),
                 style = if (isVeryCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -499,13 +505,13 @@ private fun RecentlyPlayedEmptyState(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = "No tracks played in ${range.displayName.lowercase()}",
+                text = stringResource(Res.string.recently_played_empty_title, range.displayName.lowercase()),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
             )
             Text(
-                text = "Songs you listen to will appear here.",
+                text = stringResource(Res.string.recently_played_empty_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center

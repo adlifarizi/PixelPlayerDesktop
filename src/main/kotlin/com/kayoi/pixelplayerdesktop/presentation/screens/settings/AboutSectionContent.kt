@@ -1,5 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import java.net.HttpURLConnection
 import java.net.URI
 
@@ -116,18 +119,19 @@ private val MaintainersList = listOf(
     )
 )
 
-private val ProjectLinks = listOf(
+@Composable
+private fun projectLinks(): List<ProjectLink> = listOf(
     ProjectLink(
         id = "source",
-        title = "Source code",
+        title = stringResource(Res.string.about_source_code_title),
         subtitle = "github.com/adlifarizi/PixelPlayerDesktop",
         icon = Res.drawable.ic_github,
         url = "https://github.com/adlifarizi/PixelPlayerDesktop"
     ),
     ProjectLink(
         id = "licenses",
-        title = "Licenses & attribution",
-        subtitle = "Open-source libraries, fonts and bundled data",
+        title = stringResource(Res.string.about_licenses_title),
+        subtitle = stringResource(Res.string.about_licenses_subtitle),
         icon = Res.drawable.ic_rounded_balance,
         url = ""
     )
@@ -170,9 +174,9 @@ private suspend fun fetchGitHubContributors(): List<Contributor> {
                 Contributor(
                     id = item.id.toString(),
                     displayName = "@${item.login}",
-                    role = "Community contributor",
+                    role = getString(Res.string.about_role_contributor),
                     detail = "",
-                    badge = if (item.contributions == 1) "1 contribution" else "${item.contributions} contributions",
+                    badge = if (item.contributions == 1) getString(Res.string.about_contributions_one) else getString(Res.string.about_contributions_other, item.contributions),
                     avatarUrl = item.avatarUrl,
                     githubUrl = item.htmlUrl
                 )
@@ -269,13 +273,13 @@ fun AboutSectionContent(
 
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "PixelPlayer Desktop",
+                            text = stringResource(Res.string.about_app_name),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = colors.onSurface
                         )
                         Text(
-                            text = "Local-first music playback crafted with Material 3 expressive design.",
+                            text = stringResource(Res.string.about_tagline),
                             style = MaterialTheme.typography.bodyLarge,
                             color = colors.onSurfaceVariant,
                             maxLines = 2,
@@ -289,7 +293,7 @@ fun AboutSectionContent(
                     color = colors.tertiaryContainer
                 ) {
                     Text(
-                        text = "Version ${BuildConfig.APP_VERSION_NAME}",
+                        text = stringResource(Res.string.about_version, BuildConfig.APP_VERSION_NAME),
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
@@ -302,9 +306,9 @@ fun AboutSectionContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     val signals = listOf(
-                        "Open source" to Res.drawable.ic_rounded_public,
-                        "Community-first" to Res.drawable.ic_rounded_auto_awesome,
-                        "Material 3 expressive" to Res.drawable.ic_rounded_palette
+                        stringResource(Res.string.about_pill_open_source) to Res.drawable.ic_rounded_public,
+                        stringResource(Res.string.about_pill_community_first) to Res.drawable.ic_rounded_auto_awesome,
+                        stringResource(Res.string.about_pill_material3) to Res.drawable.ic_rounded_palette
                     )
                     signals.forEach { (label, icon) ->
                         Surface(
@@ -334,7 +338,7 @@ fun AboutSectionContent(
             }
         }
 
-        SettingsSubsection(title = "UPDATES") {
+        SettingsSubsection(title = stringResource(Res.string.about_section_updates)) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -379,17 +383,17 @@ fun AboutSectionContent(
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = "Check for updates",
+                                text = stringResource(Res.string.about_check_updates_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.onSurface
                             )
                             val subtitle = when (checkResult) {
-                                is UpdateCheckResult.Checking -> "Checking GitHub Releases..."
-                                is UpdateCheckResult.UpdateAvailable -> "Update available: ${checkResult.release.versionTag}. Click to view."
-                                is UpdateCheckResult.UpToDate -> "PixelPlayer is up to date (v${checkResult.currentVersion})."
-                                is UpdateCheckResult.Error -> "${checkResult.message} Click to retry."
-                                is UpdateCheckResult.Idle -> "Current: v${BuildConfig.APP_VERSION_NAME} • Check GitHub Releases"
+                                is UpdateCheckResult.Checking -> stringResource(Res.string.about_updates_checking)
+                                is UpdateCheckResult.UpdateAvailable -> stringResource(Res.string.about_updates_available, checkResult.release.versionTag)
+                                is UpdateCheckResult.UpToDate -> stringResource(Res.string.about_updates_up_to_date, checkResult.currentVersion)
+                                is UpdateCheckResult.Error -> stringResource(Res.string.about_updates_error, checkResult.message)
+                                is UpdateCheckResult.Idle -> stringResource(Res.string.about_updates_idle, BuildConfig.APP_VERSION_NAME)
                             }
                             Text(
                                 text = subtitle,
@@ -411,7 +415,7 @@ fun AboutSectionContent(
                                     onClick = { showManualDialog = true },
                                     shape = RoundedCornerShape(16.dp)
                                 ) {
-                                    Text("Update")
+                                    Text(stringResource(Res.string.about_update_button))
                                 }
                             }
                             is UpdateCheckResult.UpToDate -> {
@@ -470,13 +474,13 @@ fun AboutSectionContent(
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = "Check for updates on startup",
+                                text = stringResource(Res.string.about_check_startup_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.onSurface
                             )
                             Text(
-                                text = "Automatically notify when a new release is available",
+                                text = stringResource(Res.string.about_check_startup_subtitle),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.onSurfaceVariant
                             )
@@ -491,14 +495,15 @@ fun AboutSectionContent(
             }
         }
 
-        SettingsSubsection(title = "PROJECT") {
+        SettingsSubsection(title = stringResource(Res.string.about_section_project)) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                ProjectLinks.forEachIndexed { index, link ->
+                val links = projectLinks()
+                links.forEachIndexed { index, link ->
                     Surface(
-                        shape = getGroupShape(index, ProjectLinks.size),
+                        shape = getGroupShape(index, links.size),
                         color = colors.surfaceContainer,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -567,7 +572,7 @@ fun AboutSectionContent(
             }
         }
 
-        SettingsSubsection(title = "MAINTAINERS & AUTHORS") {
+        SettingsSubsection(title = stringResource(Res.string.about_section_maintainers)) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -592,7 +597,7 @@ fun AboutSectionContent(
             }
         }
 
-        SettingsSubsection(title = "OPEN SOURCE CONTRIBUTORS") {
+        SettingsSubsection(title = stringResource(Res.string.about_section_contributors)) {
             when {
                 isLoadingContributors -> {
                     Surface(
@@ -611,7 +616,7 @@ fun AboutSectionContent(
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                text = "Loading contributors...",
+                                text = stringResource(Res.string.about_contributors_loading),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.onSurfaceVariant
                             )
@@ -626,7 +631,7 @@ fun AboutSectionContent(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Unable to load contributors right now",
+                            text = stringResource(Res.string.about_contributors_error),
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.onSurfaceVariant
@@ -763,7 +768,7 @@ private fun ContributorCard(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_github),
-                            contentDescription = "GitHub profile",
+                            contentDescription = stringResource(Res.string.about_github_profile_cd),
                             tint = colors.primary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -776,7 +781,7 @@ private fun ContributorCard(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_telegram),
-                            contentDescription = "Telegram profile",
+                            contentDescription = stringResource(Res.string.about_telegram_profile_cd),
                             tint = colors.primary,
                             modifier = Modifier.size(20.dp)
                         )

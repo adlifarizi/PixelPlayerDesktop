@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 
 import com.kayoi.pixelplayerdesktop.data.model.Album
 import com.kayoi.pixelplayerdesktop.generated.resources.Res
@@ -94,7 +96,7 @@ fun AlbumOptionsDropdownMenu(
                         overflow = TextOverflow.Ellipsis
                     )
                     val subtitle = if (album.songCount > 0) {
-                        "${album.artist} • ${album.songCount} ${if (album.songCount == 1) "song" else "songs"}"
+                        "${album.artist} • ${if (album.songCount == 1) stringResource(Res.string.common_song_count_one) else stringResource(Res.string.common_song_count_other, album.songCount)}"
                     } else {
                         album.artist
                     }
@@ -116,7 +118,7 @@ fun AlbumOptionsDropdownMenu(
 
             if (onPlay != null) {
                 DropdownMenuItem(
-                    text = { Text("Play", fontWeight = FontWeight.Medium) },
+                    text = { Text(stringResource(Res.string.action_play), fontWeight = FontWeight.Medium) },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_play_arrow),
@@ -138,7 +140,7 @@ fun AlbumOptionsDropdownMenu(
 
             if (onPlayNext != null) {
                 DropdownMenuItem(
-                    text = { Text("Play Next", fontWeight = FontWeight.Medium) },
+                    text = { Text(stringResource(Res.string.action_play_next), fontWeight = FontWeight.Medium) },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_automirrored_rounded_queue_music),
@@ -160,7 +162,7 @@ fun AlbumOptionsDropdownMenu(
 
             if (onAddToQueue != null) {
                 DropdownMenuItem(
-                    text = { Text("Add to Queue", fontWeight = FontWeight.Medium) },
+                    text = { Text(stringResource(Res.string.action_add_to_queue), fontWeight = FontWeight.Medium) },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_automirrored_rounded_queue_music),
@@ -182,7 +184,7 @@ fun AlbumOptionsDropdownMenu(
 
             if (onAddToPlaylist != null) {
                 DropdownMenuItem(
-                    text = { Text("Add to Playlist", fontWeight = FontWeight.Medium) },
+                    text = { Text(stringResource(Res.string.action_add_to_playlist), fontWeight = FontWeight.Medium) },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_automirrored_rounded_playlist_add),
@@ -204,7 +206,7 @@ fun AlbumOptionsDropdownMenu(
 
             if (onNavigateToArtist != null) {
                 DropdownMenuItem(
-                    text = { Text("Go to Artist", fontWeight = FontWeight.Medium) },
+                    text = { Text(stringResource(Res.string.action_go_to_artist), fontWeight = FontWeight.Medium) },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_person),
@@ -228,7 +230,7 @@ fun AlbumOptionsDropdownMenu(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            if (isPinned) "Unpin from Quick Access" else "Pin to Quick Access",
+                            if (isPinned) stringResource(Res.string.action_unpin_quick_access) else stringResource(Res.string.action_pin_quick_access),
                             fontWeight = FontWeight.Medium
                         )
                     },

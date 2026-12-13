@@ -1,0 +1,57 @@
+<resources>
+    <string name="home_your_mix_title">Your\nMix</string>
+    <string name="home_todays_mix_subtitle">Today\'s Mix for you</string>
+    <string name="home_getting_started_eyebrow">GETTING STARTED</string>
+    <string name="home_welcome_title">Welcome to PixelPlayer</string>
+    <string name="home_empty_library_desc_compact">Your music library is currently empty. Add your music folders or trigger a scan to start listening with personalized mixes, dynamic themes, and lyrics.</string>
+    <string name="home_empty_library_desc_expanded">Your music library is currently empty. Add your music folders or trigger a scan to start listening with personalized mixes, dynamic colors, and synced lyrics.</string>
+    <string name="home_feature_local_library_title">Local Music Library</string>
+    <string name="home_feature_local_library_desc">Plays MP3, FLAC, AAC, WAV, OGG, and OPUS with fast indexing.</string>
+    <string name="home_feature_dynamic_theming_title">Dynamic Theming</string>
+    <string name="home_feature_dynamic_theming_desc">Adapts interface colors dynamically to match your current song artwork.</string>
+    <string name="home_feature_personalized_mixes_title">Personalized Mixes</string>
+    <string name="home_feature_personalized_mixes_desc">Generates Daily Mixes and smart queues as you listen.</string>
+    <string name="home_daily_mix_eyebrow">DAILY MIX</string>
+    <string name="home_daily_mix_subtitle">Based on History</string>
+    <string name="home_daily_mix_see_all">Check all of Daily Mix</string>
+    <string name="home_recently_played_title">Recently Played</string>
+    <string name="home_recently_played_see_all">See all recently played</string>
+    <string name="home_stats_title">Listening Stats</string>
+    <string name="home_stats_view_all">View Listening Stats</string>
+    <string name="home_stats_total_plays">Total Plays</string>
+    <string name="home_stats_avg_per_day">Avg per Day</string>
+    <string name="home_stats_top_track">Top Track</string>
+    <string name="home_stats_top_track_plays">%1$s • %2$d plays</string>
+
+    <string name="recently_played_count_one">1 track played</string>
+    <string name="recently_played_count_other">%1$d tracks played</string>
+    <string name="recently_played_play_latest">Play Latest</string>
+    <string name="recently_played_empty_title">No tracks played in %1$s</string>
+    <string name="recently_played_empty_subtitle">Songs you listen to will appear here.</string>
+
+    <string name="recently_added_title">Recently Added</string>
+    <string name="recently_added_no_songs">No songs found</string>
+    <string name="recently_added_play_all">Play All</string>
+
+    <string name="stats_refresh_cd">Refresh Stats</string>
+    <string name="stats_rhythm_info_cd">Rhythm Info</string>
+    <string name="stats_percent_of_total">%1$d%% of total</string>
+    <string name="stats_heavy_rotation_title">Heavy rotation</string>
+    <string name="stats_heavy_rotation_subtitle">What you kept coming back to in this range.</string>
+    <string name="stats_top_pick">Top pick</string>
+    <string name="stats_listening_habits">Listening habits</string>
+    <string name="stats_listening_variety_title">Listening variety</string>
+    <string name="stats_listening_variety_subtitle">How your listening time is distributed across your top tracks.</string>
+    <string name="stats_no_concentration_title">No concentration data yet</string>
+    <string name="stats_no_concentration_subtitle">Play more tracks to see how focused your listening is.</string>
+    <string name="stats_no_activity_title">No Activity for %1$s</string>
+    <string name="stats_no_activity_subtitle">Play songs in PixelPlayer to track your listening statistics and habits.</string>
+
+    <string name="most_listened_title">Most Listened</string>
+    <string name="most_listened_empty_songs">No songs played yet</string>
+    <string name="most_listened_empty_albums">No albums played yet</string>
+    <string name="most_listened_empty_artists">No artists played yet</string>
+
+    <string name="daily_mix_title">Daily Mix</string>
+    <string name="daily_mix_play_it">Play It</string>
+</resources>

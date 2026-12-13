@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -128,13 +130,13 @@ fun PlaylistDetailScreen(
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "Playlist not found",
+                    text = stringResource(Res.string.playlist_not_found),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 FilledTonalButton(onClick = { onBack?.invoke() }) {
-                    Text("Back to Playlists")
+                    Text(stringResource(Res.string.playlist_back_to_playlists))
                 }
             }
         }
@@ -232,7 +234,7 @@ fun PlaylistDetailScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "PLAYLIST",
+                            text = stringResource(Res.string.playlist_eyebrow),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = colors.primary,
@@ -268,7 +270,7 @@ fun PlaylistDetailScreen(
                             ) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_edit),
-                                    contentDescription = "Edit Playlist",
+                                    contentDescription = stringResource(Res.string.playlist_edit_title),
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -276,7 +278,7 @@ fun PlaylistDetailScreen(
 
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        val countText = if (plainSongs.size == 1) "1 song" else "${plainSongs.size} songs"
+                        val countText = if (plainSongs.size == 1) stringResource(Res.string.common_song_count_one) else stringResource(Res.string.common_song_count_other, plainSongs.size)
                         val durationText = formatDurationHuman(totalDurationMs)
                         Text(
                             text = if (durationText.isNotBlank()) "$countText • $durationText" else countText,
@@ -345,7 +347,7 @@ fun PlaylistDetailScreen(
                             verticalArrangement = Arrangement.Center
                         ) {
                             Text(
-                                text = "PLAYLIST",
+                                text = stringResource(Res.string.playlist_eyebrow),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.primary,
@@ -381,7 +383,7 @@ fun PlaylistDetailScreen(
                                 ) {
                                     Icon(
                                         painter = painterResource(Res.drawable.ic_rounded_edit),
-                                        contentDescription = "Edit Playlist",
+                                        contentDescription = stringResource(Res.string.playlist_edit_title),
                                         modifier = Modifier.size(14.dp)
                                     )
                                 }
@@ -389,7 +391,7 @@ fun PlaylistDetailScreen(
 
                             Spacer(modifier = Modifier.height(2.dp))
 
-                            val countText = if (plainSongs.size == 1) "1 song" else "${plainSongs.size} songs"
+                            val countText = if (plainSongs.size == 1) stringResource(Res.string.common_song_count_one) else stringResource(Res.string.common_song_count_other, plainSongs.size)
                             val durationText = formatDurationHuman(totalDurationMs)
                             Text(
                                 text = if (durationText.isNotBlank()) "$countText • $durationText" else countText,
@@ -456,7 +458,7 @@ fun PlaylistDetailScreen(
                             modifier = Modifier.size(56.dp)
                         )
                         Text(
-                            text = "Playlist is empty",
+                            text = stringResource(Res.string.playlist_empty),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.onSurfaceVariant
@@ -471,7 +473,7 @@ fun PlaylistDetailScreen(
                         ) {
                             Icon(painterResource(Res.drawable.ic_rounded_add), contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Add Songs", fontWeight = FontWeight.Bold)
+                            Text(stringResource(Res.string.playlist_add_songs), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -537,7 +539,7 @@ fun PlaylistDetailScreen(
                                     ) {
                                         Icon(
                                             painter = painterResource(Res.drawable.ic_rounded_drag_indicator),
-                                            contentDescription = "Reorder song",
+                                            contentDescription = stringResource(Res.string.playlist_reorder_song_cd),
                                             tint = if (isSelected || isDragging) colors.onPrimaryContainer.copy(alpha = 0.85f) else colors.onSurfaceVariant.copy(alpha = 0.45f),
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -589,9 +591,9 @@ fun PlaylistDetailScreen(
 
     if (showEditCoverDialog) {
         CreatePlaylistDialog(
-            title = "Edit Playlist Cover",
+            title = stringResource(Res.string.playlist_edit_cover_title),
             initialName = playlist.name,
-            confirmButtonText = "Save",
+            confirmButtonText = stringResource(Res.string.action_save),
             showCoverCustomization = true,
             initialCoverImageUri = playlist.coverImageUri,
             initialCoverColor = playlist.coverColorArgb,
@@ -615,9 +617,9 @@ fun PlaylistDetailScreen(
 
     if (showRenameDialog) {
         CreatePlaylistDialog(
-            title = "Rename Playlist",
+            title = stringResource(Res.string.playlist_rename_title),
             initialName = playlist.name,
-            confirmButtonText = "Save",
+            confirmButtonText = stringResource(Res.string.action_save),
             onDismiss = { showRenameDialog = false },
             onConfirm = { newName ->
                 viewModel.renamePlaylist(playlist.id, newName)
@@ -630,8 +632,8 @@ fun PlaylistDetailScreen(
         TrackDialogInput()
         AlertDialog(
             onDismissRequest = { showDeleteConfirmDialog = false },
-            title = { Text("Delete Playlist") },
-            text = { Text("Are you sure you want to delete \"${playlist.name}\"? This cannot be undone.") },
+            title = { Text(stringResource(Res.string.playlist_delete_title)) },
+            text = { Text(stringResource(Res.string.playlist_delete_message, playlist.name)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -645,7 +647,7 @@ fun PlaylistDetailScreen(
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Delete")
+                    Text(stringResource(Res.string.action_delete))
                 }
             },
             dismissButton = {
@@ -653,7 +655,7 @@ fun PlaylistDetailScreen(
                     onClick = { showDeleteConfirmDialog = false },
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(Res.string.action_cancel))
                 }
             },
             shape = RoundedCornerShape(24.dp)
@@ -661,6 +663,7 @@ fun PlaylistDetailScreen(
     }
 }
 
+@Composable
 private fun formatDurationHuman(durationMs: Long): String {
     if (durationMs <= 0) return ""
     val totalSeconds = durationMs / 1000
@@ -668,9 +671,9 @@ private fun formatDurationHuman(durationMs: Long): String {
     val minutes = (totalSeconds % 3600) / 60
     val seconds = totalSeconds % 60
     return when {
-        hours > 0 -> "${hours}h ${minutes}m"
-        minutes > 0 -> "${minutes}m ${seconds}s"
-        else -> "${seconds}s"
+        hours > 0 -> stringResource(Res.string.common_duration_hm, hours, minutes)
+        minutes > 0 -> stringResource(Res.string.common_duration_ms, minutes, seconds)
+        else -> stringResource(Res.string.common_duration_s, seconds)
     }
 }
 
@@ -768,7 +771,7 @@ private fun PlaylistHeaderActions(
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Play", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(stringResource(Res.string.action_play), fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }
 
                 FilledTonalButton(
@@ -793,7 +796,7 @@ private fun PlaylistHeaderActions(
                         modifier = Modifier.size(19.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Shuffle", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    Text(stringResource(Res.string.action_shuffle), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 }
             }
         }
@@ -820,7 +823,7 @@ private fun PlaylistHeaderActions(
                     modifier = Modifier.size(17.dp)
                 )
                 Spacer(modifier = Modifier.width(5.dp))
-                Text("Add Songs", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Text(stringResource(Res.string.playlist_add_songs), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             }
 
             if (localSongs.isNotEmpty()) {
@@ -837,11 +840,11 @@ private fun PlaylistHeaderActions(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_drag_indicator),
-                        contentDescription = "Toggle Reorder Mode",
+                        contentDescription = stringResource(Res.string.playlist_toggle_reorder_cd),
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
-                    Text("Reorder", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text(stringResource(Res.string.playlist_reorder), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 }
 
                 FilledTonalButton(
@@ -857,11 +860,11 @@ private fun PlaylistHeaderActions(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_remove_circle_outline),
-                        contentDescription = "Toggle Remove Mode",
+                        contentDescription = stringResource(Res.string.playlist_toggle_remove_cd),
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
-                    Text("Remove", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text(stringResource(Res.string.action_remove), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 }
             }
 
@@ -878,11 +881,11 @@ private fun PlaylistHeaderActions(
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_rounded_edit),
-                    contentDescription = "Edit Playlist",
+                    contentDescription = stringResource(Res.string.playlist_edit_title),
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(5.dp))
-                Text("Edit", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Text(stringResource(Res.string.action_edit), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             }
 
             Box {
@@ -897,7 +900,7 @@ private fun PlaylistHeaderActions(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_more_vert),
-                        contentDescription = "Options",
+                        contentDescription = stringResource(Res.string.action_options),
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -916,7 +919,7 @@ private fun PlaylistHeaderActions(
                             .padding(horizontal = 4.dp, vertical = 4.dp)
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Edit Playlist", fontWeight = FontWeight.Medium) },
+                            text = { Text(stringResource(Res.string.playlist_edit_title), fontWeight = FontWeight.Medium) },
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_edit), contentDescription = null, modifier = Modifier.size(18.dp))
                             },
@@ -930,7 +933,7 @@ private fun PlaylistHeaderActions(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Rename Playlist", fontWeight = FontWeight.Medium) },
+                            text = { Text(stringResource(Res.string.playlist_rename_title), fontWeight = FontWeight.Medium) },
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_edit), contentDescription = null, modifier = Modifier.size(18.dp))
                             },
@@ -944,7 +947,7 @@ private fun PlaylistHeaderActions(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Export as M3U", fontWeight = FontWeight.Medium) },
+                            text = { Text(stringResource(Res.string.playlist_export_m3u), fontWeight = FontWeight.Medium) },
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_outlined_file_upload), contentDescription = null, modifier = Modifier.size(18.dp))
                             },
@@ -961,7 +964,7 @@ private fun PlaylistHeaderActions(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        if (isPinned) "Unpin from Quick Access" else "Pin to Quick Access",
+                                        if (isPinned) stringResource(Res.string.action_unpin_quick_access) else stringResource(Res.string.action_pin_quick_access),
                                         fontWeight = FontWeight.Medium
                                     )
                                 },
@@ -984,7 +987,7 @@ private fun PlaylistHeaderActions(
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text("Delete Playlist", fontWeight = FontWeight.Medium, color = colors.error) },
+                            text = { Text(stringResource(Res.string.playlist_delete_title), fontWeight = FontWeight.Medium, color = colors.error) },
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_delete), contentDescription = null, tint = colors.error, modifier = Modifier.size(18.dp))
                             },

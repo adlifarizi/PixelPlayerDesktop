@@ -1,28 +1,9 @@
-package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
+﻿package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
 
 import org.jetbrains.compose.resources.DrawableResource
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_playlist_add
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_sort
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_view_list
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_add
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_album
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_arrow_upward
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_calendar_today
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_check
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_cloud
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_computer
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_dataset
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_date_range
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_folder
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_grid_view
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_my_location
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_numbers
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_person
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_schedule
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_shuffle
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_sort_by_alpha
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_upload_file
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -101,7 +82,7 @@ private val innerCorner = 8.dp
 fun LibraryActionRow(
     modifier: Modifier = Modifier,
     itemCount: Int,
-    itemCountLabel: String = "songs",
+    itemCountLabel: String = stringResource(Res.string.library_count_songs),
     currentSortOption: SortOption,
     availableSortOptions: List<SortOption> = SortOption.SONGS,
     showLocateButton: Boolean = false,
@@ -114,10 +95,10 @@ fun LibraryActionRow(
     onStorageFilterClick: () -> Unit = {},
     showShuffleButton: Boolean = true,
     showCreateButton: Boolean = false,
-    createButtonLabel: String = "New",
+    createButtonLabel: String = stringResource(Res.string.action_new),
     onCreateClick: () -> Unit = {},
     showImportButton: Boolean = false,
-    importButtonLabel: String = "Import M3U",
+    importButtonLabel: String = stringResource(Res.string.playlist_import_m3u),
     onImportClick: () -> Unit = {},
     customLeadingContent: (@Composable () -> Unit)? = null,
     onSortOptionSelect: (SortOption) -> Unit,
@@ -280,12 +261,12 @@ fun LibraryActionRow(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_rounded_shuffle),
-                                contentDescription = "Shuffle all",
+                                contentDescription = stringResource(Res.string.action_shuffle_all),
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Shuffle",
+                                text = stringResource(Res.string.action_shuffle),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp
@@ -300,7 +281,7 @@ fun LibraryActionRow(
                             contentColor = colors.onSurfaceVariant
                         ) {
                             Text(
-                                text = "$itemCount $itemCountLabel",
+                                text = stringResource(Res.string.library_item_count, itemCount, itemCountLabel),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 12.5.sp,
@@ -320,7 +301,7 @@ fun LibraryActionRow(
                     enter = slideInHorizontally(initialOffsetX = { it / 2 }) + fadeIn(),
                     exit = slideOutHorizontally(targetOffsetX = { it / 2 }) + fadeOut()
                 ) {
-                    AppTooltip("Locate playing song") {
+                    AppTooltip(stringResource(Res.string.library_locate_playing_tooltip)) {
                         FilledTonalIconButton(
                             onClick = onLocateClick,
                             shape = RoundedCornerShape(
@@ -337,7 +318,7 @@ fun LibraryActionRow(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_rounded_my_location),
-                                contentDescription = "Locate currently playing song",
+                                contentDescription = stringResource(Res.string.library_locate_playing_cd),
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -347,7 +328,11 @@ fun LibraryActionRow(
                 Spacer(modifier = Modifier.width(gapBetweenLocateAndNext))
 
                 if (showViewModeToggle) {
-                    val viewModeTooltip = if (isListView) "Switch to Grid view" else "Switch to List view"
+                    val viewModeTooltip = if (isListView) {
+                stringResource(Res.string.library_view_mode_grid)
+            } else {
+                stringResource(Res.string.library_view_mode_list)
+            }
                     AppTooltip(viewModeTooltip) {
                         FilledTonalIconButton(
                             onClick = onToggleViewMode,
@@ -408,9 +393,9 @@ fun LibraryActionRow(
                         StorageFilter.OFFLINE -> Res.drawable.ic_rounded_computer
                     }
                     val tooltipText = when (currentStorageFilter) {
-                        StorageFilter.ALL -> "Filter: All music"
-                        StorageFilter.ONLINE -> "Filter: Cloud only"
-                        StorageFilter.OFFLINE -> "Filter: Local only"
+                        StorageFilter.ALL -> stringResource(Res.string.library_filter_all)
+                        StorageFilter.ONLINE -> stringResource(Res.string.library_filter_cloud)
+                        StorageFilter.OFFLINE -> stringResource(Res.string.library_filter_local)
                     }
 
                     val isFiltering = currentStorageFilter != StorageFilter.ALL
@@ -491,7 +476,7 @@ fun LibraryActionRow(
 
                 Box {
                     if (isCompact) {
-                        AppTooltip("Sort: ${currentSortOption.displayName}") {
+                        AppTooltip(stringResource(Res.string.library_sort_tooltip, currentSortOption.displayName)) {
                             FilledTonalIconButton(
                                 onClick = { isSortMenuExpanded = true },
                                 shape = RoundedCornerShape(
@@ -508,7 +493,7 @@ fun LibraryActionRow(
                             ) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_automirrored_rounded_sort),
-                                    contentDescription = "Sort options (${currentSortOption.displayName})",
+                                    contentDescription = stringResource(Res.string.library_sort_options_cd, currentSortOption.displayName),
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -535,7 +520,7 @@ fun LibraryActionRow(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_automirrored_rounded_sort),
-                                contentDescription = "Sort options",
+                                contentDescription = stringResource(Res.string.library_sort_options),
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -593,7 +578,7 @@ fun LibraryActionRow(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = "Sort by",
+                                    text = stringResource(Res.string.library_sort_by),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = colors.onSurface,
                                     fontWeight = FontWeight.Bold
@@ -627,7 +612,7 @@ fun LibraryActionRow(
                                             ) {
                                                 Icon(
                                                     painter = painterResource(Res.drawable.ic_rounded_arrow_upward),
-                                                    contentDescription = "Toggle sort order",
+                                                    contentDescription = stringResource(Res.string.library_sort_toggle_order),
                                                     tint = colors.onSecondaryContainer,
                                                     modifier = Modifier
                                                         .size(14.dp)
@@ -658,7 +643,7 @@ fun LibraryActionRow(
                                                     label = "SortOrderText"
                                                 ) { ascending ->
                                                     Text(
-                                                        text = if (ascending) "Ascending" else "Descending",
+                                                        text = if (ascending) stringResource(Res.string.library_sort_ascending) else stringResource(Res.string.library_sort_descending),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = colors.onSecondaryContainer
@@ -684,7 +669,7 @@ fun LibraryActionRow(
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            text = category.displayName,
+                                            text = stringResource(category.labelRes),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = if (isCategoryActive) FontWeight.SemiBold else FontWeight.Normal
                                         )
@@ -754,17 +739,17 @@ fun LibraryActionRow(
     }
 }
 
-private enum class SortCategory(val displayName: String, val icon: DrawableResource) {
-    TITLE("Title", Res.drawable.ic_rounded_sort_by_alpha),
-    NAME("Name", Res.drawable.ic_rounded_sort_by_alpha),
-    ARTIST("Artist", Res.drawable.ic_rounded_person),
-    ALBUM("Album", Res.drawable.ic_rounded_album),
-    DATE_ADDED("Date Added", Res.drawable.ic_rounded_calendar_today),
-    DATE_CREATED("Date Created", Res.drawable.ic_rounded_calendar_today),
-    DURATION("Duration", Res.drawable.ic_rounded_schedule),
-    RELEASE_YEAR("Release Year", Res.drawable.ic_rounded_date_range),
-    SONG_COUNT("Song Count", Res.drawable.ic_rounded_numbers),
-    SUBFOLDER_COUNT("Subfolder Count", Res.drawable.ic_rounded_folder)
+private enum class SortCategory(val labelRes: StringResource, val icon: DrawableResource) {
+    TITLE(Res.string.library_sort_title, Res.drawable.ic_rounded_sort_by_alpha),
+    NAME(Res.string.library_sort_name, Res.drawable.ic_rounded_sort_by_alpha),
+    ARTIST(Res.string.library_sort_artist, Res.drawable.ic_rounded_person),
+    ALBUM(Res.string.library_sort_album, Res.drawable.ic_rounded_album),
+    DATE_ADDED(Res.string.library_sort_date_added, Res.drawable.ic_rounded_calendar_today),
+    DATE_CREATED(Res.string.library_sort_date_created, Res.drawable.ic_rounded_calendar_today),
+    DURATION(Res.string.library_sort_duration, Res.drawable.ic_rounded_schedule),
+    RELEASE_YEAR(Res.string.library_sort_release_year, Res.drawable.ic_rounded_date_range),
+    SONG_COUNT(Res.string.library_sort_song_count, Res.drawable.ic_rounded_numbers),
+    SUBFOLDER_COUNT(Res.string.library_sort_subfolder_count, Res.drawable.ic_rounded_folder)
 }
 
 private fun SortOption.category(): SortCategory = when (this) {

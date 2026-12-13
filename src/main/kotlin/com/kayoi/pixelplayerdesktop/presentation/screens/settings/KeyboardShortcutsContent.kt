@@ -1,5 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,13 +26,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 data class ShortcutItem(
-    val title: String,
-    val description: String? = null,
+    val titleRes: StringResource,
+    val descriptionRes: StringResource? = null,
     val keyCombos: List<List<String>>
 )
 
 data class ShortcutCategory(
-    val categoryName: String,
+    val categoryNameRes: StringResource,
     val items: List<ShortcutItem>
 )
 
@@ -38,121 +41,121 @@ private val modKey = if (isMacOs) "⌘" else "Ctrl"
 
 val defaultShortcutCategories = listOf(
     ShortcutCategory(
-        categoryName = "Playback Controls",
+        categoryNameRes = Res.string.shortcut_cat_playback,
         items = listOf(
             ShortcutItem(
-                title = "Play / Pause",
-                description = "Toggle audio playback when not in a text field",
+                titleRes = Res.string.shortcut_play_pause_title,
+                descriptionRes = Res.string.shortcut_play_pause_desc,
                 keyCombos = listOf(listOf("Space"))
             ),
             ShortcutItem(
-                title = "Next Track",
-                description = "Skip to the next song in the active queue",
+                titleRes = Res.string.shortcut_next_track_title,
+                descriptionRes = Res.string.shortcut_next_track_desc,
                 keyCombos = listOf(listOf(modKey, "→"))
             ),
             ShortcutItem(
-                title = "Previous Track",
-                description = "Return to previous track or start of current song",
+                titleRes = Res.string.shortcut_prev_track_title,
+                descriptionRes = Res.string.shortcut_prev_track_desc,
                 keyCombos = listOf(listOf(modKey, "←"))
             ),
             ShortcutItem(
-                title = "Seek Forward",
-                description = "Fast forward by 5 seconds",
+                titleRes = Res.string.shortcut_seek_fwd_title,
+                descriptionRes = Res.string.shortcut_seek_fwd_desc,
                 keyCombos = listOf(listOf("→"))
             ),
             ShortcutItem(
-                title = "Seek Backward",
-                description = "Rewind by 5 seconds",
+                titleRes = Res.string.shortcut_seek_bwd_title,
+                descriptionRes = Res.string.shortcut_seek_bwd_desc,
                 keyCombos = listOf(listOf("←"))
             ),
             ShortcutItem(
-                title = "Toggle Shuffle",
-                description = "Randomize queue playback order",
+                titleRes = Res.string.shortcut_shuffle_title,
+                descriptionRes = Res.string.shortcut_shuffle_desc,
                 keyCombos = listOf(listOf(modKey, "S"))
             ),
             ShortcutItem(
-                title = "Cycle Repeat Mode",
-                description = "Cycle between Repeat Off, Repeat All, and Repeat One",
+                titleRes = Res.string.shortcut_repeat_title,
+                descriptionRes = Res.string.shortcut_repeat_desc,
                 keyCombos = listOf(listOf(modKey, "R"))
             ),
             ShortcutItem(
-                title = "Favorite Song",
-                description = "Add or remove current song from Favorites",
+                titleRes = Res.string.shortcut_favorite_title,
+                descriptionRes = Res.string.shortcut_favorite_desc,
                 keyCombos = listOf(listOf("L"))
             )
         )
     ),
     ShortcutCategory(
-        categoryName = "Volume & Audio",
+        categoryNameRes = Res.string.shortcut_cat_volume,
         items = listOf(
             ShortcutItem(
-                title = "Volume Up",
-                description = "Increase playback volume by 5%",
+                titleRes = Res.string.shortcut_vol_up_title,
+                descriptionRes = Res.string.shortcut_vol_up_desc,
                 keyCombos = listOf(listOf(modKey, "↑"))
             ),
             ShortcutItem(
-                title = "Volume Down",
-                description = "Decrease playback volume by 5%",
+                titleRes = Res.string.shortcut_vol_down_title,
+                descriptionRes = Res.string.shortcut_vol_down_desc,
                 keyCombos = listOf(listOf(modKey, "↓"))
             ),
             ShortcutItem(
-                title = "Mute / Unmute",
-                description = "Toggle mute state for current audio output",
+                titleRes = Res.string.shortcut_mute_title,
+                descriptionRes = Res.string.shortcut_mute_desc,
                 keyCombos = listOf(listOf("M"))
             )
         )
     ),
     ShortcutCategory(
-        categoryName = "Navigation & Interface",
+        categoryNameRes = Res.string.shortcut_cat_navigation,
         items = listOf(
             ShortcutItem(
-                title = "Search Library",
-                description = "Quickly focus the search bar from anywhere",
+                titleRes = Res.string.shortcut_search_title,
+                descriptionRes = Res.string.shortcut_search_desc,
                 keyCombos = listOf(listOf(modKey, "K"))
             ),
             ShortcutItem(
-                title = "Toggle Queue Panel",
-                description = "Open or collapse the right-side play queue drawer",
+                titleRes = Res.string.shortcut_queue_title,
+                descriptionRes = Res.string.shortcut_queue_desc,
                 keyCombos = listOf(listOf(modKey, "Q"), listOf("Alt", "Q"))
             ),
             ShortcutItem(
-                title = "Toggle Fullscreen",
-                description = "Switch between maximized and fullscreen mode",
+                titleRes = Res.string.shortcut_fullscreen_title,
+                descriptionRes = Res.string.shortcut_fullscreen_desc,
                 keyCombos = listOf(listOf("F11"))
             ),
             ShortcutItem(
-                title = "Navigate Back",
-                description = "Go back to previous screen or exit modal overlay",
+                titleRes = Res.string.shortcut_back_title,
+                descriptionRes = Res.string.shortcut_back_desc,
                 keyCombos = listOf(listOf("Alt", "←"), listOf("Esc"))
             ),
             ShortcutItem(
-                title = "Navigate Forward",
-                description = "Go forward in the navigation history",
+                titleRes = Res.string.shortcut_fwd_title,
+                descriptionRes = Res.string.shortcut_fwd_desc,
                 keyCombos = listOf(listOf("Alt", "→"))
             ),
             ShortcutItem(
-                title = "Toggle Mini Player",
-                description = "Switch between full player and compact floating mini player",
+                titleRes = Res.string.shortcut_mini_player_title,
+                descriptionRes = Res.string.shortcut_mini_player_desc,
                 keyCombos = listOf(listOf(modKey, "Shift", "M"))
             ),
             ShortcutItem(
-                title = "Keyboard Shortcuts Cheatsheet",
-                description = "Show the quick reference dialog anywhere",
+                titleRes = Res.string.shortcut_cheatsheet_title,
+                descriptionRes = Res.string.shortcut_cheatsheet_desc,
                 keyCombos = listOf(listOf(modKey, "/"), listOf("F1"))
             ),
             ShortcutItem(
-                title = "Zoom In",
-                description = "Increase application interface scale",
+                titleRes = Res.string.shortcut_zoom_in_title,
+                descriptionRes = Res.string.shortcut_zoom_in_desc,
                 keyCombos = listOf(listOf(modKey, "+"))
             ),
             ShortcutItem(
-                title = "Zoom Out",
-                description = "Decrease application interface scale",
+                titleRes = Res.string.shortcut_zoom_out_title,
+                descriptionRes = Res.string.shortcut_zoom_out_desc,
                 keyCombos = listOf(listOf(modKey, "-"))
             ),
             ShortcutItem(
-                title = "Reset Zoom",
-                description = "Reset interface scale to 100%",
+                titleRes = Res.string.shortcut_reset_zoom_title,
+                descriptionRes = Res.string.shortcut_reset_zoom_desc,
                 keyCombos = listOf(listOf(modKey, "0"))
             )
         )
@@ -214,14 +217,14 @@ fun ShortcutRow(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = item.title,
+                    text = stringResource(item.titleRes),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.onSurface
                 )
-                if (!item.description.isNullOrBlank()) {
+                if (item.descriptionRes != null) {
                     Text(
-                        text = item.description,
+                        text = stringResource(item.descriptionRes),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                         modifier = Modifier.padding(top = 2.dp)
@@ -236,7 +239,7 @@ fun ShortcutRow(
                 item.keyCombos.forEachIndexed { comboIndex, combo ->
                     if (comboIndex > 0) {
                         Text(
-                            text = "or",
+                            text = stringResource(Res.string.shortcut_or),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.onSurfaceVariant,
                             modifier = Modifier
@@ -277,7 +280,7 @@ fun ShortcutGroup(
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
-            text = category.categoryName.uppercase(),
+            text = stringResource(category.categoryNameRes).uppercase(),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             color = colors.primary,

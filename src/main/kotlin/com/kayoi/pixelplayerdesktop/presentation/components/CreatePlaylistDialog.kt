@@ -4,6 +4,8 @@ import java.io.File
 import java.util.UUID
 import javax.imageio.ImageIO
 import androidx.compose.animation.AnimatedContent
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -190,11 +192,12 @@ fun CreatePlaylistDialog(
         }
     }
 
+    val selectCoverTitle = stringResource(Res.string.playlist_select_cover_title)
     val openImagePicker = {
         scope.launch {
             val file = FileKit.openFilePicker(
                 type = FileKitType.Image,
-                dialogSettings = FileKitDialogSettings(title = "Select Playlist Cover Image")
+                dialogSettings = FileKitDialogSettings(title = selectCoverTitle)
             )
             if (file != null) {
                 selectedImagePath = file.file.absolutePath
@@ -281,7 +284,7 @@ fun CreatePlaylistDialog(
                                         ) {
                                             Image(
                                                 bitmap = bitmap,
-                                                contentDescription = "Cover preview",
+                                                contentDescription = stringResource(Res.string.playlist_cover_preview_cd),
                                                 contentScale = ContentScale.Crop,
                                                 modifier = Modifier.fillMaxSize()
                                             )
@@ -347,8 +350,8 @@ fun CreatePlaylistDialog(
                 OutlinedTextField(
                     value = playlistName,
                     onValueChange = { playlistName = it },
-                    label = { Text("Playlist name") },
-                    placeholder = { Text("Enter a name for your playlist") },
+                    label = { Text(stringResource(Res.string.playlist_name_label)) },
+                    placeholder = { Text(stringResource(Res.string.playlist_name_placeholder)) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
@@ -401,7 +404,7 @@ fun CreatePlaylistDialog(
                     when (selectedTab) {
                         0 -> {
                             Text(
-                                text = "Cover will be assembled dynamically from songs in this playlist.",
+                                text = stringResource(Res.string.playlist_dynamic_cover_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.onSurfaceVariant.copy(alpha = 0.8f),
                                 modifier = Modifier.fillMaxWidth()
@@ -417,7 +420,7 @@ fun CreatePlaylistDialog(
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text(if (previewBitmap == null) "Choose Image" else "Change Image")
+                                    Text(if (previewBitmap == null) stringResource(Res.string.playlist_choose_image) else stringResource(Res.string.playlist_change_image))
                                 }
 
                                 if (previewBitmap != null) {
@@ -433,7 +436,7 @@ fun CreatePlaylistDialog(
                                         ),
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        Text("Remove Image")
+                                        Text(stringResource(Res.string.playlist_remove_image))
                                     }
                                 }
                             }
@@ -444,7 +447,7 @@ fun CreatePlaylistDialog(
                                 verticalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
                                 Text(
-                                    text = "Shape",
+                                    text = stringResource(Res.string.playlist_cover_shape),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = colors.onSurfaceVariant
                                 )
@@ -485,7 +488,7 @@ fun CreatePlaylistDialog(
                                 }
 
                                 Text(
-                                    text = "Color",
+                                    text = stringResource(Res.string.playlist_cover_color),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = colors.onSurfaceVariant
                                 )
@@ -519,7 +522,7 @@ fun CreatePlaylistDialog(
                                 }
 
                                 Text(
-                                    text = "Icon",
+                                    text = stringResource(Res.string.playlist_cover_icon),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = colors.onSurfaceVariant
                                 )
@@ -569,7 +572,7 @@ fun CreatePlaylistDialog(
                         onClick = onDismiss,
                         shape = RoundedCornerShape(14.dp)
                     ) {
-                        Text("Cancel", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(Res.string.action_cancel), fontWeight = FontWeight.SemiBold)
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))

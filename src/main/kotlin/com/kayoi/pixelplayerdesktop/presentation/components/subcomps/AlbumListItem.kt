@@ -1,9 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_album
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_more_vert
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -155,7 +154,7 @@ fun AlbumListItem(
                     placeholderIconSize = 36.dp,
                     containerColor = gradientBaseColor.copy(alpha = 0.5f),
                     contentColor = onGradientColor,
-                    contentDescription = "${album.title} cover",
+                    contentDescription = stringResource(Res.string.album_cover_cd, album.title),
                     modifier = Modifier.fillMaxSize()
                 )
 
@@ -227,7 +226,7 @@ fun AlbumListItem(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_more_vert),
-                        contentDescription = "Album options",
+                        contentDescription = stringResource(Res.string.album_options_cd),
                         modifier = Modifier.size(18.dp)
                     )
                 }

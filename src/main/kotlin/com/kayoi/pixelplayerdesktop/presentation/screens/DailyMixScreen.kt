@@ -1,10 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_play_arrow
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_shuffle
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -185,12 +183,12 @@ fun DailyMixScreen(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_rounded_play_arrow),
-                                contentDescription = "Play",
+                                contentDescription = stringResource(Res.string.action_play),
                                 modifier = Modifier.size(if (isVeryCompact) 20.dp else 24.dp)
                             )
                             Spacer(Modifier.width(if (isVeryCompact) 4.dp else 8.dp))
                             Text(
-                                text = "Play It",
+                                text = stringResource(Res.string.daily_mix_play_it),
                                 style = if (isVeryCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -215,12 +213,12 @@ fun DailyMixScreen(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_rounded_shuffle),
-                                contentDescription = "Shuffle",
+                                contentDescription = stringResource(Res.string.action_shuffle),
                                 modifier = Modifier.size(if (isVeryCompact) 18.dp else 22.dp)
                             )
                             Spacer(Modifier.width(if (isVeryCompact) 4.dp else 8.dp))
                             Text(
-                                text = "Shuffle",
+                                text = stringResource(Res.string.action_shuffle),
                                 style = if (isVeryCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -404,7 +402,7 @@ private fun ExpressiveDailyMixHeader(
                 horizontalAlignment = Alignment.Start
             ) {
                 Text(
-                    text = "Daily Mix",
+                    text = stringResource(Res.string.daily_mix_title),
                     style = titleStyle,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface

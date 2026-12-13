@@ -1,10 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_check_circle
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_delete
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_play_arrow
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -70,9 +68,9 @@ fun DuplicatesDetailScreen(
     }
 
     val subtitle = if (duplicateGroups.isEmpty()) {
-        "No duplicate songs found"
+        stringResource(Res.string.settings_duplicates_none)
     } else {
-        "${duplicateGroups.size} duplicate groups • $totalDuplicateTracks songs"
+        stringResource(Res.string.settings_duplicates_summary, duplicateGroups.size, totalDuplicateTracks)
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -80,7 +78,7 @@ fun DuplicatesDetailScreen(
 
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsHeader(
-                title = "Duplicate Songs",
+                title = stringResource(Res.string.settings_duplicates_title),
                 subtitle = subtitle,
                 horizontalPadding = horizontalPadding
             )
@@ -111,14 +109,14 @@ fun DuplicatesDetailScreen(
                             }
                         }
                         Text(
-                            text = "No duplicate songs found",
+                            text = stringResource(Res.string.settings_duplicates_none),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.onSurface,
                             textAlign = TextAlign.Center
                         )
                         Text(
-                            text = "All titles and durations across your library appear distinct.",
+                            text = stringResource(Res.string.settings_duplicates_empty_subtitle),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -187,7 +185,7 @@ private fun DuplicateGroupCard(
                     color = colors.primaryContainer
                 ) {
                     Text(
-                        text = "${group.songs.size} copies",
+                        text = stringResource(Res.string.settings_duplicates_copies, group.songs.size),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = colors.onPrimaryContainer,
@@ -243,7 +241,7 @@ private fun DuplicateSongRow(
 
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(
-                    text = song.album.ifBlank { "Unknown Album" },
+                    text = song.album.ifBlank { stringResource(Res.string.common_unknown_album) },
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.onSurface,
@@ -280,7 +278,7 @@ private fun DuplicateSongRow(
                 colors = IconButtonDefaults.iconButtonColors(contentColor = colors.primary),
                 modifier = Modifier.size(36.dp)
             ) {
-                Icon(painterResource(Res.drawable.ic_outlined_play_arrow), contentDescription = "Play song", modifier = Modifier.size(20.dp))
+                Icon(painterResource(Res.drawable.ic_outlined_play_arrow), contentDescription = stringResource(Res.string.settings_duplicates_play_cd), modifier = Modifier.size(20.dp))
             }
 
             IconButton(
@@ -288,7 +286,7 @@ private fun DuplicateSongRow(
                 colors = IconButtonDefaults.iconButtonColors(contentColor = colors.error),
                 modifier = Modifier.size(36.dp)
             ) {
-                Icon(painterResource(Res.drawable.ic_outlined_delete), contentDescription = "Delete song", modifier = Modifier.size(20.dp))
+                Icon(painterResource(Res.drawable.ic_outlined_delete), contentDescription = stringResource(Res.string.settings_duplicates_delete_cd), modifier = Modifier.size(20.dp))
             }
         }
     }

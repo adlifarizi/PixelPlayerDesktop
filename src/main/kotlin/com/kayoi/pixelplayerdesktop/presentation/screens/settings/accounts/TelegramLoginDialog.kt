@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings.accounts
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -96,6 +98,7 @@ internal fun TelegramLoginDialog(
         is TelegramAuthState.Ready -> true
     }
 
+    val apiInvalidError = stringResource(Res.string.telegram_api_invalid)
     fun submitAction() {
         if (!canSubmit) return
         errorMessage = null
@@ -103,7 +106,7 @@ internal fun TelegramLoginDialog(
             is TelegramAuthState.Disconnected, is TelegramAuthState.Error -> {
                 val parsedId = apiId.trim().toIntOrNull()
                 if (parsedId == null || apiHash.isBlank()) {
-                    errorMessage = "Enter a valid API ID and API Hash"
+                    errorMessage = apiInvalidError
                 } else {
                     isLoading = true
                     onStartAuth(parsedId, apiHash.trim())
@@ -158,7 +161,7 @@ internal fun TelegramLoginDialog(
         },
         title = {
             Text(
-                text = "Connect to Telegram",
+                text = stringResource(Res.string.telegram_connect_title),
                 style = MaterialTheme.typography.headlineSmall
             )
         },
@@ -185,21 +188,21 @@ internal fun TelegramLoginDialog(
                                     ) {
                                         ExpressiveCircularProgressIndicator(modifier = Modifier.size(20.dp))
                                         Text(
-                                            text = "Connecting to Telegram...",
+                                            text = stringResource(Res.string.telegram_connecting),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 } else {
                                     Text(
-                                        text = "Enter your Telegram API credentials from my.telegram.org.",
+                                        text = stringResource(Res.string.telegram_api_prompt),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     OutlinedTextField(
                                         value = apiId,
                                         onValueChange = { apiId = it; errorMessage = null },
-                                        label = { Text("API ID") },
+                                        label = { Text(stringResource(Res.string.telegram_api_id_label)) },
                                         singleLine = true,
                                         enabled = !isLoading,
                                         isError = errorMessage != null,
@@ -213,7 +216,7 @@ internal fun TelegramLoginDialog(
                                     OutlinedTextField(
                                         value = apiHash,
                                         onValueChange = { apiHash = it; errorMessage = null },
-                                        label = { Text("API Hash") },
+                                        label = { Text(stringResource(Res.string.telegram_api_hash_label)) },
                                         singleLine = true,
                                         enabled = !isLoading,
                                         isError = errorMessage != null,
@@ -226,7 +229,7 @@ internal fun TelegramLoginDialog(
                             }
                             is TelegramAuthState.WaitPhoneNumber -> {
                                 Text(
-                                    text = "Enter your phone number to receive a verification code.",
+                                    text = stringResource(Res.string.telegram_phone_prompt),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -253,7 +256,7 @@ internal fun TelegramLoginDialog(
                                             OutlinedTextField(
                                                 value = countrySearch,
                                                 onValueChange = { countrySearch = it },
-                                                label = { Text("Search country") },
+                                                label = { Text(stringResource(Res.string.telegram_search_country)) },
                                                 singleLine = true,
                                                 shape = fieldShape,
                                                 modifier = Modifier
@@ -287,7 +290,7 @@ internal fun TelegramLoginDialog(
                                     OutlinedTextField(
                                         value = phone,
                                         onValueChange = { phone = it; errorMessage = null },
-                                        label = { Text("Phone Number") },
+                                        label = { Text(stringResource(Res.string.telegram_phone_label)) },
                                         singleLine = true,
                                         enabled = !isLoading,
                                         isError = errorMessage != null,
@@ -303,14 +306,14 @@ internal fun TelegramLoginDialog(
                             }
                             is TelegramAuthState.WaitCode -> {
                                 Text(
-                                    text = "Enter the verification code sent to your Telegram app.",
+                                    text = stringResource(Res.string.telegram_code_prompt),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 OutlinedTextField(
                                     value = code,
                                     onValueChange = { code = it; errorMessage = null },
-                                    label = { Text("Verification Code") },
+                                    label = { Text(stringResource(Res.string.telegram_code_label)) },
                                     singleLine = true,
                                     enabled = !isLoading,
                                     isError = errorMessage != null,
@@ -325,14 +328,14 @@ internal fun TelegramLoginDialog(
                             }
                             is TelegramAuthState.WaitPassword -> {
                                 Text(
-                                    text = "Two-step verification is enabled. Enter your password.",
+                                    text = stringResource(Res.string.telegram_2fa_prompt),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 OutlinedTextField(
                                     value = password,
                                     onValueChange = { password = it; errorMessage = null },
-                                    label = { Text("2FA Password") },
+                                    label = { Text(stringResource(Res.string.telegram_2fa_label)) },
                                     singleLine = true,
                                     enabled = !isLoading,
                                     isError = errorMessage != null,
@@ -340,7 +343,7 @@ internal fun TelegramLoginDialog(
                                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                                     trailingIcon = {
                                         TextButton(onClick = { passwordVisible = !passwordVisible }) {
-                                            Text(if (passwordVisible) "Hide" else "Show")
+                                            Text(if (passwordVisible) stringResource(Res.string.account_login_hide) else stringResource(Res.string.account_login_show))
                                         }
                                     },
                                     keyboardOptions = KeyboardOptions(
@@ -353,7 +356,7 @@ internal fun TelegramLoginDialog(
                             }
                             is TelegramAuthState.Ready -> {
                                 Text(
-                                    text = "Connected as ${state.displayName}",
+                                    text = stringResource(Res.string.account_telegram_connected_as, state.displayName),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             }
@@ -379,12 +382,12 @@ internal fun TelegramLoginDialog(
                     ExpressiveCircularProgressIndicator(modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                 }
-                Text(if (authState is TelegramAuthState.Disconnected) "Start" else "Submit")
+                Text(if (authState is TelegramAuthState.Disconnected) stringResource(Res.string.action_start) else stringResource(Res.string.telegram_submit))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isLoading) {
-                Text("Cancel")
+                Text(stringResource(Res.string.action_cancel))
             }
         }
     )

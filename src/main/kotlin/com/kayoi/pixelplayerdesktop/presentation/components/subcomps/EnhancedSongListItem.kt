@@ -1,10 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_more_vert
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -238,7 +236,7 @@ fun EnhancedSongListItem(
                         placeholderIconSize = 22.dp,
                         containerColor = if (isHighlighted) colors.onPrimaryContainer.copy(alpha = 0.12f) else colors.surfaceContainerHighest,
                         contentColor = if (isHighlighted) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                        contentDescription = "${song.title} artwork"
+                        contentDescription = stringResource(Res.string.player_artwork_cd, song.title)
                     )
                     Spacer(modifier = Modifier.width(14.dp))
                 }
@@ -319,7 +317,7 @@ fun EnhancedSongListItem(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_more_vert),
-                            contentDescription = "Options for ${song.title}",
+                            contentDescription = stringResource(Res.string.common_options_for_cd, song.title),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -363,7 +361,7 @@ fun EnhancedSongListItem(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_close),
-                            contentDescription = "Remove from playlist",
+                            contentDescription = stringResource(Res.string.action_remove_from_playlist),
                             modifier = Modifier.size(18.dp)
                         )
                     }

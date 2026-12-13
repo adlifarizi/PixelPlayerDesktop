@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,12 +65,13 @@ fun AudioDeviceSelectorDialog(
         onRefreshDevices()
     }
 
-    val displayDevices = remember(availableDevices) {
+    val autoDesc = stringResource(Res.string.audio_device_auto_desc)
+    val displayDevices = remember(availableDevices, autoDesc) {
         val hasAuto = availableDevices.any { it.name == "auto" }
         if (hasAuto) {
             availableDevices
         } else {
-            listOf(AudioDevice(name = "auto", description = "Autoselect device (System Default)")) + availableDevices
+            listOf(AudioDevice(name = "auto", description = autoDesc)) + availableDevices
         }
     }
 
@@ -115,27 +118,27 @@ fun AudioDeviceSelectorDialog(
                         }
                         Column {
                             Text(
-                                text = "Audio Output Device",
+                                text = stringResource(Res.string.player_audio_output_device),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.onSurface
                             )
                             Text(
-                                text = "Select active playback output",
+                                text = stringResource(Res.string.audio_device_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.onSurfaceVariant
                             )
                         }
                     }
 
-                    AppTooltip(text = "Refresh devices") {
+                    AppTooltip(text = stringResource(Res.string.audio_device_refresh)) {
                         IconButton(
                             onClick = onRefreshDevices,
                             modifier = Modifier.size(36.dp)
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_rounded_refresh),
-                                contentDescription = "Refresh devices",
+                                contentDescription = stringResource(Res.string.audio_device_refresh),
                                 tint = colors.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -215,7 +218,7 @@ fun AudioDeviceSelectorDialog(
                             if (isSelected) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_check),
-                                    contentDescription = "Selected",
+                                    contentDescription = stringResource(Res.string.common_selected),
                                     tint = colors.primary,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -232,7 +235,7 @@ fun AudioDeviceSelectorDialog(
                 ) {
                     TextButton(onClick = onDismiss) {
                         Text(
-                            text = "Close",
+                            text = stringResource(Res.string.action_close),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Medium
                         )

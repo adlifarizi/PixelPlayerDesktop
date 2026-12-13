@@ -1,9 +1,8 @@
-package com.kayoi.pixelplayerdesktop.presentation.components
+﻿package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_arrow_forward
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -145,13 +144,13 @@ private fun DailyMixHeader(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "DAILY MIX",
+                        text = stringResource(Res.string.home_daily_mix_eyebrow),
                         style = titleStyle,
                         color = colors.onPrimary,
                         maxLines = 1
                     )
                     Text(
-                        text = "Based on History",
+                        text = stringResource(Res.string.home_daily_mix_subtitle),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Medium,
                         fontSize = if (isCompact) 14.5.sp else 17.sp,
@@ -279,7 +278,7 @@ private fun ViewAllDailyMixButton(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Check all of Daily Mix",
+                text = stringResource(Res.string.home_daily_mix_see_all),
                 style = MaterialTheme.typography.titleMedium,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold

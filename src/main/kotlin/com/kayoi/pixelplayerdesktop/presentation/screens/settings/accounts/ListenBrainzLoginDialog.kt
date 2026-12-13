@@ -1,5 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings.accounts
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,7 +72,7 @@ internal fun ListenBrainzLoginDialog(
             val result = onConnect(token.trim(), serverUrl.trim().ifBlank { null })
             isLoading = false
             result.onSuccess { onDismiss() }
-                .onFailure { errorMessage = it.message ?: "Invalid token" }
+                .onFailure { errorMessage = it.message ?: getString(Res.string.listenbrainz_login_invalid_token) }
         }
     }
 
@@ -97,7 +100,7 @@ internal fun ListenBrainzLoginDialog(
         },
         title = {
             Text(
-                text = "ListenBrainz",
+                text = stringResource(Res.string.listenbrainz_title),
                 style = MaterialTheme.typography.headlineSmall
             )
         },
@@ -110,14 +113,14 @@ internal fun ListenBrainzLoginDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Paste your user token from listenbrainz.org/settings/ to enable scrobbling.",
+                    text = stringResource(Res.string.listenbrainz_login_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(
                     value = token,
                     onValueChange = { token = it; errorMessage = null },
-                    label = { Text("User Token") },
+                    label = { Text(stringResource(Res.string.listenbrainz_login_token_label)) },
                     singleLine = true,
                     enabled = !isLoading,
                     isError = errorMessage != null,
@@ -125,7 +128,7 @@ internal fun ListenBrainzLoginDialog(
                     visualTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
                         TextButton(onClick = { tokenVisible = !tokenVisible }) {
-                            Text(if (tokenVisible) "Hide" else "Show")
+                            Text(if (tokenVisible) stringResource(Res.string.account_login_hide) else stringResource(Res.string.account_login_show))
                         }
                     },
                     keyboardOptions = KeyboardOptions(
@@ -137,7 +140,7 @@ internal fun ListenBrainzLoginDialog(
                 OutlinedTextField(
                     value = serverUrl,
                     onValueChange = { serverUrl = it; errorMessage = null },
-                    label = { Text("Custom Server URL (optional)") },
+                    label = { Text(stringResource(Res.string.listenbrainz_login_custom_url_label)) },
                     placeholder = { Text("https://api.listenbrainz.org") },
                     singleLine = true,
                     enabled = !isLoading,
@@ -168,15 +171,15 @@ internal fun ListenBrainzLoginDialog(
                 if (isLoading) {
                     ExpressiveCircularProgressIndicator(modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Verifying…")
+                    Text(stringResource(Res.string.listenbrainz_login_verifying))
                 } else {
-                    Text("Connect")
+                    Text(stringResource(Res.string.account_login_connect))
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isLoading) {
-                Text("Cancel")
+                Text(stringResource(Res.string.action_cancel))
             }
         }
     )

@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings.accounts
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -58,7 +60,7 @@ internal fun ServerAccountCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val displaySubtitle = if (isConnected && syncedSongCount != null && syncedSongCount > 0) {
-        "$subtitle • $syncedSongCount songs synced"
+        stringResource(Res.string.account_songs_synced, subtitle, syncedSongCount)
     } else {
         subtitle
     }
@@ -239,7 +241,7 @@ internal fun ServerActionButtons(
                         Icon(painter = painterResource(Res.drawable.ic_rounded_sync), contentDescription = null, modifier = Modifier.size(16.dp))
                     }
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (syncProgress != null) "Syncing…" else "Sync Library")
+                    Text(if (syncProgress != null) stringResource(Res.string.account_syncing) else stringResource(Res.string.account_sync_library))
                 }
                 OutlinedButton(
                     onClick = onDisconnectClick,
@@ -248,7 +250,7 @@ internal fun ServerActionButtons(
                 ) {
                     Icon(painter = painterResource(Res.drawable.ic_automirrored_rounded_logout), contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Disconnect")
+                    Text(stringResource(Res.string.account_disconnect_action))
                 }
             }
         } else {
@@ -258,7 +260,7 @@ internal fun ServerActionButtons(
             ) {
                 Icon(painter = painterResource(Res.drawable.ic_automirrored_rounded_logout), contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Disconnect")
+                Text(stringResource(Res.string.account_disconnect_action))
             }
             Spacer(modifier = Modifier.width(8.dp))
             Button(
@@ -272,7 +274,7 @@ internal fun ServerActionButtons(
                     Icon(painter = painterResource(Res.drawable.ic_rounded_sync), contentDescription = null, modifier = Modifier.size(16.dp))
                 }
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(if (syncProgress != null) "Syncing…" else "Sync Library")
+                Text(if (syncProgress != null) stringResource(Res.string.account_syncing) else stringResource(Res.string.account_sync_library))
             }
         }
     } else {
@@ -281,7 +283,7 @@ internal fun ServerActionButtons(
             shape = RoundedCornerShape(12.dp),
             modifier = if (isVertical) Modifier.fillMaxWidth() else Modifier
         ) {
-            Text("Connect Server")
+            Text(stringResource(Res.string.account_connect_server))
         }
     }
 }
@@ -299,7 +301,7 @@ internal fun StatusBadge(isConnected: Boolean) {
             .padding(horizontal = 8.dp, vertical = 2.dp)
     ) {
         Text(
-            text = if (isConnected) "Connected" else "Disconnected",
+            text = if (isConnected) stringResource(Res.string.account_status_connected) else stringResource(Res.string.account_status_disconnected),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
             color = textColor

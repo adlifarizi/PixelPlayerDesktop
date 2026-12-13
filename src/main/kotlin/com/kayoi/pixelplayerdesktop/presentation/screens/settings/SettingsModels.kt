@@ -1,73 +1,65 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_account_circle
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_graphic_eq
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_info
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_keyboard
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_library_music
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_palette
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_settings
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_settings_backup_restore
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
 
 enum class SettingsSection(
     val id: String,
-    val title: String,
-    val subtitle: String,
+    val title: StringResource,
+    val subtitle: StringResource,
     val icon: DrawableResource
 ) {
     LIBRARY(
         id = "library",
-        title = "Music Management",
-        subtitle = "Manage folders, refresh library, parsing options",
+        title = Res.string.settings_cat_music_title,
+        subtitle = Res.string.settings_cat_music_subtitle,
         icon = Res.drawable.ic_rounded_library_music
     ),
     APPEARANCE(
         id = "appearance",
-        title = "Appearance",
-        subtitle = "Themes, layout, and visual styles",
+        title = Res.string.settings_cat_appearance_title,
+        subtitle = Res.string.settings_cat_appearance_subtitle,
         icon = Res.drawable.ic_rounded_palette
     ),
     PLAYBACK(
         id = "playback",
-        title = "Playback",
-        subtitle = "Audio behavior, crossfade, and background play",
+        title = Res.string.settings_cat_playback_title,
+        subtitle = Res.string.settings_cat_playback_subtitle,
         icon = Res.drawable.ic_rounded_music_note
     ),
     EQUALIZER(
         id = "equalizer",
-        title = "Equalizer",
-        subtitle = "10-band frequencies, preamp, and audio presets",
+        title = Res.string.settings_cat_equalizer_title,
+        subtitle = Res.string.settings_cat_equalizer_subtitle,
         icon = Res.drawable.ic_rounded_graphic_eq
     ),
     ACCOUNTS(
         id = "accounts",
-        title = "Accounts",
-        subtitle = "Manage Navidrome, Jellyfin, Telegram, and ListenBrainz",
+        title = Res.string.settings_cat_accounts_title,
+        subtitle = Res.string.settings_cat_accounts_subtitle,
         icon = Res.drawable.ic_rounded_account_circle
     ),
     SHORTCUTS(
         id = "shortcuts",
-        title = "Keyboard Shortcuts",
-        subtitle = "Hotkeys, playback controls, and navigation cheatsheet",
+        title = Res.string.settings_cat_shortcuts_title,
+        subtitle = Res.string.settings_cat_shortcuts_subtitle,
         icon = Res.drawable.ic_rounded_keyboard
     ),
     BACKUP(
         id = "backup",
-        title = "Backup & Restore",
-        subtitle = "Export and recover your personal data",
+        title = Res.string.settings_cat_backup_title,
+        subtitle = Res.string.settings_cat_backup_subtitle,
         icon = Res.drawable.ic_rounded_settings_backup_restore
     ),
     ABOUT(
         id = "about",
-        title = "About",
-        subtitle = "App info, version, and credits",
+        title = Res.string.settings_cat_about_title,
+        subtitle = Res.string.settings_cat_about_subtitle,
         icon = Res.drawable.ic_rounded_info
     )
 }

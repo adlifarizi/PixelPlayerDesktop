@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -80,13 +82,13 @@ fun AppUpdateDialog(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "Update Available",
+                    text = stringResource(Res.string.update_available_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface
                 )
                 Text(
-                    text = "${release.versionName} is now available (Current: v${BuildConfig.APP_VERSION_NAME})",
+                    text = stringResource(Res.string.update_available_subtitle, release.versionName, BuildConfig.APP_VERSION_NAME),
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.onSurfaceVariant
                 )
@@ -112,7 +114,7 @@ fun AppUpdateDialog(
                                 .padding(18.dp)
                         ) {
                             Text(
-                                text = "Release notes",
+                                text = stringResource(Res.string.update_release_notes),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.primary
@@ -145,7 +147,7 @@ fun AppUpdateDialog(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Don't notify me again for this version",
+                        text = stringResource(Res.string.update_dont_notify),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant
                     )
@@ -168,7 +170,7 @@ fun AppUpdateDialog(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "View Release",
+                    text = stringResource(Res.string.update_view_release),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -181,7 +183,7 @@ fun AppUpdateDialog(
                 modifier = Modifier.height(44.dp)
             ) {
                 Text(
-                    text = "Later",
+                    text = stringResource(Res.string.update_later),
                     style = MaterialTheme.typography.labelLarge
                 )
             }

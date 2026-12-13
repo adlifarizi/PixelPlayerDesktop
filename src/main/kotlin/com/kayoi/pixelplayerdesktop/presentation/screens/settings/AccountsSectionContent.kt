@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -100,7 +102,7 @@ fun AccountsSectionContent(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Streaming Services",
+                text = stringResource(Res.string.accounts_section_streaming),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onSurface
@@ -110,11 +112,11 @@ fun AccountsSectionContent(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 ServerAccountCard(
-            title = "Subsonic / Navidrome",
+            title = stringResource(Res.string.account_navidrome_title),
             subtitle = if (isNavidromeLoggedIn) {
-                "${settings.navidromeUsername} @ ${settings.navidromeServerUrl}"
+                stringResource(Res.string.account_user_at_server, settings.navidromeUsername ?: "", settings.navidromeServerUrl ?: "")
             } else {
-                "Connect to your self-hosted music server"
+                stringResource(Res.string.account_navidrome_subtitle)
             },
             icon = Res.drawable.ic_navidrome,
             isConnected = isNavidromeLoggedIn,
@@ -127,11 +129,11 @@ fun AccountsSectionContent(
         )
 
         ServerAccountCard(
-            title = "Jellyfin",
+            title = stringResource(Res.string.account_jellyfin_title),
             subtitle = if (isJellyfinLoggedIn) {
-                "${settings.jellyfinUsername} @ ${settings.jellyfinServerUrl}"
+                stringResource(Res.string.account_user_at_server, settings.jellyfinUsername ?: "", settings.jellyfinServerUrl ?: "")
             } else {
-                "Connect to your Jellyfin media server"
+                stringResource(Res.string.account_jellyfin_subtitle)
             },
             icon = Res.drawable.ic_jellyfin,
             isConnected = isJellyfinLoggedIn,
@@ -144,10 +146,10 @@ fun AccountsSectionContent(
         )
 
         ServerAccountCard(
-            title = "Telegram",
+            title = stringResource(Res.string.account_telegram_title),
             subtitle = when (val state = telegramAuthState) {
-                is TelegramAuthState.Ready -> "Connected as ${state.displayName}"
-                else -> "Stream audio from Saved Messages or channels"
+                is TelegramAuthState.Ready -> stringResource(Res.string.account_telegram_connected_as, state.displayName)
+                else -> stringResource(Res.string.account_telegram_subtitle)
             },
             icon = Res.drawable.ic_telegram,
             isConnected = isTelegramLoggedIn,
@@ -171,7 +173,7 @@ fun AccountsSectionContent(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Scrobbling",
+                text = stringResource(Res.string.accounts_section_scrobbling),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onSurface
@@ -273,16 +275,16 @@ fun AccountsSectionContent(
             },
             title = {
                 Text(
-                    text = "Disconnect $target",
+                    text = stringResource(Res.string.account_disconnect_title, target),
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
                     if (isStreamingServer) {
-                        "Are you sure you want to disconnect from $target? All synced cloud songs and playlists will be removed from your library."
+                        stringResource(Res.string.account_disconnect_server_message, target)
                     } else {
-                        "Are you sure you want to disconnect from $target? Your scrobbles will no longer be submitted."
+                        stringResource(Res.string.account_disconnect_scrobble_message, target)
                     }
                 )
             },
@@ -319,12 +321,12 @@ fun AccountsSectionContent(
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = colors.error)
                 ) {
-                    Text("Disconnect", fontWeight = FontWeight.Bold)
+                    Text(stringResource(Res.string.account_disconnect_action), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { disconnectConfirmTarget = null }) {
-                    Text("Cancel")
+                    Text(stringResource(Res.string.action_cancel))
                 }
             }
         )

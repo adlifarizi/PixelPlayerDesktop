@@ -1,13 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
 
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_lyrics
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_format_align_left
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_format_align_right
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_abc
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_format_align_center
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_restart_alt
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_save
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_tune
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -100,7 +94,7 @@ fun LyricsOptionsMenu(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Lyrics Options",
+                    text = stringResource(Res.string.lyrics_options_cd),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface
@@ -110,7 +104,7 @@ fun LyricsOptionsMenu(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "Text Alignment",
+                text = stringResource(Res.string.lyrics_text_alignment),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onSurfaceVariant,
@@ -128,21 +122,21 @@ fun LyricsOptionsMenu(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 AlignmentSegment(
-                    label = "Left",
+                    label = stringResource(Res.string.lyrics_align_left),
                     icon = Res.drawable.ic_automirrored_rounded_format_align_left,
                     selected = currentAlignment == "left",
                     modifier = Modifier.weight(1f),
                     onClick = { onAlignmentChange("left") }
                 )
                 AlignmentSegment(
-                    label = "Center",
+                    label = stringResource(Res.string.lyrics_align_center),
                     icon = Res.drawable.ic_rounded_format_align_center,
                     selected = currentAlignment == "center",
                     modifier = Modifier.weight(1f),
                     onClick = { onAlignmentChange("center") }
                 )
                 AlignmentSegment(
-                    label = "Right",
+                    label = stringResource(Res.string.lyrics_align_right),
                     icon = Res.drawable.ic_automirrored_rounded_format_align_right,
                     selected = currentAlignment == "right",
                     modifier = Modifier.weight(1f),
@@ -153,7 +147,7 @@ fun LyricsOptionsMenu(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "Text Size",
+                text = stringResource(Res.string.lyrics_text_size),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onSurfaceVariant,
@@ -171,19 +165,19 @@ fun LyricsOptionsMenu(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 TextSizeSegment(
-                    label = "Small",
+                    label = stringResource(Res.string.lyrics_size_small),
                     selected = currentTextSize == "small",
                     modifier = Modifier.weight(1f),
                     onClick = { onTextSizeChange("small") }
                 )
                 TextSizeSegment(
-                    label = "Medium",
+                    label = stringResource(Res.string.lyrics_size_medium),
                     selected = currentTextSize == "medium",
                     modifier = Modifier.weight(1f),
                     onClick = { onTextSizeChange("medium") }
                 )
                 TextSizeSegment(
-                    label = "Large",
+                    label = stringResource(Res.string.lyrics_size_large),
                     selected = currentTextSize == "large",
                     modifier = Modifier.weight(1f),
                     onClick = { onTextSizeChange("large") }
@@ -204,8 +198,8 @@ fun LyricsOptionsMenu(
                     icon = Res.drawable.ic_rounded_tune,
                     iconContainerColor = if (showSyncControls) colors.primaryContainer else colors.surfaceContainerHighest,
                     iconColor = if (showSyncControls) colors.onPrimaryContainer else colors.primary,
-                    title = if (showSyncControls) "Hide Sync Tuning" else "Adjust Lyrics Sync",
-                    subtitle = if (showSyncControls) "Close timing adjustment bar" else "Calibrate sync offset",
+                    title = if (showSyncControls) stringResource(Res.string.lyrics_sync_hide) else stringResource(Res.string.lyrics_sync_adjust),
+                    subtitle = if (showSyncControls) stringResource(Res.string.lyrics_sync_hide_subtitle) else stringResource(Res.string.lyrics_sync_adjust_subtitle),
                     onClick = {
                         onDismissRequest()
                         onToggleSyncControls()
@@ -220,8 +214,8 @@ fun LyricsOptionsMenu(
                     icon = Res.drawable.ic_rounded_abc,
                     iconContainerColor = if (showRomanization) colors.primaryContainer else colors.surfaceContainerHighest,
                     iconColor = if (showRomanization) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                    title = "Show Romanization",
-                    subtitle = "Display Romaji / Pinyin",
+                    title = stringResource(Res.string.lyrics_romanization_title),
+                    subtitle = stringResource(Res.string.lyrics_romanization_subtitle),
                     checked = showRomanization,
                     onCheckedChange = { onToggleRomanization() }
                 )
@@ -234,8 +228,8 @@ fun LyricsOptionsMenu(
                     icon = Res.drawable.ic_rounded_save,
                     iconContainerColor = colors.primaryContainer,
                     iconColor = colors.onPrimaryContainer,
-                    title = "Save Lyrics...",
-                    subtitle = "Save to folder, export, or embed tag",
+                    title = stringResource(Res.string.lyrics_save_menu_title),
+                    subtitle = stringResource(Res.string.lyrics_save_menu_subtitle),
                     onClick = {
                         onDismissRequest()
                         onSaveLyrics()
@@ -249,9 +243,9 @@ fun LyricsOptionsMenu(
                 icon = Res.drawable.ic_rounded_restart_alt,
                 iconContainerColor = colors.errorContainer.copy(alpha = 0.7f),
                 iconColor = colors.onErrorContainer,
-                title = "Reset Lyrics",
+                title = stringResource(Res.string.lyrics_reset_menu_title),
                 titleColor = colors.error,
-                subtitle = "Revert to embedded / local file",
+                subtitle = stringResource(Res.string.lyrics_reset_menu_subtitle),
                 subtitleColor = colors.error.copy(alpha = 0.75f),
                 onClick = {
                     onDismissRequest()

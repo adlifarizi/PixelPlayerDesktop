@@ -1,11 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_album
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_auto_fix_high
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_shuffle
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,6 +63,7 @@ import com.kayoi.pixelplayerdesktop.utils.shapes.RoundedStarShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+@Composable
 private fun formatTotalDuration(songs: List<Song>): String {
     val totalMs = songs.sumOf { it.duration }
     val totalSeconds = (totalMs / 1000).coerceAtLeast(0)
@@ -73,9 +71,9 @@ private fun formatTotalDuration(songs: List<Song>): String {
     val hours = minutes / 60
     val remainingMinutes = minutes % 60
     return if (hours > 0) {
-        "${hours} hr ${remainingMinutes} min"
+        stringResource(Res.string.common_duration_hr_min, hours, remainingMinutes)
     } else {
-        "${minutes} min"
+        stringResource(Res.string.common_duration_min, minutes)
     }
 }
 
@@ -234,7 +232,7 @@ fun AlbumDetailScreen(
                             placeholderIconSize = 52.dp,
                             containerColor = colors.surfaceContainerHighest,
                             contentColor = colors.onSurfaceVariant,
-                            contentDescription = "${album.title} cover"
+                            contentDescription = stringResource(Res.string.album_cover_cd, album.title)
                         )
 
                         Spacer(modifier = Modifier.width(if (isWide) 22.dp else 16.dp))
@@ -266,7 +264,7 @@ fun AlbumDetailScreen(
 
                             Spacer(modifier = Modifier.height(if (isWide) 4.dp else 2.dp))
 
-                            val countText = if (albumSongs.size == 1) "1 song" else "${albumSongs.size} songs"
+                            val countText = if (albumSongs.size == 1) stringResource(Res.string.common_song_count_one) else stringResource(Res.string.common_song_count_other, albumSongs.size)
                             val durationText = formatTotalDuration(albumSongs)
                             Text(
                                 text = if (durationText.isNotBlank()) "$countText • $durationText" else countText,
@@ -296,7 +294,7 @@ fun AlbumDetailScreen(
                                     ) {
                                         Icon(
                                             painter = painterResource(Res.drawable.ic_rounded_auto_fix_high),
-                                            contentDescription = "Edit Album Metadata",
+                                            contentDescription = stringResource(Res.string.album_edit_metadata_cd),
                                             modifier = Modifier.size(22.dp)
                                         )
                                     }
@@ -321,7 +319,7 @@ fun AlbumDetailScreen(
                                 ) {
                                     Icon(
                                         painter = painterResource(Res.drawable.ic_rounded_shuffle),
-                                        contentDescription = "Shuffle",
+                                        contentDescription = stringResource(Res.string.action_shuffle),
                                         modifier = Modifier.size(28.dp)
                                     )
                                 }
@@ -343,7 +341,7 @@ fun AlbumDetailScreen(
                                     ) {
                                         Icon(
                                             painter = painterResource(Res.drawable.ic_rounded_auto_fix_high),
-                                            contentDescription = "Edit Album Metadata",
+                                            contentDescription = stringResource(Res.string.album_edit_metadata_cd),
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -368,7 +366,7 @@ fun AlbumDetailScreen(
                                 ) {
                                     Icon(
                                         painter = painterResource(Res.drawable.ic_rounded_shuffle),
-                                        contentDescription = "Shuffle",
+                                        contentDescription = stringResource(Res.string.action_shuffle),
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
@@ -403,7 +401,7 @@ fun AlbumDetailScreen(
                         modifier = Modifier.size(54.dp)
                     )
                     Text(
-                        text = "No songs found in this album",
+                        text = stringResource(Res.string.album_empty_songs),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.onSurfaceVariant
@@ -422,7 +420,7 @@ fun AlbumDetailScreen(
                         if (songsByDisc.size > 1) {
                             item(key = "disc_header_$discNumber") {
                                 Text(
-                                    text = "Disc $discNumber",
+                                    text = stringResource(Res.string.album_disc_header, discNumber),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = colors.primary,
                                     fontWeight = FontWeight.Bold,

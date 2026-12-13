@@ -1,9 +1,8 @@
-package com.kayoi.pixelplayerdesktop.presentation.components
+﻿package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_arrow_forward
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -126,7 +125,7 @@ fun RecentlyPlayedSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Recently Played",
+                    text = stringResource(Res.string.home_recently_played_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontSize = titleFontSize,
                     fontWeight = FontWeight.SemiBold,
@@ -145,7 +144,7 @@ fun RecentlyPlayedSection(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_automirrored_rounded_arrow_forward),
-                        contentDescription = "See all recently played",
+                        contentDescription = stringResource(Res.string.home_recently_played_see_all),
                         modifier = Modifier.size(iconSize)
                     )
                 }

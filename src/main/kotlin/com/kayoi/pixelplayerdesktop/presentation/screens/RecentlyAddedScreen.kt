@@ -6,6 +6,8 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 import androidx.compose.foundation.background
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -92,14 +94,18 @@ fun RecentlyAddedScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "Recently Added",
+                        text = stringResource(Res.string.recently_added_title),
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 32.sp
                         ),
                         color = colors.onSurface
                     )
-                    val subtitle = if (filteredSongs.size == 1) "1 song" else "${filteredSongs.size} songs"
+                    val subtitle = if (filteredSongs.size == 1) {
+                        stringResource(Res.string.common_song_count_one)
+                    } else {
+                        stringResource(Res.string.common_song_count_other, filteredSongs.size)
+                    }
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,
@@ -153,7 +159,7 @@ fun RecentlyAddedScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "No songs found",
+                            text = stringResource(Res.string.recently_added_no_songs),
                             style = MaterialTheme.typography.bodyLarge,
                             color = colors.onSurfaceVariant
                         )
@@ -208,7 +214,7 @@ private fun RecentlyAddedActions(
             )
             Spacer(Modifier.width(if (isVeryCompact) 4.dp else 8.dp))
             Text(
-                text = "Play All",
+                text = stringResource(Res.string.recently_added_play_all),
                 style = if (isVeryCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -233,7 +239,7 @@ private fun RecentlyAddedActions(
             )
             Spacer(Modifier.width(if (isVeryCompact) 4.dp else 8.dp))
             Text(
-                text = "Shuffle",
+                text = stringResource(Res.string.action_shuffle),
                 style = if (isVeryCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )

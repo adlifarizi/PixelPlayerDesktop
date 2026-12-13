@@ -1,16 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_playlist_add
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_queue_music
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_delete
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_edit
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite_border
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_play_arrow
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_remove_circle_outline
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -115,7 +107,7 @@ fun SongOptionsDropdownMenu(
 
             if (onPlayNext != null) {
                 DropdownMenuItem(
-                    text = { Text("Play Next", fontWeight = FontWeight.Medium) },
+                    text = { Text(stringResource(Res.string.action_play_next), fontWeight = FontWeight.Medium) },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_play_arrow),
@@ -136,7 +128,7 @@ fun SongOptionsDropdownMenu(
 
             if (onAddToQueue != null) {
                 DropdownMenuItem(
-                    text = { Text("Add to Queue", fontWeight = FontWeight.Medium) },
+                    text = { Text(stringResource(Res.string.action_add_to_queue), fontWeight = FontWeight.Medium) },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_automirrored_rounded_queue_music),
@@ -157,7 +149,7 @@ fun SongOptionsDropdownMenu(
 
             if (onAddToPlaylist != null) {
                 DropdownMenuItem(
-                    text = { Text("Add to Playlist", fontWeight = FontWeight.Medium) },
+                    text = { Text(stringResource(Res.string.action_add_to_playlist), fontWeight = FontWeight.Medium) },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_automirrored_rounded_playlist_add),
@@ -181,7 +173,7 @@ fun SongOptionsDropdownMenu(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            text = if (fav) "Remove from Liked" else "Add to Liked",
+                            text = if (fav) stringResource(Res.string.action_remove_from_liked) else stringResource(Res.string.action_add_to_liked),
                             fontWeight = FontWeight.Medium
                         )
                     },
@@ -205,7 +197,7 @@ fun SongOptionsDropdownMenu(
 
             if (onEditMetadata != null) {
                 DropdownMenuItem(
-                    text = { Text("Edit Metadata", fontWeight = FontWeight.Medium) },
+                    text = { Text(stringResource(Res.string.action_edit_metadata), fontWeight = FontWeight.Medium) },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_edit),
@@ -238,7 +230,7 @@ fun SongOptionsDropdownMenu(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            text = "Remove from Playlist",
+                            text = stringResource(Res.string.action_remove_from_playlist),
                             color = colors.error,
                             fontWeight = FontWeight.Medium
                         )
@@ -265,7 +257,7 @@ fun SongOptionsDropdownMenu(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            text = "Remove from Queue",
+                            text = stringResource(Res.string.action_remove_from_queue),
                             color = colors.error,
                             fontWeight = FontWeight.Medium
                         )
@@ -292,7 +284,7 @@ fun SongOptionsDropdownMenu(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            text = "Delete",
+                            text = stringResource(Res.string.action_delete),
                             color = colors.error,
                             fontWeight = FontWeight.Medium
                         )

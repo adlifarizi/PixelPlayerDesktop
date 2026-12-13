@@ -1,6 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
 
 import androidx.compose.animation.animateColorAsState
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.PointerMatcher
 import androidx.compose.foundation.background
@@ -156,7 +158,7 @@ fun PlaylistListItem(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_play_arrow),
-                        contentDescription = "Play playlist",
+                        contentDescription = stringResource(Res.string.playlist_play_cd),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -175,7 +177,7 @@ fun PlaylistListItem(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_more_vert),
-                        contentDescription = "More options",
+                        contentDescription = stringResource(Res.string.common_more_options_cd),
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -194,7 +196,7 @@ fun PlaylistListItem(
                             .padding(horizontal = 4.dp, vertical = 4.dp)
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Edit Playlist", fontWeight = FontWeight.Medium) },
+                            text = { Text(stringResource(Res.string.playlist_edit_title), fontWeight = FontWeight.Medium) },
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_edit), contentDescription = null, modifier = Modifier.size(18.dp))
                             },
@@ -208,7 +210,7 @@ fun PlaylistListItem(
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Export as M3U", fontWeight = FontWeight.Medium) },
+                            text = { Text(stringResource(Res.string.playlist_export_m3u), fontWeight = FontWeight.Medium) },
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_outlined_file_upload), contentDescription = null, modifier = Modifier.size(18.dp))
                             },
@@ -248,7 +250,7 @@ fun PlaylistListItem(
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text("Delete", fontWeight = FontWeight.Medium, color = colors.error) },
+                            text = { Text(stringResource(Res.string.action_delete), fontWeight = FontWeight.Medium, color = colors.error) },
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_delete), contentDescription = null, tint = colors.error, modifier = Modifier.size(18.dp))
                             },

@@ -1,11 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_arrow_back
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_arrow_forward
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_search
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -114,20 +111,20 @@ fun AppTopBar(
         ).dp
 
         val targetName = when (currentDestination) {
-            DesktopNavDestination.HOME -> if (searchBarWidth >= 420.dp) "songs, albums, artists" else "songs, artists"
-            DesktopNavDestination.SONGS -> "songs"
-            DesktopNavDestination.ALBUMS -> "albums"
-            DesktopNavDestination.ARTISTS -> "artists"
-            DesktopNavDestination.PLAYLISTS -> "playlists"
-            DesktopNavDestination.FOLDERS -> "folders"
-            DesktopNavDestination.LIKED -> "liked songs"
-            DesktopNavDestination.SETTINGS -> "settings"
+            DesktopNavDestination.HOME -> if (searchBarWidth >= 420.dp) stringResource(Res.string.topbar_search_home_wide) else stringResource(Res.string.topbar_search_home_narrow)
+            DesktopNavDestination.SONGS -> stringResource(Res.string.library_count_songs)
+            DesktopNavDestination.ALBUMS -> stringResource(Res.string.library_count_albums)
+            DesktopNavDestination.ARTISTS -> stringResource(Res.string.library_count_artists)
+            DesktopNavDestination.PLAYLISTS -> stringResource(Res.string.library_count_playlists)
+            DesktopNavDestination.FOLDERS -> stringResource(Res.string.library_count_folders)
+            DesktopNavDestination.LIKED -> stringResource(Res.string.library_count_liked_songs)
+            DesktopNavDestination.SETTINGS -> stringResource(Res.string.topbar_search_settings)
         }
 
         val placeholder = when {
-            searchBarWidth >= 260.dp -> "Search $targetName... (Ctrl+K)"
-            searchBarWidth >= 180.dp -> "Search $targetName..."
-            else -> "Search..."
+            searchBarWidth >= 260.dp -> stringResource(Res.string.topbar_search_placeholder_hotkey, targetName)
+            searchBarWidth >= 180.dp -> stringResource(Res.string.topbar_search_placeholder, targetName)
+            else -> stringResource(Res.string.topbar_search_placeholder_short)
         }
 
         Row(
@@ -142,7 +139,7 @@ fun AppTopBar(
             ) {
                 Box(modifier = Modifier.windowInteractiveArea()) {
                     AppTooltip(
-                        text = "Back (Alt+Left)",
+                        text = stringResource(Res.string.topbar_back_tooltip),
                         alignment = Alignment.BottomCenter,
                         offset = DpOffset(0.dp, 6.dp)
                     ) {
@@ -153,7 +150,7 @@ fun AppTopBar(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_automirrored_rounded_arrow_back),
-                                contentDescription = "Back (Alt+Left)",
+                                contentDescription = stringResource(Res.string.topbar_back_tooltip),
                                 tint = if (canGoBack) colors.onSurface else colors.onSurface.copy(alpha = 0.25f),
                                 modifier = Modifier.size(18.dp)
                             )
@@ -163,7 +160,7 @@ fun AppTopBar(
 
                 Box(modifier = Modifier.windowInteractiveArea()) {
                     AppTooltip(
-                        text = "Forward (Alt+Right)",
+                        text = stringResource(Res.string.topbar_forward_tooltip),
                         alignment = Alignment.BottomCenter,
                         offset = DpOffset(0.dp, 6.dp)
                     ) {
@@ -174,7 +171,7 @@ fun AppTopBar(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_automirrored_rounded_arrow_forward),
-                                contentDescription = "Forward (Alt+Right)",
+                                contentDescription = stringResource(Res.string.topbar_forward_tooltip),
                                 tint = if (canGoForward) colors.onSurface else colors.onSurface.copy(alpha = 0.25f),
                                 modifier = Modifier.size(18.dp)
                             )
@@ -185,7 +182,7 @@ fun AppTopBar(
                 Spacer(modifier = Modifier.width(6.dp))
 
                 Text(
-                    text = currentDestination.title,
+                    text = stringResource(currentDestination.title),
                     style = if (isNarrow) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface,
@@ -282,7 +279,7 @@ private fun TopBarSearchField(
         ) {
             Icon(
                 painter = painterResource(Res.drawable.ic_rounded_search),
-                contentDescription = "Search",
+                contentDescription = stringResource(Res.string.action_search),
                 tint = if (isFocused) colors.primary else colors.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
             )
@@ -334,7 +331,7 @@ private fun TopBarSearchField(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_close),
-                        contentDescription = "Clear Search",
+                        contentDescription = stringResource(Res.string.action_clear_search),
                         tint = colors.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )

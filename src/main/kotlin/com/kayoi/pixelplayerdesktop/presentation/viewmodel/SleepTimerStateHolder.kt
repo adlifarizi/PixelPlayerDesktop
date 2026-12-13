@@ -3,6 +3,8 @@ package com.kayoi.pixelplayerdesktop.presentation.viewmodel
 import com.kayoi.pixelplayerdesktop.data.player.QueueManager
 import com.kayoi.pixelplayerdesktop.domain.player.AudioEngine
 import com.kayoi.pixelplayerdesktop.domain.player.SleepTimerSession
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.getString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -48,8 +50,8 @@ class SleepTimerStateHolder(
                 _isEndOfTrackTimerActive.value = currentTimer is SleepTimerSession.Timer.EndOfTrack
                 _activeTimerDurationMinutes.value = (currentTimer as? SleepTimerSession.Timer.Duration)?.minutes
                 _activeTimerValueDisplay.value = when (currentTimer) {
-                    is SleepTimerSession.Timer.Duration -> "${currentTimer.minutes} min"
-                    is SleepTimerSession.Timer.EndOfTrack -> "End of track"
+                    is SleepTimerSession.Timer.Duration -> getString(Res.string.common_duration_min, currentTimer.minutes)
+                    is SleepTimerSession.Timer.EndOfTrack -> getString(Res.string.sleep_timer_end_of_track)
                     null -> null
                 }
                 if (currentTimer !is SleepTimerSession.Timer.Duration) {

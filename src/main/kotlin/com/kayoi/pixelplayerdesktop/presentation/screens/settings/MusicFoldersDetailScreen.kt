@@ -1,6 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_add
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_chevron_right
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_create_new_folder
@@ -188,9 +189,9 @@ fun MusicFoldersDetailScreen(
     }
 
     val folderSubtitle = if (isAtRoot) {
-        if (musicDirectories.isEmpty()) "No folders configured"
-        else if (excludedDirectories.isEmpty()) "${musicDirectories.size} configured ${if (musicDirectories.size == 1) "folder" else "folders"}"
-        else "${musicDirectories.size} configured • ${excludedDirectories.size} excluded"
+        if (musicDirectories.isEmpty()) stringResource(Res.string.settings_music_folders_none)
+        else if (excludedDirectories.isEmpty()) if (musicDirectories.size == 1) stringResource(Res.string.settings_folders_configured_one, musicDirectories.size) else stringResource(Res.string.settings_folders_configured_other, musicDirectories.size)
+        else stringResource(Res.string.settings_music_folders_excluded, musicDirectories.size, excludedDirectories.size)
     } else {
         currentDirectory?.name.orEmpty()
     }
@@ -214,7 +215,7 @@ fun MusicFoldersDetailScreen(
 
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsHeader(
-                title = "Music Folders",
+                title = stringResource(Res.string.settings_music_folders_title),
                 subtitle = folderSubtitle,
                 horizontalPadding = horizontalPadding
             )
@@ -246,7 +247,7 @@ fun MusicFoldersDetailScreen(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_rounded_home),
-                                contentDescription = "Root directories",
+                                contentDescription = stringResource(Res.string.settings_folders_root_cd),
                                 tint = colors.primary,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -297,7 +298,7 @@ fun MusicFoldersDetailScreen(
 
         if (isAtRoot) {
             item {
-                SettingsSubsection(title = "ADD DIRECTORY") {
+                SettingsSubsection(title = stringResource(Res.string.settings_section_add_directory)) {
                     Surface(
                         shape = getGroupShape(0, 1),
                         color = colors.surfaceContainer,
@@ -335,13 +336,13 @@ fun MusicFoldersDetailScreen(
 
                                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text(
-                                                text = "Add Music Folder",
+                                                text = stringResource(Res.string.settings_folders_add_title),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = colors.onSurface
                                             )
                                             Text(
-                                                text = "Choose a local folder to scan songs and folder tree",
+                                                text = stringResource(Res.string.settings_folders_add_subtitle),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = colors.onSurfaceVariant
                                             )
@@ -362,7 +363,7 @@ fun MusicFoldersDetailScreen(
                                     ) {
                                         Icon(painterResource(Res.drawable.ic_rounded_add), contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Add Folder", fontWeight = FontWeight.SemiBold)
+                                        Text(stringResource(Res.string.settings_folders_add_button), fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             } else {
@@ -395,13 +396,13 @@ fun MusicFoldersDetailScreen(
 
                                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text(
-                                                text = "Add Music Folder",
+                                                text = stringResource(Res.string.settings_folders_add_title),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = colors.onSurface
                                             )
                                             Text(
-                                                text = "Choose a local folder to scan songs and folder tree",
+                                                text = stringResource(Res.string.settings_folders_add_subtitle),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = colors.onSurfaceVariant
                                             )
@@ -420,7 +421,7 @@ fun MusicFoldersDetailScreen(
                                     ) {
                                         Icon(painterResource(Res.drawable.ic_rounded_add), contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Add Folder", fontWeight = FontWeight.SemiBold)
+                                        Text(stringResource(Res.string.settings_folders_add_button), fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -430,7 +431,7 @@ fun MusicFoldersDetailScreen(
             }
 
             item {
-                SettingsSubsection(title = "CONFIGURED DIRECTORIES") {
+                SettingsSubsection(title = stringResource(Res.string.settings_section_configured_dirs)) {
                     if (rootFiles.isEmpty()) {
                         Surface(
                             shape = getGroupShape(0, 1),
@@ -438,7 +439,7 @@ fun MusicFoldersDetailScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "No directories configured. Click 'Add Folder' to add folders to your library.",
+                                text = stringResource(Res.string.settings_folders_empty),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.onSurfaceVariant,
                                 modifier = Modifier.padding(18.dp)
@@ -476,7 +477,7 @@ fun MusicFoldersDetailScreen(
                 val isCurrentBlocked = isDirectoryOrParentExcluded(currentDir.absolutePath, excludedDirectories)
                 val audioCount = rememberAudioCount(currentDir, allSongs, excludedDirectories)
 
-                SettingsSubsection(title = "CURRENT DIRECTORY") {
+                SettingsSubsection(title = stringResource(Res.string.settings_section_current_dir)) {
                     FileExplorerDirectoryItem(
                         file = currentDir,
                         audioCount = audioCount,
@@ -498,7 +499,7 @@ fun MusicFoldersDetailScreen(
             }
 
             item {
-                SettingsSubsection(title = "SUBFOLDERS") {
+                SettingsSubsection(title = stringResource(Res.string.settings_section_subfolders)) {
                     if (currentSubFolders.isEmpty()) {
                         Surface(
                             shape = getGroupShape(0, 1),
@@ -506,7 +507,7 @@ fun MusicFoldersDetailScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "No subfolders found in this directory.",
+                                text = stringResource(Res.string.settings_folders_no_subfolders),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.onSurfaceVariant,
                                 modifier = Modifier.padding(18.dp)
@@ -633,10 +634,10 @@ fun FileExplorerDirectoryItem(
                     ) {
                         Text(
                             text = when {
-                                audioCount == 0 -> "No songs"
-                                audioCount == 1 -> "1 song"
-                                audioCount > 99 -> "99+ songs"
-                                else -> "$audioCount songs"
+                                audioCount == 0 -> stringResource(Res.string.settings_folders_no_songs)
+                                audioCount == 1 -> stringResource(Res.string.common_song_count_one)
+                                audioCount > 99 -> stringResource(Res.string.settings_folders_99_plus_songs)
+                                else -> stringResource(Res.string.common_song_count_other, audioCount)
                             },
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
@@ -651,7 +652,7 @@ fun FileExplorerDirectoryItem(
                             color = colors.errorContainer.copy(alpha = 0.5f)
                         ) {
                             Text(
-                                text = "Excluded",
+                                text = stringResource(Res.string.settings_folders_excluded_badge),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.onErrorContainer,
@@ -682,7 +683,7 @@ fun FileExplorerDirectoryItem(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_delete),
-                            contentDescription = "Remove directory",
+                            contentDescription = stringResource(Res.string.settings_folders_remove_cd),
                             modifier = Modifier.size(19.dp)
                         )
                     }
@@ -691,7 +692,7 @@ fun FileExplorerDirectoryItem(
                 if (canNavigate) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_chevron_right),
-                        contentDescription = "Open folder",
+                        contentDescription = stringResource(Res.string.settings_folders_open_cd),
                         tint = colors.onSurfaceVariant.copy(alpha = 0.45f),
                         modifier = Modifier.size(20.dp)
                     )

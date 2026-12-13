@@ -1,8 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_delete
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -33,12 +33,12 @@ fun DeleteSongConfirmationDialog(
         },
         title = {
             Text(
-                text = "Delete Song",
+                text = stringResource(Res.string.song_delete_title),
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
-            Text("Are you sure you want to permanently delete \"${song.title}\"? This will delete the file from your computer.")
+            Text(stringResource(Res.string.song_delete_message, song.title))
         },
         confirmButton = {
             TextButton(
@@ -48,12 +48,12 @@ fun DeleteSongConfirmationDialog(
                 },
                 colors = ButtonDefaults.textButtonColors(contentColor = colors.error)
             ) {
-                Text("Delete", fontWeight = FontWeight.Bold)
+                Text(stringResource(Res.string.action_delete), fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(Res.string.action_cancel))
             }
         }
     )

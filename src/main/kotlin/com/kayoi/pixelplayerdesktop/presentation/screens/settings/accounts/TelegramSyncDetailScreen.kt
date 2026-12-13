@@ -1,5 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings.accounts
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -75,11 +78,12 @@ fun TelegramSyncDetailScreen(
         channelCounts = channels.associateWith { telegramRepository.getChannelSongCount(it) }
     }
 
+    val spacesError = stringResource(Res.string.telegram_channel_spaces_error)
     fun addChannel() {
         val raw = channelInput.trim()
         if (raw.isEmpty() || isSyncing) return
         if (raw.contains(" ")) {
-            errorMessage = "Channel username or link cannot contain spaces"
+            errorMessage = spacesError
             return
         }
         val clean = raw
@@ -107,7 +111,7 @@ fun TelegramSyncDetailScreen(
                     channelInput = ""
                 }
                 .onFailure {
-                    errorMessage = it.message ?: "Channel not found or inaccessible"
+                    errorMessage = it.message ?: getString(Res.string.telegram_channel_not_found)
                 }
         }
     }
@@ -119,8 +123,8 @@ fun TelegramSyncDetailScreen(
 
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsHeader(
-                title = "Telegram Sync",
-                subtitle = "Sync audio from Saved Messages or individual channels",
+                title = stringResource(Res.string.telegram_sync_title),
+                subtitle = stringResource(Res.string.telegram_sync_subtitle),
                 horizontalPadding = horizontalPadding
             )
 
@@ -144,7 +148,7 @@ fun TelegramSyncDetailScreen(
                 ) {
                     ExpressiveCircularProgressIndicator(modifier = Modifier.size(18.dp))
                     Text(
-                        text = progress.second.ifBlank { "Syncing Telegram audio..." },
+                        text = progress.second.ifBlank { stringResource(Res.string.telegram_syncing_audio) },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
@@ -181,16 +185,16 @@ fun TelegramSyncDetailScreen(
                 val savedInfo: @Composable (Modifier) -> Unit = { infoModifier ->
                     Column(modifier = infoModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "Saved Messages",
+                            text = stringResource(Res.string.telegram_saved_messages_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = if (savedMessagesCount > 0) {
-                                "Sync audio files saved in your personal Saved Messages chat • $savedMessagesCount songs synced"
+                                stringResource(Res.string.telegram_saved_messages_synced, savedMessagesCount)
                             } else {
-                                "Sync audio files saved in your personal Saved Messages chat."
+                                stringResource(Res.string.telegram_saved_messages_desc)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -203,7 +207,7 @@ fun TelegramSyncDetailScreen(
                             errorMessage = null
                             scope.launch {
                                 telegramRepository.syncSavedMessages().onFailure {
-                                    errorMessage = it.message ?: "Failed to sync Saved Messages"
+                                    errorMessage = it.message ?: getString(Res.string.telegram_saved_messages_failed)
                                 }
                             }
                         },
@@ -211,7 +215,7 @@ fun TelegramSyncDetailScreen(
                         shape = CircleShape,
                         modifier = actionModifier
                     ) {
-                        Text("Sync")
+                        Text(stringResource(Res.string.telegram_sync_action))
                     }
                 }
 
@@ -243,7 +247,7 @@ fun TelegramSyncDetailScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Channels",
+                    text = stringResource(Res.string.telegram_channels_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -265,7 +269,7 @@ fun TelegramSyncDetailScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Sync All")
+                        Text(stringResource(Res.string.telegram_sync_all))
                     }
                 }
             }
@@ -280,7 +284,7 @@ fun TelegramSyncDetailScreen(
                     onValueChange = { channelInput = it },
                     label = {
                         Text(
-                            text = "Channel (@username or link)",
+                            text = stringResource(Res.string.telegram_channel_placeholder),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -291,7 +295,7 @@ fun TelegramSyncDetailScreen(
                     keyboardActions = KeyboardActions(onDone = { addChannel() }),
                     modifier = Modifier.weight(1f).trackInputFocus()
                 )
-                AppTooltip(text = "Add channel") {
+                AppTooltip(text = stringResource(Res.string.telegram_add_channel)) {
                     FilledIconButton(
                         onClick = { addChannel() },
                         enabled = channelInput.trim().isNotEmpty() && channelInput.trim() !in channels,
@@ -302,7 +306,7 @@ fun TelegramSyncDetailScreen(
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_add),
-                            contentDescription = "Add channel",
+                            contentDescription = stringResource(Res.string.telegram_add_channel),
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -311,7 +315,7 @@ fun TelegramSyncDetailScreen(
 
             if (channels.isEmpty()) {
                 Text(
-                    text = "No channels added yet. Add a channel above to sync it individually.",
+                    text = stringResource(Res.string.telegram_channels_empty),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -353,20 +357,20 @@ fun TelegramSyncDetailScreen(
                                     )
                                     if (songCount > 0) {
                                         Text(
-                                            text = "$songCount songs synced",
+                                            text = stringResource(Res.string.telegram_channel_songs_synced, songCount),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    AppTooltip(text = "Sync channel") {
+                                    AppTooltip(text = stringResource(Res.string.telegram_sync_channel_tooltip)) {
                                         IconButton(
                                             onClick = {
                                                 errorMessage = null
                                                 scope.launch {
                                                     telegramRepository.syncChannel(channel).onFailure {
-                                                        errorMessage = it.message ?: "Failed to sync $channel"
+                                                        errorMessage = it.message ?: getString(Res.string.telegram_sync_channel_failed, channel)
                                                     }
                                                 }
                                             },
@@ -374,13 +378,13 @@ fun TelegramSyncDetailScreen(
                                         ) {
                                             Icon(
                                                 painter = painterResource(Res.drawable.ic_rounded_sync),
-                                                contentDescription = "Sync $channel",
+                                                contentDescription = stringResource(Res.string.telegram_sync_channel_cd, channel),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(20.dp)
                                             )
                                         }
                                     }
-                                    AppTooltip(text = "Remove channel") {
+                                    AppTooltip(text = stringResource(Res.string.telegram_remove_channel_tooltip)) {
                                         IconButton(
                                             onClick = {
                                                 scope.launch {
@@ -394,7 +398,7 @@ fun TelegramSyncDetailScreen(
                                         ) {
                                             Icon(
                                                 painter = painterResource(Res.drawable.ic_rounded_delete),
-                                                contentDescription = "Remove $channel",
+                                                contentDescription = stringResource(Res.string.telegram_remove_channel_cd, channel),
                                                 tint = MaterialTheme.colorScheme.error,
                                                 modifier = Modifier.size(20.dp)
                                             )

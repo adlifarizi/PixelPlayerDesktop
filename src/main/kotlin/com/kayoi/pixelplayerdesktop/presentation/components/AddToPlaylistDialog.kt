@@ -1,11 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_add
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_search
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,7 +74,7 @@ fun AddToPlaylistDialog(
 
     if (showCreateDialog) {
         CreatePlaylistDialog(
-            title = "New Playlist",
+            title = stringResource(Res.string.playlist_new_title),
             onDismiss = { showCreateDialog = false },
             onConfirm = { name ->
                 showCreateDialog = false
@@ -110,7 +107,7 @@ fun AddToPlaylistDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Add to Playlist",
+                            text = stringResource(Res.string.action_add_to_playlist),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = colors.onSurface
@@ -137,7 +134,7 @@ fun AddToPlaylistDialog(
                             contentColor = colors.onSurfaceVariant
                         )
                     ) {
-                        Icon(painterResource(Res.drawable.ic_rounded_close), contentDescription = "Close")
+                        Icon(painterResource(Res.drawable.ic_rounded_close), contentDescription = stringResource(Res.string.action_close))
                     }
                 }
 
@@ -159,7 +156,7 @@ fun AddToPlaylistDialog(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "New Playlist",
+                        text = stringResource(Res.string.playlist_new_title),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -170,7 +167,7 @@ fun AddToPlaylistDialog(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Search playlists...", fontSize = 14.sp) },
+                        placeholder = { Text(stringResource(Res.string.playlist_search_placeholder), fontSize = 14.sp) },
                         leadingIcon = {
                             Icon(painterResource(Res.drawable.ic_rounded_search), contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         },
@@ -184,7 +181,7 @@ fun AddToPlaylistDialog(
                                         contentColor = colors.onSurfaceVariant
                                     )
                                 ) {
-                                    Icon(painterResource(Res.drawable.ic_rounded_close), contentDescription = "Clear", modifier = Modifier.size(14.dp))
+                                    Icon(painterResource(Res.drawable.ic_rounded_close), contentDescription = stringResource(Res.string.action_clear), modifier = Modifier.size(14.dp))
                                 }
                             }
                         } else null,
@@ -210,7 +207,7 @@ fun AddToPlaylistDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = if (searchQuery.isNotEmpty()) "No playlists found" else "No playlists available",
+                            text = if (searchQuery.isNotEmpty()) stringResource(Res.string.playlist_no_playlists_found) else stringResource(Res.string.playlist_no_playlists_available),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.onSurfaceVariant.copy(alpha = 0.7f)
                         )
@@ -272,7 +269,7 @@ fun AddToPlaylistDialog(
                                         )
                                         val songCount = playlist.songIds.size
                                         Text(
-                                            text = "$songCount ${if (songCount == 1) "song" else "songs"}",
+                                            text = if (songCount == 1) stringResource(Res.string.common_song_count_one) else stringResource(Res.string.common_song_count_other, songCount),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = colors.onSurfaceVariant
                                         )

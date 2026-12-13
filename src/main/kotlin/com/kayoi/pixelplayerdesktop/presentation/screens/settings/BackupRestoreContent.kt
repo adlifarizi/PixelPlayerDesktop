@@ -1,18 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings
 
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_artist
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_lyrics
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_queue_music
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_auto_graph
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_check_circle
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_error_outline
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_file_download
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_file_upload
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_lock
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_bookmark
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_check
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_chevron_right
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_folder
@@ -91,15 +81,15 @@ fun BackupRestoreContent(
     ) {
         BackupInfoNoticeCard()
 
-        SettingsSubsection(title = "CREATE BACKUP") {
+        SettingsSubsection(title = stringResource(Res.string.backup_section_create)) {
             val summaryText = when {
-                exportSections.isEmpty() -> "No sections selected"
-                exportSections.size == BackupSection.defaultSelection.size -> "All default sections selected (${exportSections.size})"
-                else -> "${exportSections.size} sections selected"
+                exportSections.isEmpty() -> stringResource(Res.string.backup_sections_none)
+                exportSections.size == BackupSection.defaultSelection.size -> stringResource(Res.string.backup_sections_all_default, exportSections.size)
+                else -> stringResource(Res.string.backup_sections_count, exportSections.size)
             }
 
             ExpressiveSettingsRow(
-                title = "Backup Sections",
+                title = stringResource(Res.string.backup_sections_title),
                 subtitle = summaryText,
                 leadingIcon = {
                     Icon(painterResource(Res.drawable.ic_outlined_file_upload), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
@@ -139,13 +129,13 @@ fun BackupRestoreContent(
                             )
                             Column {
                                 Text(
-                                    text = "Password Protection",
+                                    text = stringResource(Res.string.backup_password_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = colors.onSurface
                                 )
                                 Text(
-                                    text = "Encrypt backup with AES-256-GCM",
+                                    text = stringResource(Res.string.backup_password_subtitle),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = colors.onSurfaceVariant
                                 )
@@ -161,8 +151,8 @@ fun BackupRestoreContent(
                         OutlinedTextField(
                             value = exportPassword,
                             onValueChange = { exportPassword = it },
-                            label = { Text("Backup Passphrase") },
-                            placeholder = { Text("Enter a secure password") },
+                            label = { Text(stringResource(Res.string.backup_passphrase_label)) },
+                            placeholder = { Text(stringResource(Res.string.backup_passphrase_placeholder)) },
                             visualTransformation = PasswordVisualTransformation(),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
@@ -197,9 +187,9 @@ fun BackupRestoreContent(
                                         val result = backupManager.export(targetFile, exportSections, passphrase)
                                         isProcessing = false
                                         if (result.isSuccess) {
-                                            statusMessage = Pair(true, "Backup saved to: ${targetFile.name}")
+                                            statusMessage = Pair(true, getString(Res.string.backup_saved_to, targetFile.name))
                                         } else {
-                                            statusMessage = Pair(false, "Export failed: ${result.exceptionOrNull()?.message}")
+                                            statusMessage = Pair(false, getString(Res.string.backup_export_failed, result.exceptionOrNull()?.message ?: ""))
                                         }
                                     }
                                 }
@@ -220,14 +210,14 @@ fun BackupRestoreContent(
                                 tint = if (canExport) colors.onPrimary else colors.onSurfaceVariant.copy(alpha = 0.38f)
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("Export .pxpl File")
+                            Text(stringResource(Res.string.backup_export_button))
                         }
                     }
                 }
             }
         }
 
-        SettingsSubsection(title = "RESTORE BACKUP") {
+        SettingsSubsection(title = stringResource(Res.string.backup_section_restore)) {
 
             val onSelectBackupFile = {
                 DirectoryPicker.chooseBackupFile { selectedFile ->
@@ -242,7 +232,7 @@ fun BackupRestoreContent(
                             if (inspect.isSuccess) {
                                 currentRestorePlan = inspect.getOrThrow()
                             } else {
-                                statusMessage = Pair(false, "Failed to read backup: ${inspect.exceptionOrNull()?.message}")
+                                statusMessage = Pair(false, getString(Res.string.backup_read_failed, inspect.exceptionOrNull()?.message ?: ""))
                             }
                         }
                     }
@@ -286,13 +276,13 @@ fun BackupRestoreContent(
                                     verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
                                     Text(
-                                        text = "Restore from .pxpl File",
+                                        text = stringResource(Res.string.backup_restore_title),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = colors.onSurface
                                     )
                                     Text(
-                                        text = "Import playlists, favorites, lyrics, and settings",
+                                        text = stringResource(Res.string.backup_restore_subtitle),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = colors.onSurfaceVariant
                                     )
@@ -317,7 +307,7 @@ fun BackupRestoreContent(
                                     tint = if (!isProcessing) colors.onPrimary else colors.onSurfaceVariant.copy(alpha = 0.38f)
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text("Select .pxpl File")
+                                Text(stringResource(Res.string.backup_select_file_button))
                             }
                         }
                     } else {
@@ -345,13 +335,13 @@ fun BackupRestoreContent(
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 Text(
-                                    text = "Restore from .pxpl File",
+                                    text = stringResource(Res.string.backup_restore_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = colors.onSurface
                                 )
                                 Text(
-                                    text = "Import playlists, favorites, lyrics, and settings",
+                                    text = stringResource(Res.string.backup_restore_subtitle),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = colors.onSurfaceVariant
                                 )
@@ -374,7 +364,7 @@ fun BackupRestoreContent(
                                     tint = if (!isProcessing) colors.onPrimary else colors.onSurfaceVariant.copy(alpha = 0.38f)
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text("Select .pxpl File")
+                                Text(stringResource(Res.string.backup_select_file_button))
                             }
                         }
                     }
@@ -412,7 +402,7 @@ fun BackupRestoreContent(
                     if (inspect.isSuccess) {
                         currentRestorePlan = inspect.getOrThrow()
                     } else {
-                        statusMessage = Pair(false, "Incorrect password or corrupted archive.")
+                        statusMessage = Pair(false, getString(Res.string.backup_incorrect_password))
                     }
                 }
             }
@@ -439,13 +429,13 @@ fun BackupRestoreContent(
 
                     when (result) {
                         is RestoreResult.Success -> {
-                            statusMessage = Pair(true, "All selected modules restored successfully!")
+                            statusMessage = Pair(true, getString(Res.string.backup_restore_success))
                         }
                         is RestoreResult.TotalFailure -> {
                             statusMessage = Pair(false, result.error)
                         }
                         is RestoreResult.PartialFailure -> {
-                            statusMessage = Pair(false, "Restore partially failed: ${result.failed}")
+                            statusMessage = Pair(false, getString(Res.string.backup_restore_partial_fail, result.failed.toString()))
                         }
                     }
                 }
@@ -456,7 +446,7 @@ fun BackupRestoreContent(
     if (isProcessing && progressUpdate != null) {
         AlertDialog(
             onDismissRequest = {},
-            title = { Text(progressUpdate?.title ?: "Processing...") },
+            title = { Text(progressUpdate?.title ?: stringResource(Res.string.backup_processing)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
@@ -488,11 +478,11 @@ fun BackupRestoreContent(
                     modifier = Modifier.size(32.dp)
                 )
             },
-            title = { Text(if (isSuccess) "Success" else "Notice") },
+            title = { Text(if (isSuccess) stringResource(Res.string.backup_dialog_success) else stringResource(Res.string.backup_dialog_notice)) },
             text = { Text(message) },
             confirmButton = {
                 TextButton(onClick = { statusMessage = null }) {
-                    Text("OK")
+                    Text(stringResource(Res.string.action_ok))
                 }
             }
         )
@@ -520,13 +510,13 @@ private fun BackupInfoNoticeCard() {
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Desktop Backup & Restore (.pxpl)",
+                    text = stringResource(Res.string.backup_hero_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSecondaryContainer
                 )
                 Text(
-                    text = "Export and restore playlists, favorites, lyrics, equalizer presets, and settings across your PCs.",
+                    text = stringResource(Res.string.backup_hero_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSecondaryContainer.copy(alpha = 0.9f)
                 )
@@ -659,12 +649,12 @@ private fun BackupSectionSelectionDialog(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = "Select Backup Sections",
+                        text = stringResource(Res.string.backup_select_sections_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "${currentSelection.size} of ${availableSections.size} sections selected",
+                        text = stringResource(Res.string.backup_select_sections_count, currentSelection.size, availableSections.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant
                     )
@@ -678,7 +668,7 @@ private fun BackupSectionSelectionDialog(
                         }
                     }
                 ) {
-                    Text(if (currentSelection.size == availableSections.size) "Deselect All" else "Select All")
+                    Text(if (currentSelection.size == availableSections.size) stringResource(Res.string.backup_deselect_all) else stringResource(Res.string.backup_select_all))
                 }
             }
         },
@@ -710,12 +700,12 @@ private fun BackupSectionSelectionDialog(
                 onClick = { onConfirm(currentSelection) },
                 enabled = currentSelection.isNotEmpty()
             ) {
-                Text("Confirm")
+                Text(stringResource(Res.string.action_confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(Res.string.action_cancel))
             }
         }
     )
@@ -730,14 +720,14 @@ private fun PasswordPromptDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Encrypted Backup") },
+        title = { Text(stringResource(Res.string.backup_encrypted_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("This backup is protected with a password. Please enter the passphrase to inspect and restore it.")
+                Text(stringResource(Res.string.backup_encrypted_message))
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Passphrase") },
+                    label = { Text(stringResource(Res.string.backup_passphrase_short_label)) },
                     visualTransformation = PasswordVisualTransformation(),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -749,12 +739,12 @@ private fun PasswordPromptDialog(
                 onClick = { onConfirm(password) },
                 enabled = password.isNotBlank()
             ) {
-                Text("Unlock")
+                Text(stringResource(Res.string.backup_unlock_button))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(Res.string.action_cancel))
             }
         }
     )
@@ -773,7 +763,7 @@ private fun RestorePlanDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Restore Inspection") },
+        title = { Text(stringResource(Res.string.backup_inspection_title)) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -785,15 +775,15 @@ private fun RestorePlanDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Created: $formattedDate", style = MaterialTheme.typography.bodySmall)
-                        Text("App Version: ${plan.manifest.appVersion.ifBlank { "Unknown" }} (Schema v${plan.manifest.schemaVersion})", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(Res.string.backup_created_label, formattedDate), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(Res.string.backup_app_version_label, plan.manifest.appVersion.ifBlank { stringResource(Res.string.backup_unknown) }, plan.manifest.schemaVersion), style = MaterialTheme.typography.bodySmall)
                         if (plan.manifest.deviceInfo.manufacturer.isNotBlank()) {
-                            Text("Source Device: ${plan.manifest.deviceInfo.manufacturer} ${plan.manifest.deviceInfo.model}", style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(Res.string.backup_source_device_label, plan.manifest.deviceInfo.manufacturer, plan.manifest.deviceInfo.model), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
 
-                Text("Available Modules to Restore:", fontWeight = FontWeight.Bold)
+                Text(stringResource(Res.string.backup_available_modules), fontWeight = FontWeight.Bold)
 
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
@@ -803,7 +793,7 @@ private fun RestorePlanDialog(
                         val isSelected = selectedModules.contains(section)
                         val details = plan.moduleDetails[section]
                         val detailText = if (details != null && details.entryCount > 0) {
-                            "${details.entryCount} items • ${details.sizeBytes / 1024} KB"
+                            stringResource(Res.string.backup_module_details, details.entryCount, details.sizeBytes / 1024)
                         } else null
 
                         BackupSectionCard(
@@ -827,12 +817,12 @@ private fun RestorePlanDialog(
                 onClick = { onConfirm(plan.copy(selectedModules = selectedModules)) },
                 enabled = selectedModules.isNotEmpty()
             ) {
-                Text("Restore Selected")
+                Text(stringResource(Res.string.backup_restore_selected))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(Res.string.action_cancel))
             }
         }
     )

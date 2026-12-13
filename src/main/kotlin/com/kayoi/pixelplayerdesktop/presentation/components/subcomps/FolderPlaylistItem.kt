@@ -1,9 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_keyboard_arrow_right
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_play_arrow
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -109,7 +108,11 @@ fun FolderPlaylistItem(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "${folder.totalSongCount} ${if (folder.totalSongCount == 1) "song" else "songs"}",
+                    text = if (folder.totalSongCount == 1) {
+                        stringResource(Res.string.common_song_count_one)
+                    } else {
+                        stringResource(Res.string.common_song_count_other, folder.totalSongCount)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
@@ -145,7 +148,7 @@ fun FolderPlaylistItem(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_rounded_play_arrow),
-                                contentDescription = "Play folder",
+                                contentDescription = stringResource(Res.string.folder_play_cd),
                                 modifier = Modifier.size(22.dp)
                             )
                         }

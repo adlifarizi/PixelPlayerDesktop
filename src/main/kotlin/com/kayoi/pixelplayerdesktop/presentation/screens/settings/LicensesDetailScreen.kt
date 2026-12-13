@@ -4,6 +4,8 @@ import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
 import androidx.compose.foundation.background
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -270,8 +272,8 @@ fun LicensesDetailScreen(
 
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsHeader(
-                title = "Licenses & attribution",
-                subtitle = "Open-source libraries, fonts and bundled data",
+                title = stringResource(Res.string.about_licenses_title),
+                subtitle = stringResource(Res.string.about_licenses_subtitle),
                 horizontalPadding = horizontalPadding
             )
 
@@ -287,7 +289,7 @@ fun LicensesDetailScreen(
                         onValueChange = { searchQuery = it },
                         placeholder = {
                             Text(
-                                text = "Search components, sources, or licenses...",
+                                text = stringResource(Res.string.licenses_search_placeholder),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         },
@@ -304,7 +306,7 @@ fun LicensesDetailScreen(
                                 IconButton(onClick = { searchQuery = "" }) {
                                     Icon(
                                         painter = painterResource(Res.drawable.ic_rounded_clear),
-                                        contentDescription = "Clear search",
+                                        contentDescription = stringResource(Res.string.action_clear_search),
                                         tint = colors.onSurfaceVariant,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -399,7 +401,7 @@ fun LicensesDetailScreen(
                                             color = colors.onSurface
                                         )
                                         Text(
-                                            text = "Bundled open-source notices and component licenses",
+                                            text = stringResource(Res.string.licenses_notices_subtitle),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = colors.onSurfaceVariant
                                         )
@@ -420,7 +422,7 @@ fun LicensesDetailScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Copy Notice")
+                                    Text(stringResource(Res.string.licenses_copy_notice))
                                 }
                             }
                         } else {
@@ -456,7 +458,7 @@ fun LicensesDetailScreen(
                                             color = colors.onSurface
                                         )
                                         Text(
-                                            text = "Bundled open-source notices and component licenses",
+                                            text = stringResource(Res.string.licenses_notices_subtitle),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = colors.onSurfaceVariant
                                         )
@@ -476,7 +478,7 @@ fun LicensesDetailScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Copy Notice")
+                                    Text(stringResource(Res.string.licenses_copy_notice))
                                 }
                             }
                         }
@@ -524,7 +526,7 @@ fun LicensesDetailScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = "No components match \"$searchQuery\"",
+                                        text = stringResource(Res.string.licenses_no_matches, searchQuery),
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = colors.onSurfaceVariant
                                     )
@@ -1062,7 +1064,7 @@ private fun LicenseDetailDialog(
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Open Repository")
+                            Text(stringResource(Res.string.licenses_open_repository))
                         }
                     }
                 }
@@ -1108,7 +1110,7 @@ private fun LicenseDetailDialog(
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(if (copied) "Copied!" else "Copy Notice")
+                Text(if (copied) stringResource(Res.string.licenses_copied) else stringResource(Res.string.licenses_copy_notice))
             }
         },
         dismissButton = {
@@ -1116,7 +1118,7 @@ private fun LicenseDetailDialog(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(20.dp)
             ) {
-                Text("Close")
+                Text(stringResource(Res.string.action_close))
             }
         }
     )

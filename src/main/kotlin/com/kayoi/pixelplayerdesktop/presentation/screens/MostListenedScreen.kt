@@ -1,6 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens
 
 import androidx.compose.animation.animateColorAsState
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.PointerMatcher
@@ -278,7 +280,7 @@ fun MostListenedScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "Most Listened",
+                        text = stringResource(Res.string.most_listened_title),
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 32.sp
@@ -341,7 +343,7 @@ fun MostListenedScreen(
                         }
                     } else {
                         item(key = "empty_songs") {
-                            EmptyState(horizontalPadding = horizontalPadding, text = "No songs played yet")
+                            EmptyState(horizontalPadding = horizontalPadding, text = stringResource(Res.string.most_listened_empty_songs))
                         }
                     }
                 }
@@ -384,7 +386,7 @@ fun MostListenedScreen(
                         }
                     } else {
                         item(key = "empty_albums") {
-                            EmptyState(horizontalPadding = horizontalPadding, text = "No albums played yet")
+                            EmptyState(horizontalPadding = horizontalPadding, text = stringResource(Res.string.most_listened_empty_albums))
                         }
                     }
                 }
@@ -421,7 +423,7 @@ fun MostListenedScreen(
                         }
                     } else {
                         item(key = "empty_artists") {
-                            EmptyState(horizontalPadding = horizontalPadding, text = "No artists played yet")
+                            EmptyState(horizontalPadding = horizontalPadding, text = stringResource(Res.string.most_listened_empty_artists))
                         }
                     }
                 }
@@ -624,7 +626,7 @@ private fun MostListenedAlbumItem(
                     placeholderIconSize = 22.dp,
                     containerColor = colors.surfaceContainerHighest,
                     contentColor = colors.onSurfaceVariant,
-                    contentDescription = "${album.title} cover",
+                    contentDescription = stringResource(Res.string.album_cover_cd, album.title),
                     modifier = Modifier
                         .size(48.dp)
                         .clip(RoundedCornerShape(10.dp))
@@ -675,7 +677,7 @@ private fun MostListenedAlbumItem(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_more_vert),
-                        contentDescription = "Album options",
+                        contentDescription = stringResource(Res.string.album_options_cd),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -770,7 +772,7 @@ private fun MostListenedArtistItem(
                             placeholderIconSize = 22.dp,
                             containerColor = colors.primaryContainer,
                             contentColor = colors.onPrimaryContainer,
-                            contentDescription = "${artist.name} portrait",
+                            contentDescription = stringResource(Res.string.artist_portrait_cd, artist.name),
                             modifier = Modifier.fillMaxSize()
                         )
                     } else {
@@ -799,7 +801,11 @@ private fun MostListenedArtistItem(
                         color = colors.onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
-                    val subtitle = if (artist.songCount == 1) "1 song" else "${artist.songCount} songs"
+                    val subtitle = if (artist.songCount == 1) {
+                        stringResource(Res.string.common_song_count_one)
+                    } else {
+                        stringResource(Res.string.common_song_count_other, artist.songCount)
+                    }
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,
@@ -822,7 +828,7 @@ private fun MostListenedArtistItem(
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_more_vert),
-                        contentDescription = "Artist options",
+                        contentDescription = stringResource(Res.string.artist_options_cd),
                         modifier = Modifier.size(20.dp)
                     )
                 }

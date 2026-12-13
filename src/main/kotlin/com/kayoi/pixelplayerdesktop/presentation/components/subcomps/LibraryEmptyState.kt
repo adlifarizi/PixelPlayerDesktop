@@ -1,18 +1,9 @@
-package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
+﻿package com.kayoi.pixelplayerdesktop.presentation.components.subcomps
 
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_artist
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_album
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_cloud
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_cloud_off
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_computer
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite_border
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_search
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_search_off
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,35 +44,35 @@ fun LibraryEmptyState(
     if (searchQuery.isNotBlank()) {
         icon = Res.drawable.ic_rounded_search_off
         title = when (tabKind) {
-            LibraryTabKind.SONGS -> "No songs matching \"$searchQuery\""
-            LibraryTabKind.LIKED -> "No liked songs matching \"$searchQuery\""
-            LibraryTabKind.ALBUMS -> "No albums matching \"$searchQuery\""
-            LibraryTabKind.ARTISTS -> "No artists matching \"$searchQuery\""
+            LibraryTabKind.SONGS -> stringResource(Res.string.library_empty_songs_search, searchQuery)
+            LibraryTabKind.LIKED -> stringResource(Res.string.library_empty_liked_search, searchQuery)
+            LibraryTabKind.ALBUMS -> stringResource(Res.string.library_empty_albums_search, searchQuery)
+            LibraryTabKind.ARTISTS -> stringResource(Res.string.library_empty_artists_search, searchQuery)
         }
-        subtitle = "Try searching with a different keyword"
+        subtitle = stringResource(Res.string.library_empty_search_subtitle)
     } else {
         when (storageFilter) {
             StorageFilter.ALL -> {
                 when (tabKind) {
                     LibraryTabKind.SONGS -> {
                         icon = Res.drawable.ic_rounded_music_note
-                        title = "No songs in library"
-                        subtitle = "Add music directories in Settings to scan"
+                        title = stringResource(Res.string.library_empty_songs_title)
+                        subtitle = stringResource(Res.string.library_empty_add_dirs_subtitle)
                     }
                     LibraryTabKind.LIKED -> {
                         icon = Res.drawable.ic_rounded_favorite_border
-                        title = "No liked songs yet"
-                        subtitle = "Favorite tracks by clicking the heart icon to see them here"
+                        title = stringResource(Res.string.library_empty_liked_title)
+                        subtitle = stringResource(Res.string.library_empty_liked_subtitle)
                     }
                     LibraryTabKind.ALBUMS -> {
                         icon = Res.drawable.ic_rounded_album
-                        title = "No albums in library"
-                        subtitle = "Add music directories in Settings to scan"
+                        title = stringResource(Res.string.library_empty_albums_title)
+                        subtitle = stringResource(Res.string.library_empty_add_dirs_subtitle)
                     }
                     LibraryTabKind.ARTISTS -> {
                         icon = Res.drawable.ic_artist
-                        title = "No artists in library"
-                        subtitle = "Add music directories in Settings to scan"
+                        title = stringResource(Res.string.library_empty_artists_title)
+                        subtitle = stringResource(Res.string.library_empty_add_dirs_subtitle)
                     }
                 }
             }
@@ -89,20 +80,20 @@ fun LibraryEmptyState(
                 icon = Res.drawable.ic_rounded_cloud_off
                 when (tabKind) {
                     LibraryTabKind.SONGS -> {
-                        title = "No cloud songs"
-                        subtitle = "Connect and sync with Navidrome or Jellyfin in Settings"
+                        title = stringResource(Res.string.library_empty_cloud_songs_title)
+                        subtitle = stringResource(Res.string.library_empty_cloud_connect_subtitle)
                     }
                     LibraryTabKind.LIKED -> {
-                        title = "No cloud liked songs"
-                        subtitle = "Favorite songs synced from Navidrome or Jellyfin will appear here"
+                        title = stringResource(Res.string.library_empty_cloud_liked_title)
+                        subtitle = stringResource(Res.string.library_empty_cloud_liked_subtitle)
                     }
                     LibraryTabKind.ALBUMS -> {
-                        title = "No cloud albums"
-                        subtitle = "Connect and sync with Navidrome or Jellyfin in Settings"
+                        title = stringResource(Res.string.library_empty_cloud_albums_title)
+                        subtitle = stringResource(Res.string.library_empty_cloud_connect_subtitle)
                     }
                     LibraryTabKind.ARTISTS -> {
-                        title = "No cloud artists"
-                        subtitle = "Connect and sync with Navidrome or Jellyfin in Settings"
+                        title = stringResource(Res.string.library_empty_cloud_artists_title)
+                        subtitle = stringResource(Res.string.library_empty_cloud_connect_subtitle)
                     }
                 }
             }
@@ -110,23 +101,23 @@ fun LibraryEmptyState(
                 when (tabKind) {
                     LibraryTabKind.SONGS -> {
                         icon = Res.drawable.ic_rounded_computer
-                        title = "No local songs"
-                        subtitle = "Add local music directories in Settings to scan"
+                        title = stringResource(Res.string.library_empty_local_songs_title)
+                        subtitle = stringResource(Res.string.library_empty_local_add_dirs_subtitle)
                     }
                     LibraryTabKind.LIKED -> {
                         icon = Res.drawable.ic_rounded_favorite_border
-                        title = "No local liked songs"
-                        subtitle = "Favorite your offline local songs to see them here"
+                        title = stringResource(Res.string.library_empty_local_liked_title)
+                        subtitle = stringResource(Res.string.library_empty_local_liked_subtitle)
                     }
                     LibraryTabKind.ALBUMS -> {
                         icon = Res.drawable.ic_rounded_computer
-                        title = "No local albums"
-                        subtitle = "Add local music directories in Settings to scan"
+                        title = stringResource(Res.string.library_empty_local_albums_title)
+                        subtitle = stringResource(Res.string.library_empty_local_add_dirs_subtitle)
                     }
                     LibraryTabKind.ARTISTS -> {
                         icon = Res.drawable.ic_rounded_computer
-                        title = "No local artists"
-                        subtitle = "Add local music directories in Settings to scan"
+                        title = stringResource(Res.string.library_empty_local_artists_title)
+                        subtitle = stringResource(Res.string.library_empty_local_add_dirs_subtitle)
                     }
                 }
             }

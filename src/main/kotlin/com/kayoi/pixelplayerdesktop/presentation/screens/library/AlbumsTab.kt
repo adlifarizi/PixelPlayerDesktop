@@ -1,5 +1,7 @@
-package com.kayoi.pixelplayerdesktop.presentation.screens.library
+﻿package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -123,7 +125,7 @@ fun AlbumsTab(
         Column(modifier = modifier.fillMaxSize()) {
             LibraryActionRow(
                 itemCount = filteredAlbums.size,
-                itemCountLabel = "albums",
+                itemCountLabel = stringResource(Res.string.library_count_albums),
                 currentSortOption = currentAlbumSortOption,
                 availableSortOptions = SortOption.ALBUMS,
                 showViewModeToggle = true,

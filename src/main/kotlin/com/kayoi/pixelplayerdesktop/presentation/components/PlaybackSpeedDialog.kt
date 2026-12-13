@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -108,15 +110,15 @@ fun PlaybackSpeedDialog(
                         }
                         Column {
                             Text(
-                                text = "Playback Speed",
+                                text = stringResource(Res.string.player_speed_label),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.onSurface
                             )
                             val statusText = when {
-                                isSpeedSavedForThisSong -> "Saved for this song: ${String.format(Locale.US, "%.2f", currentSpeed)}x"
-                                currentSpeed != 1.0f -> "Active: ${String.format(Locale.US, "%.2f", currentSpeed)}x"
-                                else -> "Normal (1.00x)"
+                                isSpeedSavedForThisSong -> stringResource(Res.string.speed_saved_for_song, String.format(Locale.US, "%.2f", currentSpeed))
+                                currentSpeed != 1.0f -> stringResource(Res.string.speed_active, String.format(Locale.US, "%.2f", currentSpeed))
+                                else -> stringResource(Res.string.speed_normal)
                             }
                             Text(
                                 text = statusText,
@@ -129,7 +131,7 @@ fun PlaybackSpeedDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_close),
-                            contentDescription = "Close",
+                            contentDescription = stringResource(Res.string.action_close),
                             tint = colors.onSurfaceVariant
                         )
                     }
@@ -161,7 +163,7 @@ fun PlaybackSpeedDialog(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "Tempo",
+                                        text = stringResource(Res.string.speed_tempo),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = colors.onSurface
@@ -186,7 +188,7 @@ fun PlaybackSpeedDialog(
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Reset")
+                                        Text(stringResource(Res.string.action_reset))
                                     }
                                 }
                             }
@@ -264,8 +266,8 @@ fun PlaybackSpeedDialog(
                     }
 
                     ExpressiveSwitchRow(
-                        title = "Save for this song only",
-                        subtitle = "Remember this speed whenever this track plays",
+                        title = stringResource(Res.string.speed_save_for_song_title),
+                        subtitle = stringResource(Res.string.speed_save_for_song_subtitle),
                         checked = isSpeedSavedForThisSong,
                         onCheckedChange = onRememberSpeedToggle,
                         leadingIcon = {

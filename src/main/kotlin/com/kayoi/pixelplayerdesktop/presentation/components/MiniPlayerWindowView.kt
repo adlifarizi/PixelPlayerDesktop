@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -457,7 +459,7 @@ private fun MiniPlayerArtworkTier(
             placeholderIconSize = 48.dp,
             containerColor = colors.onPrimaryContainer.copy(alpha = 0.12f),
             contentColor = colors.onPrimaryContainer.copy(alpha = 0.75f),
-            contentDescription = song?.title ?: "No artwork"
+            contentDescription = song?.title ?: stringResource(Res.string.player_no_artwork)
         )
 
         // Always-present bottom scrim so the title stays legible without hovering.
@@ -559,7 +561,7 @@ private fun MiniPlayerArtworkTier(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AppTooltip("Previous") {
+                    AppTooltip(stringResource(Res.string.player_previous)) {
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
@@ -577,14 +579,14 @@ private fun MiniPlayerArtworkTier(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_rounded_skip_previous),
-                                contentDescription = "Previous",
+                                contentDescription = stringResource(Res.string.player_previous),
                                 tint = onScrimContent,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
                     }
 
-                    AppTooltip(if (playerInfo.isBuffering) "Buffering…" else if (playerInfo.isPlaying) "Pause" else "Play") {
+                    AppTooltip(if (playerInfo.isBuffering) stringResource(Res.string.player_buffering) else if (playerInfo.isPlaying) stringResource(Res.string.player_pause) else stringResource(Res.string.action_play)) {
                         Box(
                             modifier = Modifier
                                 .size(52.dp)
@@ -609,7 +611,7 @@ private fun MiniPlayerArtworkTier(
                             } else {
                                 Icon(
                                     painter = painterResource(if (playerInfo.isPlaying) Res.drawable.ic_rounded_pause else Res.drawable.ic_rounded_play_arrow),
-                                    contentDescription = if (playerInfo.isPlaying) "Pause" else "Play",
+                                    contentDescription = if (playerInfo.isPlaying) stringResource(Res.string.player_pause) else stringResource(Res.string.action_play),
                                     tint = colors.onPrimary,
                                     modifier = Modifier.size(28.dp)
                                 )
@@ -617,7 +619,7 @@ private fun MiniPlayerArtworkTier(
                         }
                     }
 
-                    AppTooltip("Next") {
+                    AppTooltip(stringResource(Res.string.player_next)) {
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
@@ -635,7 +637,7 @@ private fun MiniPlayerArtworkTier(
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_rounded_skip_next),
-                                contentDescription = "Next",
+                                contentDescription = stringResource(Res.string.player_next),
                                 tint = onScrimContent,
                                 modifier = Modifier.size(22.dp)
                             )
@@ -685,22 +687,22 @@ private fun MiniPlayerWindowActions(contentColor: Color) {
     val chrome = LocalWindowChrome.current
     if (!chrome.isAvailable || chrome.isFullscreen) return
 
-    AppTooltip("Minimize") {
+    AppTooltip(stringResource(Res.string.action_minimize)) {
         IconButton(onClick = chrome.onMinimize, modifier = Modifier.size(30.dp)) {
             Icon(
                 painter = painterResource(Res.drawable.ic_window_minimize),
-                contentDescription = "Minimize",
+                contentDescription = stringResource(Res.string.action_minimize),
                 tint = contentColor,
                 modifier = Modifier.size(18.dp)
             )
         }
     }
 
-    AppTooltip("Close Mini Player") {
+    AppTooltip(stringResource(Res.string.player_close_mini_player)) {
         IconButton(onClick = chrome.onClose, modifier = Modifier.size(30.dp)) {
             Icon(
                 painter = painterResource(Res.drawable.ic_rounded_close),
-                contentDescription = "Close Mini Player",
+                contentDescription = stringResource(Res.string.player_close_mini_player),
                 tint = contentColor,
                 modifier = Modifier.size(18.dp)
             )
@@ -747,14 +749,14 @@ private fun MiniPlayerStandardTier(
                 placeholderIconSize = 22.dp,
                 containerColor = colors.onPrimaryContainer.copy(alpha = 0.12f),
                 contentColor = colors.onPrimaryContainer.copy(alpha = 0.75f),
-                contentDescription = song?.title ?: "No artwork"
+                contentDescription = song?.title ?: stringResource(Res.string.player_no_artwork)
             )
 
             Spacer(modifier = Modifier.width(10.dp))
 
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                 Text(
-                    text = song?.title ?: "No Track Playing",
+                    text = song?.title ?: stringResource(Res.string.player_no_track_playing),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = colors.onPrimaryContainer,
@@ -774,7 +776,7 @@ private fun MiniPlayerStandardTier(
 
             Spacer(modifier = Modifier.width(4.dp))
 
-            AppTooltip(if (isFavorite) "Remove Favorite" else "Add Favorite") {
+            AppTooltip(if (isFavorite) stringResource(Res.string.player_favorite_remove) else stringResource(Res.string.player_favorite_add)) {
                 IconButton(
                     onClick = onToggleFavorite,
                     modifier = Modifier.size(30.dp),
@@ -782,7 +784,7 @@ private fun MiniPlayerStandardTier(
                 ) {
                     Icon(
                         painter = painterResource(if (isFavorite) Res.drawable.ic_rounded_favorite else Res.drawable.ic_rounded_favorite_border),
-                        contentDescription = "Favorite",
+                        contentDescription = stringResource(Res.string.player_favorite),
                         tint = if (isFavorite) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.6f),
                         modifier = Modifier.size(18.dp)
                     )
@@ -790,11 +792,11 @@ private fun MiniPlayerStandardTier(
             }
 
             if (hasLyrics) {
-                AppTooltip(if (isLyricsOpen) "Hide Lyrics" else "Show Lyrics") {
+                AppTooltip(if (isLyricsOpen) stringResource(Res.string.player_lyrics_hide) else stringResource(Res.string.player_lyrics_show)) {
                     IconButton(onClick = onToggleLyrics, modifier = Modifier.size(30.dp)) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_lyrics),
-                            contentDescription = "Lyrics",
+                            contentDescription = stringResource(Res.string.player_lyrics),
                             tint = if (isLyricsOpen) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.6f),
                             modifier = Modifier.size(18.dp)
                         )
@@ -802,11 +804,11 @@ private fun MiniPlayerStandardTier(
                 }
             }
 
-            AppTooltip(if (isAlwaysOnTop) "Always on Top: ON" else "Always on Top: OFF") {
+            AppTooltip(if (isAlwaysOnTop) stringResource(Res.string.player_always_on_top_on) else stringResource(Res.string.player_always_on_top_off)) {
                 IconButton(onClick = onToggleAlwaysOnTop, modifier = Modifier.size(30.dp)) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_rounded_push_pin),
-                        contentDescription = "Always on Top",
+                        contentDescription = stringResource(Res.string.player_always_on_top),
                         tint = if (isAlwaysOnTop) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.5f),
                         modifier = Modifier.size(18.dp)
                     )
@@ -916,7 +918,7 @@ private fun MiniPlayerWideTier(
             placeholderIconSize = 40.dp,
             containerColor = colors.onPrimaryContainer.copy(alpha = 0.12f),
             contentColor = colors.onPrimaryContainer.copy(alpha = 0.75f),
-            contentDescription = song?.title ?: "No artwork"
+            contentDescription = song?.title ?: stringResource(Res.string.player_no_artwork)
         )
 
         Column(
@@ -931,7 +933,7 @@ private fun MiniPlayerWideTier(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = song?.title ?: "No Track Playing",
+                        text = song?.title ?: stringResource(Res.string.player_no_track_playing),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = colors.onPrimaryContainer,
@@ -949,11 +951,11 @@ private fun MiniPlayerWideTier(
                     )
                 }
 
-                AppTooltip(if (isFavorite) "Remove from favorites" else "Add to favorites") {
+                AppTooltip(if (isFavorite) stringResource(Res.string.player_favorite_remove) else stringResource(Res.string.player_favorite_add)) {
                     IconButton(onClick = onToggleFavorite, modifier = Modifier.size(30.dp)) {
                         Icon(
                             painter = painterResource(if (isFavorite) Res.drawable.ic_rounded_favorite else Res.drawable.ic_rounded_favorite_border),
-                            contentDescription = "Favorite",
+                            contentDescription = stringResource(Res.string.player_favorite),
                             tint = if (isFavorite) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.6f),
                             modifier = Modifier.size(18.dp)
                         )
@@ -961,11 +963,11 @@ private fun MiniPlayerWideTier(
                 }
 
                 if (hasLyrics) {
-                    AppTooltip(if (isLyricsOpen) "Hide Lyrics" else "Show Lyrics") {
+                    AppTooltip(if (isLyricsOpen) stringResource(Res.string.player_lyrics_hide) else stringResource(Res.string.player_lyrics_show)) {
                         IconButton(onClick = onToggleLyrics, modifier = Modifier.size(30.dp)) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_lyrics),
-                                contentDescription = "Lyrics",
+                                contentDescription = stringResource(Res.string.player_lyrics),
                                 tint = if (isLyricsOpen) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.6f),
                                 modifier = Modifier.size(18.dp)
                             )
@@ -973,11 +975,11 @@ private fun MiniPlayerWideTier(
                     }
                 }
 
-                AppTooltip(if (isAlwaysOnTop) "Always on Top: ON" else "Always on Top: OFF") {
+                AppTooltip(if (isAlwaysOnTop) stringResource(Res.string.player_always_on_top_on) else stringResource(Res.string.player_always_on_top_off)) {
                     IconButton(onClick = onToggleAlwaysOnTop, modifier = Modifier.size(30.dp)) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_rounded_push_pin),
-                            contentDescription = "Always on Top",
+                            contentDescription = stringResource(Res.string.player_always_on_top),
                             tint = if (isAlwaysOnTop) colors.primary else colors.onPrimaryContainer.copy(alpha = 0.5f),
                             modifier = Modifier.size(18.dp)
                         )

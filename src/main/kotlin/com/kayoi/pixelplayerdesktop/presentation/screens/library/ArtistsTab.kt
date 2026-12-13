@@ -1,5 +1,7 @@
-package com.kayoi.pixelplayerdesktop.presentation.screens.library
+﻿package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -121,7 +123,7 @@ fun ArtistsTab(
         Column(modifier = modifier.fillMaxSize()) {
             LibraryActionRow(
                 itemCount = filteredArtists.size,
-                itemCountLabel = "artists",
+                itemCountLabel = stringResource(Res.string.library_count_artists),
                 currentSortOption = currentArtistSortOption,
                 availableSortOptions = SortOption.ARTISTS,
                 showViewModeToggle = true,
@@ -151,14 +153,15 @@ fun ArtistsTab(
                         ((gridAvailableWidth + spacing) / (minSize + spacing)).toInt().coerceAtLeast(1)
                     }
 
-                    val songsForArtist: (Artist) -> List<Song> = remember(songs) {
+                    val unknownAlbum = stringResource(Res.string.common_unknown_album)
+                    val songsForArtist: (Artist) -> List<Song> = remember(songs, unknownAlbum) {
                         { artist ->
                             val filtered = songs.filter { song ->
                                 (song.artistId != 0L && song.artistId == artist.id) ||
                                 song.artists.any { it.id == artist.id || it.name.equals(artist.name, ignoreCase = true) } ||
                                 song.artist.contains(artist.name, ignoreCase = true)
                             }
-                            filtered.groupBy { it.album.ifBlank { "Unknown Album" } }
+                            filtered.groupBy { it.album.ifBlank { unknownAlbum } }
                                 .map { (_, songsInAlbum) ->
                                     val maxYear = songsInAlbum.map { it.year }.filter { it > 0 }.maxOrNull()
                                     Pair(

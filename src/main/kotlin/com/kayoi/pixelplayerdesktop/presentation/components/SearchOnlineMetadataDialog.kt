@@ -1,6 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
 import androidx.compose.foundation.Image
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -176,19 +178,19 @@ fun SearchOnlineMetadataDialog(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "MusicBrainz Auto-Tagger",
+                            text = stringResource(Res.string.metadata_mb_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = colors.onSurface
                         )
                         Text(
-                            text = "Search online database for accurate track metadata and cover art",
+                            text = stringResource(Res.string.metadata_mb_subtitle),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.onSurfaceVariant
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(painterResource(Res.drawable.ic_rounded_close), contentDescription = "Close", tint = colors.onSurfaceVariant)
+                        Icon(painterResource(Res.drawable.ic_rounded_close), contentDescription = stringResource(Res.string.action_close), tint = colors.onSurfaceVariant)
                     }
                 }
 
@@ -201,7 +203,7 @@ fun SearchOnlineMetadataDialog(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        label = { Text("Search title, artist, or album") },
+                        label = { Text(stringResource(Res.string.metadata_mb_search_label)) },
                         modifier = Modifier
                             .weight(1f)
                             .trackInputFocus()
@@ -238,7 +240,7 @@ fun SearchOnlineMetadataDialog(
                     ) {
                         Icon(painterResource(Res.drawable.ic_rounded_search), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Search")
+                        Text(stringResource(Res.string.action_search))
                     }
                 }
 
@@ -267,7 +269,7 @@ fun SearchOnlineMetadataDialog(
                                             indicatorColor = colors.primary
                                         )
                                         Text(
-                                            text = "Searching MusicBrainz...",
+                                            text = stringResource(Res.string.metadata_mb_searching),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = colors.onSurfaceVariant,
                                             textAlign = TextAlign.Center
@@ -278,7 +280,7 @@ fun SearchOnlineMetadataDialog(
                             results.isEmpty() && hasSearched -> {
                                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                     Text(
-                                        text = "No matches found. Try another query.",
+                                        text = stringResource(Res.string.metadata_mb_no_matches),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = colors.onSurfaceVariant,
                                         textAlign = TextAlign.Center
@@ -377,7 +379,7 @@ fun SearchOnlineMetadataDialog(
                         if (match == null) {
                             Box(modifier = Modifier.fillMaxSize().padding(14.dp), contentAlignment = Alignment.Center) {
                                 Text(
-                                    text = "Select a match to preview",
+                                    text = stringResource(Res.string.metadata_mb_select_match_preview),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = colors.onSurfaceVariant,
                                     textAlign = TextAlign.Center
@@ -410,19 +412,19 @@ fun SearchOnlineMetadataDialog(
                                             ) {
                                                 Icon(
                                                     painter = painterResource(Res.drawable.ic_rounded_refresh),
-                                                    contentDescription = "Retry fetching cover art",
+                                                    contentDescription = stringResource(Res.string.metadata_mb_retry_cover_cd),
                                                     tint = colors.error,
                                                     modifier = Modifier.size(22.dp)
                                                 )
                                                 Spacer(modifier = Modifier.height(4.dp))
                                                 Text(
-                                                    text = "Failed to load",
+                                                    text = stringResource(Res.string.metadata_mb_failed_to_load),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = colors.error,
                                                     textAlign = TextAlign.Center
                                                 )
                                                 Text(
-                                                    text = "Click to retry",
+                                                    text = stringResource(Res.string.metadata_mb_click_to_retry),
                                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                                     color = colors.onSurfaceVariant,
                                                     textAlign = TextAlign.Center
@@ -436,7 +438,7 @@ fun SearchOnlineMetadataDialog(
                                             if (bmp != null) {
                                                 Image(
                                                     bitmap = bmp,
-                                                    contentDescription = "Cover Art",
+                                                    contentDescription = stringResource(Res.string.metadata_mb_cover_art_cd),
                                                     modifier = Modifier.fillMaxSize(),
                                                     contentScale = ContentScale.Crop
                                                 )
@@ -482,7 +484,7 @@ fun SearchOnlineMetadataDialog(
                                     )
                                     if (!match.album.isNullOrBlank()) {
                                         Text(
-                                            text = "Album: ${match.album}",
+                                            text = stringResource(Res.string.metadata_mb_album, match.album),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = colors.onSurfaceVariant,
                                             maxLines = 1,
@@ -490,13 +492,13 @@ fun SearchOnlineMetadataDialog(
                                         )
                                     }
                                     if (match.year != null && match.year > 0) {
-                                        Text(text = "Year: ${match.year}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                                        Text(text = stringResource(Res.string.metadata_mb_year, match.year), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                                     }
                                     if (match.trackNumber != null && match.trackNumber > 0) {
-                                        Text(text = "Track: ${match.trackNumber}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                                        Text(text = stringResource(Res.string.metadata_mb_track, match.trackNumber), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                                     }
                                     if (!match.genre.isNullOrBlank()) {
-                                        Text(text = "Genre: ${match.genre}", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                                        Text(text = stringResource(Res.string.metadata_mb_genre, match.genre), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -512,7 +514,7 @@ fun SearchOnlineMetadataDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Cancel")
+                        Text(stringResource(Res.string.action_cancel))
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
@@ -528,7 +530,7 @@ fun SearchOnlineMetadataDialog(
                     ) {
                         Icon(painterResource(Res.drawable.ic_rounded_check_circle), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Apply to Song")
+                        Text(stringResource(Res.string.metadata_mb_apply_song))
                     }
                 }
             }
