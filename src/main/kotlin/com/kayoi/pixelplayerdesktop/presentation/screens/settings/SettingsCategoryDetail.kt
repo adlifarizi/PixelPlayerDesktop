@@ -68,6 +68,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -110,10 +111,22 @@ fun SettingsCategoryDetail(
     onOpenLicensesDetail: () -> Unit = {},
     onOpenTelegramSync: () -> Unit = {},
     onBack: () -> Unit,
+    targetKey: String? = null,
+    onTargetKeyConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
     val listState = rememberLazyListState()
+
+    LaunchedEffect(section, targetKey) {
+        if (targetKey != null) {
+            val index = settingsSectionKeyIndex(section, targetKey)
+            if (index >= 0) {
+                listState.animateScrollToItem(index)
+            }
+            onTargetKeyConsumed()
+        }
+    }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val horizontalPadding = if (maxWidth < 540.dp) 16.dp else 28.dp
@@ -190,7 +203,36 @@ fun SettingsCategoryDetail(
         }
     }
 }
+
 }
+
+}
+
+private fun settingsSectionKeyIndex(section: SettingsSection, key: String): Int = when (section) {
+    SettingsSection.LIBRARY -> when (key) {
+        "lib_structure" -> 0
+        "lib_filtering" -> 1
+        "lib_sync" -> 2
+        "lib_online" -> 3
+        "lib_lyrics" -> 4
+        else -> -1
+    }
+    SettingsSection.APPEARANCE -> when (key) {
+        "app_theme" -> 0
+        "app_scale" -> 1
+        "app_now_playing" -> 2
+        "app_nav" -> 3
+        else -> -1
+    }
+    SettingsSection.PLAYBACK -> when (key) {
+        "pb_audio" -> 0
+        "pb_replaygain" -> 1
+        "pb_queue" -> 2
+        "pb_speed" -> 3
+        "pb_background" -> 4
+        else -> -1
+    }
+    else -> -1
 }
 
 

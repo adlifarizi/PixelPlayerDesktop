@@ -38,7 +38,8 @@ data class SettingSearchItem(
     val section: SettingsSection,
     val subDetail: LibrarySubDetail = LibrarySubDetail.NONE,
     val keywords: List<String> = emptyList(),
-    val icon: DrawableResource? = null
+    val icon: DrawableResource? = null,
+    val targetKey: String? = null
 )
 
 object SettingsSearchCatalog {
@@ -50,7 +51,8 @@ object SettingsSearchCatalog {
             section = SettingsSection.LIBRARY,
             subDetail = LibrarySubDetail.FOLDERS,
             keywords = listOf("directory", "folder", "scan", "paths", "exclude", "storage"),
-            icon = Res.drawable.ic_outlined_folder
+            icon = Res.drawable.ic_outlined_folder,
+            targetKey = "lib_structure"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_artist_delimiters_formatting,
@@ -58,7 +60,8 @@ object SettingsSearchCatalog {
             section = SettingsSection.LIBRARY,
             subDetail = LibrarySubDetail.ARTISTS,
             keywords = listOf("artist", "delimiters", "feat", "featuring", "split", "separator"),
-            icon = Res.drawable.ic_outlined_person
+            icon = Res.drawable.ic_outlined_person,
+            targetKey = "lib_structure"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_duplicate_tracks,
@@ -66,63 +69,72 @@ object SettingsSearchCatalog {
             section = SettingsSection.LIBRARY,
             subDetail = LibrarySubDetail.DUPLICATES,
             keywords = listOf("duplicate", "clean", "clones", "same songs"),
-            icon = Res.drawable.ic_rounded_delete_forever
+            icon = Res.drawable.ic_rounded_delete_forever,
+            targetKey = "lib_structure"
         ),
         SettingSearchItem(
             title = Res.string.settings_min_song_duration_title,
             description = Res.string.settings_search_desc_filter_out_audio_files_shorter_than_spec,
             section = SettingsSection.LIBRARY,
             keywords = listOf("duration", "short", "filter", "seconds", "ringtone"),
-            icon = Res.drawable.ic_rounded_tune
+            icon = Res.drawable.ic_rounded_tune,
+            targetKey = "lib_filtering"
         ),
         SettingSearchItem(
             title = Res.string.settings_min_tracks_album_title,
             description = Res.string.settings_search_desc_hide_incomplete_albums_or_singles_with_f,
             section = SettingsSection.LIBRARY,
             keywords = listOf("album", "tracks", "filter", "threshold", "singles"),
-            icon = Res.drawable.ic_rounded_tune
+            icon = Res.drawable.ic_rounded_tune,
+            targetKey = "lib_filtering"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_rescan_music_library,
             description = Res.string.settings_search_desc_scan_folders_to_detect_newly_added_moved,
             section = SettingsSection.LIBRARY,
             keywords = listOf("rescan", "refresh", "scan", "sync", "reload", "library"),
-            icon = Res.drawable.ic_outlined_sync
+            icon = Res.drawable.ic_outlined_sync,
+            targetKey = "lib_sync"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_clear_album_art_cache,
             description = Res.string.settings_search_desc_delete_cached_image_thumbnails_from_disk,
             section = SettingsSection.LIBRARY,
             keywords = listOf("cache", "clear", "artwork", "thumbnails", "storage", "disk"),
-            icon = Res.drawable.ic_lyrics
+            icon = Res.drawable.ic_lyrics,
+            targetKey = "lib_sync"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_deezer_artist_images,
             description = Res.string.settings_search_desc_fetch_high_resolution_online_artist_prof,
             section = SettingsSection.LIBRARY,
             keywords = listOf("deezer", "artist", "pictures", "photos", "avatar", "online"),
-            icon = Res.drawable.ic_outlined_person
+            icon = Res.drawable.ic_outlined_person,
+            targetKey = "lib_online"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_online_lyrics_fetching,
             description = Res.string.settings_search_desc_download_synchronized_and_plain_lyrics_a,
             section = SettingsSection.LIBRARY,
             keywords = listOf("lyrics", "online", "download", "lrc", "synced", "internet"),
-            icon = Res.drawable.ic_lyrics
+            icon = Res.drawable.ic_lyrics,
+            targetKey = "lib_online"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_lyrics_source_preference,
             description = Res.string.settings_search_desc_choose_priority_between_embedded_audio_t,
             section = SettingsSection.LIBRARY,
             keywords = listOf("lyrics", "priority", "embedded", "source", "provider"),
-            icon = Res.drawable.ic_lyrics
+            icon = Res.drawable.ic_lyrics,
+            targetKey = "lib_lyrics"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_auto_scan_lyric_files,
             description = Res.string.settings_search_desc_automatically_associate_external_lrc_and,
             section = SettingsSection.LIBRARY,
             keywords = listOf("lrc", "ttml", "sidecar", "lyrics", "external", "files"),
-            icon = Res.drawable.ic_lyrics
+            icon = Res.drawable.ic_lyrics,
+            targetKey = "lib_lyrics"
         ),
 
         // --- APPEARANCE ---
@@ -131,21 +143,24 @@ object SettingsSearchCatalog {
             description = Res.string.settings_search_desc_toggle_dark_theme_or_light_theme_appeara,
             section = SettingsSection.APPEARANCE,
             keywords = listOf("dark", "light", "theme", "mode", "color", "night"),
-            icon = Res.drawable.ic_rounded_dark_mode
+            icon = Res.drawable.ic_rounded_dark_mode,
+            targetKey = "app_theme"
         ),
         SettingSearchItem(
             title = Res.string.settings_display_scale_title,
             description = Res.string.settings_search_desc_adjust_application_zoom_and_ui_scaling_l,
             section = SettingsSection.APPEARANCE,
             keywords = listOf("scale", "zoom", "dpi", "size", "display", "resolution"),
-            icon = Res.drawable.ic_rounded_fullscreen
+            icon = Res.drawable.ic_rounded_fullscreen,
+            targetKey = "app_scale"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_dynamic_color,
             description = Res.string.settings_search_desc_extract_ui_accents_and_theme_colors_from,
             section = SettingsSection.APPEARANCE,
             keywords = listOf("dynamic", "color", "accent", "album art", "monet", "material"),
-            icon = Res.drawable.ic_rounded_brush
+            icon = Res.drawable.ic_rounded_brush,
+            targetKey = "app_now_playing"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_palette_style_color_accuracy,
@@ -153,35 +168,40 @@ object SettingsSearchCatalog {
             section = SettingsSection.APPEARANCE,
             subDetail = LibrarySubDetail.PALETTE_STYLE,
             keywords = listOf("palette", "tonal", "vibrant", "expressive", "accuracy", "sampling"),
-            icon = Res.drawable.ic_rounded_palette
+            icon = Res.drawable.ic_rounded_palette,
+            targetKey = "app_now_playing"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_player_file_info,
             description = Res.string.settings_search_desc_display_bitrate_format_sampling_rate_and,
             section = SettingsSection.APPEARANCE,
             keywords = listOf("codec", "bitrate", "flac", "mp3", "sample rate", "audio info", "details"),
-            icon = Res.drawable.ic_rounded_info
+            icon = Res.drawable.ic_rounded_info,
+            targetKey = "app_now_playing"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_lyrics_text_alignment,
             description = Res.string.settings_search_desc_align_lyrics_text_to_left_center_or_righ,
             section = SettingsSection.APPEARANCE,
             keywords = listOf("alignment", "center", "left", "right", "lyrics text"),
-            icon = Res.drawable.ic_lyrics
+            icon = Res.drawable.ic_lyrics,
+            targetKey = "app_now_playing"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_compact_sidebar,
             description = Res.string.settings_search_desc_collapse_main_navigation_sidebar_into_ic,
             section = SettingsSection.APPEARANCE,
             keywords = listOf("sidebar", "compact", "navigation", "rail", "narrow", "bar"),
-            icon = Res.drawable.ic_rounded_view_week
+            icon = Res.drawable.ic_rounded_view_week,
+            targetKey = "app_nav"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_default_startup_tab,
             description = Res.string.settings_search_desc_select_default_landing_page_when_applica,
             section = SettingsSection.APPEARANCE,
             keywords = listOf("default", "startup", "landing", "tab", "initial", "home"),
-            icon = Res.drawable.ic_rounded_tab
+            icon = Res.drawable.ic_rounded_tab,
+            targetKey = "app_nav"
         ),
 
         // --- PLAYBACK ---
@@ -190,49 +210,56 @@ object SettingsSearchCatalog {
             description = Res.string.settings_search_desc_normalize_track_loudness_across_differen,
             section = SettingsSection.PLAYBACK,
             keywords = listOf("replaygain", "volume", "normalize", "loudness", "gain", "peak"),
-            icon = Res.drawable.ic_rounded_tune
+            icon = Res.drawable.ic_rounded_tune,
+            targetKey = "pb_replaygain"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_replaygain_mode,
             description = Res.string.settings_search_desc_choose_between_track_gain_individual_tra,
             section = SettingsSection.PLAYBACK,
             keywords = listOf("replaygain", "mode", "track", "album gain"),
-            icon = Res.drawable.ic_rounded_tune
+            icon = Res.drawable.ic_rounded_tune,
+            targetKey = "pb_replaygain"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_track_crossfade,
             description = Res.string.settings_search_desc_smoothly_blend_outgoing_and_incoming_son,
             section = SettingsSection.PLAYBACK,
             keywords = listOf("crossfade", "fade", "transition", "blend", "gapless", "overlap"),
-            icon = Res.drawable.ic_rounded_music_note
+            icon = Res.drawable.ic_rounded_music_note,
+            targetKey = "pb_queue"
         ),
         SettingSearchItem(
             title = Res.string.settings_crossfade_duration_title,
             description = Res.string.settings_search_desc_set_the_crossfade_overlap_transition_tim,
             section = SettingsSection.PLAYBACK,
             keywords = listOf("crossfade", "duration", "seconds", "length", "fade time"),
-            icon = Res.drawable.ic_rounded_tune
+            icon = Res.drawable.ic_rounded_tune,
+            targetKey = "pb_queue"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_show_queue_history,
             description = Res.string.settings_search_desc_display_previously_played_tracks_at_the_,
             section = SettingsSection.PLAYBACK,
             keywords = listOf("history", "queue", "previous", "played", "tracks"),
-            icon = Res.drawable.ic_automirrored_rounded_queue_music
+            icon = Res.drawable.ic_automirrored_rounded_queue_music,
+            targetKey = "pb_queue"
         ),
         SettingSearchItem(
             title = Res.string.settings_saved_speeds_title,
             description = Res.string.settings_search_desc_view_count_of_individual_songs_with_cust,
             section = SettingsSection.PLAYBACK,
             keywords = listOf("speed", "playback speed", "tempo", "rate", "fast", "slow", "saved speed"),
-            icon = Res.drawable.ic_rounded_speed
+            icon = Res.drawable.ic_rounded_speed,
+            targetKey = "pb_speed"
         ),
         SettingSearchItem(
             title = Res.string.settings_search_close_to_system_tray,
             description = Res.string.settings_search_desc_keep_music_playing_in_background_system_,
             section = SettingsSection.PLAYBACK,
             keywords = listOf("tray", "background", "close", "minimize", "system tray", "exit"),
-            icon = Res.drawable.ic_rounded_layers
+            icon = Res.drawable.ic_rounded_layers,
+            targetKey = "pb_background"
         ),
 
         // --- EQUALIZER ---

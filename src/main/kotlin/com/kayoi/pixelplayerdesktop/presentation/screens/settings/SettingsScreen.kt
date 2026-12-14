@@ -53,6 +53,8 @@ fun SettingsScreen(
     onBack: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    var pendingScrollKey by remember { mutableStateOf<String?>(null) }
+
     if (searchQuery.isNotBlank()) {
         val searchResults = SettingsSearchCatalog.search(searchQuery)
         SettingsSearchResults(
@@ -60,6 +62,7 @@ fun SettingsScreen(
             results = searchResults,
             isDarkTheme = isDarkTheme,
             onSelect = { item ->
+                pendingScrollKey = item.targetKey
                 onClearSearch()
                 onNavigate(item.section, item.subDetail)
             },
@@ -140,6 +143,8 @@ fun SettingsScreen(
                 SettingsCategoryDetail(
                     section = section,
                     viewModel = viewModel,
+                    targetKey = pendingScrollKey,
+                    onTargetKeyConsumed = { pendingScrollKey = null },
                     isDarkTheme = isDarkTheme,
                     isDynamicColor = isDynamicColor,
                     onToggleDarkTheme = onToggleDarkTheme,
