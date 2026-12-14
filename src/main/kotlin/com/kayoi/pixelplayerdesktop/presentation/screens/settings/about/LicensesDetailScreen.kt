@@ -86,7 +86,7 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_search
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_sort_by_alpha
 import com.kayoi.pixelplayerdesktop.presentation.components.TrackDialogInput
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopBackHandler
-import com.kayoi.pixelplayerdesktop.utils.BrowserUtils
+import com.kayoi.pixelplayerdesktop.utils.system.BrowserUtils
 
 
 @Composable

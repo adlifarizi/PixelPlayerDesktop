@@ -13,9 +13,9 @@ import com.kayoi.pixelplayerdesktop.data.network.lyrics.LrcLibClient
 import com.kayoi.pixelplayerdesktop.data.preferences.LyricsSourcePreference
 import com.kayoi.pixelplayerdesktop.domain.repository.LyricsRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
-import com.kayoi.pixelplayerdesktop.utils.AudioFileReaderUtils
-import com.kayoi.pixelplayerdesktop.utils.LrcParser
-import com.kayoi.pixelplayerdesktop.utils.MultiLangRomanizer
+import com.kayoi.pixelplayerdesktop.utils.audio.AudioFileReaderUtils
+import com.kayoi.pixelplayerdesktop.utils.lyrics.LrcParser
+import com.kayoi.pixelplayerdesktop.utils.lyrics.MultiLangRomanizer
 
 class LyricsRepositoryImpl(
     private val lyricsDao: LyricsDao,

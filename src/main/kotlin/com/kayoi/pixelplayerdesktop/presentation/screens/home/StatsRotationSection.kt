@@ -106,7 +106,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.AsyncArtworkImage
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
 import com.kayoi.pixelplayerdesktop.utils.formatListeningDurationCompact
-import com.kayoi.pixelplayerdesktop.utils.shapes.RoundedStarShape
+import com.kayoi.pixelplayerdesktop.ui.theme.RoundedStarShape
 
 
 enum class RotationDimension(

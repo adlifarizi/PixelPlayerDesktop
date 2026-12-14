@@ -87,7 +87,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.TrackDialogInput
 import com.kayoi.pixelplayerdesktop.presentation.components.library.EnhancedSongListItem
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
-import com.kayoi.pixelplayerdesktop.utils.DirectoryPicker
+import com.kayoi.pixelplayerdesktop.utils.system.DirectoryPicker
 
 private data class PlaylistSongUiItem(val stableKey: String, val song: Song)
 

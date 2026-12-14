@@ -29,15 +29,15 @@ import com.kayoi.pixelplayerdesktop.data.database.MusicDao
 import com.kayoi.pixelplayerdesktop.data.model.ArtistRef
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.data.model.generateArtistId
-import com.kayoi.pixelplayerdesktop.utils.AdtsParser
-import com.kayoi.pixelplayerdesktop.utils.AudioFileReaderUtils
-import com.kayoi.pixelplayerdesktop.utils.DEFAULT_ARTIST_DELIMITERS
-import com.kayoi.pixelplayerdesktop.utils.DEFAULT_WORD_DELIMITERS
-import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
-import com.kayoi.pixelplayerdesktop.utils.ImageDecoder
-import com.kayoi.pixelplayerdesktop.utils.LrcParser
-import com.kayoi.pixelplayerdesktop.utils.collectArtistNames
-import com.kayoi.pixelplayerdesktop.utils.isDirectoryOrParentExcluded
+import com.kayoi.pixelplayerdesktop.utils.audio.AdtsParser
+import com.kayoi.pixelplayerdesktop.utils.audio.AudioFileReaderUtils
+import com.kayoi.pixelplayerdesktop.utils.audio.DEFAULT_ARTIST_DELIMITERS
+import com.kayoi.pixelplayerdesktop.utils.audio.DEFAULT_WORD_DELIMITERS
+import com.kayoi.pixelplayerdesktop.utils.system.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.image.ImageDecoder
+import com.kayoi.pixelplayerdesktop.utils.lyrics.LrcParser
+import com.kayoi.pixelplayerdesktop.utils.audio.collectArtistNames
+import com.kayoi.pixelplayerdesktop.utils.system.isDirectoryOrParentExcluded
 
 sealed interface ScanProgress {
     data object Idle : ScanProgress

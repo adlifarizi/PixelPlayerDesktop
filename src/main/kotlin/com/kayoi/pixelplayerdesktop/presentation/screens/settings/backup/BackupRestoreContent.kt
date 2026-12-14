@@ -42,7 +42,7 @@ import com.kayoi.pixelplayerdesktop.data.backup.model.BackupOperationType
 import com.kayoi.pixelplayerdesktop.data.backup.model.BackupSection
 import com.kayoi.pixelplayerdesktop.data.backup.model.RestorePlan
 import com.kayoi.pixelplayerdesktop.data.backup.model.RestoreResult
-import com.kayoi.pixelplayerdesktop.utils.DirectoryPicker
+import com.kayoi.pixelplayerdesktop.utils.system.DirectoryPicker
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import java.io.File

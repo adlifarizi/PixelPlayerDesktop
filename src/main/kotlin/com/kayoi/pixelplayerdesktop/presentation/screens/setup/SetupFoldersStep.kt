@@ -83,8 +83,8 @@ import com.kayoi.pixelplayerdesktop.presentation.components.chrome.windowDragAre
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.library.countAudioFilesDeep
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.RoundedSans
-import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
-import com.kayoi.pixelplayerdesktop.utils.DirectoryPicker
+import com.kayoi.pixelplayerdesktop.utils.system.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.system.DirectoryPicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

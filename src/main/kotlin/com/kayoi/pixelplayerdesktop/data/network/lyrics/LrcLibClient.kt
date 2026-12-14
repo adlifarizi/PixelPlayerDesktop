@@ -2,7 +2,7 @@ package com.kayoi.pixelplayerdesktop.data.network.lyrics
 
 import com.kayoi.pixelplayerdesktop.BuildConfig
 import com.kayoi.pixelplayerdesktop.data.model.Lyrics
-import com.kayoi.pixelplayerdesktop.utils.LrcParser
+import com.kayoi.pixelplayerdesktop.utils.lyrics.LrcParser
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

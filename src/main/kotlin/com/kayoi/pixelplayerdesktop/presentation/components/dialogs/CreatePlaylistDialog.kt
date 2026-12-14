@@ -83,7 +83,7 @@ import com.kayoi.pixelplayerdesktop.generated.resources.Res
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_queue_music
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_check
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_image
-import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.system.DesktopPathProvider
 
 private val PRESET_PLAYLIST_COLORS = listOf(
     0xFF6750A4.toInt(),

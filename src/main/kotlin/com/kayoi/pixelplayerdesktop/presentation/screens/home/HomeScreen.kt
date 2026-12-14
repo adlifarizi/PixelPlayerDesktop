@@ -51,7 +51,7 @@ import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.domain.DailyMixManager
 import com.kayoi.pixelplayerdesktop.presentation.components.AlbumArtCollage
 import com.kayoi.pixelplayerdesktop.presentation.components.CollagePattern
-import com.kayoi.pixelplayerdesktop.utils.shapes.RoundedStarShape
+import com.kayoi.pixelplayerdesktop.ui.theme.RoundedStarShape
 
 @Composable
 fun HomeScreen(

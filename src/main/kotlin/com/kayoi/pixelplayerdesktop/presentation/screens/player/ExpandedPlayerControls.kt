@@ -87,7 +87,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.PlaybackCurrentTimeT
 import com.kayoi.pixelplayerdesktop.presentation.components.WavySliderExpressive
 import com.kayoi.pixelplayerdesktop.presentation.components.formatTime
 import com.kayoi.pixelplayerdesktop.presentation.components.AppTooltip
-import com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils
+import com.kayoi.pixelplayerdesktop.utils.audio.AudioMetaUtils
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow

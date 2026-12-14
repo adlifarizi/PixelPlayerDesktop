@@ -1,6 +1,6 @@
 package com.kayoi.pixelplayerdesktop.data.player
 
-import com.kayoi.pixelplayerdesktop.utils.AudioFileReaderUtils
+import com.kayoi.pixelplayerdesktop.utils.audio.AudioFileReaderUtils
 import org.jaudiotagger.tag.Tag
 import java.io.File
 import kotlin.math.pow

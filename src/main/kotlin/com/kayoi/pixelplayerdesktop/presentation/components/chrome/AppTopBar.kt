@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kayoi.pixelplayerdesktop.presentation.components.AppTooltip
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavDestination
-import com.kayoi.pixelplayerdesktop.utils.topBarSearchWidth
+import com.kayoi.pixelplayerdesktop.utils.window.topBarSearchWidth
 
 /**
  * The main window's top bar.

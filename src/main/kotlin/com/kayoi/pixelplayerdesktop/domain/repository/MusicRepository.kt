@@ -19,8 +19,8 @@ import com.kayoi.pixelplayerdesktop.data.model.SortOption
 import com.kayoi.pixelplayerdesktop.data.network.musicbrainz.OnlineReleaseMetadata
 import com.kayoi.pixelplayerdesktop.data.network.musicbrainz.OnlineTrackMetadata
 import com.kayoi.pixelplayerdesktop.data.playlist.M3uParseResult
-import com.kayoi.pixelplayerdesktop.utils.DEFAULT_ARTIST_DELIMITERS
-import com.kayoi.pixelplayerdesktop.utils.DEFAULT_WORD_DELIMITERS
+import com.kayoi.pixelplayerdesktop.utils.audio.DEFAULT_ARTIST_DELIMITERS
+import com.kayoi.pixelplayerdesktop.utils.audio.DEFAULT_WORD_DELIMITERS
 
 interface MusicRepository {
     fun getAllSongsFlow(sortOption: SortOption = SortOption.SongTitleAZ, minDurationMs: Long = 0L): Flow<List<Song>>

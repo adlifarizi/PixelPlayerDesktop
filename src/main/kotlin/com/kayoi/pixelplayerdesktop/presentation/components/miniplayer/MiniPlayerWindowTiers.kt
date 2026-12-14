@@ -108,8 +108,8 @@ import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.LocalPixelPlayerDarkTheme
 import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
-import com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils
-import com.kayoi.pixelplayerdesktop.utils.drawerRevealHeightPx
+import com.kayoi.pixelplayerdesktop.utils.audio.AudioMetaUtils
+import com.kayoi.pixelplayerdesktop.utils.window.drawerRevealHeightPx
 
 
 private fun onScrimContainer(colors: ColorScheme): Color = Color.White.copy(alpha = 0.22f)

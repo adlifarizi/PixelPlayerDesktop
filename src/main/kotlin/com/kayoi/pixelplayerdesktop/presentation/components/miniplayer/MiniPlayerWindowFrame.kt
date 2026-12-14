@@ -42,10 +42,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_CLOSED_HEIGHT_DP
-import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_WINDOW_CONTROLS_MARGIN_DP
-import com.kayoi.pixelplayerdesktop.utils.miniPlayerDragStripHeightDp
-import com.kayoi.pixelplayerdesktop.utils.miniPlayerWindowControlsFit
+import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_CLOSED_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_WINDOW_CONTROLS_MARGIN_DP
+import com.kayoi.pixelplayerdesktop.utils.window.miniPlayerDragStripHeightDp
+import com.kayoi.pixelplayerdesktop.utils.window.miniPlayerWindowControlsFit
 
 /**
  * The mini player window's own frame, wrapped around [MiniPlayerWindowView].

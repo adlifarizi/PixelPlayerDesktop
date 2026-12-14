@@ -48,11 +48,11 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_maximize
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_minimize
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_restore
 import com.kayoi.pixelplayerdesktop.presentation.components.AppTooltip
-import com.kayoi.pixelplayerdesktop.utils.CaptionButton
-import com.kayoi.pixelplayerdesktop.utils.CaptionHitAreas
-import com.kayoi.pixelplayerdesktop.utils.WINDOW_CONTROLS_WIDTH_DP
-import com.kayoi.pixelplayerdesktop.utils.DragStart
-import com.kayoi.pixelplayerdesktop.utils.WindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.CaptionButton
+import com.kayoi.pixelplayerdesktop.utils.window.CaptionHitAreas
+import com.kayoi.pixelplayerdesktop.utils.window.WINDOW_CONTROLS_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.utils.window.DragStart
+import com.kayoi.pixelplayerdesktop.utils.window.WindowDrag
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.runtime.compositionLocalOf
 

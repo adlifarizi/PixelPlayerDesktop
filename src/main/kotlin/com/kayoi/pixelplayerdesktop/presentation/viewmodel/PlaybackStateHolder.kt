@@ -37,8 +37,8 @@ import com.kayoi.pixelplayerdesktop.domain.player.SleepTimerSession
 import com.kayoi.pixelplayerdesktop.domain.repository.LyricsRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.MusicRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
-import com.kayoi.pixelplayerdesktop.utils.LrcParser
-import com.kayoi.pixelplayerdesktop.utils.MultiLangRomanizer
+import com.kayoi.pixelplayerdesktop.utils.lyrics.LrcParser
+import com.kayoi.pixelplayerdesktop.utils.lyrics.MultiLangRomanizer
 
 class PlaybackStateHolder(
     private val audioEngine: AudioEngine,

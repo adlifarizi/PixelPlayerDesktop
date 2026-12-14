@@ -1,4 +1,4 @@
-﻿package com.kayoi.pixelplayerdesktop.presentation.screens.library
+package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
@@ -47,7 +47,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryActio
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.FolderDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
-import com.kayoi.pixelplayerdesktop.utils.FolderTreeBuilder
+import com.kayoi.pixelplayerdesktop.utils.system.FolderTreeBuilder
 
 @Composable
 fun FoldersTab(

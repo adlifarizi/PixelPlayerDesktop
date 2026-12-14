@@ -36,7 +36,7 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_mic_external_
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_piano
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_speaker
-import com.kayoi.pixelplayerdesktop.utils.shapes.RoundedStarShape
+import com.kayoi.pixelplayerdesktop.ui.theme.RoundedStarShape
 
 @Composable
 fun PlaylistCover(

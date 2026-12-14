@@ -65,8 +65,8 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_search
 import com.kayoi.pixelplayerdesktop.presentation.components.ContainedLoadingIndicator
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
 import com.kayoi.pixelplayerdesktop.presentation.components.BubblesLine
-import com.kayoi.pixelplayerdesktop.utils.MultiLangRomanizer
-import com.kayoi.pixelplayerdesktop.utils.lyricOverflowPx
+import com.kayoi.pixelplayerdesktop.utils.lyrics.MultiLangRomanizer
+import com.kayoi.pixelplayerdesktop.utils.lyrics.lyricOverflowPx
 
 @Composable
 fun LyricsView(

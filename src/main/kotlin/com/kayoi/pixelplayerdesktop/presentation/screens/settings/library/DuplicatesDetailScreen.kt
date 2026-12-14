@@ -46,8 +46,8 @@ import androidx.compose.ui.unit.sp
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.presentation.components.AsyncArtworkImage
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
-import com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils
-import com.kayoi.pixelplayerdesktop.utils.DuplicateFinder
+import com.kayoi.pixelplayerdesktop.utils.audio.AudioMetaUtils
+import com.kayoi.pixelplayerdesktop.utils.audio.DuplicateFinder
 
 @Composable
 fun DuplicatesDetailScreen(

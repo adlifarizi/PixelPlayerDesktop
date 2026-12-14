@@ -64,11 +64,11 @@ import com.kayoi.pixelplayerdesktop.data.metadata.CoverArtUpdate
 import com.kayoi.pixelplayerdesktop.data.metadata.EditableSongMetadata
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
-import com.kayoi.pixelplayerdesktop.utils.ArtworkFormatNormalizer
-import com.kayoi.pixelplayerdesktop.utils.ArtworkPreviewBitmap
-import com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils
-import com.kayoi.pixelplayerdesktop.utils.DirectoryPicker
-import com.kayoi.pixelplayerdesktop.utils.SkiaArtworkEncoder
+import com.kayoi.pixelplayerdesktop.utils.image.ArtworkFormatNormalizer
+import com.kayoi.pixelplayerdesktop.utils.image.ArtworkPreviewBitmap
+import com.kayoi.pixelplayerdesktop.utils.audio.AudioMetaUtils
+import com.kayoi.pixelplayerdesktop.utils.system.DirectoryPicker
+import com.kayoi.pixelplayerdesktop.utils.image.SkiaArtworkEncoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

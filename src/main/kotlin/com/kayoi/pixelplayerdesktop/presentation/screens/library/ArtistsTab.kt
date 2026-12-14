@@ -1,4 +1,4 @@
-﻿package com.kayoi.pixelplayerdesktop.presentation.screens.library
+package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -42,9 +42,9 @@ import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryTabKi
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.ArtistDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
-import com.kayoi.pixelplayerdesktop.utils.DEFAULT_ARTIST_DELIMITERS
-import com.kayoi.pixelplayerdesktop.utils.DEFAULT_WORD_DELIMITERS
-import com.kayoi.pixelplayerdesktop.utils.collectArtistNames
+import com.kayoi.pixelplayerdesktop.utils.audio.DEFAULT_ARTIST_DELIMITERS
+import com.kayoi.pixelplayerdesktop.utils.audio.DEFAULT_WORD_DELIMITERS
+import com.kayoi.pixelplayerdesktop.utils.audio.collectArtistNames
 
 @Composable
 fun ArtistsTab(

@@ -1,5 +1,8 @@
 package com.kayoi.pixelplayerdesktop.data.repository
 
+import com.kayoi.pixelplayerdesktop.utils.audio.DEFAULT_ARTIST_DELIMITERS
+import com.kayoi.pixelplayerdesktop.utils.audio.DEFAULT_WORD_DELIMITERS
+
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -21,9 +24,9 @@ import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtPaletteStyle
 import com.kayoi.pixelplayerdesktop.data.preferences.LyricsSourcePreference
 import com.kayoi.pixelplayerdesktop.data.preferences.UserSettings
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
-import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
-import com.kayoi.pixelplayerdesktop.utils.clampPersistedMiniPlayerHeight
-import com.kayoi.pixelplayerdesktop.utils.clampMiniPlayerWidth
+import com.kayoi.pixelplayerdesktop.utils.system.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.window.clampPersistedMiniPlayerHeight
+import com.kayoi.pixelplayerdesktop.utils.window.clampMiniPlayerWidth
 
 class SettingsRepositoryImpl(
     private val settingsFile: File = DesktopPathProvider.settingsFile,
@@ -175,7 +178,7 @@ class SettingsRepositoryImpl(
     }
 
     override suspend fun resetArtistDelimiters() {
-        updateSettings { it.copy(artistDelimiters = com.kayoi.pixelplayerdesktop.utils.DEFAULT_ARTIST_DELIMITERS, artistSettingsRescanRequired = true) }
+        updateSettings { it.copy(artistDelimiters = DEFAULT_ARTIST_DELIMITERS, artistSettingsRescanRequired = true) }
     }
 
     override suspend fun setWordDelimiters(delimiters: List<String>) {
@@ -201,7 +204,7 @@ class SettingsRepositoryImpl(
     }
 
     override suspend fun resetWordDelimiters() {
-        updateSettings { it.copy(wordDelimiters = com.kayoi.pixelplayerdesktop.utils.DEFAULT_WORD_DELIMITERS, artistSettingsRescanRequired = true) }
+        updateSettings { it.copy(wordDelimiters = DEFAULT_WORD_DELIMITERS, artistSettingsRescanRequired = true) }
     }
 
     override suspend fun setExtractArtistFromTitle(enabled: Boolean) {

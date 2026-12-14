@@ -36,7 +36,7 @@ import com.kayoi.pixelplayerdesktop.data.network.musicbrainz.OnlineTrackMetadata
 import com.kayoi.pixelplayerdesktop.data.playlist.M3uManager
 import com.kayoi.pixelplayerdesktop.data.playlist.M3uParseResult
 import com.kayoi.pixelplayerdesktop.domain.repository.MusicRepository
-import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.system.DesktopPathProvider
 
 class MusicRepositoryImpl(
     private val database: PixelPlayerDatabase,

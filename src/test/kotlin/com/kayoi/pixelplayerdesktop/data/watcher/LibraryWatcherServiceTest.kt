@@ -22,7 +22,7 @@ import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.data.preferences.UserSettings
 import com.kayoi.pixelplayerdesktop.data.scanner.DesktopMusicScanner
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
-import com.kayoi.pixelplayerdesktop.utils.DirectoryFilterUtils
+import com.kayoi.pixelplayerdesktop.utils.system.DirectoryFilterUtils
 
 class LibraryWatcherServiceTest {
 

@@ -96,8 +96,8 @@ import com.kayoi.pixelplayerdesktop.presentation.screens.settings.equalizer.Equa
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
-import com.kayoi.pixelplayerdesktop.utils.DirectoryPicker
-import com.kayoi.pixelplayerdesktop.utils.MultiLangRomanizer
+import com.kayoi.pixelplayerdesktop.utils.system.DirectoryPicker
+import com.kayoi.pixelplayerdesktop.utils.lyrics.MultiLangRomanizer
 
 private val outerCorner = 26.dp
 private val innerCorner = 4.dp

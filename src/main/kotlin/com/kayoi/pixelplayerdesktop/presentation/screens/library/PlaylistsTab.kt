@@ -1,4 +1,4 @@
-﻿package com.kayoi.pixelplayerdesktop.presentation.screens.library
+package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -50,7 +50,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.library.PlaylistList
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.PlaylistDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
-import com.kayoi.pixelplayerdesktop.utils.DirectoryPicker
+import com.kayoi.pixelplayerdesktop.utils.system.DirectoryPicker
 
 @Composable
 fun PlaylistsTab(

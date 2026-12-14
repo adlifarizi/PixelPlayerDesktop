@@ -1,7 +1,7 @@
 package com.kayoi.pixelplayerdesktop.data.network.deezer
 
 import com.kayoi.pixelplayerdesktop.BuildConfig
-import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.system.DesktopPathProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json

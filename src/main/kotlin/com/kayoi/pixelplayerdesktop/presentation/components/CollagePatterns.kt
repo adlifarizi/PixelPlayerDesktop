@@ -7,7 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.kayoi.pixelplayerdesktop.utils.shapes.RoundedStarShape
+import com.kayoi.pixelplayerdesktop.ui.theme.RoundedStarShape
 
 enum class CollagePattern {
     COSMIC_SWIRL,

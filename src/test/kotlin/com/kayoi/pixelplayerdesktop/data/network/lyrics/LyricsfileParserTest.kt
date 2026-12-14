@@ -1,6 +1,6 @@
 package com.kayoi.pixelplayerdesktop.data.network.lyrics
 
-import com.kayoi.pixelplayerdesktop.utils.LrcParser
+import com.kayoi.pixelplayerdesktop.utils.lyrics.LrcParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

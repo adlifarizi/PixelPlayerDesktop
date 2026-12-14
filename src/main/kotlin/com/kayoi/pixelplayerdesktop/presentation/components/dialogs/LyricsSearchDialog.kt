@@ -65,7 +65,7 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_file_open
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_search
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.LyricsSearchUiState
-import com.kayoi.pixelplayerdesktop.utils.DirectoryPicker
+import com.kayoi.pixelplayerdesktop.utils.system.DirectoryPicker
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

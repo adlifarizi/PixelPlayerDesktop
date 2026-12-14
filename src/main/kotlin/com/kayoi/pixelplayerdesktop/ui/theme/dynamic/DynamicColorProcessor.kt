@@ -30,7 +30,7 @@ import org.koin.core.context.GlobalContext
 import com.kayoi.pixelplayerdesktop.data.network.RemoteArtworkResolver
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtColorAccuracy
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtPaletteStyle
-import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.system.DesktopPathProvider
 
 object DynamicColorProcessor {
 

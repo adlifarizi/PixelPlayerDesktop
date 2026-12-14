@@ -83,7 +83,7 @@ import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.ColorSchemePair
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
-import com.kayoi.pixelplayerdesktop.utils.shapes.RoundedStarShape
+import com.kayoi.pixelplayerdesktop.ui.theme.RoundedStarShape
 
 data class ArtistAlbumSection(
     val albumId: Long,

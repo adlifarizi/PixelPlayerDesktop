@@ -58,8 +58,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
-import com.kayoi.pixelplayerdesktop.utils.DirectoryPicker
-import com.kayoi.pixelplayerdesktop.utils.isDirectoryOrParentExcluded
+import com.kayoi.pixelplayerdesktop.utils.system.DirectoryPicker
+import com.kayoi.pixelplayerdesktop.utils.system.isDirectoryOrParentExcluded
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

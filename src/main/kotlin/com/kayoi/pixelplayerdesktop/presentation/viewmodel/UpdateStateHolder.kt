@@ -19,7 +19,7 @@ import com.kayoi.pixelplayerdesktop.domain.model.AppReleaseInfo
 import com.kayoi.pixelplayerdesktop.domain.model.SemanticVersion
 import com.kayoi.pixelplayerdesktop.domain.model.UpdateCheckResult
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
-import com.kayoi.pixelplayerdesktop.utils.BrowserUtils
+import com.kayoi.pixelplayerdesktop.utils.system.BrowserUtils
 
 class UpdateStateHolder(
     private val releaseClient: GitHubReleaseClient,

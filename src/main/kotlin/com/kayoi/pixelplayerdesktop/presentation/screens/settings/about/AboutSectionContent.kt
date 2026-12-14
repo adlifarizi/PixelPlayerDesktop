@@ -78,7 +78,7 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_telegram
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.AppUpdateDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveSwitch
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
-import com.kayoi.pixelplayerdesktop.utils.BrowserUtils
+import com.kayoi.pixelplayerdesktop.utils.system.BrowserUtils
 
 private data class ProjectLink(
     val id: String,
