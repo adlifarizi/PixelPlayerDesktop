@@ -111,6 +111,10 @@ class ThemeStateHolder(
         .map { it.defaultTab }
         .stateIn(coroutineScope, SharingStarted.Eagerly, "HOME")
 
+    val appLanguage: StateFlow<String> = settingsRepository.settingsFlow
+        .map { it.appLanguage }
+        .stateIn(coroutineScope, SharingStarted.Eagerly, "system")
+
     val lyricsAlignment: StateFlow<String> = settingsRepository.settingsFlow
         .map { it.lyricsAlignment }
         .stateIn(coroutineScope, SharingStarted.Eagerly, "left")
@@ -188,6 +192,12 @@ class ThemeStateHolder(
     fun setDefaultTab(tab: String) {
         coroutineScope.launch {
             settingsRepository.setDefaultTab(tab)
+        }
+    }
+
+    fun setAppLanguage(language: String) {
+        coroutineScope.launch {
+            settingsRepository.setAppLanguage(language)
         }
     }
 

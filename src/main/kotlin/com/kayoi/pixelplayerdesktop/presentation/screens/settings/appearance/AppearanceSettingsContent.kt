@@ -38,11 +38,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.kayoi.pixelplayerdesktop.presentation.components.TrackDialogInput
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavDestination
@@ -59,7 +64,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -102,6 +109,15 @@ fun LazyListScope.appearanceSettingsContent(
     onOpenPaletteStyleDetail: () -> Unit
 ) {
                 item {
+                    val appLanguage by viewModel.appLanguage.collectAsState()
+                    var showLanguageDialog by remember { mutableStateOf(false) }
+                    val languageOptions = listOf(
+                        "system" to stringResource(Res.string.settings_language_system_default),
+                        "en" to stringResource(Res.string.settings_language_english)
+                    )
+                    val currentLanguageLabel = languageOptions.firstOrNull { it.first == appLanguage }?.second
+                        ?: stringResource(Res.string.settings_language_system_default)
+
                     SettingsSubsection(title = stringResource(Res.string.settings_section_global_theme)) {
                         ExpressiveSwitchRow(
                             title = stringResource(Res.string.settings_dark_theme_title),
@@ -111,8 +127,146 @@ fun LazyListScope.appearanceSettingsContent(
                             leadingIcon = {
                                 Icon(painterResource(if (isDarkTheme) Res.drawable.ic_rounded_dark_mode else Res.drawable.ic_rounded_light_mode), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
                             },
-                            shape = getGroupShape(0, 1)
+                            shape = getGroupShape(0, 2)
                         )
+                        ExpressiveSettingsRow(
+                            title = stringResource(Res.string.settings_language_title),
+                            subtitle = currentLanguageLabel,
+                            leadingIcon = {
+                                Icon(painterResource(Res.drawable.ic_rounded_settings), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
+                            },
+                            trailingIcon = {
+                                Icon(
+                                    painter = painterResource(Res.drawable.ic_automirrored_rounded_keyboard_arrow_right),
+                                    contentDescription = null,
+                                    tint = colors.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            },
+                            shape = getGroupShape(1, 2),
+                            onClick = { showLanguageDialog = true }
+                        )
+                    }
+
+                    if (showLanguageDialog) {
+                        TrackDialogInput()
+                        @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+                        BasicAlertDialog(onDismissRequest = { showLanguageDialog = false }) {
+                            Surface(
+                                shape = RoundedCornerShape(28.dp),
+                                color = colors.surfaceContainerHigh,
+                                tonalElevation = 6.dp,
+                                modifier = Modifier
+                                    .width(440.dp)
+                                    .padding(16.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(24.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .clip(CircleShape)
+                                                .background(colors.primaryContainer),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                painter = painterResource(Res.drawable.ic_rounded_settings),
+                                                contentDescription = null,
+                                                tint = colors.onPrimaryContainer,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                        }
+                                        Column {
+                                            Text(
+                                                text = stringResource(Res.string.settings_language_title),
+                                                style = MaterialTheme.typography.titleLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                color = colors.onSurface
+                                            )
+                                            Text(
+                                                text = stringResource(Res.string.settings_search_desc_choose_app_language),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = colors.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier
+                                            .heightIn(max = 320.dp)
+                                            .verticalScroll(rememberScrollState())
+                                    ) {
+                                        languageOptions.forEach { (code, label) ->
+                                            val isSelected = appLanguage == code
+                                            val containerColor by animateColorAsState(
+                                                targetValue = if (isSelected) colors.primaryContainer else colors.surfaceContainer
+                                            )
+                                            val contentColor by animateColorAsState(
+                                                targetValue = if (isSelected) colors.onPrimaryContainer else colors.onSurface
+                                            )
+                                            Surface(
+                                                shape = RoundedCornerShape(14.dp),
+                                                color = containerColor,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(RoundedCornerShape(14.dp))
+                                                    .clickable {
+                                                        viewModel.setAppLanguage(code)
+                                                        showLanguageDialog = false
+                                                    }
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                ) {
+                                                    Text(
+                                                        text = label,
+                                                        style = MaterialTheme.typography.bodyLarge,
+                                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                                        color = contentColor
+                                                    )
+                                                    if (isSelected) {
+                                                        Icon(
+                                                            painter = painterResource(Res.drawable.ic_rounded_check),
+                                                            contentDescription = null,
+                                                            tint = contentColor,
+                                                            modifier = Modifier.size(20.dp)
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.End
+                                    ) {
+                                        TextButton(
+                                            onClick = { showLanguageDialog = false },
+                                            shape = CircleShape
+                                        ) {
+                                            Text(stringResource(Res.string.action_close))
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -201,68 +355,125 @@ fun LazyListScope.appearanceSettingsContent(
 
                     if (showDefaultTabDialog) {
                         TrackDialogInput()
-                        AlertDialog(
-                            onDismissRequest = { showDefaultTabDialog = false },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(Res.drawable.ic_rounded_tab),
-                                    contentDescription = null,
-                                    tint = colors.primary
-                                )
-                            },
-                            title = {
-                                Text(
-                                    text = stringResource(Res.string.settings_default_tab_title),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            },
-                            text = {
+                        @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+                        BasicAlertDialog(onDismissRequest = { showDefaultTabDialog = false }) {
+                            Surface(
+                                shape = RoundedCornerShape(28.dp),
+                                color = colors.surfaceContainerHigh,
+                                tonalElevation = 6.dp,
+                                modifier = Modifier
+                                    .width(440.dp)
+                                    .padding(16.dp)
+                            ) {
                                 Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(24.dp)
                                 ) {
-                                    availableTabs.forEach { destination ->
-                                        val isSelected = destination == currentSelectedTab
-                                        Surface(
-                                            onClick = {
-                                                viewModel.setDefaultTab(destination.name)
-                                                showDefaultTabDialog = false
-                                            },
-                                            shape = RoundedCornerShape(12.dp),
-                                            color = if (isSelected) colors.primaryContainer else colors.surfaceContainerHighest,
-                                            modifier = Modifier.fillMaxWidth()
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(40.dp)
+                                                .clip(CircleShape)
+                                                .background(colors.primaryContainer),
+                                            contentAlignment = Alignment.Center
                                         ) {
-                                            Row(
+                                            Icon(
+                                                painter = painterResource(Res.drawable.ic_rounded_tab),
+                                                contentDescription = null,
+                                                tint = colors.onPrimaryContainer,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                        }
+                                        Text(
+                                            text = stringResource(Res.string.settings_default_tab_title),
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = colors.onSurface
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier
+                                            .heightIn(max = 320.dp)
+                                            .verticalScroll(rememberScrollState())
+                                    ) {
+                                        availableTabs.forEach { destination ->
+                                            val isSelected = destination == currentSelectedTab
+                                            val containerColor by animateColorAsState(
+                                                targetValue = if (isSelected) colors.primaryContainer else colors.surfaceContainer
+                                            )
+                                            val contentColor by animateColorAsState(
+                                                targetValue = if (isSelected) colors.onPrimaryContainer else colors.onSurface
+                                            )
+                                            Surface(
+                                                shape = RoundedCornerShape(14.dp),
+                                                color = containerColor,
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                                                verticalAlignment = Alignment.CenterVertically
+                                                    .clip(RoundedCornerShape(14.dp))
+                                                    .clickable {
+                                                        viewModel.setDefaultTab(destination.name)
+                                                        showDefaultTabDialog = false
+                                                    }
                                             ) {
-                                                Icon(
-                                                    painter = painterResource(destination.icon),
-                                                    contentDescription = null,
-                                                    tint = if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(12.dp))
-                                                Text(
-                                                    text = stringResource(destination.title),
-                                                    style = MaterialTheme.typography.bodyLarge,
-                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                    color = if (isSelected) colors.onPrimaryContainer else colors.onSurface
-                                                )
+                                                Row(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                ) {
+                                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                                        Icon(
+                                                            painter = painterResource(destination.icon),
+                                                            contentDescription = null,
+                                                            tint = contentColor,
+                                                            modifier = Modifier.size(20.dp)
+                                                        )
+                                                        Spacer(modifier = Modifier.width(12.dp))
+                                                        Text(
+                                                            text = stringResource(destination.title),
+                                                            style = MaterialTheme.typography.bodyLarge,
+                                                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                                            color = contentColor
+                                                        )
+                                                    }
+                                                    if (isSelected) {
+                                                        Icon(
+                                                            painter = painterResource(Res.drawable.ic_rounded_check),
+                                                            contentDescription = null,
+                                                            tint = contentColor,
+                                                            modifier = Modifier.size(20.dp)
+                                                        )
+                                                    }
+                                                }
                                             }
                                         }
                                     }
-                                }
-                            },
-                            confirmButton = {
-                                TextButton(onClick = { showDefaultTabDialog = false }) {
-                                    Text(stringResource(Res.string.action_close))
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.End
+                                    ) {
+                                        TextButton(
+                                            onClick = { showDefaultTabDialog = false },
+                                            shape = CircleShape
+                                        ) {
+                                            Text(stringResource(Res.string.action_close))
+                                        }
+                                    }
                                 }
                             }
-                        )
+                        }
                     }
 
                     SettingsSubsection(title = stringResource(Res.string.settings_section_navigation_bar)) {

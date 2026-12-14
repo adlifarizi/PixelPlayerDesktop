@@ -796,8 +796,15 @@ fun main(args: Array<String> = emptyArray()) {
                 Box(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    if (!initialSetupDone) {
-                        SetupScreen(
+                    val systemDefaultLocale = remember { java.util.Locale.getDefault() }
+                    val appLanguage by playerViewModel.appLanguage.collectAsState()
+                    val targetLocale = remember(appLanguage) {
+                        if (appLanguage == "system") systemDefaultLocale else java.util.Locale.forLanguageTag(appLanguage)
+                    }
+                    java.util.Locale.setDefault(targetLocale)
+                    androidx.compose.runtime.key(appLanguage) {
+                        if (!initialSetupDone) {
+                            SetupScreen(
                             viewModel = playerViewModel,
                             onSetupComplete = {
                                 playerViewModel.setInitialSetupDone(true)
@@ -819,6 +826,7 @@ fun main(args: Array<String> = emptyArray()) {
                 }
             }
         }
+    }
     }
 
     val miniWindowState = rememberWindowState(

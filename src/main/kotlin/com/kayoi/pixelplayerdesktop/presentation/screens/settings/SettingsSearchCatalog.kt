@@ -139,6 +139,14 @@ object SettingsSearchCatalog {
 
         // --- APPEARANCE ---
         SettingSearchItem(
+            title = Res.string.settings_language_title,
+            description = Res.string.settings_search_desc_choose_app_language,
+            section = SettingsSection.APPEARANCE,
+            keywords = listOf("language", "locale", "english", "translation", "system"),
+            icon = Res.drawable.ic_rounded_settings,
+            targetKey = "app_theme"
+        ),
+        SettingSearchItem(
             title = Res.string.settings_search_dark_mode,
             description = Res.string.settings_search_desc_toggle_dark_theme_or_light_theme_appeara,
             section = SettingsSection.APPEARANCE,

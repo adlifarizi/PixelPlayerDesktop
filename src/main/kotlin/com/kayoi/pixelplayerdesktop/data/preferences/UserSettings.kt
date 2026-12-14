@@ -39,6 +39,7 @@ data class UserSettings(
     val showPlayerFileInfo: Boolean = true,
     val navBarCompactMode: Boolean = false,
     val defaultTab: String = "HOME",
+    val appLanguage: String = "system",
     val lyricsAlignment: String = "left",
     val lyricsTextSize: String = "medium",
     val lyricsSyncOffsets: Map<String, Int> = emptyMap(),

@@ -259,6 +259,10 @@ class SettingsRepositoryImpl(
         updateSettings { it.copy(defaultTab = tab) }
     }
 
+    override suspend fun setAppLanguage(language: String) {
+        updateSettings { it.copy(appLanguage = language) }
+    }
+
     override suspend fun setLyricsAlignment(alignment: String) {
         updateSettings { it.copy(lyricsAlignment = alignment) }
     }

@@ -99,6 +99,9 @@
     <string name="settings_section_global_theme">GLOBAL THEME</string>
     <string name="settings_dark_theme_title">Dark Theme</string>
     <string name="settings_dark_theme_subtitle">Switch between Material You Dark and Light theme</string>
+    <string name="settings_language_title">App Language</string>
+    <string name="settings_language_system_default">System Default</string>
+    <string name="settings_language_english">English</string>
     <string name="settings_section_interface_scale">INTERFACE SCALE</string>
     <string name="settings_display_scale_title">Display Scale</string>
     <string name="settings_display_scale_subtitle">Adjust UI zoom level (Ctrl/Cmd + Plus / Minus to zoom, Ctrl/Cmd + 0 to reset)</string>
@@ -402,4 +405,5 @@
     <string name="settings_search_desc_sync_saved_messages_and_manage_telegram_">Sync Saved Messages and manage Telegram channels</string>
     <string name="settings_search_desc_application_version_developer_links_buil">Application version, developer links, build details, and open-source licenses</string>
     <string name="settings_search_desc_export_and_restore_playlists_favorites_l">Export and restore playlists, favorites, lyrics, and settings with .pxpl files</string>
+    <string name="settings_search_desc_choose_app_language">Choose application display language</string>
 </resources>
