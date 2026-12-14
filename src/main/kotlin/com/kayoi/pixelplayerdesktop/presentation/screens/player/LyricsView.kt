@@ -63,8 +63,8 @@ import com.kayoi.pixelplayerdesktop.generated.resources.Res
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_lyrics
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_search
 import com.kayoi.pixelplayerdesktop.presentation.components.ContainedLoadingIndicator
-import com.kayoi.pixelplayerdesktop.presentation.components.LocalWindowMinimized
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.BubblesLine
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.BubblesLine
 import com.kayoi.pixelplayerdesktop.utils.MultiLangRomanizer
 import com.kayoi.pixelplayerdesktop.utils.lyricOverflowPx
 

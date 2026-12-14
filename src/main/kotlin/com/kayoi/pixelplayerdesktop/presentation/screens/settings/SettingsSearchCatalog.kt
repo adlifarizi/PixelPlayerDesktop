@@ -25,7 +25,7 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_tab
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_tune
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_view_week
 import org.jetbrains.compose.resources.DrawableResource
-import com.kayoi.pixelplayerdesktop.presentation.screens.LibrarySubDetail
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.LibrarySubDetail
 
 data class SettingSearchItem(
     val title: String,

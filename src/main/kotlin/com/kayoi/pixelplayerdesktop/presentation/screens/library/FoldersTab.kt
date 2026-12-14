@@ -40,11 +40,11 @@ import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.data.model.SortOption
 import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveScrollBar
 import com.kayoi.pixelplayerdesktop.presentation.components.folderFastScrollLabel
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.EnhancedSongListItem
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.FolderListItem
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.FolderPlaylistItem
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryActionRow
-import com.kayoi.pixelplayerdesktop.presentation.screens.FolderDetailScreen
+import com.kayoi.pixelplayerdesktop.presentation.components.library.EnhancedSongListItem
+import com.kayoi.pixelplayerdesktop.presentation.components.library.FolderListItem
+import com.kayoi.pixelplayerdesktop.presentation.components.library.FolderPlaylistItem
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryActionRow
+import com.kayoi.pixelplayerdesktop.presentation.screens.library.FolderDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
 import com.kayoi.pixelplayerdesktop.utils.FolderTreeBuilder

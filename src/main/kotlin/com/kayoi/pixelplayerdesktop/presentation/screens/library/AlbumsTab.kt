@@ -35,12 +35,12 @@ import com.kayoi.pixelplayerdesktop.data.model.SortOption
 import com.kayoi.pixelplayerdesktop.data.model.StorageFilter
 import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveScrollBar
 import com.kayoi.pixelplayerdesktop.presentation.components.albumFastScrollLabel
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AlbumGridItem
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AlbumListItem
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryActionRow
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryEmptyState
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryTabKind
-import com.kayoi.pixelplayerdesktop.presentation.screens.AlbumDetailScreen
+import com.kayoi.pixelplayerdesktop.presentation.components.library.AlbumGridItem
+import com.kayoi.pixelplayerdesktop.presentation.components.library.AlbumListItem
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryActionRow
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryEmptyState
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryTabKind
+import com.kayoi.pixelplayerdesktop.presentation.screens.library.AlbumDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
 

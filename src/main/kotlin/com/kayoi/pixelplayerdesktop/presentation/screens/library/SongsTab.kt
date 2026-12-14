@@ -31,10 +31,10 @@ import androidx.compose.ui.unit.dp
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveScrollBar
 import com.kayoi.pixelplayerdesktop.presentation.components.songFastScrollLabel
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.EnhancedSongListItem
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryActionRow
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryEmptyState
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryTabKind
+import com.kayoi.pixelplayerdesktop.presentation.components.library.EnhancedSongListItem
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryActionRow
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryEmptyState
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryTabKind
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
 

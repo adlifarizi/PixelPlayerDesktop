@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings.accounts
 
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
+
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -50,7 +52,7 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_add
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_delete
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_sync
 import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveCircularProgressIndicator
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AppTooltip
+import com.kayoi.pixelplayerdesktop.presentation.components.AppTooltip
 import com.kayoi.pixelplayerdesktop.presentation.components.trackInputFocus
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsHeader
 import kotlinx.coroutines.launch

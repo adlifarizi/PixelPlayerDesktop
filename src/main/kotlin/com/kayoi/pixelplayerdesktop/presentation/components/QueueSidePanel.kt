@@ -71,8 +71,8 @@ import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import com.kayoi.pixelplayerdesktop.data.model.Song
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AppTooltip
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.EnhancedSongListItem
+import com.kayoi.pixelplayerdesktop.presentation.components.AppTooltip
+import com.kayoi.pixelplayerdesktop.presentation.components.library.EnhancedSongListItem
 
 private val outerCorner = 26.dp
 private val innerCorner = 4.dp

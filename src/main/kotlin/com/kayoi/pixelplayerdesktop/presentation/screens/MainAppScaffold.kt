@@ -41,19 +41,19 @@ import com.kayoi.pixelplayerdesktop.data.model.Artist
 import com.kayoi.pixelplayerdesktop.data.model.MusicFolder
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.data.model.StorageFilter
-import com.kayoi.pixelplayerdesktop.presentation.components.AddToPlaylistDialog
-import com.kayoi.pixelplayerdesktop.presentation.components.AppSidebar
-import com.kayoi.pixelplayerdesktop.presentation.components.AppTopBar
-import com.kayoi.pixelplayerdesktop.presentation.components.AppUpdateDialog
-import com.kayoi.pixelplayerdesktop.presentation.components.BatchEditMetadataDialog
-import com.kayoi.pixelplayerdesktop.presentation.components.DeleteSongConfirmationDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.AddToPlaylistDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.AppSidebar
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.AppTopBar
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.AppUpdateDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.BatchEditMetadataDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.DeleteSongConfirmationDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.DismissUndoBar
-import com.kayoi.pixelplayerdesktop.presentation.components.EditSongMetadataDialog
-import com.kayoi.pixelplayerdesktop.presentation.components.KeyboardShortcutsDialog
-import com.kayoi.pixelplayerdesktop.presentation.components.MiniPlayerBar
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.EditSongMetadataDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.KeyboardShortcutsDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.MiniPlayerBar
 import com.kayoi.pixelplayerdesktop.presentation.components.QueueSidePanel
-import com.kayoi.pixelplayerdesktop.presentation.components.QuickAccessLimitDialog
-import com.kayoi.pixelplayerdesktop.presentation.components.QuickAccessSettingsDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.QuickAccessLimitDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.QuickAccessSettingsDialog
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopBackDispatcher
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopBackHandler
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavDestination
@@ -61,12 +61,25 @@ import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavTarget
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavigator
 import com.kayoi.pixelplayerdesktop.presentation.navigation.LocalBackDispatcher
 import com.kayoi.pixelplayerdesktop.presentation.navigation.toDefaultTarget
-import com.kayoi.pixelplayerdesktop.presentation.screens.LibrarySubDetail
+import com.kayoi.pixelplayerdesktop.presentation.screens.home.DailyMixScreen
+import com.kayoi.pixelplayerdesktop.presentation.screens.home.HomeScreen
+import com.kayoi.pixelplayerdesktop.presentation.screens.home.MostListenedScreen
+import com.kayoi.pixelplayerdesktop.presentation.screens.home.RecentlyAddedScreen
+import com.kayoi.pixelplayerdesktop.presentation.screens.home.RecentlyPlayedScreen
+import com.kayoi.pixelplayerdesktop.presentation.screens.home.StatsScreen
+import com.kayoi.pixelplayerdesktop.presentation.screens.library.AlbumDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.AlbumsTab
+import com.kayoi.pixelplayerdesktop.presentation.screens.library.ArtistDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.ArtistsTab
+import com.kayoi.pixelplayerdesktop.presentation.screens.library.FolderDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.FoldersTab
+import com.kayoi.pixelplayerdesktop.presentation.screens.library.PlaylistDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.PlaylistsTab
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.SongsTab
+import com.kayoi.pixelplayerdesktop.presentation.screens.player.ExpandedPlayerScreen
+import com.kayoi.pixelplayerdesktop.presentation.screens.player.ExpandedTab
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.LibrarySubDetail
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsSection
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
@@ -782,102 +795,29 @@ fun MainAppScaffold(
             )
         }
 
-        if (songToAddToPlaylist != null) {
-            AddToPlaylistDialog(
-                song = songToAddToPlaylist!!,
-                playlists = playlists,
-                onDismiss = { songToAddToPlaylist = null },
-                onPlaylistSelected = { playlist ->
-                    viewModel.addSongToPlaylist(playlist.id, songToAddToPlaylist!!.id)
-                },
-                onCreatePlaylist = { name ->
-                    viewModel.createPlaylist(name, listOf(songToAddToPlaylist!!.id))
-                }
-            )
-        }
-
-        if (songsToAddToPlaylist != null) {
-            AddToPlaylistDialog(
-                songs = songsToAddToPlaylist!!,
-                playlists = playlists,
-                onDismiss = { songsToAddToPlaylist = null },
-                onPlaylistSelected = { playlist ->
-                    viewModel.addSongsToPlaylist(playlist.id, songsToAddToPlaylist!!.map { it.id })
-                },
-                onCreatePlaylist = { name ->
-                    viewModel.createPlaylist(name, songsToAddToPlaylist!!.map { it.id })
-                }
-            )
-        }
-
-        if (songToDelete != null) {
-            DeleteSongConfirmationDialog(
-                song = songToDelete!!,
-                onDismiss = { songToDelete = null },
-                onConfirm = {
-                    viewModel.deleteSong(songToDelete!!)
-                }
-            )
-        }
-
-        if (songToEditMetadata != null) {
-            EditSongMetadataDialog(
-                song = songToEditMetadata!!,
-                viewModel = viewModel,
-                onDismiss = { songToEditMetadata = null }
-            )
-        }
-
-        if (batchSongsToEdit != null) {
-            BatchEditMetadataDialog(
-                songs = batchSongsToEdit!!,
-                viewModel = viewModel,
-                onDismiss = { batchSongsToEdit = null }
-            )
-        }
-
-        if (showShortcutsDialog) {
-            KeyboardShortcutsDialog(
-                onDismiss = { viewModel.hideShortcutsDialog() }
-            )
-        }
-
-        val updateHolder = viewModel.updateStateHolder
-        if (showUpdateDialog && availableRelease != null) {
-            updateHolder.let { holder ->
-                AppUpdateDialog(
-                    release = availableRelease,
-                    onDismiss = { skipThisVersion ->
-                        holder.dismissUpdateDialog(skipThisVersion)
-                    },
-                    onOpenRelease = { url ->
-                        holder.openReleasePage(url)
-                    }
-                )
-            }
-        }
-
-        if (showQuickAccessLimitDialog) {
-            QuickAccessLimitDialog(
-                onDismiss = { viewModel.dismissQuickAccessLimitDialog() },
-                onManageQuickAccess = {
-                    viewModel.dismissQuickAccessLimitDialog()
-                    showQuickAccessSettingsDialog = true
-                }
-            )
-        }
-
-        if (showQuickAccessSettingsDialog) {
-            QuickAccessSettingsDialog(
-                items = quickAccessItems,
-                playlists = playlists,
-                albums = albums,
-                artists = artists,
-                onDismiss = { showQuickAccessSettingsDialog = false },
-                onSave = { updatedItems ->
-                    viewModel.setQuickAccessItems(updatedItems)
-                }
-            )
-        }
+        MainAppDialogs(
+            viewModel = viewModel,
+            playlists = playlists,
+            albums = albums,
+            artists = artists,
+            quickAccessItems = quickAccessItems,
+            songToAddToPlaylist = songToAddToPlaylist,
+            onClearSongToAddToPlaylist = { songToAddToPlaylist = null },
+            songsToAddToPlaylist = songsToAddToPlaylist,
+            onClearSongsToAddToPlaylist = { songsToAddToPlaylist = null },
+            songToDelete = songToDelete,
+            onClearSongToDelete = { songToDelete = null },
+            songToEditMetadata = songToEditMetadata,
+            onClearSongToEditMetadata = { songToEditMetadata = null },
+            batchSongsToEdit = batchSongsToEdit,
+            onClearBatchSongsToEdit = { batchSongsToEdit = null },
+            showShortcutsDialog = showShortcutsDialog,
+            showQuickAccessLimitDialog = showQuickAccessLimitDialog,
+            showUpdateDialog = showUpdateDialog,
+            availableRelease = availableRelease,
+            showQuickAccessSettingsDialog = showQuickAccessSettingsDialog,
+            onDismissQuickAccessSettings = { showQuickAccessSettingsDialog = false },
+            onOpenQuickAccessSettings = { showQuickAccessSettingsDialog = true }
+        )
     }
 }

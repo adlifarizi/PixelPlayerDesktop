@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings.accounts
 
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
+
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedContent
@@ -52,7 +54,6 @@ import com.kayoi.pixelplayerdesktop.domain.repository.TelegramAuthState
 import com.kayoi.pixelplayerdesktop.generated.resources.Res
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_telegram
 import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveCircularProgressIndicator
-import com.kayoi.pixelplayerdesktop.presentation.screens.settings.TELEGRAM_COUNTRIES
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
