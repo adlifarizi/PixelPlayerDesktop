@@ -52,6 +52,14 @@
     <string name="action_reset_defaults">Reset to Defaults</string>
     <string name="action_minimize">Minimize</string>
     <string name="action_clear_search">Clear Search</string>
+    
+    <string name="picker_select_lyric_file">Select Lyric File (.lrc, .ttml)</string>
+    <string name="picker_save_lrc_file">Save .lrc Lyric File</string>
+    <string name="picker_select_album_artwork">Select Album Artwork</string>
+    <string name="picker_select_pxpl_backup">Select .pxpl Backup File</string>
+    <string name="picker_export_backup">Export Backup File</string>
+    <string name="picker_select_m3u_playlist">Select .m3u Playlist File</string>
+    <string name="picker_export_m3u_playlist">Export M3U Playlist</string>
 
     <string name="nav_section_menu">Menu</string>
     <string name="nav_section_library">Library</string>

@@ -54,9 +54,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     if (searchQuery.isNotBlank()) {
-        val searchResults = remember(searchQuery) {
-            SettingsSearchCatalog.search(searchQuery)
-        }
+        val searchResults = SettingsSearchCatalog.search(searchQuery)
         SettingsSearchResults(
             query = searchQuery,
             results = searchResults,

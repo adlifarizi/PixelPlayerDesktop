@@ -198,7 +198,7 @@ private fun SettingSearchResultCard(
                     }
 
                     Text(
-                        text = item.title,
+                        text = stringResource(item.title),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = colors.onSurface,
                         maxLines = 1,
@@ -209,7 +209,7 @@ private fun SettingSearchResultCard(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = item.description,
+                    text = stringResource(item.description),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     maxLines = 2,

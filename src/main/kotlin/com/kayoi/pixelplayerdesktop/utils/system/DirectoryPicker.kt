@@ -1,5 +1,8 @@
 package com.kayoi.pixelplayerdesktop.utils.system
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.getString
+
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
@@ -18,13 +21,13 @@ object DirectoryPicker {
 
     fun chooseDirectory(
         initialDir: File? = null,
-        title: String = "Select Music Directory",
+        title: String? = null,
         onSelected: (File) -> Unit
     ) {
         scope.launch {
             val directory = FileKit.openDirectoryPicker(
                 directory = initialDir?.let { PlatformFile(it) },
-                dialogSettings = FileKitDialogSettings(title = title)
+                dialogSettings = FileKitDialogSettings(title = title ?: getString(Res.string.setup_folders_picker_title))
             )
             if (directory != null) {
                 onSelected(directory.file)
@@ -33,13 +36,13 @@ object DirectoryPicker {
     }
 
     fun chooseLrcFile(
-        title: String = "Select Lyric File (.lrc, .ttml)",
+        title: String? = null,
         onSelected: (File) -> Unit
     ) {
         scope.launch {
             val file = FileKit.openFilePicker(
                 type = FileKitType.File(listOf("lrc", "ttml")),
-                dialogSettings = FileKitDialogSettings(title = title)
+                dialogSettings = FileKitDialogSettings(title = title ?: getString(Res.string.picker_select_lyric_file))
             )
             if (file != null) {
                 onSelected(file.file)
@@ -50,7 +53,7 @@ object DirectoryPicker {
     fun saveLrcFile(
         defaultFileName: String = "lyrics.lrc",
         initialDir: File? = null,
-        title: String = "Save .lrc Lyric File",
+        title: String? = null,
         onSelected: (File) -> Unit
     ) {
         scope.launch {
@@ -64,7 +67,7 @@ object DirectoryPicker {
                 suggestedName = baseName,
                 defaultExtension = "lrc",
                 directory = initialDir?.let { PlatformFile(it) },
-                dialogSettings = FileKitDialogSettings(title = title)
+                dialogSettings = FileKitDialogSettings(title = title ?: getString(Res.string.picker_save_lrc_file))
             )
             if (file != null) {
                 val finalFile = if (file.file.name.endsWith(".lrc", ignoreCase = true)) {
@@ -93,13 +96,13 @@ object DirectoryPicker {
     )
 
     fun chooseImageFile(
-        title: String = "Select Album Artwork",
+        title: String? = null,
         onSelected: (File) -> Unit
     ) {
         scope.launch {
             val file = FileKit.openFilePicker(
                 type = FileKitType.File(coverArtExtensions),
-                dialogSettings = FileKitDialogSettings(title = title)
+                dialogSettings = FileKitDialogSettings(title = title ?: getString(Res.string.picker_select_album_artwork))
             )
             if (file != null) {
                 onSelected(file.file)
@@ -108,13 +111,13 @@ object DirectoryPicker {
     }
 
     fun chooseBackupFile(
-        title: String = "Select .pxpl Backup File",
+        title: String? = null,
         onSelected: (File) -> Unit
     ) {
         scope.launch {
             val file = FileKit.openFilePicker(
                 type = FileKitType.File("pxpl"),
-                dialogSettings = FileKitDialogSettings(title = title)
+                dialogSettings = FileKitDialogSettings(title = title ?: getString(Res.string.picker_select_pxpl_backup))
             )
             if (file != null) {
                 onSelected(file.file)
@@ -125,7 +128,7 @@ object DirectoryPicker {
     fun saveBackupFile(
         defaultFileName: String = "PixelPlayer_Backup.pxpl",
         initialDir: File? = null,
-        title: String = "Export Backup File",
+        title: String? = null,
         onSelected: (File) -> Unit
     ) {
         scope.launch {
@@ -134,7 +137,7 @@ object DirectoryPicker {
                 suggestedName = baseName,
                 defaultExtension = "pxpl",
                 directory = initialDir?.let { PlatformFile(it) },
-                dialogSettings = FileKitDialogSettings(title = title)
+                dialogSettings = FileKitDialogSettings(title = title ?: getString(Res.string.picker_export_backup))
             )
             if (file != null) {
                 val finalFile = if (file.file.name.endsWith(".pxpl", ignoreCase = true)) {
@@ -148,13 +151,13 @@ object DirectoryPicker {
     }
 
     fun chooseM3uFile(
-        title: String = "Select .m3u Playlist File",
+        title: String? = null,
         onSelected: (File) -> Unit
     ) {
         scope.launch {
             val file = FileKit.openFilePicker(
                 type = FileKitType.File(listOf("m3u", "m3u8")),
-                dialogSettings = FileKitDialogSettings(title = title)
+                dialogSettings = FileKitDialogSettings(title = title ?: getString(Res.string.picker_select_m3u_playlist))
             )
             if (file != null) {
                 onSelected(file.file)
@@ -165,7 +168,7 @@ object DirectoryPicker {
     fun saveM3uFile(
         defaultFileName: String = "playlist.m3u",
         initialDir: File? = null,
-        title: String = "Export M3U Playlist",
+        title: String? = null,
         onSelected: (File) -> Unit
     ) {
         scope.launch {
@@ -175,7 +178,7 @@ object DirectoryPicker {
                 suggestedName = sanitizedBaseName,
                 defaultExtension = "m3u",
                 directory = initialDir?.let { PlatformFile(it) },
-                dialogSettings = FileKitDialogSettings(title = title)
+                dialogSettings = FileKitDialogSettings(title = title ?: getString(Res.string.picker_export_m3u_playlist))
             )
             if (file != null) {
                 val finalFile = if (file.file.name.endsWith(".m3u", ignoreCase = true) || file.file.name.endsWith(".m3u8", ignoreCase = true)) {
