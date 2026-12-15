@@ -45,6 +45,23 @@
     <string name="library_sort_release_year">Release Year</string>
     <string name="library_sort_song_count">Song Count</string>
     <string name="library_sort_subfolder_count">Subfolder Count</string>
+    <string name="library_sort_default_order">Default Order</string>
+    <string name="library_sort_title_az">Title (A-Z)</string>
+    <string name="library_sort_title_za">Title (Z-A)</string>
+    <string name="library_sort_artist_za">Artist (Z-A)</string>
+    <string name="library_sort_album_za">Album (Z-A)</string>
+    <string name="library_sort_date_added_oldest">Date Added (Oldest First)</string>
+    <string name="library_sort_duration_shortest">Duration (Shortest First)</string>
+    <string name="library_sort_release_year_oldest">Release Year (Oldest First)</string>
+    <string name="library_sort_fewest_songs">Fewest Songs</string>
+    <string name="library_sort_most_songs">Most Songs</string>
+    <string name="library_sort_name_az">Name (A-Z)</string>
+    <string name="library_sort_name_za">Name (Z-A)</string>
+    <string name="library_sort_num_songs_most">Number of Songs (Most)</string>
+    <string name="library_sort_num_songs_fewest">Number of Songs (Fewest)</string>
+    <string name="library_sort_date_created_oldest">Date Created (Oldest First)</string>
+    <string name="library_sort_subfolders_most">Subfolders (Most)</string>
+    <string name="library_sort_subfolders_fewest">Subfolders (Fewest)</string>
 
     <string name="library_empty_search_subtitle">Try searching with a different keyword</string>
     <string name="library_empty_songs_search">No songs matching "%1$s"</string>
@@ -130,4 +147,9 @@
     <string name="playlist_cover_icon">Icon</string>
     <string name="song_delete_title">Delete Song</string>
     <string name="song_delete_message">Are you sure you want to permanently delete &quot;%1$s&quot;? This will delete the file from your computer.</string>
+    <string name="playlist_create_action">Create</string>
+    <string name="playlist_cover_auto_collage">Auto Collage</string>
+    <string name="playlist_cover_choose_image">Choose Image</string>
+    <string name="playlist_cover_custom_image">Custom Image</string>
+    <string name="playlist_cover_custom_icon">Custom Icon</string>
 </resources>

@@ -135,7 +135,11 @@ fun PlaylistListItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(3.dp))
-                val songCountText = if (playlist.songIds.size == 1) "1 song" else "${playlist.songIds.size} songs"
+                val songCountText = if (playlist.songIds.size == 1) {
+                    stringResource(Res.string.artist_song_count_one)
+                } else {
+                    stringResource(Res.string.artist_song_count_other, playlist.songIds.size)
+                }
                 Text(
                     text = songCountText,
                     style = MaterialTheme.typography.bodySmall,

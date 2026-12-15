@@ -240,7 +240,7 @@ private fun RecentlyPlayedRangeSelector(
     ) {
         StatsTimeRange.entries.forEach { range ->
             RecentlyPlayedRangeChip(
-                label = range.displayName,
+                label = range.localizedLabel(),
                 selected = selected == range,
                 onClick = { onRangeSelected(range) }
             )
@@ -505,7 +505,7 @@ private fun RecentlyPlayedEmptyState(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = stringResource(Res.string.recently_played_empty_title, range.displayName.lowercase()),
+                text = stringResource(Res.string.recently_played_empty_title, range.localizedLabel().lowercase()),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center

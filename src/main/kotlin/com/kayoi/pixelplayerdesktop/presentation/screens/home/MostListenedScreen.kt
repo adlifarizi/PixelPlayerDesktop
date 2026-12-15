@@ -53,6 +53,7 @@ import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import org.jetbrains.compose.resources.StringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,10 +77,10 @@ import com.kayoi.pixelplayerdesktop.presentation.components.library.EnhancedSong
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
 
-internal enum class MostListenedTab(val label: String, val icon: DrawableResource) {
-    SONGS("Songs", Res.drawable.ic_rounded_music_note),
-    ALBUMS("Albums", Res.drawable.ic_rounded_album),
-    ARTISTS("Artists", Res.drawable.ic_artist)
+internal enum class MostListenedTab(val labelRes: StringResource, val icon: DrawableResource) {
+    SONGS(Res.string.most_listened_tab_songs, Res.drawable.ic_rounded_music_note),
+    ALBUMS(Res.string.most_listened_tab_albums, Res.drawable.ic_rounded_album),
+    ARTISTS(Res.string.most_listened_tab_artists, Res.drawable.ic_artist)
 }
 
 @Composable
@@ -288,9 +289,9 @@ fun MostListenedScreen(
                         color = colors.onSurface
                     )
                     val subtitle = when (selectedTab) {
-                        MostListenedTab.SONGS -> if (activeListCount == 1) "1 song" else "$activeListCount songs"
-                        MostListenedTab.ALBUMS -> if (activeListCount == 1) "1 album" else "$activeListCount albums"
-                        MostListenedTab.ARTISTS -> if (activeListCount == 1) "1 artist" else "$activeListCount artists"
+                        MostListenedTab.SONGS -> if (activeListCount == 1) stringResource(Res.string.most_listened_song_count_one) else stringResource(Res.string.most_listened_song_count_other, activeListCount)
+                        MostListenedTab.ALBUMS -> if (activeListCount == 1) stringResource(Res.string.most_listened_album_count_one) else stringResource(Res.string.most_listened_album_count_other, activeListCount)
+                        MostListenedTab.ARTISTS -> if (activeListCount == 1) stringResource(Res.string.stats_artist_count_one) else stringResource(Res.string.stats_artist_count_other, activeListCount)
                     }
                     Text(
                         text = subtitle,

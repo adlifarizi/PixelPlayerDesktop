@@ -368,7 +368,12 @@ fun AppSidebar(
                                         QuickAccessType.PLAYLIST -> matchedPlaylist?.name ?: item.title
                                         QuickAccessType.ALBUM -> albums.find { it.id.toString() == item.targetKey }?.title ?: item.title
                                         QuickAccessType.ARTIST -> artists.find { it.id.toString() == item.targetKey }?.name ?: item.title
-                                        QuickAccessType.SMART_PRESET -> item.title
+                                        QuickAccessType.SMART_PRESET -> when (item.targetKey) {
+                                            QuickAccessItem.PRESET_RECENTLY_ADDED -> stringResource(Res.string.recently_added_title)
+                                            QuickAccessItem.PRESET_MOST_LISTENED -> stringResource(Res.string.most_listened_title)
+                                            QuickAccessItem.PRESET_RECENTLY_PLAYED -> stringResource(Res.string.home_recently_played_title)
+                                            else -> item.title
+                                        }
                                     }
 
                                     QuickAccessSidebarNavItem(

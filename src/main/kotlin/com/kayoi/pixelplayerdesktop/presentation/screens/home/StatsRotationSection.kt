@@ -8,6 +8,7 @@ import kotlin.math.roundToInt
 
 import androidx.compose.animation.AnimatedVisibility
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -110,33 +111,33 @@ import com.kayoi.pixelplayerdesktop.ui.theme.RoundedStarShape
 
 
 enum class RotationDimension(
-    val label: String,
-    val emptyTitle: String,
-    val emptySubtitle: String,
+    val labelRes: StringResource,
+    val emptyTitleRes: StringResource,
+    val emptySubtitleRes: StringResource,
     val emptyIcon: DrawableResource
 ) {
     Tracks(
-        "Tracks",
-        "No top tracks",
-        "Listen to your favorites to see them highlighted here.",
+        Res.string.stats_dim_tracks,
+        Res.string.stats_dim_tracks_empty_title,
+        Res.string.stats_dim_tracks_empty_subtitle,
         Res.drawable.ic_outlined_music_note
     ),
     Artists(
-        "Artists",
-        "No top artists",
-        "Keep listening and your favorite artists will show up here.",
+        Res.string.stats_dim_artists,
+        Res.string.stats_dim_artists_empty_title,
+        Res.string.stats_dim_artists_empty_subtitle,
         Res.drawable.ic_outlined_person
     ),
     Albums(
-        "Albums",
-        "No top albums",
-        "Albums you revisit often will appear here.",
+        Res.string.stats_dim_albums,
+        Res.string.stats_dim_albums_empty_title,
+        Res.string.stats_dim_albums_empty_subtitle,
         Res.drawable.ic_outlined_album
     ),
     Genres(
-        "Genres",
-        "No category data yet",
-        "Press play to surface your listening highlights",
+        Res.string.stats_dim_genres,
+        Res.string.stats_dim_genres_empty_title,
+        Res.string.stats_dim_genres_empty_subtitle,
         Res.drawable.ic_outlined_category
     )
 }
@@ -210,11 +211,12 @@ private fun buildRotationEntries(
     return entries.filter { it.durationMs > 0L || it.playCount > 0 }.take(5)
 }
 
+@Composable
 private fun rotationSupportingText(entry: RotationEntry): String? = when (entry.dimension) {
     RotationDimension.Tracks -> entry.artist?.takeIf { it.isNotBlank() }
     RotationDimension.Artists,
-    RotationDimension.Albums -> if (entry.childCount == 1) "1 track" else "${entry.childCount} tracks"
-    RotationDimension.Genres -> if (entry.childCount == 1) "1 artist" else "${entry.childCount} artists"
+    RotationDimension.Albums -> if (entry.childCount == 1) stringResource(Res.string.stats_track_count_one) else stringResource(Res.string.stats_track_count_other, entry.childCount)
+    RotationDimension.Genres -> if (entry.childCount == 1) stringResource(Res.string.stats_artist_count_one) else stringResource(Res.string.stats_artist_count_other, entry.childCount)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -264,7 +266,7 @@ internal fun HeavyRotationSection(
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     Text(
-                        text = dimension.label,
+                        text = stringResource(dimension.labelRes),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         color = contentColor
@@ -308,13 +310,13 @@ internal fun HeavyRotationSection(
                             )
                         }
                         Text(
-                            text = selected.emptyTitle,
+                            text = stringResource(selected.emptyTitleRes),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.onSurface
                         )
                         Text(
-                            text = selected.emptySubtitle,
+                            text = stringResource(selected.emptySubtitleRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -437,7 +439,11 @@ private fun RotationSpotlightCard(
                     text = formatListeningDurationCompact(entry.durationMs),
                     contentColor = content
                 )
-                val playText = if (entry.playCount == 1) "1 play" else "${entry.playCount} plays"
+                val playText = if (entry.playCount == 1) {
+                    stringResource(Res.string.stats_play_count_one)
+                } else {
+                    stringResource(Res.string.stats_play_count_other, entry.playCount)
+                }
                 SpotlightStatChip(
                     text = playText,
                     contentColor = content
@@ -547,7 +553,11 @@ private fun RotationRankRow(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1
             )
-            val playsText = if (entry.playCount == 1) "1 play" else "${entry.playCount} plays"
+            val playsText = if (entry.playCount == 1) {
+                stringResource(Res.string.stats_play_count_one)
+            } else {
+                stringResource(Res.string.stats_play_count_other, entry.playCount)
+            }
             Text(
                 text = playsText,
                 style = MaterialTheme.typography.labelSmall,

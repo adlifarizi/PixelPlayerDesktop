@@ -8,6 +8,7 @@ import kotlin.math.roundToInt
 
 import androidx.compose.animation.AnimatedVisibility
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -108,9 +109,18 @@ import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
 import com.kayoi.pixelplayerdesktop.utils.formatListeningDurationCompact
 import com.kayoi.pixelplayerdesktop.ui.theme.RoundedStarShape
 
-enum class TimelineMetric(val displayName: String, val description: String) {
-    ListeningTime("Listening time", "Track playback minutes"),
-    PlayCount("Play count", "Track play counts")
+@Composable
+internal fun StatsTimeRange.localizedLabel(): String = when (this) {
+    StatsTimeRange.DAY -> stringResource(Res.string.stats_range_day)
+    StatsTimeRange.WEEK -> stringResource(Res.string.stats_range_week)
+    StatsTimeRange.MONTH -> stringResource(Res.string.stats_range_month)
+    StatsTimeRange.YEAR -> stringResource(Res.string.stats_range_year)
+    StatsTimeRange.ALL -> stringResource(Res.string.stats_range_all)
+}
+
+enum class TimelineMetric(val displayNameRes: StringResource, val descriptionRes: StringResource) {
+    ListeningTime(Res.string.stats_metric_time, Res.string.stats_metric_time_desc),
+    PlayCount(Res.string.stats_metric_plays, Res.string.stats_metric_plays_desc)
 }
 
 @Composable
@@ -310,7 +320,7 @@ private fun RangeTabsHeader(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = range.displayName,
+                    text = range.localizedLabel(),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                     color = contentColor
@@ -327,19 +337,19 @@ private fun StatsHeroSection(
 ) {
     val listeningFooter = if (summary.range == StatsTimeRange.DAY) {
         val count = summary.totalSessions
-        if (count == 1) "1 session" else "$count sessions"
+        if (count == 1) stringResource(Res.string.stats_session_count_one) else stringResource(Res.string.stats_session_count_other, count)
     } else {
-        "${formatListeningDurationCompact(summary.averageDailyDurationMs)} / day"
+        stringResource(Res.string.stats_hero_per_day, formatListeningDurationCompact(summary.averageDailyDurationMs))
     }
     val playsValue = NumberFormat.getIntegerInstance().format(summary.totalPlayCount)
-    val tracksFooter = if (summary.uniqueSongs == 1) "1 track" else "${summary.uniqueSongs} tracks"
+    val tracksFooter = if (summary.uniqueSongs == 1) stringResource(Res.string.stats_track_count_one) else stringResource(Res.string.stats_track_count_other, summary.uniqueSongs)
 
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         HeroVitalCard(
-            label = "Listening",
+            label = stringResource(Res.string.stats_hero_listening),
             value = formatListeningDurationCompact(summary.totalDurationMs),
             footer = listeningFooter,
             icon = Res.drawable.ic_rounded_headphones,
@@ -352,7 +362,7 @@ private fun StatsHeroSection(
         )
 
         HeroVitalCard(
-            label = "Plays",
+            label = stringResource(Res.string.stats_hero_plays),
             value = playsValue,
             footer = tracksFooter,
             icon = Res.drawable.ic_rounded_music_note,

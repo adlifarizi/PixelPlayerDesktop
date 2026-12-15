@@ -81,7 +81,7 @@ fun StatsOverviewCard(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = (summary?.range ?: StatsTimeRange.WEEK).displayName,
+                            text = stringResource((summary?.range ?: StatsTimeRange.WEEK).displayNameRes),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -260,8 +260,14 @@ private fun MonthlyHorizontalListeningTimeline(timeline: List<TimelineEntry>) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val displayLabel = if (entry.label.startsWith("Week ")) {
+                    val weekNum = entry.label.removePrefix("Week ").toIntOrNull()
+                    if (weekNum != null) stringResource(Res.string.stats_week_label, weekNum) else entry.label
+                } else {
+                    entry.label
+                }
                 Text(
-                    text = entry.label,
+                    text = displayLabel,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.width(56.dp),

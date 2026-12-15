@@ -181,7 +181,7 @@ class PlaybackStatsCalculator {
             Instant.ofEpochMilli(event.timestamp).atZone(zoneId).dayOfWeek
         }
         val peakDay = eventsByDayOfWeek.maxByOrNull { entry -> entry.value.sumOf { it.durationMs } }
-        val peakDayLabel = peakDay?.key?.getDisplayName(TextStyle.FULL, Locale.US)
+        val peakDayLabel = peakDay?.key?.getDisplayName(TextStyle.FULL, Locale.getDefault())
         val peakDayDuration = peakDay?.value?.sumOf { it.durationMs } ?: 0L
 
         val timelineBuckets = createTimelineBuckets(range, zoneId, Instant.ofEpochMilli(endBound))
@@ -216,12 +216,12 @@ class PlaybackStatsCalculator {
         return when (range) {
             StatsTimeRange.DAY -> {
                 val dayStart = now.atZone(zoneId).toLocalDate().atStartOfDay(zoneId).toInstant()
-                val formatter = DateTimeFormatter.ofPattern("ha", Locale.US)
+                val formatter = DateTimeFormatter.ofPattern("ha", Locale.getDefault())
                 (0 until 6).map { index ->
                     val bucketStart = dayStart.plus(Duration.ofHours((index * 4).toLong()))
                     val bucketEnd = bucketStart.plus(Duration.ofHours(4))
                     TimelineBucket(
-                        label = formatter.format(bucketStart.atZone(zoneId)).lowercase(Locale.US),
+                        label = formatter.format(bucketStart.atZone(zoneId)).lowercase(Locale.getDefault()),
                         startMillis = bucketStart.toEpochMilli(),
                         endMillis = bucketEnd.toEpochMilli()
                     )
@@ -234,7 +234,7 @@ class PlaybackStatsCalculator {
                     val start = day.atStartOfDay(zoneId).toInstant()
                     val end = day.plusDays(1).atStartOfDay(zoneId).toInstant()
                     TimelineBucket(
-                        label = day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.US),
+                        label = day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
                         startMillis = start.toEpochMilli(),
                         endMillis = end.toEpochMilli()
                     )
@@ -262,7 +262,7 @@ class PlaybackStatsCalculator {
                     val start = year.atMonth(monthIndex).atDay(1).atStartOfDay(zoneId).toInstant()
                     val end = year.atMonth(monthIndex).atEndOfMonth().plusDays(1).atStartOfDay(zoneId).toInstant()
                     TimelineBucket(
-                        label = year.atMonth(monthIndex).month.getDisplayName(TextStyle.SHORT, Locale.US),
+                        label = year.atMonth(monthIndex).month.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
                         startMillis = start.toEpochMilli(),
                         endMillis = end.toEpochMilli()
                     )

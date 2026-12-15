@@ -102,6 +102,7 @@
     <string name="settings_language_title">App Language</string>
     <string name="settings_language_system_default">System Default</string>
     <string name="settings_language_english">English</string>
+    <string name="settings_language_indonesian">Bahasa Indonesia</string>
     <string name="settings_section_interface_scale">INTERFACE SCALE</string>
     <string name="settings_display_scale_title">Display Scale</string>
     <string name="settings_display_scale_subtitle">Adjust UI zoom level (Ctrl/Cmd + Plus / Minus to zoom, Ctrl/Cmd + 0 to reset)</string>
@@ -314,6 +315,31 @@
     <string name="palette_accuracy_precise">%1$d • Precise</string>
     <string name="palette_accuracy_min">Current</string>
     <string name="palette_accuracy_max">More accurate</string>
+
+    <string name="backup_section_playlists_label">Playlists</string>
+    <string name="backup_section_playlists_desc">Your custom playlists and ordering preferences.</string>
+    <string name="backup_section_global_settings_label">Global Settings</string>
+    <string name="backup_section_global_settings_desc">Themes, behavior, playback, and app preferences.</string>
+    <string name="backup_section_favorites_label">Favorites</string>
+    <string name="backup_section_favorites_desc">Songs marked as favorite.</string>
+    <string name="backup_section_lyrics_label">Saved Lyrics</string>
+    <string name="backup_section_lyrics_desc">Lyrics you\'ve saved or cached.</string>
+    <string name="backup_section_search_history_label">Search History</string>
+    <string name="backup_section_search_history_desc">Recent search terms in the app.</string>
+    <string name="backup_section_transitions_label">Transition Rules</string>
+    <string name="backup_section_transitions_desc">Custom transition settings between songs.</string>
+    <string name="backup_section_engagement_stats_label">Engagement Stats</string>
+    <string name="backup_section_engagement_stats_desc">Play count and listening duration per song.</string>
+    <string name="backup_section_playback_history_label">Playback History</string>
+    <string name="backup_section_playback_history_desc">Timeline-based listening history for stats.</string>
+    <string name="backup_section_quick_fill_label">QuickFill Genres</string>
+    <string name="backup_section_quick_fill_desc">Custom genres and their icons.</string>
+    <string name="backup_section_artist_images_label">Artist Images</string>
+    <string name="backup_section_artist_images_desc">Cached artist images and custom artwork.</string>
+    <string name="backup_section_equalizer_label">Equalizer</string>
+    <string name="backup_section_equalizer_desc">Your custom equalizer presets and audio profiles.</string>
+    <string name="backup_section_audio_bookmarks_label">Audio Bookmarks</string>
+    <string name="backup_section_audio_bookmarks_desc">Saved timestamps inside songs and audiobooks.</string>
 
     <string name="licenses_search_placeholder">Search components, sources, or licenses...</string>
     <string name="licenses_notices_subtitle">Bundled open-source notices and component licenses</string>

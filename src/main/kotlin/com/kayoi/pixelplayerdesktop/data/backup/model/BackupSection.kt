@@ -1,73 +1,78 @@
 package com.kayoi.pixelplayerdesktop.data.backup.model
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.StringResource
+
 enum class BackupSection(
     val key: String,
-    val label: String,
-    val description: String,
-    val sinceVersion: Int = 1
+    val labelRes: StringResource,
+    val descriptionRes: StringResource,
+    val sinceVersion: Int = 1,
+    val label: String = key,
+    val description: String = ""
 ) {
     PLAYLISTS(
         key = "playlists",
-        label = "Playlists",
-        description = "Your custom playlists and ordering preferences."
+        labelRes = Res.string.backup_section_playlists_label,
+        descriptionRes = Res.string.backup_section_playlists_desc
     ),
     GLOBAL_SETTINGS(
         key = "global_settings",
-        label = "Global Settings",
-        description = "Themes, behavior, playback, and app preferences."
+        labelRes = Res.string.backup_section_global_settings_label,
+        descriptionRes = Res.string.backup_section_global_settings_desc
     ),
     FAVORITES(
         key = "favorites",
-        label = "Favorites",
-        description = "Songs marked as favorite."
+        labelRes = Res.string.backup_section_favorites_label,
+        descriptionRes = Res.string.backup_section_favorites_desc
     ),
     LYRICS(
         key = "lyrics",
-        label = "Saved Lyrics",
-        description = "Lyrics you've saved or cached."
+        labelRes = Res.string.backup_section_lyrics_label,
+        descriptionRes = Res.string.backup_section_lyrics_desc
     ),
     SEARCH_HISTORY(
         key = "search_history",
-        label = "Search History",
-        description = "Recent search terms in the app."
+        labelRes = Res.string.backup_section_search_history_label,
+        descriptionRes = Res.string.backup_section_search_history_desc
     ),
     TRANSITIONS(
         key = "transitions",
-        label = "Transition Rules",
-        description = "Custom transition settings between songs."
+        labelRes = Res.string.backup_section_transitions_label,
+        descriptionRes = Res.string.backup_section_transitions_desc
     ),
     ENGAGEMENT_STATS(
         key = "engagement_stats",
-        label = "Engagement Stats",
-        description = "Play count and listening duration per song."
+        labelRes = Res.string.backup_section_engagement_stats_label,
+        descriptionRes = Res.string.backup_section_engagement_stats_desc
     ),
     PLAYBACK_HISTORY(
         key = "playback_history",
-        label = "Playback History",
-        description = "Timeline-based listening history for stats."
+        labelRes = Res.string.backup_section_playback_history_label,
+        descriptionRes = Res.string.backup_section_playback_history_desc
     ),
     QUICK_FILL(
         key = "quick_fill",
-        label = "QuickFill Genres",
-        description = "Custom genres and their icons.",
+        labelRes = Res.string.backup_section_quick_fill_label,
+        descriptionRes = Res.string.backup_section_quick_fill_desc,
         sinceVersion = 3
     ),
     ARTIST_IMAGES(
         key = "artist_images",
-        label = "Artist Images",
-        description = "Cached artist images and custom artwork.",
+        labelRes = Res.string.backup_section_artist_images_label,
+        descriptionRes = Res.string.backup_section_artist_images_desc,
         sinceVersion = 3
     ),
     EQUALIZER(
         key = "equalizer",
-        label = "Equalizer",
-        description = "Your custom equalizer presets and audio profiles.",
+        labelRes = Res.string.backup_section_equalizer_label,
+        descriptionRes = Res.string.backup_section_equalizer_desc,
         sinceVersion = 3
     ),
     AUDIO_BOOKMARKS(
         key = "audio_bookmarks",
-        label = "Audio Bookmarks",
-        description = "Saved timestamps inside songs and audiobooks.",
+        labelRes = Res.string.backup_section_audio_bookmarks_label,
+        descriptionRes = Res.string.backup_section_audio_bookmarks_desc,
         sinceVersion = 4
     );
 

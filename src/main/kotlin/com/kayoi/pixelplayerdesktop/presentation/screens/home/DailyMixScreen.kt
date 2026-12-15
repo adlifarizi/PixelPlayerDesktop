@@ -61,6 +61,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveScrollBar
 import com.kayoi.pixelplayerdesktop.presentation.components.library.EnhancedSongListItem
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 
+@Composable
 private fun formatTotalDuration(songs: List<Song>): String {
     val totalMs = songs.sumOf { it.duration }
     val totalSeconds = (totalMs / 1000).coerceAtLeast(0)
@@ -68,9 +69,9 @@ private fun formatTotalDuration(songs: List<Song>): String {
     val hours = minutes / 60
     val remainingMinutes = minutes % 60
     return if (hours > 0) {
-        "${hours} hr ${remainingMinutes} min"
+        stringResource(Res.string.common_duration_hr_min, hours, remainingMinutes)
     } else {
-        "${minutes} min"
+        stringResource(Res.string.common_duration_min, minutes)
     }
 }
 
@@ -407,7 +408,11 @@ private fun ExpressiveDailyMixHeader(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(4.dp))
-                val songCountText = if (songs.size == 1) "1 song" else "${songs.size} songs"
+                val songCountText = if (songs.size == 1) {
+                    stringResource(Res.string.common_song_count_one)
+                } else {
+                    stringResource(Res.string.common_song_count_other, songs.size)
+                }
                 val durationText = formatTotalDuration(songs)
                 Text(
                     text = "$songCountText • $durationText",

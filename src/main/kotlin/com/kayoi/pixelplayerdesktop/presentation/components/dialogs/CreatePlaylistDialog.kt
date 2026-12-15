@@ -102,9 +102,9 @@ private val PLAYLIST_ICON_NAMES = listOf(
 
 @Composable
 fun CreatePlaylistDialog(
-    title: String = "New Playlist",
+    title: String = stringResource(Res.string.playlist_new_title),
     initialName: String = "",
-    confirmButtonText: String = "Create",
+    confirmButtonText: String = stringResource(Res.string.playlist_create_action),
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
@@ -121,9 +121,9 @@ fun CreatePlaylistDialog(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun CreatePlaylistDialog(
-    title: String = "New Playlist",
+    title: String = stringResource(Res.string.playlist_new_title),
     initialName: String = "",
-    confirmButtonText: String = "Create",
+    confirmButtonText: String = stringResource(Res.string.playlist_create_action),
     showCoverCustomization: Boolean = true,
     initialCoverImageUri: String? = null,
     initialCoverColor: Int? = null,
@@ -268,7 +268,7 @@ fun CreatePlaylistDialog(
                                             )
                                             Spacer(Modifier.height(8.dp))
                                             Text(
-                                                "Auto Collage",
+                                                stringResource(Res.string.playlist_cover_auto_collage),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = colors.onSurfaceVariant.copy(alpha = 0.7f)
                                             )
@@ -309,7 +309,7 @@ fun CreatePlaylistDialog(
                                                 )
                                                 Spacer(Modifier.height(6.dp))
                                                 Text(
-                                                    "Choose Image",
+                                                    stringResource(Res.string.playlist_cover_choose_image),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     color = colors.primary
                                                 )
@@ -377,7 +377,11 @@ fun CreatePlaylistDialog(
                             .height(44.dp)
                     ) {
                         Row(modifier = Modifier.fillMaxSize()) {
-                            listOf("Auto Collage", "Custom Image", "Custom Icon").forEachIndexed { index, label ->
+                            listOf(
+                                stringResource(Res.string.playlist_cover_auto_collage),
+                                stringResource(Res.string.playlist_cover_custom_image),
+                                stringResource(Res.string.playlist_cover_custom_icon)
+                            ).forEachIndexed { index, label ->
                                 val isSelected = selectedTab == index
                                 Box(
                                     modifier = Modifier

@@ -574,13 +574,13 @@ private fun BackupSectionCard(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    text = section.label,
+                    text = stringResource(section.labelRes),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.onSurface
                 )
                 Text(
-                    text = section.description,
+                    text = stringResource(section.descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )

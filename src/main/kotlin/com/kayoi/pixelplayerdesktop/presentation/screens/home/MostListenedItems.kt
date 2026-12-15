@@ -196,7 +196,7 @@ internal fun MostListenedConnectedButtons(
                         Spacer(modifier = Modifier.width(if (isVeryCompact) 6.dp else 8.dp))
                     }
                     Text(
-                        text = tab.label,
+                        text = stringResource(tab.labelRes),
                         style = if (isVeryCompact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         color = contentColor
@@ -293,11 +293,16 @@ internal fun MostListenedAlbumItem(
                         color = colors.onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
+                    val songCountText = if (album.songCount == 1) {
+                        stringResource(Res.string.most_listened_song_count_one)
+                    } else {
+                        stringResource(Res.string.most_listened_song_count_other, album.songCount)
+                    }
                     val subtitle = buildString {
                         if (album.artist.isNotBlank()) append(album.artist)
                         if (album.songCount > 0) {
                             if (isNotEmpty()) append(" • ")
-                            append(if (album.songCount == 1) "1 song" else "${album.songCount} songs")
+                            append(songCountText)
                         }
                     }
                     Text(

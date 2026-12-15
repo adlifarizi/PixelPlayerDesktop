@@ -132,27 +132,35 @@ internal fun ListeningHabitsGrid(
                 modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                val sessionsText = if (summary.totalSessions == 1) "1 session" else "${summary.totalSessions} sessions"
+                val sessionsText = if (summary.totalSessions == 1) {
+                    stringResource(Res.string.stats_session_count_one)
+                } else {
+                    stringResource(Res.string.stats_session_count_other, summary.totalSessions)
+                }
                 HabitTile(
                     icon = Res.drawable.ic_outlined_hearing,
                     iconShape = CircleShape,
                     iconContainer = MaterialTheme.colorScheme.primaryContainer,
                     onIconContainer = MaterialTheme.colorScheme.onPrimaryContainer,
                     value = formatListeningDurationCompact(summary.averageSessionDurationMs),
-                    label = "Avg session",
+                    label = stringResource(Res.string.stats_habit_avg_session),
                     supporting = sessionsText,
                     shape = bentoShape(0),
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 if (timelineShowsPeakDay) {
-                    val daysText = if (summary.longestStreakDays == 1) "1 day" else "${summary.longestStreakDays} days"
+                    val daysText = if (summary.longestStreakDays == 1) {
+                        stringResource(Res.string.stats_day_count_one)
+                    } else {
+                        stringResource(Res.string.stats_day_count_other, summary.longestStreakDays)
+                    }
                     HabitTile(
                         icon = Res.drawable.ic_outlined_calendar_month,
                         iconShape = ShapeCache.ExpressiveAvatar,
                         iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                         onIconContainer = MaterialTheme.colorScheme.onSecondaryContainer,
                         value = daysText,
-                        label = "Longest streak",
+                        label = stringResource(Res.string.stats_habit_longest_streak),
                         supporting = null,
                         shape = bentoShape(1),
                         modifier = Modifier.weight(1f).fillMaxHeight()
@@ -162,7 +170,7 @@ internal fun ListeningHabitsGrid(
                     val activeDaySupporting = if (summary.peakDayDurationMs > 0L) {
                         formatListeningDurationCompact(summary.peakDayDurationMs)
                     } else {
-                        "No playback yet"
+                        stringResource(Res.string.stats_no_playback_yet)
                     }
                     HabitTile(
                         icon = Res.drawable.ic_outlined_calendar_month,
@@ -170,7 +178,7 @@ internal fun ListeningHabitsGrid(
                         iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                         onIconContainer = MaterialTheme.colorScheme.onSecondaryContainer,
                         value = activeDayValue,
-                        label = "Most active day",
+                        label = stringResource(Res.string.stats_habit_most_active_day),
                         supporting = activeDaySupporting,
                         shape = bentoShape(1),
                         modifier = Modifier.weight(1f).fillMaxHeight()
@@ -192,12 +200,16 @@ internal fun ListeningHabitsGrid(
                     iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
                     onIconContainer = MaterialTheme.colorScheme.onTertiaryContainer,
                     value = longestSessionValue,
-                    label = "Longest session",
+                    label = stringResource(Res.string.stats_habit_longest_session),
                     supporting = null,
                     shape = bentoShape(2),
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
-                val activeDaysText = if (summary.activeDays == 1) "1 active day" else "${summary.activeDays} active days"
+                val activeDaysText = if (summary.activeDays == 1) {
+                    stringResource(Res.string.stats_active_day_count_one)
+                } else {
+                    stringResource(Res.string.stats_active_day_count_other, summary.activeDays)
+                }
                 val avgSessionsPerDay = if (summary.activeDays > 0) summary.totalSessions.toDouble() / summary.activeDays.toDouble() else 0.0
                 HabitTile(
                     icon = Res.drawable.ic_outlined_auto_graph,
@@ -205,7 +217,7 @@ internal fun ListeningHabitsGrid(
                     iconContainer = MaterialTheme.colorScheme.primaryContainer,
                     onIconContainer = MaterialTheme.colorScheme.onPrimaryContainer,
                     value = String.format(Locale.getDefault(), "%.1f", avgSessionsPerDay),
-                    label = "Sessions/day",
+                    label = stringResource(Res.string.stats_habit_sessions_per_day),
                     supporting = activeDaysText,
                     shape = bentoShape(3),
                     modifier = Modifier.weight(1f).fillMaxHeight()
@@ -288,6 +300,7 @@ private data class VarietySlice(
     val share: Float
 )
 
+@Composable
 private fun varietySlices(summary: PlaybackStatsSummary): List<VarietySlice> {
     val durations = summary.songs.map { it.totalDurationMs }.sortedDescending()
     val total = durations.sum().coerceAtLeast(1L)
@@ -295,9 +308,9 @@ private fun varietySlices(summary: PlaybackStatsSummary): List<VarietySlice> {
     val topTwoThree = durations.drop(1).take(2).sum()
     val others = (total - topOne - topTwoThree).coerceAtLeast(0L)
     return listOf(
-        VarietySlice("Top 1", topOne, topOne.toFloat() / total),
-        VarietySlice("Top 2-3", topTwoThree, topTwoThree.toFloat() / total),
-        VarietySlice("Others", others, others.toFloat() / total)
+        VarietySlice(stringResource(Res.string.stats_variety_top1), topOne, topOne.toFloat() / total),
+        VarietySlice(stringResource(Res.string.stats_variety_top23), topTwoThree, topTwoThree.toFloat() / total),
+        VarietySlice(stringResource(Res.string.stats_variety_others), others, others.toFloat() / total)
     ).filter { it.durationMs > 0L }
 }
 
@@ -306,7 +319,7 @@ internal fun ListeningVarietyCard(
     summary: PlaybackStatsSummary,
     modifier: Modifier = Modifier
 ) {
-    val slices = remember(summary) { varietySlices(summary) }
+    val slices = varietySlices(summary)
     val sliceColors = listOf(
         MaterialTheme.colorScheme.primary,
         MaterialTheme.colorScheme.tertiary,
@@ -380,7 +393,7 @@ internal fun ListeningVarietyCard(
         }
 
         val topThreeShare = slices
-            .filter { it.label != "Others" }
+            .filter { it.label != stringResource(Res.string.stats_variety_others) }
             .sumOf { it.share.toDouble() }
             .toFloat()
         val playCount = if (summary.totalPlayCount > 0) summary.totalPlayCount else summary.songs.sumOf { it.playCount }
@@ -430,7 +443,7 @@ internal fun ListeningVarietyCard(
             ) {
                 VarietyMetricPill(
                     value = "${(topThreeShare * 100f).roundToInt()}%",
-                    label = "Top 3 share",
+                    label = stringResource(Res.string.stats_variety_top3_share),
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier
@@ -439,7 +452,7 @@ internal fun ListeningVarietyCard(
                 )
                 VarietyMetricPill(
                     value = String.format(Locale.getDefault(), "%.1f", averagePlaysPerTrack),
-                    label = "Avg plays/track",
+                    label = stringResource(Res.string.stats_variety_avg_plays_per_track),
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                     modifier = Modifier
@@ -555,7 +568,7 @@ internal fun StatsEmptyState(
                 }
 
                 Text(
-                    text = stringResource(Res.string.stats_no_activity_title, range.displayName),
+                    text = stringResource(Res.string.stats_no_activity_title, stringResource(range.displayNameRes)),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface

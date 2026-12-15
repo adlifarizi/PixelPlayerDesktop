@@ -477,7 +477,7 @@ fun LibraryActionRow(
 
                 Box {
                     if (isCompact) {
-                        AppTooltip(stringResource(Res.string.library_sort_tooltip, currentSortOption.displayName)) {
+                        AppTooltip(stringResource(Res.string.library_sort_tooltip, stringResource(currentSortOption.displayNameRes))) {
                             FilledTonalIconButton(
                                 onClick = { isSortMenuExpanded = true },
                                 shape = RoundedCornerShape(
@@ -494,7 +494,7 @@ fun LibraryActionRow(
                             ) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_automirrored_rounded_sort),
-                                    contentDescription = stringResource(Res.string.library_sort_options_cd, currentSortOption.displayName),
+                                    contentDescription = stringResource(Res.string.library_sort_options_cd, stringResource(currentSortOption.displayNameRes)),
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -526,7 +526,7 @@ fun LibraryActionRow(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = currentSortOption.displayName,
+                                text = stringResource(currentSortOption.displayNameRes),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 13.5.sp

@@ -158,7 +158,7 @@ internal fun ListeningTimelineSection(
 
     val formattedActiveValue = when (selectedMetric) {
         TimelineMetric.ListeningTime -> formatListeningDurationCompact(activeValue)
-        TimelineMetric.PlayCount -> if (activeValue == 1L) "1 play" else "$activeValue plays"
+        TimelineMetric.PlayCount -> if (activeValue == 1L) stringResource(Res.string.stats_play_count_one) else stringResource(Res.string.stats_play_count_other, activeValue.toInt())
     }
 
     val percentOfTotal = if (totalValue > 0L) {
@@ -270,7 +270,7 @@ internal fun ListeningTimelineSection(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = metric.displayName,
+                                    text = stringResource(metric.displayNameRes),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     color = pillTextColor
@@ -335,7 +335,6 @@ private fun TimelineBarChart(
         max(1L, rawMax)
     }
 
-    val barColor = colors.primary
     val trackColor = colors.onSurface.copy(alpha = 0.08f)
 
     Row(
@@ -419,8 +418,14 @@ private fun TimelineBarChart(
                     }
                 }
 
+                val displayLabel = if (entry.label.startsWith("Week ")) {
+                    val weekNum = entry.label.removePrefix("Week ").toIntOrNull()
+                    if (weekNum != null) stringResource(Res.string.stats_week_label, weekNum) else entry.label
+                } else {
+                    entry.label
+                }
                 Text(
-                    text = entry.label,
+                    text = displayLabel,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                     color = if (isSelected) colors.onSurface else colors.onSurfaceVariant.copy(alpha = 0.7f),
@@ -444,30 +449,34 @@ internal fun segmentedItemShape(
 }
 
 
+@Composable
 private fun getRhythmTitle(range: StatsTimeRange): String = when (range) {
-    StatsTimeRange.DAY -> "Daily rhythm"
-    StatsTimeRange.WEEK -> "Weekly rhythm"
-    StatsTimeRange.MONTH -> "Monthly rhythm"
-    StatsTimeRange.YEAR -> "Year at a glance"
-    StatsTimeRange.ALL -> "All-time progression"
+    StatsTimeRange.DAY -> stringResource(Res.string.stats_rhythm_daily)
+    StatsTimeRange.WEEK -> stringResource(Res.string.stats_rhythm_weekly)
+    StatsTimeRange.MONTH -> stringResource(Res.string.stats_rhythm_monthly)
+    StatsTimeRange.YEAR -> stringResource(Res.string.stats_rhythm_yearly)
+    StatsTimeRange.ALL -> stringResource(Res.string.stats_rhythm_all_time)
 }
 
+@Composable
 private fun getGroupingSubtitle(range: StatsTimeRange): String = when (range) {
-    StatsTimeRange.DAY -> "Divided into 4-hour windows"
-    StatsTimeRange.WEEK -> "Daily bars by day of week"
-    StatsTimeRange.MONTH -> "Grouped by week of month"
-    StatsTimeRange.YEAR -> "Grouped by month"
-    StatsTimeRange.ALL -> "Grouped by year"
+    StatsTimeRange.DAY -> stringResource(Res.string.stats_grouping_day)
+    StatsTimeRange.WEEK -> stringResource(Res.string.stats_grouping_week)
+    StatsTimeRange.MONTH -> stringResource(Res.string.stats_grouping_month)
+    StatsTimeRange.YEAR -> stringResource(Res.string.stats_grouping_year)
+    StatsTimeRange.ALL -> stringResource(Res.string.stats_grouping_all)
 }
 
+@Composable
 private fun getRhythmDescription(range: StatsTimeRange): String = when (range) {
-    StatsTimeRange.DAY -> "Split into 4-hour windows to reveal your daily rhythm."
-    StatsTimeRange.WEEK -> "Daily bars make week-to-week habits easy to compare."
-    StatsTimeRange.MONTH -> "Weekly bars show how the month is trending."
-    StatsTimeRange.YEAR -> "Monthly bars show seasonality across the year."
-    StatsTimeRange.ALL -> "Yearly bars summarize your full history."
+    StatsTimeRange.DAY -> stringResource(Res.string.stats_rhythm_desc_day)
+    StatsTimeRange.WEEK -> stringResource(Res.string.stats_rhythm_desc_week)
+    StatsTimeRange.MONTH -> stringResource(Res.string.stats_rhythm_desc_month)
+    StatsTimeRange.YEAR -> stringResource(Res.string.stats_rhythm_desc_year)
+    StatsTimeRange.ALL -> stringResource(Res.string.stats_rhythm_desc_all)
 }
 
+@Composable
 private fun getTimelineSupportingCopy(metric: TimelineMetric, range: StatsTimeRange): String {
-    return "${metric.description}. ${getRhythmDescription(range)}"
+    return "${stringResource(metric.descriptionRes)}. ${getRhythmDescription(range)}"
 }

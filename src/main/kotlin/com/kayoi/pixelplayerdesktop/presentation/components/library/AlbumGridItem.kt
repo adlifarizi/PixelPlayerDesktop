@@ -192,7 +192,11 @@ fun AlbumGridItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                val songCountText = if (album.songCount == 1) "1 Song" else "${album.songCount} Songs"
+                val songCountText = if (album.songCount == 1) {
+                    stringResource(Res.string.artist_song_count_one)
+                } else {
+                    stringResource(Res.string.artist_song_count_other, album.songCount)
+                }
                 Text(
                     text = songCountText,
                     style = MaterialTheme.typography.bodySmall,

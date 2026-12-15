@@ -239,8 +239,18 @@ fun QuickAccessSettingsDialog(
                                     Spacer(modifier = Modifier.width(10.dp))
 
                                     Column(modifier = Modifier.weight(1f)) {
+                                        val displayTitle = if (item.type == QuickAccessType.SMART_PRESET) {
+                                            when (item.targetKey) {
+                                                QuickAccessItem.PRESET_RECENTLY_ADDED -> stringResource(Res.string.recently_added_title)
+                                                QuickAccessItem.PRESET_MOST_LISTENED -> stringResource(Res.string.most_listened_title)
+                                                QuickAccessItem.PRESET_RECENTLY_PLAYED -> stringResource(Res.string.home_recently_played_title)
+                                                else -> item.title
+                                            }
+                                        } else {
+                                            item.title
+                                        }
                                         Text(
-                                            text = item.title,
+                                            text = displayTitle,
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.Medium,
                                             color = if (item.isEnabled) colors.onSurface else colors.onSurfaceVariant.copy(alpha = 0.6f),
@@ -248,10 +258,10 @@ fun QuickAccessSettingsDialog(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         val subtitle = when (item.type) {
-                                            QuickAccessType.SMART_PRESET -> "Smart Playlist"
-                                            QuickAccessType.ALBUM -> "Album"
-                                            QuickAccessType.ARTIST -> "Artist"
-                                            QuickAccessType.PLAYLIST -> "Playlist"
+                                            QuickAccessType.SMART_PRESET -> stringResource(Res.string.quick_access_type_smart_playlist)
+                                            QuickAccessType.ALBUM -> stringResource(Res.string.quick_access_type_album)
+                                            QuickAccessType.ARTIST -> stringResource(Res.string.quick_access_type_artist)
+                                            QuickAccessType.PLAYLIST -> stringResource(Res.string.quick_access_type_playlist)
                                         }
                                         Text(
                                             text = subtitle,

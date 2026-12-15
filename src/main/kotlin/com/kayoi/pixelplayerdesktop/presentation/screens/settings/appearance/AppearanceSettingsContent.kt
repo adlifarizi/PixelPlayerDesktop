@@ -490,7 +490,7 @@ fun LazyListScope.appearanceSettingsContent(
 
                         ExpressiveSettingsRow(
                             title = stringResource(Res.string.settings_default_tab_title),
-                            subtitle = stringResource(Res.string.settings_default_tab_subtitle, currentSelectedTab.title),
+                            subtitle = stringResource(Res.string.settings_default_tab_subtitle, stringResource(currentSelectedTab.title)),
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_tab), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
                             },
