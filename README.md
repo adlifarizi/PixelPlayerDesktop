@@ -21,22 +21,6 @@
 
 ---
 
-## Table of Contents
-
-- [Overview](#overview)
-- [Screenshots](#screenshots)
-- [Key Features](#key-features)
-- [Keyboard Shortcuts](#keyboard-shortcuts)
-- [Requirements](#requirements)
-- [Download & Installation](#download--installation)
-- [Building from Source](#building-from-source)
-- [Project Structure](#project-structure)
-- [Tech Stack](#tech-stack)
-- [Contributing](#contributing)
-- [License & Credits](#license--credits)
-
----
-
 ## Overview
 
 **PixelPlayer Desktop** brings the expressive Material 3 (Material You) music experience from mobile to desktop environments. It focuses on high-fidelity offline audio playback, seamless local library management, streaming server synchronization, and an intuitive desktop workflow.
@@ -152,74 +136,18 @@ Pre-built binaries and release installers are available on the [GitHub Releases 
 
 ## Building from Source
 
-Clone the repository:
-
 ```sh
 git clone https://github.com/adlifarizi/PixelPlayerDesktop.git
 cd PixelPlayerDesktop
-```
 
-Run in development mode:
-
-```sh
+# Run in development mode
 ./gradlew run
-```
 
-Build portable unpacked binary (for current OS):
-
-```sh
-./gradlew createDistributable
-```
-
-Build Debian installer package (`.deb`):
-
-```sh
-./gradlew packageDeb
-```
-
-Build RPM installer package (`.rpm`):
-
-```sh
-./gradlew packageRpm
-```
-
-Build macOS disk image (`.dmg` on a macOS host):
-
-```sh
-./gradlew packageDmg
-```
-
-Build Windows installer (`.exe` on a Windows host):
-
-```cmd
-gradlew.bat packageExe
-```
-
-Run unit tests and verification suite:
-
-```sh
+# Run tests
 ./gradlew test
-```
 
----
-
-## Project Structure
-
-```text
-src/main/kotlin/
-├── Main.kt                                    # Desktop window entrypoint, hotkey router, and life-cycle
-└── com/kayoi/pixelplayerdesktop/
-    ├── cli/                                   # Standalone CLI diagnostic runner
-    ├── data/                                  # SQLite database, DAOs, repositories, audio scanner, libmpv engine, preferences
-    ├── di/                                    # Koin dependency injection configuration
-    ├── domain/                                # Core domain models, contracts, and repository interfaces
-    ├── platform/                              # Windows media key session and Linux MPRIS integration
-    ├── presentation/
-    │   ├── components/                        # Reusable Compose UI components, dialogs, player controls
-    │   ├── navigation/                        # Back-stack dispatcher, destinations, and navigator
-    │   ├── screens/                           # Top-level view screens (Home, Library, Settings, Expanded Player)
-    │   └── viewmodel/                         # Architecture viewmodels and UI state holders
-    └── ui/theme/                              # Material 3 theme definitions, dynamic color palette processors, typography
+# Build portable binary or OS installer (createDistributable, packageDeb, packageRpm, packageDmg, packageExe)
+./gradlew createDistributable
 ```
 
 ---
@@ -261,7 +189,8 @@ Portions of this software were originally contributed under the MIT License by P
 
 ```text
 PixelPlayer Desktop
-Copyright (C) 2026 Theo Vilardo
+Copyright (C) 2026 Adli Farizi
+Portions Copyright (C) 2026 Theo Vilardo & PixelPlayer Contributors
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -277,10 +206,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
-<p align="center">
-  Desktop version ported and maintained by <a href="https://github.com/adlifarizi">adlifarizi</a><br />
-  Original Android version by <a href="https://github.com/theovilardo">theovilardo</a> (<a href="https://github.com/PixelPlayerHQ/PixelPlayer">PixelPlayer</a>)<br />
-  Open-source Android version maintained by <a href="https://github.com/lostf1sh">lostf1sh</a> (<a href="https://github.com/PixelPlayerHQ/PixelPlayerOSS">PixelPlayerOSS</a>)<br />
-  Historical contributions by <a href="https://github.com/PixelPlayerHQ/PixelPlayer/graphs/contributors">PixelPlayer Contributors</a>
-</p>
+- **Desktop app:** [adlifarizi](https://github.com/adlifarizi)
+- **Original Android app:** [theovilardo](https://github.com/theovilardo) ([PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer)) and [PixelPlayer Contributors](https://github.com/PixelPlayerHQ/PixelPlayer/graphs/contributors)
 

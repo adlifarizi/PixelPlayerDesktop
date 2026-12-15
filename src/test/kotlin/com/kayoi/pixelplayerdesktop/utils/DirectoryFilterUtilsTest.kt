@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Adli Farizi and contributors
+
 package com.kayoi.pixelplayerdesktop.utils.system
 
 import org.junit.jupiter.api.Assertions.assertFalse

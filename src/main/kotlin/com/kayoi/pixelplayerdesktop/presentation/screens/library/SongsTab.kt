@@ -1,4 +1,7 @@
-﻿package com.kayoi.pixelplayerdesktop.presentation.screens.library
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Adli Farizi and contributors
+
+package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
 import kotlin.math.abs
 import kotlinx.coroutines.launch

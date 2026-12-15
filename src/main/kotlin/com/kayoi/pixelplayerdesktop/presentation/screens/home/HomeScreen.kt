@@ -1,4 +1,7 @@
-﻿package com.kayoi.pixelplayerdesktop.presentation.screens.home
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Adli Farizi and contributors
+
+package com.kayoi.pixelplayerdesktop.presentation.screens.home
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.DrawableResource
