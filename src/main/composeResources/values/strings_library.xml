@@ -1,12 +1,32 @@
 <resources>
-    <string name="library_count_songs">songs</string>
-    <string name="library_count_liked_songs">liked songs</string>
-    <string name="library_count_albums">albums</string>
-    <string name="library_count_artists">artists</string>
-    <string name="library_count_folders">folders</string>
-    <string name="library_count_items">items</string>
-    <string name="library_count_playlists">playlists</string>
-    <string name="library_item_count">%1$d %2$s</string>
+    <plurals name="library_songs_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="library_liked_songs_count">
+        <item quantity="one">%1$d liked song</item>
+        <item quantity="other">%1$d liked songs</item>
+    </plurals>
+    <plurals name="library_albums_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+    <plurals name="library_artists_count">
+        <item quantity="one">%1$d artist</item>
+        <item quantity="other">%1$d artists</item>
+    </plurals>
+    <plurals name="library_folders_count">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <plurals name="library_items_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="library_playlists_count">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
 
     <string name="library_folders_root">Root</string>
     <string name="library_folders_empty_search">No folders matching "%1$s"</string>
@@ -152,7 +172,7 @@
     <string name="playlist_cover_color">Color</string>
     <string name="playlist_cover_icon">Icon</string>
     <string name="song_delete_title">Delete Song</string>
-    <string name="song_delete_message">Are you sure you want to permanently delete &quot;%1$s&quot;? This will delete the file from your computer.</string>
+    <string name="song_delete_message">Are you sure you want to permanently delete "%1$s"? This will delete the file from your computer.</string>
     <string name="playlist_create_action">Create</string>
     <string name="playlist_cover_auto_collage">Auto Collage</string>
     <string name="playlist_cover_choose_image">Choose Image</string>

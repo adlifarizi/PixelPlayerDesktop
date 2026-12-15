@@ -27,7 +27,10 @@
     <string name="account_status_disconnected">Disconnected</string>
 
     <string name="listenbrainz_title">ListenBrainz</string>
-    <string name="listenbrainz_pending_suffix"> • %1$d pending</string>
+    <plurals name="listenbrainz_pending_suffix">
+        <item quantity="one"> • %1$d pending</item>
+        <item quantity="other"> • %1$d pending</item>
+    </plurals>
     <string name="listenbrainz_connected_as">Connected as @%1$s%2$s</string>
     <string name="listenbrainz_default_user">User</string>
     <string name="listenbrainz_subtitle">Scrobble your listening history to ListenBrainz or custom Maloja</string>

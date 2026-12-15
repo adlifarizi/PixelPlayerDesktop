@@ -1,0 +1,181 @@
+<resources>
+    <plurals name="library_songs_count">
+        <item quantity="one">%1$d morceau</item>
+        <item quantity="other">%1$d morceaux</item>
+    </plurals>
+    <plurals name="library_liked_songs_count">
+        <item quantity="one">%1$d titre aimé</item>
+        <item quantity="other">%1$d titres aimés</item>
+    </plurals>
+    <plurals name="library_albums_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+    <plurals name="library_artists_count">
+        <item quantity="one">%1$d artiste</item>
+        <item quantity="other">%1$d artistes</item>
+    </plurals>
+    <plurals name="library_folders_count">
+        <item quantity="one">%1$d dossier</item>
+        <item quantity="other">%1$d dossiers</item>
+    </plurals>
+    <plurals name="library_items_count">
+        <item quantity="one">%1$d élément</item>
+        <item quantity="other">%1$d éléments</item>
+    </plurals>
+    <plurals name="library_playlists_count">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+
+    <string name="library_folders_root">Racine</string>
+    <string name="library_folders_empty_search">Aucun dossier correspondant à "%1$s"</string>
+    <string name="library_folders_empty">Aucun dossier trouvé dans la bibliothèque</string>
+
+    <string name="library_playlists_empty_search">Aucune playlist correspondant à "%1$s"</string>
+    <string name="library_playlists_empty">Aucune playlist créée pour le moment</string>
+    <string name="playlist_create">Créer une playlist</string>
+    <string name="playlist_import_m3u">Importer une M3U</string>
+    <string name="playlist_new_title">Nouvelle playlist</string>
+    <string name="playlist_edit_title">Modifier la playlist</string>
+    <string name="playlist_delete_title">Supprimer la playlist</string>
+    <string name="playlist_delete_message">Es-tu sûr de vouloir supprimer "%1$s" ? Cette action est irréversible.</string>
+
+    <string name="library_locate_playing_tooltip">Localiser le morceau en cours</string>
+    <string name="library_locate_playing_cd">Localiser le morceau en cours de lecture</string>
+    <string name="library_view_mode_grid">Passer en vue grille</string>
+    <string name="library_view_mode_list">Passer en vue liste</string>
+    <string name="library_filter_all">Filtre : toute la musique</string>
+    <string name="library_filter_cloud">Filtre : cloud uniquement</string>
+    <string name="library_filter_local">Filtre : local uniquement</string>
+    <string name="library_sort_tooltip">Tri : %1$s</string>
+    <string name="library_sort_options_cd">Options de tri (%1$s)</string>
+    <string name="library_sort_options">Options de tri</string>
+    <string name="library_sort_by">Trier par</string>
+    <string name="library_sort_toggle_order">Inverser l'ordre de tri</string>
+    <string name="library_sort_ascending">Croissant</string>
+    <string name="library_sort_descending">Décroissant</string>
+    <string name="library_sort_title">Titre</string>
+    <string name="library_sort_name">Nom</string>
+    <string name="library_sort_artist">Artiste</string>
+    <string name="library_sort_album">Album</string>
+    <string name="library_sort_date_added">Date d'ajout</string>
+    <string name="library_sort_date_created">Date de création</string>
+    <string name="library_sort_duration">Durée</string>
+    <string name="library_sort_release_year">Année de sortie</string>
+    <string name="library_sort_song_count">Nombre de morceaux</string>
+    <string name="library_sort_subfolder_count">Nombre de sous-dossiers</string>
+    <string name="library_sort_default_order">Ordre par défaut</string>
+    <string name="library_sort_title_az">Titre (A-Z)</string>
+    <string name="library_sort_title_za">Titre (Z-A)</string>
+    <string name="library_sort_artist_za">Artiste (Z-A)</string>
+    <string name="library_sort_album_za">Album (Z-A)</string>
+    <string name="library_sort_date_added_oldest">Date d'ajout (plus anciens d'abord)</string>
+    <string name="library_sort_duration_shortest">Durée (plus courts d'abord)</string>
+    <string name="library_sort_release_year_oldest">Année de sortie (plus anciennes d'abord)</string>
+    <string name="library_sort_fewest_songs">Moins de morceaux</string>
+    <string name="library_sort_most_songs">Plus de morceaux</string>
+    <string name="library_sort_name_az">Nom (A-Z)</string>
+    <string name="library_sort_name_za">Nom (Z-A)</string>
+    <string name="library_sort_num_songs_most">Nombre de morceaux (plus)</string>
+    <string name="library_sort_num_songs_fewest">Nombre de morceaux (moins)</string>
+    <string name="library_sort_date_created_oldest">Date de création (plus anciens d'abord)</string>
+    <string name="library_sort_subfolders_most">Sous-dossiers (plus)</string>
+    <string name="library_sort_subfolders_fewest">Sous-dossiers (moins)</string>
+
+    <string name="library_empty_search_subtitle">Essaie avec un autre mot-clé</string>
+    <string name="library_empty_songs_search">Aucun morceau correspondant à "%1$s"</string>
+    <string name="library_empty_liked_search">Aucun titre aimé correspondant à "%1$s"</string>
+    <string name="library_empty_albums_search">Aucun album correspondant à "%1$s"</string>
+    <string name="library_empty_artists_search">Aucun artiste correspondant à "%1$s"</string>
+    <string name="library_empty_songs_title">Aucun morceau dans la bibliothèque</string>
+    <string name="library_empty_albums_title">Aucun album dans la bibliothèque</string>
+    <string name="library_empty_artists_title">Aucun artiste dans la bibliothèque</string>
+    <string name="library_empty_add_dirs_subtitle">Ajoute des dossiers de musique dans les Paramètres pour lancer l'analyse</string>
+    <string name="library_empty_liked_title">Aucun titre aimé pour le moment</string>
+    <string name="library_empty_liked_subtitle">Clique sur l'icône cœur d'un morceau pour l'ajouter à tes favoris et le retrouver ici</string>
+    <string name="library_empty_cloud_songs_title">Aucun morceau cloud</string>
+    <string name="library_empty_cloud_liked_title">Aucun titre aimé dans le cloud</string>
+    <string name="library_empty_cloud_liked_subtitle">Les morceaux favoris synchronisés depuis Navidrome ou Jellyfin apparaîtront ici</string>
+    <string name="library_empty_cloud_albums_title">Aucun album cloud</string>
+    <string name="library_empty_cloud_artists_title">Aucun artiste cloud</string>
+    <string name="library_empty_cloud_connect_subtitle">Connecte-toi et synchronise avec Navidrome ou Jellyfin dans les Paramètres</string>
+    <string name="library_empty_local_songs_title">Aucun morceau local</string>
+    <string name="library_empty_local_liked_title">Aucun titre aimé en local</string>
+    <string name="library_empty_local_liked_subtitle">Ajoute tes morceaux locaux hors ligne à tes favoris pour les retrouver ici</string>
+    <string name="library_empty_local_albums_title">Aucun album local</string>
+    <string name="library_empty_local_artists_title">Aucun artiste local</string>
+    <string name="library_empty_local_add_dirs_subtitle">Ajoute des dossiers de musique locaux dans les Paramètres pour lancer l'analyse</string>
+
+    <string name="album_cover_cd">Pochette : %1$s</string>
+    <string name="album_edit_metadata_cd">Modifier les métadonnées de l'album</string>
+    <string name="album_empty_songs">Aucun morceau trouvé dans cet album</string>
+    <string name="album_disc_header">Disque %1$d</string>
+    <string name="album_options_cd">Options de l'album</string>
+
+    <string name="artist_select_image_title">Sélectionner une image d'artiste</string>
+    <string name="artist_portrait_cd">Portrait : %1$s</string>
+    <string name="artist_options_cd">Options de l'artiste</string>
+    <string name="artist_change_image">Changer l'image de l'artiste</string>
+    <string name="artist_reset_image">Rétablir l'image par défaut</string>
+    <string name="artist_empty_songs">Aucun morceau trouvé pour cet artiste</string>
+    <string name="artist_play_album_cd">Lire l'album</string>
+    <plurals name="artist_song_count">
+        <item quantity="one">1 morceau</item>
+        <item quantity="other">%1$d morceaux</item>
+    </plurals>
+
+    <string name="folder_eyebrow">DOSSIER</string>
+    <string name="folder_edit_tags">Modifier les tags</string>
+    <string name="folder_empty_songs">Aucun morceau trouvé dans ce dossier</string>
+    <string name="folder_play_cd">Lire le dossier</string>
+    <plurals name="folder_subfolder_count">
+        <item quantity="one">1 sous-dossier</item>
+        <item quantity="other">%1$d sous-dossiers</item>
+    </plurals>
+
+    <string name="playlist_not_found">Playlist introuvable</string>
+    <string name="playlist_back_to_playlists">Retour aux playlists</string>
+    <string name="playlist_eyebrow">PLAYLIST</string>
+    <string name="playlist_empty">La playlist est vide</string>
+    <string name="playlist_add_songs">Ajouter des morceaux</string>
+    <string name="playlist_reorder_song_cd">Réorganiser le morceau</string>
+    <string name="playlist_edit_cover_title">Modifier la pochette de la playlist</string>
+    <string name="playlist_rename_title">Renommer la playlist</string>
+    <string name="playlist_toggle_reorder_cd">Activer/désactiver le mode réorganisation</string>
+    <string name="playlist_reorder">Réorganiser</string>
+    <string name="playlist_toggle_remove_cd">Activer/désactiver le mode retrait</string>
+    <string name="playlist_export_m3u">Exporter en M3U</string>
+    <string name="playlist_play_cd">Lire la playlist</string>
+    <string name="playlist_cd">Playlist</string>
+    <string name="playlist_add_songs_title">Ajouter des morceaux à la playlist</string>
+    <string name="playlist_selected_count">%1$d sélectionné(s)</string>
+    <string name="playlist_search_songs_placeholder">Rechercher des morceaux, artistes ou albums...</string>
+    <string name="playlist_no_matching_songs">Aucun morceau correspondant</string>
+    <string name="playlist_all_songs_added">Tous les morceaux de la bibliothèque sont déjà dans cette playlist</string>
+    <plurals name="playlist_add_song_count">
+        <item quantity="one">Ajouter 1 morceau</item>
+        <item quantity="other">Ajouter %1$d morceaux</item>
+    </plurals>
+    <string name="playlist_search_placeholder">Rechercher des playlists...</string>
+    <string name="playlist_no_playlists_found">Aucune playlist trouvée</string>
+    <string name="playlist_no_playlists_available">Aucune playlist disponible</string>
+    <string name="playlist_select_cover_title">Sélectionner l'image de pochette de la playlist</string>
+    <string name="playlist_cover_preview_cd">Aperçu de la pochette</string>
+    <string name="playlist_name_label">Nom de la playlist</string>
+    <string name="playlist_name_placeholder">Saisis un nom pour ta playlist</string>
+    <string name="playlist_dynamic_cover_hint">La pochette sera composée automatiquement à partir des morceaux de cette playlist.</string>
+    <string name="playlist_choose_image">Choisir une image</string>
+    <string name="playlist_change_image">Changer l'image</string>
+    <string name="playlist_remove_image">Supprimer l'image</string>
+    <string name="playlist_cover_shape">Forme</string>
+    <string name="playlist_cover_color">Couleur</string>
+    <string name="playlist_cover_icon">Icône</string>
+    <string name="song_delete_title">Supprimer le morceau</string>
+    <string name="song_delete_message">Es-tu sûr de vouloir supprimer définitivement "%1$s" ? Le fichier sera supprimé de ton ordinateur.</string>
+    <string name="playlist_create_action">Créer</string>
+    <string name="playlist_cover_auto_collage">Collage automatique</string>
+    <string name="playlist_cover_choose_image">Choisir une image</string>
+    <string name="playlist_cover_custom_image">Image personnalisée</string>
+    <string name="playlist_cover_custom_icon">Icône personnalisée</string>
+</resources>

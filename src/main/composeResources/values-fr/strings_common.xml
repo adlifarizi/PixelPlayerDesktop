@@ -1,0 +1,157 @@
+<resources>
+    <string name="action_shuffle_play">Lecture aléatoire</string>
+    <string name="action_shuffle">Aléatoire</string>
+    <string name="action_shuffle_all">Tout lire en aléatoire</string>
+    <string name="action_scan">Analyser</string>
+    <string name="action_scan_library">Analyser la bibliothèque</string>
+    <string name="action_add_music_folders">Ajouter des dossiers de musique</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_new">Nouveau</string>
+    <string name="action_import">Importer</string>
+    <string name="action_play">Lire</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_remove">Retirer</string>
+    <string name="action_options">Options</string>
+    <string name="action_expand">Développer</string>
+    <string name="action_collapse">Réduire</string>
+    <string name="action_reset">Réinitialiser</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_clear">Effacer</string>
+    <string name="action_apply">Appliquer</string>
+    <string name="action_start">Démarrer</string>
+    <string name="action_done">Terminé</string>
+    <string name="action_search">Rechercher</string>
+    <string name="action_ok">OK</string>
+    <string name="action_confirm">Confirmer</string>
+    <string name="common_selected">Sélectionné</string>
+    <string name="common_more_options_cd">Plus d'options</string>
+    <string name="common_options_for_cd">Options pour %1$s</string>
+    <string name="common_unknown_album">Album inconnu</string>
+    <plurals name="common_song_count">
+        <item quantity="one">1 morceau</item>
+        <item quantity="other">%1$d morceaux</item>
+    </plurals>
+    <string name="common_duration_hr_min">%1$d h %2$d min</string>
+    <string name="common_duration_min">%1$d min</string>
+    <string name="common_duration_hm">%1$dh %2$dm</string>
+    <string name="common_duration_ms">%1$dm %2$ds</string>
+    <string name="common_duration_s">%1$ds</string>
+
+    <string name="action_pin_quick_access">Épingler à l'accès rapide</string>
+    <string name="action_unpin_quick_access">Retirer de l'accès rapide</string>
+    <string name="action_play_next">Lire ensuite</string>
+    <string name="action_add_to_queue">Ajouter à la file d'attente</string>
+    <string name="action_add_to_playlist">Ajouter à une playlist</string>
+    <string name="action_add_to_liked">Ajouter aux titres aimés</string>
+    <string name="action_remove_from_liked">Retirer des titres aimés</string>
+    <string name="action_edit_metadata">Modifier les métadonnées</string>
+    <string name="action_remove_from_playlist">Retirer de la playlist</string>
+    <string name="action_remove_from_queue">Retirer de la file d'attente</string>
+    <string name="action_go_to_artist">Aller à l'artiste</string>
+    <string name="action_got_it">Compris</string>
+    <string name="action_reset_defaults">Rétablir les valeurs par défaut</string>
+    <string name="action_minimize">Réduire</string>
+    <string name="action_clear_search">Effacer la recherche</string>
+    
+    <string name="picker_select_lyric_file">Sélectionner un fichier de paroles (.lrc, .ttml)</string>
+    <string name="picker_save_lrc_file">Enregistrer le fichier de paroles .lrc</string>
+    <string name="picker_select_album_artwork">Sélectionner la pochette de l'album</string>
+    <string name="picker_select_pxpl_backup">Sélectionner un fichier de sauvegarde .pxpl</string>
+    <string name="picker_export_backup">Exporter le fichier de sauvegarde</string>
+    <string name="picker_select_m3u_playlist">Sélectionner un fichier de playlist .m3u</string>
+    <string name="picker_export_m3u_playlist">Exporter la playlist M3U</string>
+
+    <string name="nav_section_menu">Menu</string>
+    <string name="nav_section_library">Bibliothèque</string>
+    <string name="nav_section_system">Système</string>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_songs">Morceaux</string>
+    <string name="nav_albums">Albums</string>
+    <string name="nav_artists">Artistes</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_folders">Dossiers</string>
+    <string name="nav_liked">Titres aimés</string>
+    <string name="nav_settings">Paramètres</string>
+
+    <string name="window_restore_cd">Restaurer</string>
+    <string name="window_maximize_cd">Agrandir</string>
+
+    <string name="shortcuts_title">Raccourcis clavier</string>
+    <string name="shortcuts_subtitle">Aide-mémoire des raccourcis de PixelPlayer</string>
+
+    <string name="quick_access_limit_title">Limite d'accès rapide atteinte</string>
+    <string name="quick_access_limit_message">Tu peux épingler jusqu'à %1$d éléments personnalisés à l'accès rapide. Retire un élément existant ou gère tes éléments épinglés pour en ajouter d'autres.</string>
+    <string name="quick_access_manage">Gérer l'accès rapide</string>
+    <string name="quick_access_settings_subtitle">Active ou masque les éléments et fais-les glisser pour les réorganiser</string>
+    <string name="quick_access_reorder_cd">Réorganiser l'élément</string>
+    <string name="quick_access_unpin_cd">Retirer</string>
+
+    <string name="sidebar_quick_access">ACCÈS RAPIDE</string>
+    <string name="sidebar_customize_quick_access">Personnaliser l'accès rapide</string>
+    <string name="sidebar_customize_quick_access_ellipsis">Personnaliser l'accès rapide…</string>
+    <string name="sidebar_customize">Personnaliser</string>
+    <string name="sidebar_pin_hint">Épingle des playlists &amp; des artistes</string>
+
+    <string name="topbar_search_home_wide">morceaux, albums, artistes</string>
+    <string name="topbar_search_home_narrow">morceaux, artistes</string>
+    <string name="topbar_search_settings">paramètres</string>
+    <string name="topbar_search_songs">morceaux</string>
+    <string name="topbar_search_liked_songs">titres aimés</string>
+    <string name="topbar_search_albums">albums</string>
+    <string name="topbar_search_artists">artistes</string>
+    <string name="topbar_search_folders">dossiers</string>
+    <string name="topbar_search_playlists">playlists</string>
+    <string name="topbar_search_placeholder_hotkey">Rechercher dans %1$s... (Ctrl+K)</string>
+    <string name="topbar_search_placeholder">Rechercher dans %1$s...</string>
+    <string name="topbar_search_placeholder_short">Rechercher...</string>
+    <string name="topbar_back_tooltip">Retour (Alt+Gauche)</string>
+    <string name="topbar_forward_tooltip">Suivant (Alt+Droite)</string>
+
+    <string name="update_available_title">Mise à jour disponible</string>
+    <string name="update_available_subtitle">%1$s est maintenant disponible (actuelle : v%2$s)</string>
+    <string name="update_release_notes">Notes de version</string>
+    <string name="update_dont_notify">Ne plus me prévenir pour cette version</string>
+    <string name="update_view_release">Voir la version</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_error_github_unreachable">Impossible de joindre GitHub Releases.</string>
+
+    <string name="setup_wizard_subtitle">Assistant de configuration</string>
+    <string name="setup_step_welcome">Bienvenue</string>
+    <string name="setup_step_preferences">Préférences</string>
+    <string name="setup_step_ready">Prêt</string>
+    <string name="setup_action_back">Retour</string>
+    <string name="setup_action_start_playing">Commencer l'écoute</string>
+    <string name="setup_action_get_started">C'est parti</string>
+    <string name="setup_action_continue">Continuer</string>
+    <string name="setup_welcome_desc">Un lecteur de musique de bureau expressif, conçu avec l'esthétique Material You.</string>
+    <string name="setup_feature_local_title">Audio local</string>
+    <string name="setup_feature_local_desc">Indexation locale des fichiers FLAC, MP3, Opus, Ogg et de leurs tags de métadonnées.</string>
+    <string name="setup_feature_material_title">Material You</string>
+    <string name="setup_feature_material_desc">Thème dynamique adaptatif qui s'accorde aux pochettes et à la palette de ton bureau.</string>
+    <string name="setup_feature_offline_title">Hors ligne d'abord</string>
+    <string name="setup_feature_offline_desc">Conçu pour le hors ligne, sans collecte de données à distance non sollicitée.</string>
+    <string name="setup_folders_title">Emplacement de la bibliothèque musicale</string>
+    <string name="setup_folders_desc">Ajoute les dossiers qui contiennent tes fichiers musicaux. PixelPlayer les indexera dans ta bibliothèque.</string>
+    <string name="setup_folders_configured">DOSSIERS CONFIGURÉS (%1$d)</string>
+    <string name="setup_folders_picker_title">Sélectionner un dossier de musique</string>
+    <string name="setup_folders_empty_title">Aucun dossier de musique ajouté pour le moment</string>
+    <string name="setup_folders_empty_desc">Clique sur "Ajouter un dossier" pour choisir le dossier de ta collection musicale.</string>
+    <string name="setup_folders_hint">Tu pourras ajouter d'autres dossiers ou exclure des sous-dossiers à tout moment dans Paramètres &gt; Dossiers de musique.</string>
+    <plurals name="setup_folders_audio_count">
+        <item quantity="one">%1$d fichier audio trouvé</item>
+        <item quantity="other">%1$d fichiers audio trouvés</item>
+    </plurals>
+    <string name="setup_prefs_title">Préférences &amp; confidentialité</string>
+    <string name="setup_prefs_desc">Personnalise le thème et les services en ligne facultatifs (désactivés par défaut pour une confidentialité maximale).</string>
+    <string name="setup_prefs_section_appearance">APPARENCE</string>
+    <string name="setup_prefs_dark_on">Thème sombre actuellement utilisé</string>
+    <string name="setup_prefs_dark_off">Thème clair actuellement utilisé</string>
+    <string name="setup_prefs_section_online">SERVICES EN LIGNE (HORS LIGNE D'ABORD)</string>
+    <string name="setup_prefs_deezer_desc">Télécharger en ligne les avatars d'artistes manquants quand ils ne sont pas dans les tags locaux</string>
+    <string name="setup_prefs_lrclib_desc">Télécharger automatiquement les paroles synchronisées et simples depuis LRCLIB</string>
+    <string name="setup_prefs_hint">Tu peux personnaliser ton thème, tes réglages audio et tes services en ligne à tout moment dans les Paramètres.</string>
+    <string name="setup_ready_title">Tout est prêt !</string>
+    <string name="setup_ready_desc">Clique ci-dessous pour lancer l'indexation de ta bibliothèque et profiter de ta collection.</string>
+</resources>

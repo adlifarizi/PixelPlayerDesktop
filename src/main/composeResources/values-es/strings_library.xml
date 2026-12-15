@@ -1,0 +1,184 @@
+<resources>
+    <plurals name="library_songs_count">
+        <item quantity="one">%1$d canción</item>
+        <item quantity="other">%1$d canciones</item>
+    </plurals>
+    <plurals name="library_liked_songs_count">
+        <item quantity="one">%1$d canción con Me gusta</item>
+        <item quantity="other">%1$d canciones con Me gusta</item>
+    </plurals>
+    <plurals name="library_albums_count">
+        <item quantity="one">%1$d álbum</item>
+        <item quantity="other">%1$d álbumes</item>
+    </plurals>
+    <plurals name="library_artists_count">
+        <item quantity="one">%1$d artista</item>
+        <item quantity="other">%1$d artistas</item>
+    </plurals>
+    <plurals name="library_folders_count">
+        <item quantity="one">%1$d carpeta</item>
+        <item quantity="other">%1$d carpetas</item>
+    </plurals>
+    <plurals name="library_items_count">
+        <item quantity="one">%1$d elemento</item>
+        <item quantity="other">%1$d elementos</item>
+    </plurals>
+    <plurals name="library_playlists_count">
+        <item quantity="one">%1$d lista de reproducción</item>
+        <item quantity="other">%1$d listas de reproducción</item>
+    </plurals>
+
+    <string name="library_folders_root">Raíz</string>
+    <string name="library_folders_empty_search">No hay carpetas que coincidan con "%1$s"</string>
+    <string name="library_folders_empty">No se encontraron carpetas en la biblioteca</string>
+
+    <string name="library_playlists_empty_search">No hay listas de reproducción que coincidan con "%1$s"</string>
+    <string name="library_playlists_empty">Aún no se ha creado ninguna lista de reproducción</string>
+    <string name="playlist_create">Crear lista de reproducción</string>
+    <string name="playlist_import_m3u">Importar M3U</string>
+    <string name="playlist_new_title">Nueva lista de reproducción</string>
+    <string name="playlist_edit_title">Editar lista de reproducción</string>
+    <string name="playlist_delete_title">Eliminar lista de reproducción</string>
+    <string name="playlist_delete_message">¿Seguro que quieres eliminar "%1$s"? Esta acción no se puede deshacer.</string>
+
+    <string name="library_locate_playing_tooltip">Localizar canción en reproducción</string>
+    <string name="library_locate_playing_cd">Localizar la canción que se está reproduciendo</string>
+    <string name="library_view_mode_grid">Cambiar a vista de cuadrícula</string>
+    <string name="library_view_mode_list">Cambiar a vista de lista</string>
+    <string name="library_filter_all">Filtro: toda la música</string>
+    <string name="library_filter_cloud">Filtro: solo la nube</string>
+    <string name="library_filter_local">Filtro: solo local</string>
+    <string name="library_sort_tooltip">Ordenar: %1$s</string>
+    <string name="library_sort_options_cd">Opciones de orden (%1$s)</string>
+    <string name="library_sort_options">Opciones de orden</string>
+    <string name="library_sort_by">Ordenar por</string>
+    <string name="library_sort_toggle_order">Invertir orden</string>
+    <string name="library_sort_ascending">Ascendente</string>
+    <string name="library_sort_descending">Descendente</string>
+    <string name="library_sort_title">Título</string>
+    <string name="library_sort_name">Nombre</string>
+    <string name="library_sort_artist">Artista</string>
+    <string name="library_sort_album">Álbum</string>
+    <string name="library_sort_date_added">Fecha de adición</string>
+    <string name="library_sort_date_created">Fecha de creación</string>
+    <string name="library_sort_duration">Duración</string>
+    <string name="library_sort_release_year">Año de lanzamiento</string>
+    <string name="library_sort_song_count">Número de canciones</string>
+    <string name="library_sort_subfolder_count">Número de subcarpetas</string>
+    <string name="library_sort_default_order">Orden predeterminado</string>
+    <string name="library_sort_title_az">Título (A-Z)</string>
+    <string name="library_sort_title_za">Título (Z-A)</string>
+    <string name="library_sort_artist_za">Artista (Z-A)</string>
+    <string name="library_sort_album_za">Álbum (Z-A)</string>
+    <string name="library_sort_date_added_oldest">Fecha de adición (más antiguas primero)</string>
+    <string name="library_sort_duration_shortest">Duración (más cortas primero)</string>
+    <string name="library_sort_release_year_oldest">Año de lanzamiento (más antiguos primero)</string>
+    <string name="library_sort_fewest_songs">Menos canciones</string>
+    <string name="library_sort_most_songs">Más canciones</string>
+    <string name="library_sort_name_az">Nombre (A-Z)</string>
+    <string name="library_sort_name_za">Nombre (Z-A)</string>
+    <string name="library_sort_num_songs_most">Número de canciones (más)</string>
+    <string name="library_sort_num_songs_fewest">Número de canciones (menos)</string>
+    <string name="library_sort_date_created_oldest">Fecha de creación (más antiguas primero)</string>
+    <string name="library_sort_subfolders_most">Subcarpetas (más)</string>
+    <string name="library_sort_subfolders_fewest">Subcarpetas (menos)</string>
+
+    <string name="library_empty_search_subtitle">Prueba con otra palabra clave</string>
+    <string name="library_empty_songs_search">No hay canciones que coincidan con "%1$s"</string>
+    <string name="library_empty_liked_search">No hay canciones con Me gusta que coincidan con "%1$s"</string>
+    <string name="library_empty_albums_search">No hay álbumes que coincidan con "%1$s"</string>
+    <string name="library_empty_artists_search">No hay artistas que coincidan con "%1$s"</string>
+    <string name="library_empty_songs_title">No hay canciones en la biblioteca</string>
+    <string name="library_empty_albums_title">No hay álbumes en la biblioteca</string>
+    <string name="library_empty_artists_title">No hay artistas en la biblioteca</string>
+    <string name="library_empty_add_dirs_subtitle">Añade directorios de música en Ajustes para escanearlos</string>
+    <string name="library_empty_liked_title">Aún no hay canciones con Me gusta</string>
+    <string name="library_empty_liked_subtitle">Marca tus pistas favoritas con el icono de corazón para verlas aquí</string>
+    <string name="library_empty_cloud_songs_title">No hay canciones en la nube</string>
+    <string name="library_empty_cloud_liked_title">No hay canciones en la nube con Me gusta</string>
+    <string name="library_empty_cloud_liked_subtitle">Las canciones favoritas sincronizadas desde Navidrome o Jellyfin aparecerán aquí</string>
+    <string name="library_empty_cloud_albums_title">No hay álbumes en la nube</string>
+    <string name="library_empty_cloud_artists_title">No hay artistas en la nube</string>
+    <string name="library_empty_cloud_connect_subtitle">Conéctate y sincroniza con Navidrome o Jellyfin en Ajustes</string>
+    <string name="library_empty_local_songs_title">No hay canciones locales</string>
+    <string name="library_empty_local_liked_title">No hay canciones locales con Me gusta</string>
+    <string name="library_empty_local_liked_subtitle">Marca como favoritas tus canciones locales sin conexión para verlas aquí</string>
+    <string name="library_empty_local_albums_title">No hay álbumes locales</string>
+    <string name="library_empty_local_artists_title">No hay artistas locales</string>
+    <string name="library_empty_local_add_dirs_subtitle">Añade directorios de música locales en Ajustes para escanearlos</string>
+
+    <string name="album_cover_cd">Carátula de %1$s</string>
+    <string name="album_edit_metadata_cd">Editar metadatos del álbum</string>
+    <string name="album_empty_songs">No se encontraron canciones en este álbum</string>
+    <string name="album_disc_header">Disco %1$d</string>
+    <string name="album_options_cd">Opciones del álbum</string>
+
+    <string name="artist_select_image_title">Seleccionar imagen del artista</string>
+    <string name="artist_portrait_cd">Retrato de %1$s</string>
+    <string name="artist_options_cd">Opciones del artista</string>
+    <string name="artist_change_image">Cambiar imagen del artista</string>
+    <string name="artist_reset_image">Restablecer imagen predeterminada</string>
+    <string name="artist_empty_songs">No se encontraron canciones de este artista</string>
+    <string name="artist_play_album_cd">Reproducir álbum</string>
+    <plurals name="artist_song_count">
+        <item quantity="one">1 canción</item>
+        <item quantity="many">%1$d de canciones</item>
+        <item quantity="other">%1$d canciones</item>
+    </plurals>
+
+    <string name="folder_eyebrow">CARPETA</string>
+    <string name="folder_edit_tags">Editar etiquetas</string>
+    <string name="folder_empty_songs">No se encontraron canciones en esta carpeta</string>
+    <string name="folder_play_cd">Reproducir carpeta</string>
+    <plurals name="folder_subfolder_count">
+        <item quantity="one">1 subcarpeta</item>
+        <item quantity="many">%1$d de subcarpetas</item>
+        <item quantity="other">%1$d subcarpetas</item>
+    </plurals>
+
+    <string name="playlist_not_found">Lista de reproducción no encontrada</string>
+    <string name="playlist_back_to_playlists">Volver a Listas de reproducción</string>
+    <string name="playlist_eyebrow">LISTA DE REPRODUCCIÓN</string>
+    <string name="playlist_empty">La lista de reproducción está vacía</string>
+    <string name="playlist_add_songs">Añadir canciones</string>
+    <string name="playlist_reorder_song_cd">Reordenar canción</string>
+    <string name="playlist_edit_cover_title">Editar portada de la lista</string>
+    <string name="playlist_rename_title">Cambiar nombre de la lista</string>
+    <string name="playlist_toggle_reorder_cd">Alternar modo de reordenar</string>
+    <string name="playlist_reorder">Reordenar</string>
+    <string name="playlist_toggle_remove_cd">Alternar modo de quitar</string>
+    <string name="playlist_export_m3u">Exportar como M3U</string>
+    <string name="playlist_play_cd">Reproducir lista de reproducción</string>
+    <string name="playlist_cd">Lista de reproducción</string>
+    <string name="playlist_add_songs_title">Añadir canciones a la lista</string>
+    <string name="playlist_selected_count">Seleccionados: %1$d</string>
+    <string name="playlist_search_songs_placeholder">Buscar canciones, artistas o álbumes...</string>
+    <string name="playlist_no_matching_songs">No se encontraron canciones coincidentes</string>
+    <string name="playlist_all_songs_added">Todas las canciones de la biblioteca ya están en esta lista</string>
+    <plurals name="playlist_add_song_count">
+        <item quantity="one">Añadir 1 canción</item>
+        <item quantity="many">Añadir %1$d de canciones</item>
+        <item quantity="other">Añadir %1$d canciones</item>
+    </plurals>
+    <string name="playlist_search_placeholder">Buscar listas de reproducción...</string>
+    <string name="playlist_no_playlists_found">No se encontraron listas de reproducción</string>
+    <string name="playlist_no_playlists_available">No hay listas de reproducción disponibles</string>
+    <string name="playlist_select_cover_title">Seleccionar imagen de portada de la lista</string>
+    <string name="playlist_cover_preview_cd">Vista previa de la portada</string>
+    <string name="playlist_name_label">Nombre de la lista</string>
+    <string name="playlist_name_placeholder">Escribe un nombre para tu lista</string>
+    <string name="playlist_dynamic_cover_hint">La portada se generará dinámicamente con las canciones de esta lista.</string>
+    <string name="playlist_choose_image">Elegir imagen</string>
+    <string name="playlist_change_image">Cambiar imagen</string>
+    <string name="playlist_remove_image">Quitar imagen</string>
+    <string name="playlist_cover_shape">Forma</string>
+    <string name="playlist_cover_color">Color</string>
+    <string name="playlist_cover_icon">Icono</string>
+    <string name="song_delete_title">Eliminar canción</string>
+    <string name="song_delete_message">¿Seguro que quieres eliminar "%1$s" de forma permanente? Se borrará el archivo de tu dispositivo.</string>
+    <string name="playlist_create_action">Crear</string>
+    <string name="playlist_cover_auto_collage">Collage automático</string>
+    <string name="playlist_cover_choose_image">Elegir imagen</string>
+    <string name="playlist_cover_custom_image">Imagen personalizada</string>
+    <string name="playlist_cover_custom_icon">Icono personalizado</string>
+</resources>

@@ -17,7 +17,10 @@
     </plurals>
     <string name="settings_music_folders_excluded">%1$d configured • %2$d excluded</string>
     <string name="settings_artists_title">Artists</string>
-    <string name="settings_artists_subtitle">%1$s • %2$d word delimiters</string>
+    <plurals name="settings_artists_subtitle">
+        <item quantity="one">%1$s • %2$d word delimiter</item>
+        <item quantity="other">%1$s • %2$d word delimiters</item>
+    </plurals>
 
     <string name="settings_section_filtering">FILTERING</string>
     <string name="settings_min_song_duration_title">Minimum Song Duration</string>
@@ -48,6 +51,9 @@
     <string name="settings_section_lyrics_management">LYRICS MANAGEMENT</string>
     <string name="settings_lyrics_priority_title">Lyrics Source Priority</string>
     <string name="settings_lyrics_priority_subtitle">Choose which lyrics source to prioritize when searching</string>
+    <string name="settings_lyrics_source_embedded_first">Embedded First</string>
+    <string name="settings_lyrics_source_api_first">Online First</string>
+    <string name="settings_lyrics_source_local_first">Local First</string>
     <string name="settings_reset_lyrics_title">Reset Imported Lyrics</string>
     <string name="settings_reset_lyrics_subtitle">Remove all imported lyrics from the database</string>
     <string name="settings_reset_lyrics_confirm_title">Reset imported lyrics?</string>
@@ -63,7 +69,7 @@
     <string name="settings_folders_add_subtitle">Choose a local folder to scan songs and folder tree</string>
     <string name="settings_folders_add_button">Add Folder</string>
     <string name="settings_section_configured_dirs">CONFIGURED DIRECTORIES</string>
-    <string name="settings_folders_empty">No directories configured. Click \'Add Folder\' to add folders to your library.</string>
+    <string name="settings_folders_empty">No directories configured. Click 'Add Folder' to add folders to your library.</string>
     <string name="settings_section_current_dir">CURRENT DIRECTORY</string>
     <string name="settings_section_subfolders">SUBFOLDERS</string>
     <string name="settings_folders_no_subfolders">No subfolders found in this directory.</string>
@@ -85,7 +91,7 @@
     <string name="settings_artists_add_word_placeholder">Add word delimiter (e.g. feat. or with)</string>
     <string name="settings_artists_add_word_cd">Add word delimiter</string>
     <string name="settings_artists_extract_title">Extract Artists from Title</string>
-    <string name="settings_artists_extract_subtitle">Extract featured artists from titles like \'Song (feat. Artist)\' or \'Track [with Guest]\'</string>
+    <string name="settings_artists_extract_subtitle">Extract featured artists from titles like 'Song (feat. Artist)' or 'Track [with Guest]'</string>
     <string name="settings_section_examples_tips">EXAMPLES &amp; TIPS</string>
     <string name="settings_artists_how_it_works">How parsing works</string>
     <string name="settings_artists_escape_tip">To preserve a delimiter as part of an artist name without splitting, escape it with a double backslash (\\\\). Example: AC\\\\+DC with delimiter "+".</string>
@@ -96,9 +102,15 @@
 
     <string name="settings_duplicates_title">Duplicate Songs</string>
     <string name="settings_duplicates_none">No duplicate songs found</string>
-    <string name="settings_duplicates_summary">%1$d duplicate groups • %2$d songs</string>
+    <plurals name="settings_duplicates_summary">
+        <item quantity="one">%1$d duplicate group • %2$d songs</item>
+        <item quantity="other">%1$d duplicate groups • %2$d songs</item>
+    </plurals>
     <string name="settings_duplicates_empty_subtitle">All titles and durations across your library appear distinct.</string>
-    <string name="settings_duplicates_copies">%1$d copies</string>
+    <plurals name="settings_duplicates_copies">
+        <item quantity="one">%1$d copy</item>
+        <item quantity="other">%1$d copies</item>
+    </plurals>
     <string name="settings_duplicates_play_cd">Play song</string>
     <string name="settings_duplicates_delete_cd">Delete song</string>
 
@@ -148,7 +160,10 @@
     <string name="settings_saved_speeds_none">No individual songs saved with custom speed</string>
     <string name="settings_clear_all">Clear All</string>
     <string name="settings_clear_speeds_title">Clear All Saved Speeds?</string>
-    <string name="settings_clear_speeds_message">This will remove custom playback speeds for all %1$d saved songs and revert them to default.</string>
+    <plurals name="settings_clear_speeds_message">
+        <item quantity="one">This will remove the custom playback speed for %1$d saved song and revert it to default.</item>
+        <item quantity="other">This will remove custom playback speeds for all %1$d saved songs and revert them to default.</item>
+    </plurals>
     <string name="settings_section_background_playback">BACKGROUND PLAYBACK</string>
     <string name="settings_close_to_tray_title">Close to system tray</string>
     <string name="settings_close_to_tray_subtitle">Keep music playing in system tray when closing the window.</string>
@@ -217,7 +232,10 @@
     <string name="backup_section_create">CREATE BACKUP</string>
     <string name="backup_sections_none">No sections selected</string>
     <string name="backup_sections_all_default">All default sections selected (%1$d)</string>
-    <string name="backup_sections_count">%1$d sections selected</string>
+    <plurals name="backup_sections_count">
+        <item quantity="one">%1$d section selected</item>
+        <item quantity="other">%1$d sections selected</item>
+    </plurals>
     <string name="backup_sections_title">Backup Sections</string>
     <string name="backup_password_title">Password Protection</string>
     <string name="backup_password_subtitle">Encrypt backup with AES-256-GCM</string>
@@ -253,7 +271,10 @@
     <string name="backup_source_device_label">Source Device: %1$s %2$s</string>
     <string name="backup_unknown">Unknown</string>
     <string name="backup_available_modules">Available Modules to Restore:</string>
-    <string name="backup_module_details">%1$d items • %2$d KB</string>
+    <plurals name="backup_module_details">
+        <item quantity="one">%1$d item • %2$d KB</item>
+        <item quantity="other">%1$d items • %2$d KB</item>
+    </plurals>
     <string name="backup_restore_selected">Restore Selected</string>
 
     <string name="shortcut_cat_playback">Playback Controls</string>
@@ -316,7 +337,7 @@
     <string name="palette_fruit_salad_desc">Playful rotated accents.</string>
     <string name="palette_section_accuracy">COLOR ACCURACY</string>
     <string name="palette_accuracy_label">Color accuracy</string>
-    <string name="palette_accuracy_desc">0 keeps the current tuning. Higher values stay closer to the album art\'s dominant hue.</string>
+    <string name="palette_accuracy_desc">0 keeps the current tuning. Higher values stay closer to the album art's dominant hue.</string>
     <string name="palette_accuracy_current">0 • Current</string>
     <string name="palette_accuracy_subtle">%1$d • Subtle</string>
     <string name="palette_accuracy_balanced">%1$d • Balanced</string>
@@ -331,7 +352,7 @@
     <string name="backup_section_favorites_label">Favorites</string>
     <string name="backup_section_favorites_desc">Songs marked as favorite.</string>
     <string name="backup_section_lyrics_label">Saved Lyrics</string>
-    <string name="backup_section_lyrics_desc">Lyrics you\'ve saved or cached.</string>
+    <string name="backup_section_lyrics_desc">Lyrics you've saved or cached.</string>
     <string name="backup_section_search_history_label">Search History</string>
     <string name="backup_section_search_history_desc">Recent search terms in the app.</string>
     <string name="backup_section_transitions_label">Transition Rules</string>
@@ -353,7 +374,7 @@
     <string name="licenses_notices_subtitle">Bundled open-source notices and component licenses</string>
     <string name="licenses_copy_notice">Copy Notice</string>
     <string name="licenses_copied">Copied!</string>
-    <string name="licenses_no_matches">No components match &quot;%1$s&quot;</string>
+    <string name="licenses_no_matches">No components match "%1$s"</string>
     <string name="licenses_open_repository">Open Repository</string>
 
     <string name="settings_cat_music_title">Music Management</string>

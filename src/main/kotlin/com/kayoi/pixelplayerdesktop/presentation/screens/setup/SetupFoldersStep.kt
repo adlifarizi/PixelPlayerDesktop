@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.setup
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_dark_mode
@@ -285,8 +286,9 @@ private fun DirectoryItemCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 if (trackCount != null) {
+                    val count = trackCount ?: 0
                     Text(
-                        text = stringResource(Res.string.setup_folders_audio_count, trackCount ?: 0),
+                        text = pluralStringResource(Res.plurals.setup_folders_audio_count, count, count),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.primary
                     )

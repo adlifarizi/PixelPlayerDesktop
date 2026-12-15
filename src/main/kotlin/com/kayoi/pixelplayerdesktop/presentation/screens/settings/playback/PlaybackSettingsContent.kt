@@ -7,6 +7,7 @@ import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_attach_file
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_auto_awesome
@@ -460,7 +461,7 @@ SettingsSubsection(title = stringResource(Res.string.settings_section_queue_tran
                             AlertDialog(
                                 onDismissRequest = { showClearConfirmDialog = false },
                                 title = { Text(stringResource(Res.string.settings_clear_speeds_title)) },
-                                text = { Text(stringResource(Res.string.settings_clear_speeds_message, savedSpeedsCount)) },
+                                text = { Text(pluralStringResource(Res.plurals.settings_clear_speeds_message, savedSpeedsCount, savedSpeedsCount)) },
                                 confirmButton = {
                                     TextButton(
                                         onClick = {

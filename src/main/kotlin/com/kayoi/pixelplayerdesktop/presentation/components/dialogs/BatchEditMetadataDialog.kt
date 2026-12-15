@@ -7,6 +7,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -225,7 +226,7 @@ fun BatchEditMetadataDialog(
                             color = colors.onSurface
                         )
                         Text(
-                            text = stringResource(Res.string.metadata_songs_selected, songs.size),
+                            text = pluralStringResource(Res.plurals.metadata_songs_selected, songs.size, songs.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant
                         )
@@ -446,7 +447,7 @@ fun BatchEditMetadataDialog(
                                     color = colors.primary
                                 )
                                 Text(
-                                    text = stringResource(Res.string.metadata_total_tracks, songs.size),
+                                    text = pluralStringResource(Res.plurals.metadata_total_tracks, songs.size, songs.size),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = colors.onSurfaceVariant
                                 )

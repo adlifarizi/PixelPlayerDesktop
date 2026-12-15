@@ -1,0 +1,155 @@
+<resources>
+    <string name="action_shuffle_play">Putar Acak</string>
+    <string name="action_shuffle">Acak</string>
+    <string name="action_shuffle_all">Acak semua</string>
+    <string name="action_scan">Pindai</string>
+    <string name="action_scan_library">Pindai Library</string>
+    <string name="action_add_music_folders">Tambah Folder Musik</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_new">Baru</string>
+    <string name="action_import">Impor</string>
+    <string name="action_play">Putar</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_remove">Hapus</string>
+    <string name="action_options">Opsi</string>
+    <string name="action_expand">Perluas</string>
+    <string name="action_collapse">Ciutkan</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_clear">Bersihkan</string>
+    <string name="action_apply">Terapkan</string>
+    <string name="action_start">Mulai</string>
+    <string name="action_done">Selesai</string>
+    <string name="action_search">Cari</string>
+    <string name="action_ok">OK</string>
+    <string name="action_confirm">Konfirmasi</string>
+
+    <string name="common_selected">Dipilih</string>
+    <string name="common_more_options_cd">Opsi lainnya</string>
+    <string name="common_options_for_cd">Opsi untuk %1$s</string>
+    <string name="common_unknown_album">Album Tidak Diketahui</string>
+    <plurals name="common_song_count">
+        <item quantity="other">%1$d lagu</item>
+    </plurals>
+    <string name="common_duration_hr_min">%1$d jam %2$d mnt</string>
+    <string name="common_duration_min">%1$d mnt</string>
+    <string name="common_duration_hm">%1$dj %2$dm</string>
+    <string name="common_duration_ms">%1$dm %2$dd</string>
+    <string name="common_duration_s">%1$dd</string>
+
+    <string name="action_pin_quick_access">Sematkan ke Quick Access</string>
+    <string name="action_unpin_quick_access">Lepas dari Quick Access</string>
+    <string name="action_play_next">Putar Berikutnya</string>
+    <string name="action_add_to_queue">Tambah ke Queue</string>
+    <string name="action_add_to_playlist">Tambah ke Playlist</string>
+    <string name="action_add_to_liked">Tambah ke Disukai</string>
+    <string name="action_remove_from_liked">Hapus dari Disukai</string>
+    <string name="action_edit_metadata">Edit Metadata</string>
+    <string name="action_remove_from_playlist">Hapus dari Playlist</string>
+    <string name="action_remove_from_queue">Hapus dari Queue</string>
+    <string name="action_go_to_artist">Buka Artis</string>
+    <string name="action_got_it">Mengerti</string>
+    <string name="action_reset_defaults">Reset ke Bawaan</string>
+    <string name="action_minimize">Minimalkan</string>
+    <string name="action_clear_search">Bersihkan Pencarian</string>
+    <string name="picker_select_lyric_file">Pilih File Lirik (.lrc, .ttml)</string>
+    <string name="picker_save_lrc_file">Simpan File Lirik .lrc</string>
+    <string name="picker_select_album_artwork">Pilih Artwork Album</string>
+    <string name="picker_select_pxpl_backup">Pilih File Backup .pxpl</string>
+    <string name="picker_export_backup">Ekspor File Backup</string>
+    <string name="picker_select_m3u_playlist">Pilih File Playlist .m3u</string>
+    <string name="picker_export_m3u_playlist">Ekspor Playlist M3U</string>
+
+    <string name="nav_section_menu">Menu</string>
+    <string name="nav_section_library">Library</string>
+    <string name="nav_section_system">Sistem</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_songs">Lagu</string>
+    <string name="nav_albums">Album</string>
+    <string name="nav_artists">Artis</string>
+    <string name="nav_playlists">Playlist</string>
+    <string name="nav_folders">Folder</string>
+    <string name="nav_liked">Disukai</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <string name="window_restore_cd">Pulihkan</string>
+    <string name="window_maximize_cd">Maksimalkan</string>
+
+    <string name="shortcuts_title">Pintasan Keyboard</string>
+    <string name="shortcuts_subtitle">Referensi cepat tombol pintas untuk PixelPlayer</string>
+
+    <string name="quick_access_limit_title">Batas Quick Access Tercapai</string>
+    <string name="quick_access_limit_message">Kamu hanya bisa menyematkan hingga %1$d item kustom ke Quick Access. Lepas item yang ada atau kelola item tersemat untuk menambah lagi.</string>
+    <string name="quick_access_manage">Kelola Quick Access</string>
+    <string name="quick_access_settings_subtitle">Atur visibilitas dan seret untuk mengurutkan item</string>
+    <string name="quick_access_reorder_cd">Urutkan item</string>
+    <string name="quick_access_unpin_cd">Lepas sematan</string>
+
+    <string name="sidebar_quick_access">QUICK ACCESS</string>
+    <string name="sidebar_customize_quick_access">Sesuaikan Quick Access</string>
+    <string name="sidebar_customize_quick_access_ellipsis">Sesuaikan Quick Access…</string>
+    <string name="sidebar_customize">Sesuaikan</string>
+    <string name="sidebar_pin_hint">Sematkan playlist &amp; artis</string>
+
+    <string name="topbar_search_home_wide">lagu, album, artis</string>
+    <string name="topbar_search_home_narrow">lagu, artis</string>
+    <string name="topbar_search_settings">pengaturan</string>
+    <string name="topbar_search_songs">lagu</string>
+    <string name="topbar_search_liked_songs">lagu disukai</string>
+    <string name="topbar_search_albums">album</string>
+    <string name="topbar_search_artists">artis</string>
+    <string name="topbar_search_folders">folder</string>
+    <string name="topbar_search_playlists">playlist</string>
+    <string name="topbar_search_placeholder_hotkey">Cari %1$s... (Ctrl+K)</string>
+    <string name="topbar_search_placeholder">Cari %1$s...</string>
+    <string name="topbar_search_placeholder_short">Cari...</string>
+    <string name="topbar_back_tooltip">Kembali (Alt+Left)</string>
+    <string name="topbar_forward_tooltip">Maju (Alt+Right)</string>
+
+    <string name="update_available_title">Pembaruan Tersedia</string>
+    <string name="update_available_subtitle">%1$s kini tersedia (Saat ini: v%2$s)</string>
+    <string name="update_release_notes">Catatan rilis</string>
+    <string name="update_dont_notify">Jangan beri tahu lagi untuk versi ini</string>
+    <string name="update_view_release">Lihat Rilis</string>
+    <string name="update_later">Nanti</string>
+    <string name="update_error_github_unreachable">Tidak dapat menghubungi GitHub Releases.</string>
+
+    <string name="setup_wizard_subtitle">Panduan Awal</string>
+    <string name="setup_step_welcome">Selamat Datang</string>
+    <string name="setup_step_preferences">Preferensi</string>
+    <string name="setup_step_ready">Siap</string>
+    <string name="setup_action_back">Kembali</string>
+    <string name="setup_action_start_playing">Mulai Putar</string>
+    <string name="setup_action_get_started">Mulai</string>
+    <string name="setup_action_continue">Lanjut</string>
+    <string name="setup_welcome_desc">Pemutar musik desktop ekspresif dengan estetika Material You.</string>
+    <string name="setup_feature_local_title">Audio Lokal</string>
+    <string name="setup_feature_local_desc">Pengindeksan lokal untuk FLAC, MP3, Opus, Ogg, dan tag metadata.</string>
+    <string name="setup_feature_material_title">Material You</string>
+    <string name="setup_feature_material_desc">Tema dinamis yang menyesuaikan dengan album art dan palet desktopmu.</string>
+    <string name="setup_feature_offline_title">Utamakan Offline</string>
+    <string name="setup_feature_offline_desc">Desain offline-first tanpa pelacakan data jarak jauh yang tidak diminta.</string>
+    <string name="setup_folders_title">Lokasi Library Musik</string>
+    <string name="setup_folders_desc">Tambahkan direktori yang berisi file musikmu. PixelPlayer akan mengindeksnya ke library.</string>
+    <string name="setup_folders_configured">DIREKTORI TERKONFIGURASI (%1$d)</string>
+    <string name="setup_folders_picker_title">Pilih Direktori Musik</string>
+    <string name="setup_folders_empty_title">Belum ada folder musik</string>
+    <string name="setup_folders_empty_desc">Klik "Tambah Folder" untuk memilih folder koleksi musikmu.</string>
+    <string name="setup_folders_hint">Kamu dapat menambah folder atau mengecualikan subfolder kapan saja di Pengaturan &gt; Folder Musik.</string>
+    <plurals name="setup_folders_audio_count">
+        <item quantity="other">%1$d file audio ditemukan</item>
+    </plurals>
+    <string name="setup_prefs_title">Preferensi &amp; Privasi</string>
+    <string name="setup_prefs_desc">Sesuaikan tema dan layanan online opsional (keduanya nonaktif secara bawaan demi privasi maksimal).</string>
+    <string name="setup_prefs_section_appearance">TAMPILAN</string>
+    <string name="setup_prefs_dark_on">Saat ini menggunakan tema gelap</string>
+    <string name="setup_prefs_dark_off">Saat ini menggunakan tema terang</string>
+    <string name="setup_prefs_section_online">LAYANAN ONLINE (OFFLINE FIRST)</string>
+    <string name="setup_prefs_deezer_desc">Unduh avatar artis yang hilang secara online jika tidak ada di tag lokal</string>
+    <string name="setup_prefs_lrclib_desc">Unduh lirik tersinkron dan polos secara otomatis dari LRCLIB</string>
+    <string name="setup_prefs_hint">Kamu dapat menyesuaikan tema, pengaturan audio, dan layanan online kapan saja di Pengaturan.</string>
+    <string name="setup_ready_title">Semuanya Siap!</string>
+    <string name="setup_ready_desc">Klik di bawah untuk mulai mengindeks library dan menikmati koleksimu.</string>
+</resources>

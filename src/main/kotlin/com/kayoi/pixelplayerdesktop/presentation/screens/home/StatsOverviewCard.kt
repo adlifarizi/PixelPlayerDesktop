@@ -7,6 +7,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
@@ -181,8 +182,9 @@ private fun OverviewContent(summary: PlaybackStatsSummary) {
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = stringResource(
-                        Res.string.home_stats_top_track_plays,
+                    text = pluralStringResource(
+                        Res.plurals.home_stats_top_track_plays,
+                        topTrack.playCount,
                         topTrack.artist,
                         topTrack.playCount
                     ),

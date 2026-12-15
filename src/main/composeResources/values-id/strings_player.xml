@@ -1,0 +1,148 @@
+<resources>
+    <string name="player_previous">Sebelumnya</string>
+    <string name="player_next">Berikutnya</string>
+    <string name="player_pause">Jeda</string>
+    <string name="player_buffering">Buffering…</string>
+    <string name="player_expand">Perluas Pemutar</string>
+    <string name="player_stop_close">Hentikan &amp; Tutup</string>
+    <string name="player_mini_player">Mini Player</string>
+    <string name="player_mini_player_tooltip">Mini Player (Ctrl+Shift+M)</string>
+    <string name="player_close_mini_player">Tutup Mini Player</string>
+    <string name="player_favorite">Favorit</string>
+    <string name="player_favorite_add">Tambah ke favorit</string>
+    <string name="player_favorite_remove">Hapus dari favorit</string>
+    <string name="player_shuffle_on">Shuffle: Aktif</string>
+    <string name="player_shuffle_off">Shuffle: Nonaktif</string>
+    <string name="player_repeat">Ulangi</string>
+    <string name="player_repeat_all">Ulangi: Semua</string>
+    <string name="player_repeat_one">Ulangi: Satu</string>
+    <string name="player_repeat_off">Ulangi: Nonaktif</string>
+    <string name="player_queue">Queue</string>
+    <string name="player_volume">Volume</string>
+    <string name="player_mute">Bisukan</string>
+    <string name="player_unmute">Bunyikan</string>
+    <string name="player_no_artwork">Tanpa artwork</string>
+    <string name="player_no_track_playing">Tidak Ada Lagu Diputar</string>
+    <string name="player_lyrics">Lirik</string>
+    <string name="player_lyrics_show">Tampilkan Lirik</string>
+    <string name="player_lyrics_hide">Sembunyikan Lirik</string>
+    <string name="player_always_on_top">Selalu di Atas</string>
+    <string name="player_always_on_top_on">Selalu di Atas: AKTIF</string>
+    <string name="player_always_on_top_off">Selalu di Atas: NONAKTIF</string>
+    <string name="player_collapse_tooltip">Ciutkan Pemutar (Esc)</string>
+    <string name="player_now_playing">Sedang Diputar</string>
+    <string name="player_cloud_song_cd">Lagu cloud</string>
+    <string name="player_equalizer">Equalizer</string>
+    <string name="player_audio_output_device">Perangkat Output Audio</string>
+    <string name="player_speed_label">Kecepatan Putar</string>
+    <string name="player_speed_active">Kecepatan: %1$sx</string>
+    <string name="player_sleep_timer">Timer Tidur</string>
+    <string name="player_sleep_timer_active">Timer Tidur: Aktif</string>
+    <string name="player_view_album">Lihat album</string>
+    <string name="player_artwork_cd">Artwork %1$s</string>
+    <string name="player_previous_song_cd">Lagu Sebelumnya</string>
+    <string name="player_next_song_cd">Lagu Berikutnya</string>
+    
+    <string name="lyrics_search_tooltip">Cari / Ubah Lirik</string>
+    <string name="lyrics_search_cd">Cari Lirik</string>
+    <string name="lyrics_options_cd">Opsi Lirik</string>
+    <string name="lyrics_saved">%1$s tersimpan</string>
+    <string name="lyrics_save_failed">Gagal menyimpan lirik</string>
+    <string name="lyrics_exported">%1$s diekspor</string>
+    <string name="lyrics_export_failed">Gagal mengekspor lirik</string>
+    <string name="lyrics_embedded">Lirik tertanam ke file audio</string>
+    <string name="lyrics_embed_failed">Gagal menanamkan lirik</string>
+    <string name="lyrics_reset_title">Reset Lirik?</string>
+    <string name="lyrics_reset_message">Ini akan menghapus lirik kustom atau cache untuk lagu ini dan memuat ulang lirik asli yang tertanam atau lokal.</string>
+    <string name="lyrics_reset_done">Lirik direset ke bawaan</string>
+
+    <string name="queue_next_up">Berikutnya</string>
+    <plurals name="queue_count_of_total">
+        <item quantity="other">%1$d dari %2$d lagu</item>
+    </plurals>
+    <string name="queue_toggle_shuffle_cd">Aktif/Nonaktifkan Shuffle</string>
+    <string name="queue_repeat_mode_cd">Mode Ulangi</string>
+    <string name="queue_clear">Bersihkan Queue</string>
+    <string name="queue_empty">Tidak ada lagu di queue</string>
+    <string name="queue_clear_confirm_title">Bersihkan Queue?</string>
+    <plurals name="queue_clear_confirm_message">
+        <item quantity="other">Yakin ingin menghapus semua %1$d lagu dari queue?</item>
+    </plurals>
+    <string name="queue_toggle_panel_cd">Tampilkan/Sembunyikan Panel Queue</string>
+
+    <string name="speed_saved_for_song">Tersimpan untuk lagu ini: %1$sx</string>
+    <string name="speed_active">Aktif: %1$sx</string>
+    <string name="speed_normal">Normal (1.00x)</string>
+    <string name="speed_tempo">Tempo</string>
+    <string name="speed_save_for_song_title">Simpan hanya untuk lagu ini</string>
+    <string name="speed_save_for_song_subtitle">Ingat kecepatan ini setiap kali lagu ini diputar</string>
+
+    <string name="sleep_timer_active_remaining">Aktif: tersisa %1$s</string>
+    <string name="sleep_timer_active_end_of_track">Aktif: Berhenti di akhir lagu</string>
+    <plurals name="sleep_timer_active_play_count">
+        <item quantity="other">Aktif: Memutar %1$d kali</item>
+    </plurals>
+    <string name="sleep_timer_off">Nonaktif</string>
+    <string name="sleep_timer_end_of_track">Akhir lagu</string>
+    <string name="sleep_timer_end_of_track_desc">Jeda pemutaran setelah lagu saat ini selesai</string>
+    <string name="sleep_timer_duration_title">Durasi Timer</string>
+    <string name="sleep_timer_active_preset">Preset aktif: %1$dm</string>
+    <string name="sleep_timer_duration_desc">Hentikan pemutaran setelah durasi</string>
+    <string name="sleep_timer_custom_min">Kustom: %1$d mnt</string>
+    <string name="sleep_timer_play_current_song">Putar Lagu Saat Ini</string>
+    <plurals name="sleep_timer_time">
+        <item quantity="other">%1$d kali</item>
+    </plurals>
+    <string name="sleep_timer_turn_off">Matikan</string>
+
+    <string name="audio_device_auto_desc">Pilih otomatis (Bawaan Sistem)</string>
+    <string name="audio_device_subtitle">Pilih output pemutaran aktif</string>
+    <string name="audio_device_refresh">Segarkan perangkat</string>
+
+    <string name="lyrics_loading">Memuat lirik...</string>
+    <string name="lyrics_not_found">Lirik tidak ditemukan untuk lagu ini</string>
+    <string name="lyrics_search_placeholder">Judul lagu atau artis...</string>
+    <string name="lyrics_search_empty_hint">Masukkan kata kunci di atas atau impor file lirik lokal</string>
+    <string name="lyrics_searching_online">Mencari online...</string>
+    <string name="lyrics_search_no_results">Lirik tidak ditemukan untuk "%1$s"</string>
+    <string name="lyrics_search_no_results_hint">Coba sesuaikan judul atau nama artis di atas</string>
+    <string name="lyrics_search_failed">Gagal mencari lirik</string>
+    <string name="lyrics_badge_synced">TERSINKRON</string>
+    <string name="lyrics_badge_plain">POLOS</string>
+    <string name="lyrics_import">Impor Lirik</string>
+
+    <string name="lyrics_save_title">Simpan Lirik</string>
+    <string name="lyrics_save_folder_title">Simpan ke Folder Lagu</string>
+    <string name="lyrics_save_folder_subtitle">Disimpan sebagai %1$s di samping file audio</string>
+    <string name="lyrics_save_export_title">Ekspor ke File...</string>
+    <string name="lyrics_save_export_subtitle">Pilih folder tujuan kustom di perangkatmu</string>
+    <string name="lyrics_save_embed_title">Tanamkan ke File Audio</string>
+    <string name="lyrics_save_embed_subtitle">Menulis langsung ke tag file (ID3 / Vorbis tag)</string>
+
+    <string name="lyrics_text_alignment">Perataan Teks</string>
+    <string name="lyrics_align_left">Kiri</string>
+    <string name="lyrics_align_center">Tengah</string>
+    <string name="lyrics_align_right">Kanan</string>
+    <string name="lyrics_text_size">Ukuran Teks</string>
+    <string name="lyrics_size_small">Kecil</string>
+    <string name="lyrics_size_medium">Sedang</string>
+    <string name="lyrics_size_large">Besar</string>
+    <string name="lyrics_sync_hide">Sembunyikan Pengatur Sinkron</string>
+    <string name="lyrics_sync_adjust">Atur Sinkronisasi Lirik</string>
+    <string name="lyrics_sync_hide_subtitle">Tutup bilah penyesuaian waktu</string>
+    <string name="lyrics_sync_adjust_subtitle">Kalibrasi offset sinkronisasi</string>
+    <string name="lyrics_romanization_title">Tampilkan Romanisasi</string>
+    <string name="lyrics_romanization_subtitle">Tampilkan Romaji / Pinyin</string>
+    <string name="lyrics_save_menu_title">Simpan Lirik...</string>
+    <string name="lyrics_save_menu_subtitle">Simpan ke folder, ekspor, atau tanamkan ke tag</string>
+    <string name="lyrics_reset_menu_title">Reset Lirik</string>
+    <string name="lyrics_reset_menu_subtitle">Kembalikan ke file tertanam / lokal</string>
+
+    <string name="lyrics_sync_earlier_05">Lirik 0,5d lebih awal</string>
+    <string name="lyrics_sync_earlier_01">Lirik 0,1d lebih awal</string>
+    <string name="lyrics_sync_reset_tooltip">Klik untuk mereset offset ke 0d</string>
+    <string name="lyrics_sync_synced_tooltip">Waktu tersinkron (0.0s)</string>
+    <string name="lyrics_sync_later_01">Lirik 0,1d lebih lambat</string>
+    <string name="lyrics_sync_later_05">Lirik 0,5d lebih lambat</string>
+    <string name="lyrics_sync_close_tooltip">Tutup pengatur sinkron</string>
+</resources>

@@ -1,0 +1,77 @@
+<resources>
+    <string name="metadata_edit_song_title">Edit Metadata Lagu</string>
+    <string name="metadata_batch_edit_title">Edit Metadata Massal</string>
+    <plurals name="metadata_songs_selected">
+        <item quantity="other">%1$d lagu dipilih</item>
+    </plurals>
+    <string name="metadata_search_online">Cari Online</string>
+    <string name="metadata_search_album_online">Cari Album Online</string>
+    <string name="metadata_artwork_preview_cd">Pratinjau Artwork</string>
+    <string name="metadata_artwork_will_be_removed">Artwork akan dihapus</string>
+    <string name="metadata_existing_artwork_cd">Artwork saat ini</string>
+    <string name="metadata_change">Ubah</string>
+    <string name="metadata_reset_artwork">Reset Artwork</string>
+    <string name="metadata_format">Format: %1$s</string>
+    <string name="metadata_bitrate">Bitrate: %1$s</string>
+    <string name="metadata_sample_rate">Sample Rate: %1$s</string>
+    <string name="metadata_duration">Durasi: %1$s</string>
+    <string name="metadata_size">Ukuran: %1$s</string>
+    <string name="metadata_field_title">Judul</string>
+    <string name="metadata_field_artist">Artis</string>
+    <string name="metadata_field_album">Album</string>
+    <string name="metadata_field_album_artist">Album Artis</string>
+    <string name="metadata_field_genre">Genre</string>
+    <string name="metadata_field_year">Tahun</string>
+    <string name="metadata_field_track_number">Nomor Track</string>
+    <string name="metadata_field_disc_number">Nomor Disc</string>
+    <string name="metadata_field_disc">Disc</string>
+    <string name="metadata_field_composer">Komposer</string>
+    <string name="metadata_field_embedded_lyrics">Lirik Tertanam</string>
+    <string name="metadata_saving">Menyimpan...</string>
+    <string name="metadata_save_metadata">Simpan Metadata</string>
+    <string name="metadata_save_changes">Simpan Perubahan</string>
+    <string name="metadata_saving_progress">Menyimpan tag %1$d dari %2$d...</string>
+
+    <string name="metadata_selection_summary">Ringkasan Pilihan</string>
+    <plurals name="metadata_total_tracks">
+        <item quantity="other">Total: %1$d lagu</item>
+    </plurals>
+    <string name="metadata_artists_count">Artis: %1$d</string>
+    <string name="metadata_albums_count">Album: %1$d</string>
+    <string name="metadata_select_fields_hint">Pilih kolom yang akan diterapkan ke semua lagu terpilih:</string>
+    <string name="metadata_auto_renumber_title">Penomoran Track Otomatis</string>
+    <string name="metadata_auto_renumber_subtitle">Beri nomor urut track 1 sampai %1$d</string>
+    <string name="metadata_order_by">Urutkan berdasarkan:</string>
+    <string name="metadata_numbered_tracklist_preview">Pratinjau Daftar Track:</string>
+    <string name="metadata_rename_files_title">Ubah Nama File Audio</string>
+    <string name="metadata_rename_files_subtitle">Standarkan nama file di disk menggunakan pola</string>
+    <string name="metadata_filename_pattern_label">Pola Nama File</string>
+    <string name="metadata_filename_preview_title">Pratinjau Nama File (2 lagu pertama):</string>
+    <string name="metadata_filename_original">Asli: </string>
+    <string name="metadata_filename_renamed">Baru: </string>
+
+    <string name="metadata_mb_title">MusicBrainz Auto-Tagger</string>
+    <string name="metadata_mb_subtitle">Cari database online untuk metadata lagu dan cover art yang akurat</string>
+    <string name="metadata_mb_search_label">Cari judul, artis, atau album</string>
+    <string name="metadata_mb_searching">Mencari di MusicBrainz...</string>
+    <string name="metadata_mb_no_matches">Tidak ada hasil cocok. Coba kata kunci lain.</string>
+    <string name="metadata_mb_select_match_preview">Pilih hasil untuk melihat pratinjau</string>
+    <string name="metadata_mb_retry_cover_cd">Coba muat ulang cover art</string>
+    <string name="metadata_mb_failed_to_load">Gagal memuat</string>
+    <string name="metadata_mb_click_to_retry">Klik untuk coba lagi</string>
+    <string name="metadata_mb_cover_art_cd">Cover Art</string>
+    <string name="metadata_mb_album">Album: %1$s</string>
+    <string name="metadata_mb_year">Tahun: %1$s</string>
+    <string name="metadata_mb_track">Track: %1$s</string>
+    <string name="metadata_mb_genre">Genre: %1$s</string>
+    <string name="metadata_mb_apply_song">Terapkan ke Lagu</string>
+
+    <string name="metadata_mb_album_title">MusicBrainz Album Auto-Tagger</string>
+    <string name="metadata_mb_album_subtitle">Cari rilis online untuk informasi album dan cover art</string>
+    <string name="metadata_mb_album_search_label">Cari judul album dan artis</string>
+    <string name="metadata_mb_album_no_matches">Rilis album tidak ditemukan. Coba ubah kata kunci.</string>
+    <string name="metadata_mb_album_select_preview">Pilih rilis album untuk melihat pratinjau</string>
+    <string name="metadata_mb_tracks_count">Track: %1$d</string>
+    <string name="metadata_mb_country">Negara: %1$s</string>
+    <string name="metadata_mb_apply_selected">Terapkan ke Lagu Terpilih</string>
+</resources>

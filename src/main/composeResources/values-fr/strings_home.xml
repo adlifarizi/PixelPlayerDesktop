@@ -1,0 +1,184 @@
+<resources>
+    <string name="home_your_mix_title">Ton\nMix</string>
+    <string name="home_todays_mix_subtitle">Le mix du jour pour toi</string>
+    <string name="home_getting_started_eyebrow">PREMIERS PAS</string>
+    <string name="home_welcome_title">Bienvenue sur PixelPlayer</string>
+    <string name="home_empty_library_desc_compact">Ta bibliothèque musicale est vide pour le moment. Ajoute tes dossiers de musique ou lance une analyse pour profiter de mixes personnalisés, de thèmes dynamiques et de paroles.</string>
+    <string name="home_empty_library_desc_expanded">Ta bibliothèque musicale est vide pour le moment. Ajoute tes dossiers de musique ou lance une analyse pour profiter de mixes personnalisés, de couleurs dynamiques et de paroles synchronisées.</string>
+    <string name="home_feature_local_library_title">Bibliothèque musicale locale</string>
+    <string name="home_feature_local_library_desc">Lit les MP3, FLAC, AAC, WAV, OGG et OPUS avec une indexation rapide.</string>
+    <string name="home_feature_dynamic_theming_title">Thème dynamique</string>
+    <string name="home_feature_dynamic_theming_desc">Adapte les couleurs de l'interface à la pochette du morceau en cours.</string>
+    <string name="home_feature_personalized_mixes_title">Mixes personnalisés</string>
+    <string name="home_feature_personalized_mixes_desc">Génère des Daily Mix et des files d'attente intelligentes au fil de tes écoutes.</string>
+    <string name="home_daily_mix_eyebrow">DAILY MIX</string>
+    <string name="home_daily_mix_subtitle">Basé sur ton historique</string>
+    <string name="home_daily_mix_see_all">Voir tout le Daily Mix</string>
+    <string name="home_recently_played_title">Écoutés récemment</string>
+    <string name="home_recently_played_see_all">Voir tous les morceaux écoutés récemment</string>
+    <string name="home_stats_title">Statistiques d'écoute</string>
+    <string name="home_stats_view_all">Voir les statistiques d'écoute</string>
+    <string name="home_stats_total_plays">Lectures totales</string>
+    <string name="home_stats_avg_per_day">Moy. par jour</string>
+    <string name="home_stats_top_track">Morceau n° 1</string>
+    <plurals name="home_stats_top_track_plays">
+        <item quantity="one">%1$s • %2$d lecture</item>
+        <item quantity="other">%1$s • %2$d lectures</item>
+    </plurals>
+
+    <plurals name="recently_played_count">
+        <item quantity="one">1 morceau écouté</item>
+        <item quantity="other">%1$d morceaux écoutés</item>
+    </plurals>
+    <string name="recently_played_play_latest">Lire le dernier</string>
+    <string name="recently_played_empty_title">Aucun morceau écouté : %1$s</string>
+    <string name="recently_played_empty_subtitle">Les morceaux que tu écoutes apparaîtront ici.</string>
+
+    <string name="recently_added_title">Ajoutés récemment</string>
+    <string name="recently_added_no_songs">Aucun morceau trouvé</string>
+    <string name="recently_added_play_all">Tout lire</string>
+    <string name="recently_added_date_recently">Récemment</string>
+    <string name="recently_added_date_today">Aujourd'hui</string>
+    <string name="recently_added_date_yesterday">Hier</string>
+    <plurals name="recently_added_date_days_ago">
+        <item quantity="one">il y a %1$d jour</item>
+        <item quantity="other">il y a %1$d jours</item>
+    </plurals>
+    <plurals name="recently_added_date_weeks_ago">
+        <item quantity="one">il y a %1$d semaine</item>
+        <item quantity="other">il y a %1$d semaines</item>
+    </plurals>
+    <plurals name="recently_added_date_months_ago">
+        <item quantity="one">il y a %1$d mois</item>
+        <item quantity="other">il y a %1$d mois</item>
+    </plurals>
+    <plurals name="recently_added_date_years_ago">
+        <item quantity="one">il y a %1$d an</item>
+        <item quantity="other">il y a %1$d ans</item>
+    </plurals>
+
+    <string name="stats_refresh_cd">Actualiser les statistiques</string>
+    <string name="stats_rhythm_info_cd">Infos sur le rythme</string>
+    <string name="stats_percent_of_total">%1$d% du total</string>
+    <string name="stats_heavy_rotation_title">En boucle</string>
+    <string name="stats_heavy_rotation_subtitle">Ce que tu as le plus réécouté sur cette période.</string>
+    <string name="stats_top_pick">Coup de cœur</string>
+    <string name="stats_listening_habits">Habitudes d'écoute</string>
+    <string name="stats_listening_variety_title">Variété d'écoute</string>
+    <string name="stats_listening_variety_subtitle">Comment ton temps d'écoute se répartit entre tes morceaux favoris.</string>
+    <string name="stats_no_concentration_title">Pas encore de données de concentration</string>
+    <string name="stats_no_concentration_subtitle">Écoute plus de morceaux pour voir à quel point ton écoute est ciblée.</string>
+    <string name="stats_no_activity_title">Aucune activité : %1$s</string>
+    <string name="stats_no_activity_subtitle">Écoute des morceaux dans PixelPlayer pour suivre tes statistiques et tes habitudes d'écoute.</string>
+
+    <string name="most_listened_title">Les plus écoutés</string>
+    <string name="most_listened_empty_songs">Aucun morceau écouté pour le moment</string>
+    <string name="most_listened_empty_albums">Aucun album écouté pour le moment</string>
+    <string name="most_listened_empty_artists">Aucun artiste écouté pour le moment</string>
+
+    <string name="daily_mix_title">Daily Mix</string>
+    <string name="daily_mix_play_it">Écouter</string>
+
+    <string name="stats_range_day">Aujourd'hui</string>
+    <string name="stats_range_week">Cette semaine</string>
+    <string name="stats_range_month">Ce mois-ci</string>
+    <string name="stats_range_year">Cette année</string>
+    <string name="stats_range_all">Depuis le début</string>
+
+    <string name="stats_metric_time">Temps d'écoute</string>
+    <string name="stats_metric_time_desc">Minutes de lecture des morceaux</string>
+    <string name="stats_metric_plays">Nombre de lectures</string>
+    <string name="stats_metric_plays_desc">Nombre de lectures des morceaux</string>
+
+    <string name="stats_dim_tracks">Morceaux</string>
+    <string name="stats_dim_tracks_empty_title">Aucun morceau favori</string>
+    <string name="stats_dim_tracks_empty_subtitle">Écoute tes préférés pour les voir mis en avant ici.</string>
+    <string name="stats_dim_artists">Artistes</string>
+    <string name="stats_dim_artists_empty_title">Aucun artiste favori</string>
+    <string name="stats_dim_artists_empty_subtitle">Continue d'écouter et tes artistes préférés apparaîtront ici.</string>
+    <string name="stats_dim_albums">Albums</string>
+    <string name="stats_dim_albums_empty_title">Aucun album favori</string>
+    <string name="stats_dim_albums_empty_subtitle">Les albums que tu réécoutes souvent apparaîtront ici.</string>
+    <string name="stats_dim_genres">Genres</string>
+    <string name="stats_dim_genres_empty_title">Pas encore de données par catégorie</string>
+    <string name="stats_dim_genres_empty_subtitle">Lance la lecture pour faire ressortir tes écoutes marquantes</string>
+
+    <plurals name="stats_track_count">
+        <item quantity="one">1 morceau</item>
+        <item quantity="other">%1$d morceaux</item>
+    </plurals>
+    <plurals name="stats_artist_count">
+        <item quantity="one">1 artiste</item>
+        <item quantity="other">%1$d artistes</item>
+    </plurals>
+    <plurals name="stats_play_count">
+        <item quantity="one">1 lecture</item>
+        <item quantity="other">%1$d lectures</item>
+    </plurals>
+
+    <plurals name="stats_session_count">
+        <item quantity="one">1 session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+    <plurals name="stats_day_count">
+        <item quantity="one">1 jour</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="stats_active_day_count">
+        <item quantity="one">1 jour actif</item>
+        <item quantity="other">%1$d jours actifs</item>
+    </plurals>
+    <string name="stats_no_playback_yet">Aucune lecture pour le moment</string>
+    <string name="stats_variety_top1">Top 1</string>
+    <string name="stats_variety_top23">Top 2-3</string>
+    <string name="stats_variety_others">Autres</string>
+
+    <string name="stats_hero_listening">Écoute</string>
+    <string name="stats_hero_plays">Lectures</string>
+    <string name="stats_hero_per_day">%1$s / jour</string>
+
+    <string name="stats_rhythm_daily">Rythme quotidien</string>
+    <string name="stats_rhythm_weekly">Rythme hebdomadaire</string>
+    <string name="stats_rhythm_monthly">Rythme mensuel</string>
+    <string name="stats_rhythm_yearly">Rythme annuel</string>
+    <string name="stats_rhythm_all_time">Rythme global</string>
+
+    <string name="stats_habit_avg_session">Session moyenne</string>
+    <string name="stats_habit_longest_streak">Plus longue série</string>
+    <string name="stats_habit_most_active_day">Jour le plus actif</string>
+    <string name="stats_habit_sessions_per_day">Sessions / jour</string>
+    <string name="stats_habit_longest_session">Plus longue session</string>
+
+    <string name="stats_variety_top3_share">Part du top 3</string>
+    <string name="stats_variety_avg_plays_per_track">Moy. lectures / morceau</string>
+
+    <string name="stats_grouping_day">Divisé en tranches de 4 heures</string>
+    <string name="stats_grouping_week">Barres quotidiennes par jour de la semaine</string>
+    <string name="stats_grouping_month">Regroupé par semaine du mois</string>
+    <string name="stats_grouping_year">Regroupé par mois</string>
+    <string name="stats_grouping_all">Regroupé par année</string>
+
+    <string name="stats_rhythm_desc_day">Divisé en tranches de 4 heures pour révéler ton rythme quotidien.</string>
+    <string name="stats_rhythm_desc_week">Les barres quotidiennes facilitent la comparaison de tes habitudes d'une semaine à l'autre.</string>
+    <string name="stats_rhythm_desc_month">Les barres hebdomadaires montrent la tendance du mois.</string>
+    <string name="stats_rhythm_desc_year">Les barres mensuelles montrent la saisonnalité sur l'année.</string>
+    <string name="stats_rhythm_desc_all">Les barres annuelles résument tout ton historique.</string>
+    <string name="stats_week_label">Semaine %1$d</string>
+
+    <string name="most_listened_tab_songs">Morceaux</string>
+    <string name="most_listened_tab_albums">Albums</string>
+    <string name="most_listened_tab_artists">Artistes</string>
+    <plurals name="most_listened_song_count">
+        <item quantity="one">1 morceau</item>
+        <item quantity="other">%1$d morceaux</item>
+    </plurals>
+    <plurals name="most_listened_album_count">
+        <item quantity="one">1 album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+
+    <string name="quick_access_type_smart_playlist">Playlist intelligente</string>
+    <string name="quick_access_type_album">Album</string>
+    <string name="quick_access_type_artist">Artiste</string>
+    <string name="quick_access_type_playlist">Playlist</string>
+</resources>

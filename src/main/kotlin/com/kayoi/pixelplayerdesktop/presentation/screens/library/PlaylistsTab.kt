@@ -4,6 +4,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -125,7 +126,7 @@ fun PlaylistsTab(
         Column(modifier = modifier.fillMaxSize()) {
             LibraryActionRow(
                 itemCount = filteredPlaylists.size,
-                itemCountLabel = stringResource(Res.string.library_count_playlists),
+                itemCountText = pluralStringResource(Res.plurals.library_playlists_count, filteredPlaylists.size, filteredPlaylists.size),
                 currentSortOption = currentPlaylistSortOption,
                 availableSortOptions = SortOption.PLAYLISTS,
                 showCreateButton = true,

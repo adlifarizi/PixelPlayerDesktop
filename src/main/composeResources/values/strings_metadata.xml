@@ -1,7 +1,10 @@
 <resources>
     <string name="metadata_edit_song_title">Edit Song Metadata</string>
     <string name="metadata_batch_edit_title">Batch Edit Metadata</string>
-    <string name="metadata_songs_selected">%1$d songs selected</string>
+    <plurals name="metadata_songs_selected">
+        <item quantity="one">%1$d song selected</item>
+        <item quantity="other">%1$d songs selected</item>
+    </plurals>
     <string name="metadata_search_online">Search Online</string>
     <string name="metadata_search_album_online">Search Album Online</string>
     <string name="metadata_artwork_preview_cd">Artwork Preview</string>
@@ -31,7 +34,10 @@
     <string name="metadata_saving_progress">Saving tag %1$d of %2$d...</string>
 
     <string name="metadata_selection_summary">Selection Summary</string>
-    <string name="metadata_total_tracks">Total: %1$d tracks</string>
+    <plurals name="metadata_total_tracks">
+        <item quantity="one">Total: %1$d track</item>
+        <item quantity="other">Total: %1$d tracks</item>
+    </plurals>
     <string name="metadata_artists_count">Artists: %1$d</string>
     <string name="metadata_albums_count">Albums: %1$d</string>
     <string name="metadata_select_fields_hint">Select fields to apply to all selected tracks:</string>
@@ -44,7 +50,7 @@
     <string name="metadata_filename_pattern_label">Filename Pattern</string>
     <string name="metadata_filename_preview_title">Filename Preview (First 2 tracks):</string>
     <string name="metadata_filename_original">Original: </string>
-    <string name="metadata_filename_renamed">Renamed:  </string>
+    <string name="metadata_filename_renamed">Renamed: </string>
 
     <string name="metadata_mb_title">MusicBrainz Auto-Tagger</string>
     <string name="metadata_mb_subtitle">Search online database for accurate track metadata and cover art</string>

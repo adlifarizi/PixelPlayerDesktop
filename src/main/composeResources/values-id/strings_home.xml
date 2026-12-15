@@ -1,0 +1,170 @@
+<resources>
+    <string name="home_your_mix_title">Your\nMix</string>
+    <string name="home_todays_mix_subtitle">Mix Hari Ini untukmu</string>
+    <string name="home_getting_started_eyebrow">MULAI</string>
+    <string name="home_welcome_title">Selamat Datang di PixelPlayer</string>
+    <string name="home_empty_library_desc_compact">Library musikmu masih kosong. Tambahkan folder musik atau mulai pemindaian untuk menikmati mix personal, tema dinamis, dan lirik.</string>
+    <string name="home_empty_library_desc_expanded">Library musikmu masih kosong. Tambahkan folder musik atau mulai pemindaian untuk menikmati mix personal, warna dinamis, dan lirik tersinkron.</string>
+    <string name="home_feature_local_library_title">Library Musik Lokal</string>
+    <string name="home_feature_local_library_desc">Memutar MP3, FLAC, AAC, WAV, OGG, dan OPUS dengan pengindeksan cepat.</string>
+    <string name="home_feature_dynamic_theming_title">Tema Dinamis</string>
+    <string name="home_feature_dynamic_theming_desc">Menyesuaikan warna antarmuka secara dinamis mengikuti artwork lagu yang sedang diputar.</string>
+    <string name="home_feature_personalized_mixes_title">Mix Personal</string>
+    <string name="home_feature_personalized_mixes_desc">Membuat Daily Mix dan smart queue sesuai kebiasaan mendengarmu.</string>
+    <string name="home_daily_mix_eyebrow">DAILY MIX</string>
+    <string name="home_daily_mix_subtitle">Berdasarkan Riwayat</string>
+    <string name="home_daily_mix_see_all">Lihat semua Daily Mix</string>
+    <string name="home_recently_played_title">Baru Diputar</string>
+    <string name="home_recently_played_see_all">Lihat semua yang baru diputar</string>
+    <string name="home_stats_title">Statistik Dengar</string>
+    <string name="home_stats_view_all">Lihat Statistik Dengar</string>
+    <string name="home_stats_total_plays">Total Putar</string>
+    <string name="home_stats_avg_per_day">Rata-rata / Hari</string>
+    <string name="home_stats_top_track">Lagu Teratas</string>
+    <plurals name="home_stats_top_track_plays">
+        <item quantity="other">%1$s • %2$d kali diputar</item>
+    </plurals>
+
+    <plurals name="recently_played_count">
+        <item quantity="other">%1$d lagu diputar</item>
+    </plurals>
+    <string name="recently_played_play_latest">Putar Terbaru</string>
+    <string name="recently_played_empty_title">Belum ada lagu diputar di %1$s</string>
+    <string name="recently_played_empty_subtitle">Lagu yang kamu dengarkan akan muncul di sini.</string>
+
+    <string name="recently_added_title">Baru Ditambahkan</string>
+    <string name="recently_added_no_songs">Tidak ada lagu ditemukan</string>
+    <string name="recently_added_play_all">Putar Semua</string>
+    <string name="recently_added_date_recently">Baru-baru ini</string>
+    <string name="recently_added_date_today">Hari ini</string>
+    <string name="recently_added_date_yesterday">Kemarin</string>
+    <plurals name="recently_added_date_days_ago">
+        <item quantity="other">%1$d hari lalu</item>
+    </plurals>
+    <plurals name="recently_added_date_weeks_ago">
+        <item quantity="other">%1$d minggu lalu</item>
+    </plurals>
+    <plurals name="recently_added_date_months_ago">
+        <item quantity="other">%1$d bulan lalu</item>
+    </plurals>
+    <plurals name="recently_added_date_years_ago">
+        <item quantity="other">%1$d tahun lalu</item>
+    </plurals>
+
+    <string name="stats_refresh_cd">Segarkan Statistik</string>
+    <string name="stats_rhythm_info_cd">Info Ritme</string>
+    <string name="stats_percent_of_total">%1$d% dari total</string>
+    <string name="stats_heavy_rotation_title">Sering diputar</string>
+    <string name="stats_heavy_rotation_subtitle">Lagu yang paling sering kamu putar ulang di rentang ini.</string>
+    <string name="stats_top_pick">Pilihan utama</string>
+    <string name="stats_listening_habits">Kebiasaan mendengar</string>
+    <string name="stats_listening_variety_title">Variasi mendengar</string>
+    <string name="stats_listening_variety_subtitle">Sebaran waktu dengarmu di berbagai lagu teratas.</string>
+    <string name="stats_no_concentration_title">Belum ada data konsentrasi</string>
+    <string name="stats_no_concentration_subtitle">Putar lebih banyak lagu untuk melihat seberapa fokus kebiasaan dengarmu.</string>
+    <string name="stats_no_activity_title">Tidak Ada Aktivitas untuk %1$s</string>
+    <string name="stats_no_activity_subtitle">Putar lagu di PixelPlayer untuk melacak statistik dan kebiasaan dengarmu.</string>
+
+    <string name="most_listened_title">Paling Sering Diputar</string>
+    <string name="most_listened_empty_songs">Belum ada lagu yang diputar</string>
+    <string name="most_listened_empty_albums">Belum ada album yang diputar</string>
+    <string name="most_listened_empty_artists">Belum ada artis yang diputar</string>
+
+    <string name="daily_mix_title">Daily Mix</string>
+    <string name="daily_mix_play_it">Putar</string>
+
+    <string name="stats_range_day">Hari Ini</string>
+    <string name="stats_range_week">Minggu Ini</string>
+    <string name="stats_range_month">Bulan Ini</string>
+    <string name="stats_range_year">Tahun Ini</string>
+    <string name="stats_range_all">Sepanjang Waktu</string>
+
+    <string name="stats_metric_time">Waktu dengar</string>
+    <string name="stats_metric_time_desc">Menit pemutaran lagu</string>
+    <string name="stats_metric_plays">Jumlah putar</string>
+    <string name="stats_metric_plays_desc">Total pemutaran lagu</string>
+
+    <string name="stats_dim_tracks">Lagu</string>
+    <string name="stats_dim_tracks_empty_title">Belum ada lagu teratas</string>
+    <string name="stats_dim_tracks_empty_subtitle">Putar lagu favoritmu untuk melihatnya di sini.</string>
+    <string name="stats_dim_artists">Artis</string>
+    <string name="stats_dim_artists_empty_title">Belum ada artis teratas</string>
+    <string name="stats_dim_artists_empty_subtitle">Terus dengarkan musik dan artis favoritmu akan muncul di sini.</string>
+    <string name="stats_dim_albums">Album</string>
+    <string name="stats_dim_albums_empty_title">Belum ada album teratas</string>
+    <string name="stats_dim_albums_empty_subtitle">Album yang sering kamu putar akan muncul di sini.</string>
+    <string name="stats_dim_genres">Genre</string>
+    <string name="stats_dim_genres_empty_title">Belum ada data kategori</string>
+    <string name="stats_dim_genres_empty_subtitle">Putar musik untuk memunculkan sorotan dengarmu</string>
+
+    <plurals name="stats_track_count">
+        <item quantity="other">%1$d lagu</item>
+    </plurals>
+    <plurals name="stats_artist_count">
+        <item quantity="other">%1$d artis</item>
+    </plurals>
+    <plurals name="stats_play_count">
+        <item quantity="other">%1$d kali putar</item>
+    </plurals>
+
+    <plurals name="stats_session_count">
+        <item quantity="other">%1$d sesi</item>
+    </plurals>
+    <plurals name="stats_day_count">
+        <item quantity="other">%1$d hari</item>
+    </plurals>
+    <plurals name="stats_active_day_count">
+        <item quantity="other">%1$d hari aktif</item>
+    </plurals>
+    <string name="stats_no_playback_yet">Belum ada pemutaran</string>
+    <string name="stats_variety_top1">Top 1</string>
+    <string name="stats_variety_top23">Top 2-3</string>
+    <string name="stats_variety_others">Lainnya</string>
+
+    <string name="stats_hero_listening">Waktu Dengar</string>
+    <string name="stats_hero_plays">Total Putar</string>
+    <string name="stats_hero_per_day">%1$s / hari</string>
+
+    <string name="stats_rhythm_daily">Ritme harian</string>
+    <string name="stats_rhythm_weekly">Ritme mingguan</string>
+    <string name="stats_rhythm_monthly">Ritme bulanan</string>
+    <string name="stats_rhythm_yearly">Ritme tahunan</string>
+    <string name="stats_rhythm_all_time">Ritme sepanjang waktu</string>
+
+    <string name="stats_habit_avg_session">Rata-rata sesi</string>
+    <string name="stats_habit_longest_streak">Rekor beruntun</string>
+    <string name="stats_habit_most_active_day">Hari paling aktif</string>
+    <string name="stats_habit_sessions_per_day">Sesi / hari</string>
+    <string name="stats_habit_longest_session">Sesi terlama</string>
+
+    <string name="stats_variety_top3_share">Porsi Top 3</string>
+    <string name="stats_variety_avg_plays_per_track">Rata-rata putar / lagu</string>
+
+    <string name="stats_grouping_day">Dibagi per rentang 4 jam</string>
+    <string name="stats_grouping_week">Grafik harian per hari</string>
+    <string name="stats_grouping_month">Dikelompokkan per minggu</string>
+    <string name="stats_grouping_year">Dikelompokkan per bulan</string>
+    <string name="stats_grouping_all">Dikelompokkan per tahun</string>
+
+    <string name="stats_rhythm_desc_day">Dibagi per rentang 4 jam untuk melihat ritme harianmu.</string>
+    <string name="stats_rhythm_desc_week">Grafik harian memudahkan perbandingan kebiasaan antar minggu.</string>
+    <string name="stats_rhythm_desc_month">Grafik mingguan menunjukkan tren selama sebulan.</string>
+    <string name="stats_rhythm_desc_year">Grafik bulanan menunjukkan pola sepanjang tahun.</string>
+    <string name="stats_rhythm_desc_all">Grafik tahunan merangkum seluruh riwayat dengarmu.</string>
+    <string name="stats_week_label">Minggu %1$d</string>
+
+    <string name="most_listened_tab_songs">Lagu</string>
+    <string name="most_listened_tab_albums">Album</string>
+    <string name="most_listened_tab_artists">Artis</string>
+    <plurals name="most_listened_song_count">
+        <item quantity="other">%1$d lagu</item>
+    </plurals>
+    <plurals name="most_listened_album_count">
+        <item quantity="other">%1$d album</item>
+    </plurals>
+
+    <string name="quick_access_type_smart_playlist">Smart Playlist</string>
+    <string name="quick_access_type_album">Album</string>
+    <string name="quick_access_type_artist">Artis</string>
+    <string name="quick_access_type_playlist">Playlist</string>
+</resources>

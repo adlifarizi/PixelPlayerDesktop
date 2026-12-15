@@ -7,6 +7,7 @@ import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite
@@ -90,7 +91,7 @@ fun BackupRestoreContent(
             val summaryText = when {
                 exportSections.isEmpty() -> stringResource(Res.string.backup_sections_none)
                 exportSections.size == BackupSection.defaultSelection.size -> stringResource(Res.string.backup_sections_all_default, exportSections.size)
-                else -> stringResource(Res.string.backup_sections_count, exportSections.size)
+                else -> pluralStringResource(Res.plurals.backup_sections_count, exportSections.size, exportSections.size)
             }
 
             ExpressiveSettingsRow(
@@ -798,7 +799,7 @@ private fun RestorePlanDialog(
                         val isSelected = selectedModules.contains(section)
                         val details = plan.moduleDetails[section]
                         val detailText = if (details != null && details.entryCount > 0) {
-                            stringResource(Res.string.backup_module_details, details.entryCount, details.sizeBytes / 1024)
+                            pluralStringResource(Res.plurals.backup_module_details, details.entryCount, details.entryCount, details.sizeBytes / 1024)
                         } else null
 
                         BackupSectionCard(

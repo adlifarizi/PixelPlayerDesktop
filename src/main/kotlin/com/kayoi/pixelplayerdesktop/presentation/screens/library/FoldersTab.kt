@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -179,12 +180,12 @@ fun FoldersTab(
         Column(modifier = modifier.fillMaxSize()) {
             LibraryActionRow(
                 itemCount = totalItemsCount,
-                itemCountLabel = if (isFoldersPlaylistView) {
-                stringResource(Res.string.library_count_folders)
+                itemCountText = if (isFoldersPlaylistView) {
+                pluralStringResource(Res.plurals.library_folders_count, totalItemsCount, totalItemsCount)
             } else if (activeTreeFolder != null) {
-                stringResource(Res.string.library_count_items)
+                pluralStringResource(Res.plurals.library_items_count, totalItemsCount, totalItemsCount)
             } else {
-                stringResource(Res.string.library_count_folders)
+                pluralStringResource(Res.plurals.library_folders_count, totalItemsCount, totalItemsCount)
             },
                 currentSortOption = currentFolderSortOption,
                 availableSortOptions = SortOption.FOLDERS,

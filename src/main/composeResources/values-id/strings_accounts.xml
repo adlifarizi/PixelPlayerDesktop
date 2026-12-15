@@ -1,0 +1,106 @@
+<resources>
+    <string name="accounts_section_streaming">Layanan Streaming</string>
+    <string name="accounts_section_scrobbling">Scrobbling</string>
+
+    <string name="account_navidrome_title">Subsonic / Navidrome</string>
+    <string name="account_navidrome_subtitle">Hubungkan ke server musik self-hosted milikmu</string>
+    <string name="account_jellyfin_title">Jellyfin</string>
+    <string name="account_jellyfin_subtitle">Hubungkan ke server media Jellyfin milikmu</string>
+    <string name="account_telegram_title">Telegram</string>
+    <string name="account_telegram_connected_as">Terhubung sebagai %1$s</string>
+    <string name="account_telegram_subtitle">Streaming audio dari Saved Messages atau channel</string>
+    <string name="account_user_at_server">%1$s @ %2$s</string>
+
+    <string name="account_disconnect_title">Putuskan %1$s</string>
+    <string name="account_disconnect_server_message">Yakin ingin memutuskan koneksi dari %1$s? Semua lagu cloud dan playlist yang tersinkron akan dihapus dari library.</string>
+    <string name="account_disconnect_scrobble_message">Yakin ingin memutuskan koneksi dari %1$s? Scrobble kamu tidak akan dikirim lagi.</string>
+    <string name="account_disconnect_action">Putuskan</string>
+
+    <plurals name="account_songs_synced">
+        <item quantity="other">%1$s • %2$d lagu tersinkron</item>
+    </plurals>
+    <string name="account_syncing">Menyinkronkan…</string>
+    <string name="account_sync_library">Sinkronkan Library</string>
+    <string name="account_connect_server">Hubungkan Server</string>
+    <string name="account_status_connected">Terhubung</string>
+    <string name="account_status_disconnected">Terputus</string>
+
+    <string name="listenbrainz_title">ListenBrainz</string>
+    <plurals name="listenbrainz_pending_suffix">
+        <item quantity="other"> • %1$d tertunda</item>
+    </plurals>
+    <string name="listenbrainz_connected_as">Terhubung sebagai @%1$s%2$s</string>
+    <string name="listenbrainz_default_user">Pengguna</string>
+    <string name="listenbrainz_subtitle">Scrobble riwayat putar ke ListenBrainz atau server Maloja</string>
+    <string name="listenbrainz_enable_title">Aktifkan Scrobbling</string>
+    <string name="listenbrainz_enable_subtitle">Kirim sesi pemutaran ke akun ListenBrainz milikmu</string>
+    <string name="listenbrainz_local_title">Scrobble file lokal</string>
+    <string name="listenbrainz_local_subtitle">Catat pemutaran dari koleksi musik lokalmu</string>
+    <string name="listenbrainz_subsonic_title">Scrobble streaming Subsonic</string>
+    <string name="listenbrainz_subsonic_subtitle">Catat pemutaran yang di-stream dari Navidrome/Subsonic</string>
+    <string name="listenbrainz_jellyfin_title">Scrobble streaming Jellyfin</string>
+    <string name="listenbrainz_jellyfin_subtitle">Catat pemutaran yang di-stream dari Jellyfin</string>
+    <string name="listenbrainz_duplicate_warning">Jika servermu sudah melakukan scrobble ke ListenBrainz, matikan sumber tersebut di sini agar tidak tercatat ganda.</string>
+    <string name="listenbrainz_flush_queue">Kirim Antrean</string>
+    <string name="listenbrainz_flush_queue_count">Kirim Antrean (%1$d)</string>
+    <string name="listenbrainz_connect">Hubungkan ListenBrainz</string>
+
+    <string name="account_login_server_url">URL Server</string>
+    <string name="account_login_username">Username</string>
+    <string name="account_login_password">Password</string>
+    <string name="account_login_show">Tampilkan</string>
+    <string name="account_login_hide">Sembunyikan</string>
+    <string name="account_login_connect">Hubungkan</string>
+    <string name="account_login_connecting">Menghubungkan…</string>
+    <string name="account_login_connection_failed">Koneksi gagal</string>
+
+    <string name="jellyfin_login_subtitle">Hubungkan ke server media Jellyfin milikmu.</string>
+    <string name="navidrome_login_subtitle">Hubungkan ke server Navidrome, Subsonic, atau Airsonic milikmu.</string>
+
+    <string name="listenbrainz_login_subtitle">Tempel user token dari listenbrainz.org/settings/ untuk mengaktifkan scrobbling.</string>
+    <string name="listenbrainz_login_token_label">User Token</string>
+    <string name="listenbrainz_login_custom_url_label">URL Server Kustom (opsional)</string>
+    <string name="listenbrainz_login_verifying">Memverifikasi…</string>
+    <string name="listenbrainz_login_invalid_token">Token tidak valid</string>
+
+    <string name="telegram_connect_title">Hubungkan ke Telegram</string>
+    <string name="telegram_connecting">Menghubungkan ke Telegram...</string>
+    <string name="telegram_api_prompt">Masukkan kredensial API Telegram dari my.telegram.org.</string>
+    <string name="telegram_api_id_label">API ID</string>
+    <string name="telegram_api_hash_label">API Hash</string>
+    <string name="telegram_api_invalid">Masukkan API ID dan API Hash yang valid</string>
+    <string name="telegram_phone_prompt">Masukkan nomor telepon untuk menerima kode verifikasi.</string>
+    <string name="telegram_search_country">Cari negara</string>
+    <string name="telegram_phone_label">Nomor Telepon</string>
+    <string name="telegram_code_prompt">Masukkan kode verifikasi yang dikirim ke aplikasi Telegram kamu.</string>
+    <string name="telegram_code_label">Kode Verifikasi</string>
+    <string name="telegram_2fa_prompt">Verifikasi dua langkah aktif. Masukkan password kamu.</string>
+    <string name="telegram_2fa_label">Password 2FA</string>
+    <string name="telegram_submit">Kirim</string>
+
+    <string name="telegram_sync_title">Sinkronisasi Telegram</string>
+    <string name="telegram_sync_subtitle">Sinkronkan audio dari Saved Messages atau channel tertentu</string>
+    <string name="telegram_syncing_audio">Menyinkronkan audio Telegram...</string>
+    <string name="telegram_saved_messages_title">Saved Messages</string>
+    <plurals name="telegram_saved_messages_synced">
+        <item quantity="other">Sinkronkan file audio dari chat Saved Messages • %1$d lagu tersinkron</item>
+    </plurals>
+    <string name="telegram_saved_messages_desc">Sinkronkan file audio yang tersimpan di chat Saved Messages pribadimu.</string>
+    <string name="telegram_saved_messages_failed">Gagal menyinkronkan Saved Messages</string>
+    <string name="telegram_sync_action">Sinkronkan</string>
+    <string name="telegram_channels_title">Channel</string>
+    <string name="telegram_sync_all">Sinkronkan Semua</string>
+    <string name="telegram_channel_placeholder">Channel (@username atau tautan)</string>
+    <string name="telegram_channel_spaces_error">Username atau tautan channel tidak boleh mengandung spasi</string>
+    <string name="telegram_channel_not_found">Channel tidak ditemukan atau tidak dapat diakses</string>
+    <string name="telegram_add_channel">Tambah channel</string>
+    <string name="telegram_channels_empty">Belum ada channel. Tambahkan channel di atas untuk menyinkronkannya.</string>
+    <plurals name="telegram_channel_songs_synced">
+        <item quantity="other">%1$d lagu tersinkron</item>
+    </plurals>
+    <string name="telegram_sync_channel_tooltip">Sinkronkan channel</string>
+    <string name="telegram_sync_channel_failed">Gagal menyinkronkan %1$s</string>
+    <string name="telegram_sync_channel_cd">Sinkronkan %1$s</string>
+    <string name="telegram_remove_channel_tooltip">Hapus channel</string>
+    <string name="telegram_remove_channel_cd">Hapus %1$s</string>
+</resources>

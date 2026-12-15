@@ -1,0 +1,153 @@
+<resources>
+    <string name="player_previous">Anterior</string>
+    <string name="player_next">Siguiente</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_buffering">Almacenando en búfer…</string>
+    <string name="player_expand">Expandir reproductor</string>
+    <string name="player_stop_close">Detener y cerrar</string>
+    <string name="player_mini_player">Minirreproductor</string>
+    <string name="player_mini_player_tooltip">Minirreproductor (Ctrl+Shift+M)</string>
+    <string name="player_close_mini_player">Cerrar minirreproductor</string>
+    <string name="player_favorite">Favorito</string>
+    <string name="player_favorite_add">Añadir a favoritos</string>
+    <string name="player_favorite_remove">Quitar de favoritos</string>
+    <string name="player_shuffle_on">Aleatorio: activado</string>
+    <string name="player_shuffle_off">Aleatorio: desactivado</string>
+    <string name="player_repeat">Repetir</string>
+    <string name="player_repeat_all">Repetir: todo</string>
+    <string name="player_repeat_one">Repetir: una</string>
+    <string name="player_repeat_off">Repetir: desactivado</string>
+    <string name="player_queue">Cola</string>
+    <string name="player_volume">Volumen</string>
+    <string name="player_mute">Silenciar</string>
+    <string name="player_unmute">Activar sonido</string>
+    <string name="player_no_artwork">Sin carátula</string>
+    <string name="player_no_track_playing">Ninguna pista en reproducción</string>
+    <string name="player_lyrics">Letras</string>
+    <string name="player_lyrics_show">Mostrar letras</string>
+    <string name="player_lyrics_hide">Ocultar letras</string>
+    <string name="player_always_on_top">Siempre visible</string>
+    <string name="player_always_on_top_on">Siempre visible: SÍ</string>
+    <string name="player_always_on_top_off">Siempre visible: NO</string>
+    <string name="player_collapse_tooltip">Contraer reproductor (Esc)</string>
+    <string name="player_now_playing">Reproduciendo ahora</string>
+    <string name="player_cloud_song_cd">Canción en la nube</string>
+    <string name="player_equalizer">Ecualizador</string>
+    <string name="player_audio_output_device">Dispositivo de salida de audio</string>
+    <string name="player_speed_label">Velocidad de reproducción</string>
+    <string name="player_speed_active">Velocidad: %1$sx</string>
+    <string name="player_sleep_timer">Temporizador de apagado</string>
+    <string name="player_sleep_timer_active">Temporizador de apagado: activo</string>
+    <string name="player_view_album">Ver álbum</string>
+    <string name="player_artwork_cd">Carátula de %1$s</string>
+    <string name="player_previous_song_cd">Canción anterior</string>
+    <string name="player_next_song_cd">Canción siguiente</string>
+
+    <string name="lyrics_search_tooltip">Buscar / cambiar letras</string>
+    <string name="lyrics_search_cd">Buscar letras</string>
+    <string name="lyrics_options_cd">Opciones de letras</string>
+    <string name="lyrics_saved">Guardado: %1$s</string>
+    <string name="lyrics_save_failed">No se pudieron guardar las letras</string>
+    <string name="lyrics_exported">Exportado: %1$s</string>
+    <string name="lyrics_export_failed">No se pudieron exportar las letras</string>
+    <string name="lyrics_embedded">Letras incrustadas en el archivo de audio</string>
+    <string name="lyrics_embed_failed">No se pudieron incrustar las letras</string>
+    <string name="lyrics_reset_title">¿Restablecer letras?</string>
+    <string name="lyrics_reset_message">Se borrarán las letras personalizadas o en caché de esta canción y se volverán a cargar las letras originales incrustadas o locales.</string>
+    <string name="lyrics_reset_done">Letras restablecidas a los valores predeterminados</string>
+
+    <string name="queue_next_up">A continuación</string>
+    <plurals name="queue_count_of_total">
+        <item quantity="one">%1$d de %2$d canción</item>
+        <item quantity="other">%1$d de %2$d canciones</item>
+    </plurals>
+    <string name="queue_toggle_shuffle_cd">Alternar reproducción aleatoria</string>
+    <string name="queue_repeat_mode_cd">Modo de repetición</string>
+    <string name="queue_clear">Vaciar cola</string>
+    <string name="queue_empty">No hay canciones en la cola</string>
+    <string name="queue_clear_confirm_title">¿Vaciar la cola?</string>
+    <plurals name="queue_clear_confirm_message">
+        <item quantity="one">¿Seguro que quieres quitar de la cola %1$d canción?</item>
+        <item quantity="other">¿Seguro que quieres quitar de la cola las %1$d canciones?</item>
+    </plurals>
+    <string name="queue_toggle_panel_cd">Mostrar u ocultar panel de cola</string>
+
+    <string name="speed_saved_for_song">Guardada para esta canción: %1$sx</string>
+    <string name="speed_active">Activa: %1$sx</string>
+    <string name="speed_normal">Normal (1.00x)</string>
+    <string name="speed_tempo">Tempo</string>
+    <string name="speed_save_for_song_title">Guardar solo para esta canción</string>
+    <string name="speed_save_for_song_subtitle">Recordar esta velocidad cada vez que se reproduzca esta pista</string>
+
+    <string name="sleep_timer_active_remaining">Activo: quedan %1$s</string>
+    <string name="sleep_timer_active_end_of_track">Activo: detener al final de la pista</string>
+    <plurals name="sleep_timer_active_play_count">
+        <item quantity="one">Activo: se reproducirá %1$d vez</item>
+        <item quantity="other">Activo: se reproducirá %1$d veces</item>
+    </plurals>
+    <string name="sleep_timer_off">Desactivado</string>
+    <string name="sleep_timer_end_of_track">Final de la pista</string>
+    <string name="sleep_timer_end_of_track_desc">Pausar la reproducción cuando termine la canción actual</string>
+    <string name="sleep_timer_duration_title">Duración del temporizador</string>
+    <string name="sleep_timer_active_preset">Preajuste activo: %1$dm</string>
+    <string name="sleep_timer_duration_desc">Detener la reproducción después de este tiempo</string>
+    <string name="sleep_timer_custom_min">Personalizado: %1$d min</string>
+    <string name="sleep_timer_play_current_song">Reproducir la canción actual</string>
+    <plurals name="sleep_timer_time">
+        <item quantity="one">%1$d vez</item>
+        <item quantity="many">%1$d de veces</item>
+        <item quantity="other">%1$d veces</item>
+    </plurals>
+    <string name="sleep_timer_turn_off">Desactivar</string>
+
+    <string name="audio_device_auto_desc">Seleccionar dispositivo automáticamente (predeterminado del sistema)</string>
+    <string name="audio_device_subtitle">Selecciona la salida de reproducción activa</string>
+    <string name="audio_device_refresh">Actualizar dispositivos</string>
+
+    <string name="lyrics_loading">Cargando letras...</string>
+    <string name="lyrics_not_found">No se encontraron letras para esta canción</string>
+    <string name="lyrics_search_placeholder">Título de la canción o artista...</string>
+    <string name="lyrics_search_empty_hint">Escribe términos de búsqueda arriba o importa un archivo de letras local</string>
+    <string name="lyrics_searching_online">Buscando en línea...</string>
+    <string name="lyrics_search_no_results">No se encontraron letras para "%1$s"</string>
+    <string name="lyrics_search_no_results_hint">Prueba a ajustar el título o el nombre del artista arriba</string>
+    <string name="lyrics_search_failed">No se pudo buscar letras</string>
+    <string name="lyrics_badge_synced">SINCRONIZADA</string>
+    <string name="lyrics_badge_plain">SIN SINCRONIZAR</string>
+    <string name="lyrics_import">Importar letras</string>
+
+    <string name="lyrics_save_title">Guardar letras</string>
+    <string name="lyrics_save_folder_title">Guardar en la carpeta de la canción</string>
+    <string name="lyrics_save_folder_subtitle">Se guarda como %1$s junto al archivo de audio</string>
+    <string name="lyrics_save_export_title">Exportar a archivo...</string>
+    <string name="lyrics_save_export_subtitle">Elige una carpeta de destino personalizada en tu dispositivo</string>
+    <string name="lyrics_save_embed_title">Incrustar en el archivo de audio</string>
+    <string name="lyrics_save_embed_subtitle">Se escribe directamente en las etiquetas del archivo (ID3 / Vorbis)</string>
+
+    <string name="lyrics_text_alignment">Alineación del texto</string>
+    <string name="lyrics_align_left">Izquierda</string>
+    <string name="lyrics_align_center">Centro</string>
+    <string name="lyrics_align_right">Derecha</string>
+    <string name="lyrics_text_size">Tamaño del texto</string>
+    <string name="lyrics_size_small">Pequeño</string>
+    <string name="lyrics_size_medium">Mediano</string>
+    <string name="lyrics_size_large">Grande</string>
+    <string name="lyrics_sync_hide">Ocultar ajuste de sincronización</string>
+    <string name="lyrics_sync_adjust">Ajustar sincronización de letras</string>
+    <string name="lyrics_sync_hide_subtitle">Cerrar la barra de ajuste de tiempo</string>
+    <string name="lyrics_sync_adjust_subtitle">Calibrar el desfase de sincronización</string>
+    <string name="lyrics_romanization_title">Mostrar romanización</string>
+    <string name="lyrics_romanization_subtitle">Mostrar Romaji / Pinyin</string>
+    <string name="lyrics_save_menu_title">Guardar letras...</string>
+    <string name="lyrics_save_menu_subtitle">Guardar en carpeta, exportar o incrustar en etiquetas</string>
+    <string name="lyrics_reset_menu_title">Restablecer letras</string>
+    <string name="lyrics_reset_menu_subtitle">Volver al archivo incrustado / local</string>
+
+    <string name="lyrics_sync_earlier_05">Letras 0,5 s antes</string>
+    <string name="lyrics_sync_earlier_01">Letras 0,1 s antes</string>
+    <string name="lyrics_sync_reset_tooltip">Haz clic para restablecer el desfase a 0 s</string>
+    <string name="lyrics_sync_synced_tooltip">Tiempo sincronizado (0,0 s)</string>
+    <string name="lyrics_sync_later_01">Letras 0,1 s después</string>
+    <string name="lyrics_sync_later_05">Letras 0,5 s después</string>
+    <string name="lyrics_sync_close_tooltip">Cerrar ajuste de sincronización</string>
+</resources>

@@ -7,6 +7,7 @@ import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_attach_file
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_auto_awesome
@@ -116,7 +117,7 @@ fun LazyListScope.librarySettingsContent(
                         else -> stringResource(Res.string.settings_music_folders_excluded, musicDirectories.size, excludedDirectories.size)
                     }
 
-                    val artistSubtitle = stringResource(Res.string.settings_artists_subtitle, artistDelimiters.joinToString(" "), wordDelimiters.size)
+                    val artistSubtitle = pluralStringResource(Res.plurals.settings_artists_subtitle, wordDelimiters.size, artistDelimiters.joinToString(" "), wordDelimiters.size)
 
                     SettingsSubsection(title = stringResource(Res.string.settings_section_library_structure)) {
                         ExpressiveSettingsRow(
@@ -572,7 +573,7 @@ SettingsSubsection(title = stringResource(Res.string.settings_section_filtering)
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 Text(
-                                                    text = preference.label,
+                                                    text = stringResource(preference.labelRes),
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                                     color = animatedContentColor,

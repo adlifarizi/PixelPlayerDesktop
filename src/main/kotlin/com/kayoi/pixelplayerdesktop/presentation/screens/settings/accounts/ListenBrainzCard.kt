@@ -6,6 +6,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.settings.accounts
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -111,7 +112,7 @@ internal fun ListenBrainzCard(
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = if (isConnected) {
-                                        val pendingPart = if (accountState.pendingCount > 0) stringResource(Res.string.listenbrainz_pending_suffix, accountState.pendingCount) else ""
+                                        val pendingPart = if (accountState.pendingCount > 0) pluralStringResource(Res.plurals.listenbrainz_pending_suffix, accountState.pendingCount, accountState.pendingCount) else ""
                                         stringResource(Res.string.listenbrainz_connected_as, accountState.userName ?: stringResource(Res.string.listenbrainz_default_user), pendingPart)
                                     } else {
                                         stringResource(Res.string.listenbrainz_subtitle)
@@ -169,7 +170,7 @@ internal fun ListenBrainzCard(
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = if (isConnected) {
-                                        val pendingPart = if (accountState.pendingCount > 0) stringResource(Res.string.listenbrainz_pending_suffix, accountState.pendingCount) else ""
+                                        val pendingPart = if (accountState.pendingCount > 0) pluralStringResource(Res.plurals.listenbrainz_pending_suffix, accountState.pendingCount, accountState.pendingCount) else ""
                                         stringResource(Res.string.listenbrainz_connected_as, accountState.userName ?: stringResource(Res.string.listenbrainz_default_user), pendingPart)
                                     } else {
                                         stringResource(Res.string.listenbrainz_subtitle)

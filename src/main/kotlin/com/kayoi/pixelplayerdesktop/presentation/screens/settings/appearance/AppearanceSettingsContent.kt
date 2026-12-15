@@ -91,6 +91,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtColorAccuracy
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtPaletteStyle
+import com.kayoi.pixelplayerdesktop.data.preferences.AppLanguage
 import com.kayoi.pixelplayerdesktop.data.preferences.LyricsSourcePreference
 import com.kayoi.pixelplayerdesktop.data.scanner.ScanProgress
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.AudioDeviceSelectorDialog
@@ -114,13 +115,12 @@ fun LazyListScope.appearanceSettingsContent(
                 item {
                     val appLanguage by viewModel.appLanguage.collectAsState()
                     var showLanguageDialog by remember { mutableStateOf(false) }
-                    // Keep language entries sorted alphabetically by their name after "system".
-                    val languageOptions = listOf(
-                        "system" to stringResource(Res.string.settings_language_system_default),
-                        "en" to "English"
-                    )
+                    val systemLabel = stringResource(Res.string.settings_language_system_default)
+                    val languageOptions = remember(systemLabel) {
+                        AppLanguage.getLanguageOptions(systemLabel)
+                    }
                     val currentLanguageLabel = languageOptions.firstOrNull { it.first == appLanguage }?.second
-                        ?: stringResource(Res.string.settings_language_system_default)
+                        ?: systemLabel
 
                     SettingsSubsection(title = stringResource(Res.string.settings_section_global_theme)) {
                         ExpressiveSwitchRow(

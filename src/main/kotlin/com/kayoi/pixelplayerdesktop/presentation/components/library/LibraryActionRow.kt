@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.components.library
 
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import com.kayoi.pixelplayerdesktop.presentation.components.AppTooltip
@@ -87,7 +88,7 @@ private val innerCorner = 8.dp
 fun LibraryActionRow(
     modifier: Modifier = Modifier,
     itemCount: Int,
-    itemCountLabel: String = stringResource(Res.string.library_count_songs),
+    itemCountText: String = pluralStringResource(Res.plurals.library_songs_count, itemCount, itemCount),
     currentSortOption: SortOption,
     availableSortOptions: List<SortOption> = SortOption.SONGS,
     showLocateButton: Boolean = false,
@@ -286,7 +287,7 @@ fun LibraryActionRow(
                             contentColor = colors.onSurfaceVariant
                         ) {
                             Text(
-                                text = stringResource(Res.string.library_item_count, itemCount, itemCountLabel),
+                                text = itemCountText,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 12.5.sp,

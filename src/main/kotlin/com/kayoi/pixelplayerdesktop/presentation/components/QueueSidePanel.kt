@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.components
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_queue_music
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_delete_sweep
@@ -272,7 +273,7 @@ fun QueueSidePanel(
                         )
                         Text(
                             text = if (queueIndexOffset > 0) {
-    stringResource(Res.string.queue_count_of_total, displayedQueue.size, queue.size)
+    pluralStringResource(Res.plurals.queue_count_of_total, queue.size, displayedQueue.size, queue.size)
 } else {
     pluralStringResource(Res.plurals.common_song_count, queue.size, queue.size)
 },
@@ -585,7 +586,7 @@ fun QueueSidePanel(
             },
             text = {
                 Text(
-                    text = stringResource(Res.string.queue_clear_confirm_message, queue.size),
+                    text = pluralStringResource(Res.plurals.queue_clear_confirm_message, queue.size, queue.size),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant
                 )

@@ -7,6 +7,7 @@ import kotlin.math.abs
 import kotlinx.coroutines.launch
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -114,7 +115,11 @@ fun SongsTab(
     Column(modifier = modifier.fillMaxSize()) {
         LibraryActionRow(
             itemCount = filteredSongs.size,
-            itemCountLabel = if (isLikedTab) stringResource(Res.string.library_count_liked_songs) else stringResource(Res.string.library_count_songs),
+            itemCountText = if (isLikedTab) {
+                pluralStringResource(Res.plurals.library_liked_songs_count, filteredSongs.size, filteredSongs.size)
+            } else {
+                pluralStringResource(Res.plurals.library_songs_count, filteredSongs.size, filteredSongs.size)
+            },
             currentSortOption = currentSongSortOption,
             showLocateButton = showLocateButton,
             showStorageFilterButton = true,

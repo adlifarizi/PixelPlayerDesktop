@@ -57,13 +57,19 @@
     <string name="lyrics_reset_done">Lyrics reset to default</string>
 
     <string name="queue_next_up">Next Up</string>
-    <string name="queue_count_of_total">%1$d of %2$d songs</string>
+    <plurals name="queue_count_of_total">
+        <item quantity="one">%1$d of %2$d song</item>
+        <item quantity="other">%1$d of %2$d songs</item>
+    </plurals>
     <string name="queue_toggle_shuffle_cd">Toggle Shuffle</string>
     <string name="queue_repeat_mode_cd">Repeat Mode</string>
     <string name="queue_clear">Clear Queue</string>
     <string name="queue_empty">No songs in queue</string>
     <string name="queue_clear_confirm_title">Clear Queue?</string>
-    <string name="queue_clear_confirm_message">Are you sure you want to clear all %1$d songs from the queue?</string>
+    <plurals name="queue_clear_confirm_message">
+        <item quantity="one">Are you sure you want to clear %1$d song from the queue?</item>
+        <item quantity="other">Are you sure you want to clear all %1$d songs from the queue?</item>
+    </plurals>
     <string name="queue_toggle_panel_cd">Toggle Queue Panel</string>
 
     <string name="speed_saved_for_song">Saved for this song: %1$sx</string>
@@ -75,7 +81,10 @@
 
     <string name="sleep_timer_active_remaining">Active: %1$s remaining</string>
     <string name="sleep_timer_active_end_of_track">Active: Stop at end of track</string>
-    <string name="sleep_timer_active_play_count">Active: Playing %1$d times</string>
+    <plurals name="sleep_timer_active_play_count">
+        <item quantity="one">Active: Playing %1$d time</item>
+        <item quantity="other">Active: Playing %1$d times</item>
+    </plurals>
     <string name="sleep_timer_off">Off</string>
     <string name="sleep_timer_end_of_track">End of track</string>
     <string name="sleep_timer_end_of_track_desc">Pause playback after current song finishes</string>

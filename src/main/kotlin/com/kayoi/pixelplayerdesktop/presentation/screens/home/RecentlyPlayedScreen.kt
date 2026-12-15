@@ -106,8 +106,10 @@ fun RecentlyPlayedScreen(
         }
     }
 
-    val groupedSongs = remember(filteredSongs, selectedRange) {
-        groupRecentlyPlayedSongs(filteredSongs, selectedRange)
+    val todayLabel = stringResource(Res.string.recently_added_date_today)
+    val yesterdayLabel = stringResource(Res.string.recently_added_date_yesterday)
+    val groupedSongs = remember(filteredSongs, selectedRange, todayLabel, yesterdayLabel) {
+        groupRecentlyPlayedSongs(filteredSongs, selectedRange, todayLabel, yesterdayLabel)
     }
 
     val colors = MaterialTheme.colorScheme
@@ -529,7 +531,9 @@ private data class TimestampGroup(
 
 private fun groupRecentlyPlayedSongs(
     songs: List<Song>,
-    range: StatsTimeRange
+    range: StatsTimeRange,
+    todayLabel: String,
+    yesterdayLabel: String
 ): List<TimestampGroup> {
     if (songs.isEmpty()) return emptyList()
     val zoneId = ZoneId.systemDefault()
@@ -545,7 +549,9 @@ private fun groupRecentlyPlayedSongs(
         val timeBucket = resolveTimestampBucket(
             timestamp = item.lastPlayedTimestamp,
             range = range,
-            zoneId = zoneId
+            zoneId = zoneId,
+            todayLabel = todayLabel,
+            yesterdayLabel = yesterdayLabel
         )
         if (currentBucketKey == null || currentBucketKey == timeBucket.key) {
             currentBucketKey = timeBucket.key
@@ -587,7 +593,9 @@ private data class TimestampBucket(
 private fun resolveTimestampBucket(
     timestamp: Long,
     range: StatsTimeRange,
-    zoneId: ZoneId
+    zoneId: ZoneId,
+    todayLabel: String,
+    yesterdayLabel: String
 ): TimestampBucket {
     val safeTimestamp = timestamp.coerceAtLeast(0L)
     val safeNow = System.currentTimeMillis().coerceAtLeast(0L)
@@ -611,14 +619,14 @@ private fun resolveTimestampBucket(
         date == nowDate -> {
             TimestampBucket(
                 key = date.toString(),
-                label = "Today",
+                label = todayLabel,
                 isHourBucket = false
             )
         }
         date == nowDate.minusDays(1) -> {
             TimestampBucket(
                 key = date.toString(),
-                label = "Yesterday",
+                label = yesterdayLabel,
                 isHourBucket = false
             )
         }

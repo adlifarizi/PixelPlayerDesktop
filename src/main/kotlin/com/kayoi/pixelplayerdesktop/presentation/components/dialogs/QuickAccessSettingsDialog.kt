@@ -320,10 +320,13 @@ fun QuickAccessSettingsDialog(
                     TextButton(
                         onClick = {
                             workingList = QuickAccessItem.DEFAULT_ITEMS
-                        }
+                        },
+                        modifier = Modifier.weight(1f, fill = false)
                     ) {
                         Text(stringResource(Res.string.action_reset_defaults), color = colors.primary)
                     }
+
+                    Spacer(modifier = Modifier.width(8.dp))
 
                     Button(
                         onClick = {
@@ -332,7 +335,12 @@ fun QuickAccessSettingsDialog(
                         },
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text(stringResource(Res.string.action_done), fontWeight = FontWeight.Bold)
+                        Text(
+                            text = stringResource(Res.string.action_done),
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
                 }
             }

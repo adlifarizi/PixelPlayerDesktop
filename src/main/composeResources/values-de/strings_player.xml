@@ -1,0 +1,152 @@
+<resources>
+    <string name="player_previous">Zurück</string>
+    <string name="player_next">Weiter</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_buffering">Puffere…</string>
+    <string name="player_expand">Player erweitern</string>
+    <string name="player_stop_close">Stoppen &amp; Schließen</string>
+    <string name="player_mini_player">Mini-Player</string>
+    <string name="player_mini_player_tooltip">Mini-Player (Ctrl+Shift+M)</string>
+    <string name="player_close_mini_player">Mini-Player schließen</string>
+    <string name="player_favorite">Favorit</string>
+    <string name="player_favorite_add">Zu Favoriten hinzufügen</string>
+    <string name="player_favorite_remove">Aus Favoriten entfernen</string>
+    <string name="player_shuffle_on">Zufallswiedergabe: An</string>
+    <string name="player_shuffle_off">Zufallswiedergabe: Aus</string>
+    <string name="player_repeat">Wiederholen</string>
+    <string name="player_repeat_all">Wiederholen: Alle</string>
+    <string name="player_repeat_one">Wiederholen: Einen</string>
+    <string name="player_repeat_off">Wiederholen: Aus</string>
+    <string name="player_queue">Warteschlange</string>
+    <string name="player_volume">Lautstärke</string>
+    <string name="player_mute">Stummschalten</string>
+    <string name="player_unmute">Stummschaltung aufheben</string>
+    <string name="player_no_artwork">Kein Cover</string>
+    <string name="player_no_track_playing">Keine Wiedergabe</string>
+    <string name="player_lyrics">Songtext</string>
+    <string name="player_lyrics_show">Songtext anzeigen</string>
+    <string name="player_lyrics_hide">Songtext ausblenden</string>
+    <string name="player_always_on_top">Immer im Vordergrund</string>
+    <string name="player_always_on_top_on">Immer im Vordergrund: AN</string>
+    <string name="player_always_on_top_off">Immer im Vordergrund: AUS</string>
+    <string name="player_collapse_tooltip">Player einklappen (Esc)</string>
+    <string name="player_now_playing">Aktuelle Wiedergabe</string>
+    <string name="player_cloud_song_cd">Cloud-Song</string>
+    <string name="player_equalizer">Equalizer</string>
+    <string name="player_audio_output_device">Audioausgabegerät</string>
+    <string name="player_speed_label">Wiedergabegeschwindigkeit</string>
+    <string name="player_speed_active">Geschwindigkeit: %1$sx</string>
+    <string name="player_sleep_timer">Einschlaftimer</string>
+    <string name="player_sleep_timer_active">Einschlaftimer: Aktiv</string>
+    <string name="player_view_album">Album ansehen</string>
+    <string name="player_artwork_cd">Cover von %1$s</string>
+    <string name="player_previous_song_cd">Vorheriger Song</string>
+    <string name="player_next_song_cd">Nächster Song</string>
+    
+    <string name="lyrics_search_tooltip">Songtext suchen / ändern</string>
+    <string name="lyrics_search_cd">Songtext suchen</string>
+    <string name="lyrics_options_cd">Songtext-Optionen</string>
+    <string name="lyrics_saved">%1$s gespeichert</string>
+    <string name="lyrics_save_failed">Songtext konnte nicht gespeichert werden</string>
+    <string name="lyrics_exported">%1$s exportiert</string>
+    <string name="lyrics_export_failed">Songtext konnte nicht exportiert werden</string>
+    <string name="lyrics_embedded">Songtext in die Audiodatei eingebettet</string>
+    <string name="lyrics_embed_failed">Songtext konnte nicht eingebettet werden</string>
+    <string name="lyrics_reset_title">Songtext zurücksetzen?</string>
+    <string name="lyrics_reset_message">Dadurch werden benutzerdefinierte oder zwischengespeicherte Songtexte für diesen Song gelöscht und der ursprüngliche eingebettete oder lokale Songtext neu geladen.</string>
+    <string name="lyrics_reset_done">Songtext auf Standard zurückgesetzt</string>
+
+    <string name="queue_next_up">Als Nächstes</string>
+    <plurals name="queue_count_of_total">
+        <item quantity="one">%1$d von %2$d Song</item>
+        <item quantity="other">%1$d von %2$d Songs</item>
+    </plurals>
+    <string name="queue_toggle_shuffle_cd">Zufallswiedergabe umschalten</string>
+    <string name="queue_repeat_mode_cd">Wiederholungsmodus</string>
+    <string name="queue_clear">Warteschlange leeren</string>
+    <string name="queue_empty">Keine Songs in der Warteschlange</string>
+    <string name="queue_clear_confirm_title">Warteschlange leeren?</string>
+    <plurals name="queue_clear_confirm_message">
+        <item quantity="one">Möchtest du wirklich %1$d Song aus der Warteschlange entfernen?</item>
+        <item quantity="other">Möchtest du wirklich alle %1$d Songs aus der Warteschlange entfernen?</item>
+    </plurals>
+    <string name="queue_toggle_panel_cd">Warteschlangen-Bereich umschalten</string>
+
+    <string name="speed_saved_for_song">Für diesen Song gespeichert: %1$sx</string>
+    <string name="speed_active">Aktiv: %1$sx</string>
+    <string name="speed_normal">Normal (1,00x)</string>
+    <string name="speed_tempo">Tempo</string>
+    <string name="speed_save_for_song_title">Nur für diesen Song speichern</string>
+    <string name="speed_save_for_song_subtitle">Diese Geschwindigkeit merken, wenn dieser Track abgespielt wird</string>
+
+    <string name="sleep_timer_active_remaining">Aktiv: noch %1$s</string>
+    <string name="sleep_timer_active_end_of_track">Aktiv: Am Ende des Tracks stoppen</string>
+    <plurals name="sleep_timer_active_play_count">
+        <item quantity="one">Aktiv: %1$d Mal abspielen</item>
+        <item quantity="other">Aktiv: %1$d Mal abspielen</item>
+    </plurals>
+    <string name="sleep_timer_off">Aus</string>
+    <string name="sleep_timer_end_of_track">Ende des Tracks</string>
+    <string name="sleep_timer_end_of_track_desc">Wiedergabe pausieren, sobald der aktuelle Song zu Ende ist</string>
+    <string name="sleep_timer_duration_title">Timer-Dauer</string>
+    <string name="sleep_timer_active_preset">Aktive Voreinstellung: %1$d min</string>
+    <string name="sleep_timer_duration_desc">Wiedergabe nach Ablauf der Dauer stoppen</string>
+    <string name="sleep_timer_custom_min">Benutzerdefiniert: %1$d min</string>
+    <string name="sleep_timer_play_current_song">Aktuellen Song abspielen</string>
+    <plurals name="sleep_timer_time">
+        <item quantity="one">%1$d Mal</item>
+        <item quantity="other">%1$d Mal</item>
+    </plurals>
+    <string name="sleep_timer_turn_off">Ausschalten</string>
+
+    <string name="audio_device_auto_desc">Gerät automatisch auswählen (Systemstandard)</string>
+    <string name="audio_device_subtitle">Aktives Wiedergabegerät auswählen</string>
+    <string name="audio_device_refresh">Geräte aktualisieren</string>
+
+    <string name="lyrics_loading">Lade Songtext...</string>
+    <string name="lyrics_not_found">Kein Songtext für diesen Song gefunden</string>
+    <string name="lyrics_search_placeholder">Songtitel oder Künstler...</string>
+    <string name="lyrics_search_empty_hint">Gib oben Suchbegriffe ein oder importiere eine lokale Songtext-Datei</string>
+    <string name="lyrics_searching_online">Suche online...</string>
+    <string name="lyrics_search_no_results">Kein Songtext für „%1$s“ gefunden</string>
+    <string name="lyrics_search_no_results_hint">Passe oben den Titel oder den Künstlernamen an</string>
+    <string name="lyrics_search_failed">Songtext-Suche fehlgeschlagen</string>
+    <string name="lyrics_badge_synced">SYNCHRON</string>
+    <string name="lyrics_badge_plain">EINFACH</string>
+    <string name="lyrics_import">Songtext importieren</string>
+
+    <string name="lyrics_save_title">Songtext speichern</string>
+    <string name="lyrics_save_folder_title">Im Song-Ordner speichern</string>
+    <string name="lyrics_save_folder_subtitle">Wird als %1$s neben der Audiodatei gespeichert</string>
+    <string name="lyrics_save_export_title">In Datei exportieren...</string>
+    <string name="lyrics_save_export_subtitle">Wähle einen beliebigen Zielordner auf deinem Gerät</string>
+    <string name="lyrics_save_embed_title">In Audiodatei einbetten</string>
+    <string name="lyrics_save_embed_subtitle">Schreibt direkt in die Datei-Tags (ID3 / Vorbis)</string>
+
+    <string name="lyrics_text_alignment">Textausrichtung</string>
+    <string name="lyrics_align_left">Links</string>
+    <string name="lyrics_align_center">Zentriert</string>
+    <string name="lyrics_align_right">Rechts</string>
+    <string name="lyrics_text_size">Textgröße</string>
+    <string name="lyrics_size_small">Klein</string>
+    <string name="lyrics_size_medium">Mittel</string>
+    <string name="lyrics_size_large">Groß</string>
+    <string name="lyrics_sync_hide">Sync-Feinabstimmung ausblenden</string>
+    <string name="lyrics_sync_adjust">Songtext-Sync anpassen</string>
+    <string name="lyrics_sync_hide_subtitle">Leiste zur Zeitanpassung schließen</string>
+    <string name="lyrics_sync_adjust_subtitle">Sync-Versatz kalibrieren</string>
+    <string name="lyrics_romanization_title">Romanisierung anzeigen</string>
+    <string name="lyrics_romanization_subtitle">Romaji / Pinyin anzeigen</string>
+    <string name="lyrics_save_menu_title">Songtext speichern...</string>
+    <string name="lyrics_save_menu_subtitle">In Ordner speichern, exportieren oder Tag einbetten</string>
+    <string name="lyrics_reset_menu_title">Songtext zurücksetzen</string>
+    <string name="lyrics_reset_menu_subtitle">Auf eingebettete / lokale Datei zurücksetzen</string>
+
+    <string name="lyrics_sync_earlier_05">Songtext 0,5 s früher</string>
+    <string name="lyrics_sync_earlier_01">Songtext 0,1 s früher</string>
+    <string name="lyrics_sync_reset_tooltip">Klicken, um den Versatz auf 0 s zurückzusetzen</string>
+    <string name="lyrics_sync_synced_tooltip">Timing synchron (0,0 s)</string>
+    <string name="lyrics_sync_later_01">Songtext 0,1 s später</string>
+    <string name="lyrics_sync_later_05">Songtext 0,5 s später</string>
+    <string name="lyrics_sync_close_tooltip">Sync-Feinabstimmung schließen</string>
+</resources>

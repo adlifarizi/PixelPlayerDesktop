@@ -1,0 +1,79 @@
+<resources>
+    <string name="metadata_edit_song_title">Song-Metadaten bearbeiten</string>
+    <string name="metadata_batch_edit_title">Metadaten im Stapel bearbeiten</string>
+    <plurals name="metadata_songs_selected">
+        <item quantity="one">%1$d Song ausgewählt</item>
+        <item quantity="other">%1$d Songs ausgewählt</item>
+    </plurals>
+    <string name="metadata_search_online">Online suchen</string>
+    <string name="metadata_search_album_online">Album online suchen</string>
+    <string name="metadata_artwork_preview_cd">Cover-Vorschau</string>
+    <string name="metadata_artwork_will_be_removed">Cover wird entfernt</string>
+    <string name="metadata_existing_artwork_cd">Vorhandenes Cover</string>
+    <string name="metadata_change">Ändern</string>
+    <string name="metadata_reset_artwork">Cover zurücksetzen</string>
+    <string name="metadata_format">Format: %1$s</string>
+    <string name="metadata_bitrate">Bitrate: %1$s</string>
+    <string name="metadata_sample_rate">Abtastrate: %1$s</string>
+    <string name="metadata_duration">Dauer: %1$s</string>
+    <string name="metadata_size">Größe: %1$s</string>
+    <string name="metadata_field_title">Titel</string>
+    <string name="metadata_field_artist">Künstler</string>
+    <string name="metadata_field_album">Album</string>
+    <string name="metadata_field_album_artist">Albumkünstler</string>
+    <string name="metadata_field_genre">Genre</string>
+    <string name="metadata_field_year">Jahr</string>
+    <string name="metadata_field_track_number">Tracknummer</string>
+    <string name="metadata_field_disc_number">Disc-Nummer</string>
+    <string name="metadata_field_disc">Disc</string>
+    <string name="metadata_field_composer">Komponist</string>
+    <string name="metadata_field_embedded_lyrics">Eingebetteter Songtext</string>
+    <string name="metadata_saving">Speichere...</string>
+    <string name="metadata_save_metadata">Metadaten speichern</string>
+    <string name="metadata_save_changes">Änderungen speichern</string>
+    <string name="metadata_saving_progress">Speichere Tag %1$d von %2$d...</string>
+
+    <string name="metadata_selection_summary">Zusammenfassung der Auswahl</string>
+    <plurals name="metadata_total_tracks">
+        <item quantity="one">Gesamt: %1$d Track</item>
+        <item quantity="other">Gesamt: %1$d Tracks</item>
+    </plurals>
+    <string name="metadata_artists_count">Künstler: %1$d</string>
+    <string name="metadata_albums_count">Alben: %1$d</string>
+    <string name="metadata_select_fields_hint">Wähle Felder aus, die auf alle ausgewählten Tracks angewendet werden sollen:</string>
+    <string name="metadata_auto_renumber_title">Tracknummern automatisch neu nummerieren</string>
+    <string name="metadata_auto_renumber_subtitle">Tracks fortlaufend von 1 bis %1$d nummerieren</string>
+    <string name="metadata_order_by">Sortieren nach:</string>
+    <string name="metadata_numbered_tracklist_preview">Vorschau der nummerierten Trackliste:</string>
+    <string name="metadata_rename_files_title">Audiodateien umbenennen</string>
+    <string name="metadata_rename_files_subtitle">Dateinamen auf dem Datenträger anhand eines Musters vereinheitlichen</string>
+    <string name="metadata_filename_pattern_label">Dateinamenmuster</string>
+    <string name="metadata_filename_preview_title">Dateinamen-Vorschau (erste 2 Tracks):</string>
+    <string name="metadata_filename_original">Original: </string>
+    <string name="metadata_filename_renamed">Umbenannt: </string>
+
+    <string name="metadata_mb_title">MusicBrainz Auto-Tagger</string>
+    <string name="metadata_mb_subtitle">Durchsuche die Online-Datenbank nach genauen Track-Metadaten und Covern</string>
+    <string name="metadata_mb_search_label">Titel, Künstler oder Album suchen</string>
+    <string name="metadata_mb_searching">Suche bei MusicBrainz...</string>
+    <string name="metadata_mb_no_matches">Keine Treffer gefunden. Versuche eine andere Suchanfrage.</string>
+    <string name="metadata_mb_select_match_preview">Wähle einen Treffer für die Vorschau aus</string>
+    <string name="metadata_mb_retry_cover_cd">Laden des Covers erneut versuchen</string>
+    <string name="metadata_mb_failed_to_load">Laden fehlgeschlagen</string>
+    <string name="metadata_mb_click_to_retry">Zum Wiederholen klicken</string>
+    <string name="metadata_mb_cover_art_cd">Cover</string>
+    <string name="metadata_mb_album">Album: %1$s</string>
+    <string name="metadata_mb_year">Jahr: %1$s</string>
+    <string name="metadata_mb_track">Track: %1$s</string>
+    <string name="metadata_mb_genre">Genre: %1$s</string>
+    <string name="metadata_mb_apply_song">Auf Song anwenden</string>
+
+    <string name="metadata_mb_album_title">MusicBrainz Album Auto-Tagger</string>
+    <string name="metadata_mb_album_subtitle">Durchsuche Online-Veröffentlichungen nach Albuminformationen und Covern</string>
+    <string name="metadata_mb_album_search_label">Albumtitel und Künstler suchen</string>
+    <string name="metadata_mb_album_no_matches">Keine Album-Veröffentlichungen gefunden. Passe die Suchanfrage an.</string>
+    <string name="metadata_mb_album_select_preview">Wähle eine Album-Veröffentlichung für die Vorschau aus</string>
+    <string name="metadata_mb_tracks_count">Tracks: %1$d</string>
+    <string name="metadata_mb_country">Land: %1$s</string>
+    <string name="metadata_mb_apply_selected">Auf ausgewählte Songs anwenden</string>
+</resources>

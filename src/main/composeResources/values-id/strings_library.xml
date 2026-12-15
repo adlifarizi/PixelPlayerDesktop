@@ -1,0 +1,171 @@
+<resources>
+    <plurals name="library_songs_count">
+        <item quantity="other">%1$d lagu</item>
+    </plurals>
+    <plurals name="library_liked_songs_count">
+        <item quantity="other">%1$d lagu disukai</item>
+    </plurals>
+    <plurals name="library_albums_count">
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <plurals name="library_artists_count">
+        <item quantity="other">%1$d artis</item>
+    </plurals>
+    <plurals name="library_folders_count">
+        <item quantity="other">%1$d folder</item>
+    </plurals>
+    <plurals name="library_items_count">
+        <item quantity="other">%1$d item</item>
+    </plurals>
+    <plurals name="library_playlists_count">
+        <item quantity="other">%1$d playlist</item>
+    </plurals>
+
+    <string name="library_folders_root">Root</string>
+    <string name="library_folders_empty_search">Tidak ada folder yang cocok dengan "%1$s"</string>
+    <string name="library_folders_empty">Tidak ada folder di library</string>
+
+    <string name="library_playlists_empty_search">Tidak ada playlist yang cocok dengan "%1$s"</string>
+    <string name="library_playlists_empty">Belum ada playlist yang dibuat</string>
+    <string name="playlist_create">Buat Playlist</string>
+    <string name="playlist_import_m3u">Impor M3U</string>
+    <string name="playlist_new_title">Playlist Baru</string>
+    <string name="playlist_edit_title">Edit Playlist</string>
+    <string name="playlist_delete_title">Hapus Playlist</string>
+    <string name="playlist_delete_message">Yakin ingin menghapus "%1$s"? Tindakan ini tidak dapat dibatalkan.</string>
+
+    <string name="library_locate_playing_tooltip">Temukan lagu yang diputar</string>
+    <string name="library_locate_playing_cd">Temukan lagu yang sedang diputar</string>
+    <string name="library_view_mode_grid">Ubah ke tampilan Grid</string>
+    <string name="library_view_mode_list">Ubah ke tampilan Daftar</string>
+    <string name="library_filter_all">Filter: Semua musik</string>
+    <string name="library_filter_cloud">Filter: Hanya Cloud</string>
+    <string name="library_filter_local">Filter: Hanya Lokal</string>
+    <string name="library_sort_tooltip">Urutkan: %1$s</string>
+    <string name="library_sort_options_cd">Opsi pengurutan (%1$s)</string>
+    <string name="library_sort_options">Opsi pengurutan</string>
+    <string name="library_sort_by">Urutkan berdasarkan</string>
+    <string name="library_sort_toggle_order">Balikkan urutan</string>
+    <string name="library_sort_ascending">Naik</string>
+    <string name="library_sort_descending">Turun</string>
+    <string name="library_sort_title">Judul</string>
+    <string name="library_sort_name">Nama</string>
+    <string name="library_sort_artist">Artis</string>
+    <string name="library_sort_album">Album</string>
+    <string name="library_sort_date_added">Tanggal Ditambahkan</string>
+    <string name="library_sort_date_created">Tanggal Dibuat</string>
+    <string name="library_sort_duration">Durasi</string>
+    <string name="library_sort_release_year">Tahun Rilis</string>
+    <string name="library_sort_song_count">Jumlah Lagu</string>
+    <string name="library_sort_subfolder_count">Jumlah Subfolder</string>
+    <string name="library_sort_default_order">Urutan Bawaan</string>
+    <string name="library_sort_title_az">Judul (A-Z)</string>
+    <string name="library_sort_title_za">Judul (Z-A)</string>
+    <string name="library_sort_artist_za">Artis (Z-A)</string>
+    <string name="library_sort_album_za">Album (Z-A)</string>
+    <string name="library_sort_date_added_oldest">Tanggal Ditambahkan (Terlama)</string>
+    <string name="library_sort_duration_shortest">Durasi (Terpendek)</string>
+    <string name="library_sort_release_year_oldest">Tahun Rilis (Terlama)</string>
+    <string name="library_sort_fewest_songs">Lagu Tersedikit</string>
+    <string name="library_sort_most_songs">Lagu Terbanyak</string>
+    <string name="library_sort_name_az">Nama (A-Z)</string>
+    <string name="library_sort_name_za">Nama (Z-A)</string>
+    <string name="library_sort_num_songs_most">Jumlah Lagu (Terbanyak)</string>
+    <string name="library_sort_num_songs_fewest">Jumlah Lagu (Tersedikit)</string>
+    <string name="library_sort_date_created_oldest">Tanggal Dibuat (Terlama)</string>
+    <string name="library_sort_subfolders_most">Subfolder (Terbanyak)</string>
+    <string name="library_sort_subfolders_fewest">Subfolder (Tersedikit)</string>
+
+    <string name="library_empty_search_subtitle">Coba cari dengan kata kunci lain</string>
+    <string name="library_empty_songs_search">Tidak ada lagu yang cocok dengan "%1$s"</string>
+    <string name="library_empty_liked_search">Tidak ada lagu disukai yang cocok dengan "%1$s"</string>
+    <string name="library_empty_albums_search">Tidak ada album yang cocok dengan "%1$s"</string>
+    <string name="library_empty_artists_search">Tidak ada artis yang cocok dengan "%1$s"</string>
+    <string name="library_empty_songs_title">Tidak ada lagu di library</string>
+    <string name="library_empty_albums_title">Tidak ada album di library</string>
+    <string name="library_empty_artists_title">Tidak ada artis di library</string>
+    <string name="library_empty_add_dirs_subtitle">Tambahkan direktori musik di Pengaturan untuk memindai</string>
+    <string name="library_empty_liked_title">Belum ada lagu yang disukai</string>
+    <string name="library_empty_liked_subtitle">Sukai lagu dengan mengklik ikon hati untuk melihatnya di sini</string>
+    <string name="library_empty_cloud_songs_title">Tidak ada lagu cloud</string>
+    <string name="library_empty_cloud_liked_title">Tidak ada lagu cloud yang disukai</string>
+    <string name="library_empty_cloud_liked_subtitle">Lagu favorit yang tersinkron dari Navidrome atau Jellyfin akan muncul di sini</string>
+    <string name="library_empty_cloud_albums_title">Tidak ada album cloud</string>
+    <string name="library_empty_cloud_artists_title">Tidak ada artis cloud</string>
+    <string name="library_empty_cloud_connect_subtitle">Hubungkan dan sinkronkan dengan Navidrome atau Jellyfin di Pengaturan</string>
+    <string name="library_empty_local_songs_title">Tidak ada lagu lokal</string>
+    <string name="library_empty_local_liked_title">Tidak ada lagu lokal yang disukai</string>
+    <string name="library_empty_local_liked_subtitle">Sukai lagu lokal offline kamu untuk melihatnya di sini</string>
+    <string name="library_empty_local_albums_title">Tidak ada album lokal</string>
+    <string name="library_empty_local_artists_title">Tidak ada artis lokal</string>
+    <string name="library_empty_local_add_dirs_subtitle">Tambahkan direktori musik lokal di Pengaturan untuk memindai</string>
+
+    <string name="album_cover_cd">Sampul %1$s</string>
+    <string name="album_edit_metadata_cd">Edit Metadata Album</string>
+    <string name="album_empty_songs">Tidak ada lagu di album ini</string>
+    <string name="album_disc_header">Disc %1$d</string>
+    <string name="album_options_cd">Opsi album</string>
+
+    <string name="artist_select_image_title">Pilih Gambar Artis</string>
+    <string name="artist_portrait_cd">Foto %1$s</string>
+    <string name="artist_options_cd">Opsi artis</string>
+    <string name="artist_change_image">Ubah gambar artis</string>
+    <string name="artist_reset_image">Reset ke gambar bawaan</string>
+    <string name="artist_empty_songs">Tidak ada lagu untuk artis ini</string>
+    <string name="artist_play_album_cd">Putar Album</string>
+    <plurals name="artist_song_count">
+        <item quantity="other">%1$d Lagu</item>
+    </plurals>
+
+    <string name="folder_eyebrow">FOLDER</string>
+    <string name="folder_edit_tags">Edit Tag</string>
+    <string name="folder_empty_songs">Tidak ada lagu di folder ini</string>
+    <string name="folder_play_cd">Putar folder</string>
+    <plurals name="folder_subfolder_count">
+        <item quantity="other">%1$d subfolder</item>
+    </plurals>
+
+    <string name="playlist_not_found">Playlist tidak ditemukan</string>
+    <string name="playlist_back_to_playlists">Kembali ke Playlist</string>
+    <string name="playlist_eyebrow">PLAYLIST</string>
+    <string name="playlist_empty">Playlist kosong</string>
+    <string name="playlist_add_songs">Tambah Lagu</string>
+    <string name="playlist_reorder_song_cd">Urutkan lagu</string>
+    <string name="playlist_edit_cover_title">Edit Sampul Playlist</string>
+    <string name="playlist_rename_title">Ubah Nama Playlist</string>
+    <string name="playlist_toggle_reorder_cd">Mode Urutkan</string>
+    <string name="playlist_reorder">Urutkan</string>
+    <string name="playlist_toggle_remove_cd">Mode Hapus</string>
+    <string name="playlist_export_m3u">Ekspor sebagai M3U</string>
+    <string name="playlist_play_cd">Putar playlist</string>
+    <string name="playlist_cd">Playlist</string>
+    <string name="playlist_add_songs_title">Tambah Lagu ke Playlist</string>
+    <string name="playlist_selected_count">%1$d dipilih</string>
+    <string name="playlist_search_songs_placeholder">Cari lagu, artis, atau album...</string>
+    <string name="playlist_no_matching_songs">Tidak ada lagu yang cocok</string>
+    <string name="playlist_all_songs_added">Semua lagu di library sudah ada di playlist ini</string>
+    <plurals name="playlist_add_song_count">
+        <item quantity="other">Tambah %1$d lagu</item>
+    </plurals>
+    <string name="playlist_search_placeholder">Cari playlist...</string>
+    <string name="playlist_no_playlists_found">Playlist tidak ditemukan</string>
+    <string name="playlist_no_playlists_available">Tidak ada playlist tersedia</string>
+    <string name="playlist_select_cover_title">Pilih Gambar Sampul Playlist</string>
+    <string name="playlist_cover_preview_cd">Pratinjau sampul</string>
+    <string name="playlist_name_label">Nama playlist</string>
+    <string name="playlist_name_placeholder">Masukkan nama untuk playlist kamu</string>
+    <string name="playlist_dynamic_cover_hint">Sampul akan disusun secara dinamis dari lagu-lagu di playlist ini.</string>
+    <string name="playlist_choose_image">Pilih Gambar</string>
+    <string name="playlist_change_image">Ubah Gambar</string>
+    <string name="playlist_remove_image">Hapus Gambar</string>
+    <string name="playlist_cover_shape">Bentuk</string>
+    <string name="playlist_cover_color">Warna</string>
+    <string name="playlist_cover_icon">Ikon</string>
+    <string name="song_delete_title">Hapus Lagu</string>
+    <string name="song_delete_message">Yakin ingin menghapus &quot;%1$s&quot; secara permanen? File ini akan dihapus dari komputermu.</string>
+    <string name="playlist_create_action">Buat</string>
+    <string name="playlist_cover_auto_collage">Kolase Otomatis</string>
+    <string name="playlist_cover_choose_image">Pilih Gambar</string>
+    <string name="playlist_cover_custom_image">Gambar Kustom</string>
+    <string name="playlist_cover_custom_icon">Ikon Kustom</string>
+</resources>

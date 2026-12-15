@@ -97,6 +97,12 @@
     <string name="topbar_search_home_wide">songs, albums, artists</string>
     <string name="topbar_search_home_narrow">songs, artists</string>
     <string name="topbar_search_settings">settings</string>
+    <string name="topbar_search_songs">songs</string>
+    <string name="topbar_search_liked_songs">liked songs</string>
+    <string name="topbar_search_albums">albums</string>
+    <string name="topbar_search_artists">artists</string>
+    <string name="topbar_search_folders">folders</string>
+    <string name="topbar_search_playlists">playlists</string>
     <string name="topbar_search_placeholder_hotkey">Search %1$s... (Ctrl+K)</string>
     <string name="topbar_search_placeholder">Search %1$s...</string>
     <string name="topbar_search_placeholder_short">Search...</string>
@@ -106,7 +112,7 @@
     <string name="update_available_title">Update Available</string>
     <string name="update_available_subtitle">%1$s is now available (Current: v%2$s)</string>
     <string name="update_release_notes">Release notes</string>
-    <string name="update_dont_notify">Don\'t notify me again for this version</string>
+    <string name="update_dont_notify">Don't notify me again for this version</string>
     <string name="update_view_release">View Release</string>
     <string name="update_later">Later</string>
     <string name="update_error_github_unreachable">Could not reach GitHub Releases.</string>
@@ -133,7 +139,10 @@
     <string name="setup_folders_empty_title">No music folders added yet</string>
     <string name="setup_folders_empty_desc">Click "Add Folder" to pick your music collection folder.</string>
     <string name="setup_folders_hint">You can add more folders or exclude specific subfolders anytime in Settings &gt; Music Folders.</string>
-    <string name="setup_folders_audio_count">%1$d audio file(s) found</string>
+    <plurals name="setup_folders_audio_count">
+        <item quantity="one">%1$d audio file found</item>
+        <item quantity="other">%1$d audio files found</item>
+    </plurals>
     <string name="setup_prefs_title">Preferences &amp; Privacy</string>
     <string name="setup_prefs_desc">Customize theme and optional online services (both default to off for maximum privacy).</string>
     <string name="setup_prefs_section_appearance">APPEARANCE</string>

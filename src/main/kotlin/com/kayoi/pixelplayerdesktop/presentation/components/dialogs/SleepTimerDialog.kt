@@ -7,6 +7,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -143,7 +144,7 @@ fun SleepTimerDialog(
                                     stringResource(Res.string.sleep_timer_active_remaining, "%02d:%02d".format(mins, secs))
                                 }
                                 isEndOfTrackActive -> stringResource(Res.string.sleep_timer_active_end_of_track)
-                                playCount > 1f -> stringResource(Res.string.sleep_timer_active_play_count, playCount.roundToInt())
+                                playCount > 1f -> pluralStringResource(Res.plurals.sleep_timer_active_play_count, playCount.roundToInt(), playCount.roundToInt())
                                 else -> stringResource(Res.string.sleep_timer_off)
                             }
                             Text(

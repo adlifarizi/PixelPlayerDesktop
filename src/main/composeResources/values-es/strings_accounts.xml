@@ -1,0 +1,113 @@
+<resources>
+    <string name="accounts_section_streaming">Servicios de streaming</string>
+    <string name="accounts_section_scrobbling">Scrobbling</string>
+
+    <string name="account_navidrome_title">Subsonic / Navidrome</string>
+    <string name="account_navidrome_subtitle">Conéctate a tu servidor de música autoalojado</string>
+    <string name="account_jellyfin_title">Jellyfin</string>
+    <string name="account_jellyfin_subtitle">Conéctate a tu servidor multimedia Jellyfin</string>
+    <string name="account_telegram_title">Telegram</string>
+    <string name="account_telegram_connected_as">Conectado como %1$s</string>
+    <string name="account_telegram_subtitle">Reproduce audio desde Mensajes guardados o canales</string>
+    <string name="account_user_at_server">%1$s @ %2$s</string>
+
+    <string name="account_disconnect_title">Desconectar %1$s</string>
+    <string name="account_disconnect_server_message">¿Seguro que quieres desconectarte de %1$s? Todas las canciones y listas de reproducción sincronizadas de la nube se eliminarán de tu biblioteca.</string>
+    <string name="account_disconnect_scrobble_message">¿Seguro que quieres desconectarte de %1$s? Tus scrobbles ya no se enviarán.</string>
+    <string name="account_disconnect_action">Desconectar</string>
+
+    <plurals name="account_songs_synced">
+        <item quantity="one">%1$s • %2$d canción sincronizada</item>
+        <item quantity="many">%1$s • %2$d de canciones sincronizadas</item>
+        <item quantity="other">%1$s • %2$d canciones sincronizadas</item>
+    </plurals>
+    <string name="account_syncing">Sincronizando…</string>
+    <string name="account_sync_library">Sincronizar biblioteca</string>
+    <string name="account_connect_server">Conectar servidor</string>
+    <string name="account_status_connected">Conectado</string>
+    <string name="account_status_disconnected">Desconectado</string>
+
+    <string name="listenbrainz_title">ListenBrainz</string>
+    <plurals name="listenbrainz_pending_suffix">
+        <item quantity="one"> • %1$d pendiente</item>
+        <item quantity="other"> • %1$d pendientes</item>
+    </plurals>
+    <string name="listenbrainz_connected_as">Conectado como @%1$s%2$s</string>
+    <string name="listenbrainz_default_user">Usuario</string>
+    <string name="listenbrainz_subtitle">Envía tu historial de escucha a ListenBrainz o a un servidor Maloja personalizado</string>
+    <string name="listenbrainz_enable_title">Activar scrobbling</string>
+    <string name="listenbrainz_enable_subtitle">Envía las sesiones de reproducción a tu cuenta de ListenBrainz</string>
+    <string name="listenbrainz_local_title">Scrobble de archivos locales</string>
+    <string name="listenbrainz_local_subtitle">Registra las escuchas de tu colección de música local</string>
+    <string name="listenbrainz_subsonic_title">Scrobble de streaming de Subsonic</string>
+    <string name="listenbrainz_subsonic_subtitle">Registra las escuchas reproducidas desde Navidrome/Subsonic</string>
+    <string name="listenbrainz_jellyfin_title">Scrobble de streaming de Jellyfin</string>
+    <string name="listenbrainz_jellyfin_subtitle">Registra las escuchas reproducidas desde Jellyfin</string>
+    <string name="listenbrainz_duplicate_warning">Si tu servidor ya hace scrobbling a ListenBrainz, desactiva aquí esa fuente para evitar escuchas duplicadas.</string>
+    <string name="listenbrainz_flush_queue">Vaciar cola</string>
+    <string name="listenbrainz_flush_queue_count">Vaciar cola (%1$d)</string>
+    <string name="listenbrainz_connect">Conectar ListenBrainz</string>
+
+    <string name="account_login_server_url">URL del servidor</string>
+    <string name="account_login_username">Nombre de usuario</string>
+    <string name="account_login_password">Contraseña</string>
+    <string name="account_login_show">Mostrar</string>
+    <string name="account_login_hide">Ocultar</string>
+    <string name="account_login_connect">Conectar</string>
+    <string name="account_login_connecting">Conectando…</string>
+    <string name="account_login_connection_failed">Error de conexión</string>
+
+    <string name="jellyfin_login_subtitle">Conéctate a tu servidor multimedia Jellyfin.</string>
+    <string name="navidrome_login_subtitle">Conéctate a tu servidor Navidrome, Subsonic o Airsonic.</string>
+
+    <string name="listenbrainz_login_subtitle">Pega tu token de usuario de listenbrainz.org/settings/ para activar el scrobbling.</string>
+    <string name="listenbrainz_login_token_label">Token de usuario</string>
+    <string name="listenbrainz_login_custom_url_label">URL de servidor personalizada (opcional)</string>
+    <string name="listenbrainz_login_verifying">Verificando…</string>
+    <string name="listenbrainz_login_invalid_token">Token no válido</string>
+
+    <string name="telegram_connect_title">Conectar con Telegram</string>
+    <string name="telegram_connecting">Conectando con Telegram...</string>
+    <string name="telegram_api_prompt">Introduce tus credenciales de la API de Telegram desde my.telegram.org.</string>
+    <string name="telegram_api_id_label">API ID</string>
+    <string name="telegram_api_hash_label">API Hash</string>
+    <string name="telegram_api_invalid">Introduce un API ID y un API Hash válidos</string>
+    <string name="telegram_phone_prompt">Introduce tu número de teléfono para recibir un código de verificación.</string>
+    <string name="telegram_search_country">Buscar país</string>
+    <string name="telegram_phone_label">Número de teléfono</string>
+    <string name="telegram_code_prompt">Introduce el código de verificación enviado a tu aplicación de Telegram.</string>
+    <string name="telegram_code_label">Código de verificación</string>
+    <string name="telegram_2fa_prompt">La verificación en dos pasos está activada. Introduce tu contraseña.</string>
+    <string name="telegram_2fa_label">Contraseña 2FA</string>
+    <string name="telegram_submit">Enviar</string>
+
+    <string name="telegram_sync_title">Sincronización de Telegram</string>
+    <string name="telegram_sync_subtitle">Sincroniza audio desde Mensajes guardados o canales individuales</string>
+    <string name="telegram_syncing_audio">Sincronizando audio de Telegram...</string>
+    <string name="telegram_saved_messages_title">Mensajes guardados</string>
+    <plurals name="telegram_saved_messages_synced">
+        <item quantity="one">Sincroniza los archivos de audio guardados en tu chat personal de Mensajes guardados • %1$d canción sincronizada</item>
+        <item quantity="many">Sincroniza los archivos de audio guardados en tu chat personal de Mensajes guardados • %1$d de canciones sincronizadas</item>
+        <item quantity="other">Sincroniza los archivos de audio guardados en tu chat personal de Mensajes guardados • %1$d canciones sincronizadas</item>
+    </plurals>
+    <string name="telegram_saved_messages_desc">Sincroniza los archivos de audio guardados en tu chat personal de Mensajes guardados.</string>
+    <string name="telegram_saved_messages_failed">No se pudieron sincronizar los Mensajes guardados</string>
+    <string name="telegram_sync_action">Sincronizar</string>
+    <string name="telegram_channels_title">Canales</string>
+    <string name="telegram_sync_all">Sincronizar todo</string>
+    <string name="telegram_channel_placeholder">Canal (@usuario o enlace)</string>
+    <string name="telegram_channel_spaces_error">El nombre de usuario o el enlace del canal no puede contener espacios</string>
+    <string name="telegram_channel_not_found">Canal no encontrado o inaccesible</string>
+    <string name="telegram_add_channel">Añadir canal</string>
+    <string name="telegram_channels_empty">Aún no has añadido ningún canal. Añade uno arriba para sincronizarlo individualmente.</string>
+    <plurals name="telegram_channel_songs_synced">
+        <item quantity="one">%1$d canción sincronizada</item>
+        <item quantity="many">%1$d de canciones sincronizadas</item>
+        <item quantity="other">%1$d canciones sincronizadas</item>
+    </plurals>
+    <string name="telegram_sync_channel_tooltip">Sincronizar canal</string>
+    <string name="telegram_sync_channel_failed">No se pudo sincronizar %1$s</string>
+    <string name="telegram_sync_channel_cd">Sincronizar %1$s</string>
+    <string name="telegram_remove_channel_tooltip">Quitar canal</string>
+    <string name="telegram_remove_channel_cd">Quitar %1$s</string>
+</resources>

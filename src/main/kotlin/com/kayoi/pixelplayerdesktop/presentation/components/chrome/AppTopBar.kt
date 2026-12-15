@@ -117,12 +117,12 @@ fun AppTopBar(
 
         val targetName = when (currentDestination) {
             DesktopNavDestination.HOME -> if (searchBarWidth >= 420.dp) stringResource(Res.string.topbar_search_home_wide) else stringResource(Res.string.topbar_search_home_narrow)
-            DesktopNavDestination.SONGS -> stringResource(Res.string.library_count_songs)
-            DesktopNavDestination.ALBUMS -> stringResource(Res.string.library_count_albums)
-            DesktopNavDestination.ARTISTS -> stringResource(Res.string.library_count_artists)
-            DesktopNavDestination.PLAYLISTS -> stringResource(Res.string.library_count_playlists)
-            DesktopNavDestination.FOLDERS -> stringResource(Res.string.library_count_folders)
-            DesktopNavDestination.LIKED -> stringResource(Res.string.library_count_liked_songs)
+            DesktopNavDestination.SONGS -> stringResource(Res.string.topbar_search_songs)
+            DesktopNavDestination.ALBUMS -> stringResource(Res.string.topbar_search_albums)
+            DesktopNavDestination.ARTISTS -> stringResource(Res.string.topbar_search_artists)
+            DesktopNavDestination.PLAYLISTS -> stringResource(Res.string.topbar_search_playlists)
+            DesktopNavDestination.FOLDERS -> stringResource(Res.string.topbar_search_folders)
+            DesktopNavDestination.LIKED -> stringResource(Res.string.topbar_search_liked_songs)
             DesktopNavDestination.SETTINGS -> stringResource(Res.string.topbar_search_settings)
         }
 

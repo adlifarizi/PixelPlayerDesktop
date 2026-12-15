@@ -127,7 +127,7 @@ fun RecentlyAddedScreen(
 
                 itemsIndexed(filteredSongs, key = { _, song -> song.id }) { index, song ->
                     val isCurrentPlaying = currentSong?.id == song.id
-                    val dateAddedText = remember(song.dateAdded) { formatRelativeDateAdded(song.dateAdded) }
+                    val dateAddedText = formatRelativeDateAdded(song.dateAdded)
                     EnhancedSongListItem(
                         modifier = Modifier.padding(horizontal = horizontalPadding),
                         song = song,
@@ -247,23 +247,33 @@ private fun RecentlyAddedActions(
     }
 }
 
+@Composable
 private fun formatRelativeDateAdded(dateAdded: Long): String {
-    if (dateAdded <= 0L) return "Recently"
+    if (dateAdded <= 0L) return stringResource(Res.string.recently_added_date_recently)
     val millis = if (dateAdded < 10_000_000_000L) dateAdded * 1000L else dateAdded
     val zoneId = ZoneId.systemDefault()
     val addedDate = Instant.ofEpochMilli(millis).atZone(zoneId).toLocalDate()
     val nowDate = LocalDate.now(zoneId)
     val daysBetween = ChronoUnit.DAYS.between(addedDate, nowDate)
     return when {
-        daysBetween <= 0L -> "Today"
-        daysBetween == 1L -> "Yesterday"
-        daysBetween < 7L -> "$daysBetween days ago"
-        daysBetween < 14L -> "1 week ago"
-        daysBetween < 30L -> "${daysBetween / 7} weeks ago"
-        daysBetween < 60L -> "1 month ago"
-        daysBetween < 365L -> "${daysBetween / 30} months ago"
-        daysBetween < 730L -> "1 year ago"
-        else -> "${daysBetween / 365} years ago"
+        daysBetween <= 0L -> stringResource(Res.string.recently_added_date_today)
+        daysBetween == 1L -> stringResource(Res.string.recently_added_date_yesterday)
+        daysBetween < 7L -> {
+            val days = daysBetween.toInt()
+            pluralStringResource(Res.plurals.recently_added_date_days_ago, days, days)
+        }
+        daysBetween < 30L -> {
+            val weeks = (daysBetween / 7).toInt().coerceAtLeast(1)
+            pluralStringResource(Res.plurals.recently_added_date_weeks_ago, weeks, weeks)
+        }
+        daysBetween < 365L -> {
+            val months = (daysBetween / 30).toInt().coerceAtLeast(1)
+            pluralStringResource(Res.plurals.recently_added_date_months_ago, months, months)
+        }
+        else -> {
+            val years = (daysBetween / 365).toInt().coerceAtLeast(1)
+            pluralStringResource(Res.plurals.recently_added_date_years_ago, years, years)
+        }
     }
 }
 

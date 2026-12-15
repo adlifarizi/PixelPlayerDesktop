@@ -7,6 +7,7 @@ import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,7 +76,7 @@ fun DuplicatesDetailScreen(
     val subtitle = if (duplicateGroups.isEmpty()) {
         stringResource(Res.string.settings_duplicates_none)
     } else {
-        stringResource(Res.string.settings_duplicates_summary, duplicateGroups.size, totalDuplicateTracks)
+        pluralStringResource(Res.plurals.settings_duplicates_summary, duplicateGroups.size, duplicateGroups.size, totalDuplicateTracks)
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -190,7 +191,7 @@ private fun DuplicateGroupCard(
                     color = colors.primaryContainer
                 ) {
                     Text(
-                        text = stringResource(Res.string.settings_duplicates_copies, group.songs.size),
+                        text = pluralStringResource(Res.plurals.settings_duplicates_copies, group.songs.size, group.songs.size),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = colors.onPrimaryContainer,
