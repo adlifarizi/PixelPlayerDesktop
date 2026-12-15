@@ -138,7 +138,7 @@ fun HomeScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 18.dp),
+                                .padding(vertical = 18.dp),
                             horizontalAlignment = Alignment.Start
                         ) {
 
@@ -146,7 +146,7 @@ fun HomeScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(bottom = 14.dp),
-                                horizontalArrangement = Arrangement.spacedBy((-14).dp),
+                                horizontalArrangement = Arrangement.spacedBy(0.dp),
                                 verticalAlignment = Alignment.Bottom
                             ) {
                                 Column(modifier = Modifier.wrapContentWidth()) {
@@ -214,7 +214,7 @@ fun HomeScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 36.dp, vertical = 24.dp),
+                                .padding(vertical = 24.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -224,7 +224,7 @@ fun HomeScreen(
                                     .weight(1f)
                                     .padding(end = 24.dp),
                                 verticalAlignment = Alignment.Bottom,
-                                horizontalArrangement = Arrangement.spacedBy((-24).dp)
+                                horizontalArrangement = Arrangement.spacedBy(0.dp)
                             ) {
                                 Column(modifier = Modifier.wrapContentWidth()) {
                                     Text(

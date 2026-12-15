@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -569,7 +570,7 @@ fun LibraryActionRow(
                             },
                             offset = DpOffset(0.dp, 8.dp),
                             modifier = Modifier
-                                .width(285.dp)
+                                .widthIn(min = 285.dp, max = 360.dp)
                                 .background(colors.surfaceContainerHigh, RoundedCornerShape(20.dp))
                                 .border(1.dp, colors.outlineVariant.copy(alpha = 0.25f), RoundedCornerShape(20.dp))
                                 .padding(horizontal = 6.dp, vertical = 6.dp)
@@ -579,13 +580,14 @@ fun LibraryActionRow(
                                     .fillMaxWidth()
                                     .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Text(
                                     text = stringResource(Res.string.library_sort_by),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = colors.onSurface,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(1f)
                                 )
 
                                 if (canToggleOrder) {
@@ -602,13 +604,11 @@ fun LibraryActionRow(
                                         shape = RoundedCornerShape(10.dp),
                                         color = colors.secondaryContainer,
                                         contentColor = colors.onSecondaryContainer,
-                                        modifier = Modifier
-                                            .width(114.dp)
-                                            .height(28.dp)
+                                        modifier = Modifier.height(28.dp)
                                     ) {
                                         Box(
                                             contentAlignment = Alignment.Center,
-                                            modifier = Modifier.fillMaxSize()
+                                            modifier = Modifier.padding(horizontal = 10.dp)
                                         ) {
                                             Row(
                                                 verticalAlignment = Alignment.CenterVertically,
