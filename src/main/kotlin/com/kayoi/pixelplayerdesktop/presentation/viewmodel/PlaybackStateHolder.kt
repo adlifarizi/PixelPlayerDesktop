@@ -1,6 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.viewmodel
 
 import java.io.File
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.getString
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,8 +37,8 @@ import com.kayoi.pixelplayerdesktop.domain.player.SleepTimerSession
 import com.kayoi.pixelplayerdesktop.domain.repository.LyricsRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.MusicRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
-import com.kayoi.pixelplayerdesktop.utils.LrcParser
-import com.kayoi.pixelplayerdesktop.utils.MultiLangRomanizer
+import com.kayoi.pixelplayerdesktop.utils.lyrics.LrcParser
+import com.kayoi.pixelplayerdesktop.utils.lyrics.MultiLangRomanizer
 
 class PlaybackStateHolder(
     private val audioEngine: AudioEngine,
@@ -268,7 +270,7 @@ class PlaybackStateHolder(
                     _lyricsSearchUiState.value = LyricsSearchUiState.PickResult(query, results)
                 }
             } catch (e: Exception) {
-                _lyricsSearchUiState.value = LyricsSearchUiState.Error(e.message ?: "Failed to search lyrics")
+                _lyricsSearchUiState.value = LyricsSearchUiState.Error(e.message ?: getString(Res.string.lyrics_search_failed))
             }
         }
     }

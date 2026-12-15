@@ -3,7 +3,7 @@ package com.kayoi.pixelplayerdesktop.presentation.navigation
 import com.kayoi.pixelplayerdesktop.data.model.Album
 import com.kayoi.pixelplayerdesktop.data.model.Artist
 import com.kayoi.pixelplayerdesktop.data.model.MusicFolder
-import com.kayoi.pixelplayerdesktop.presentation.screens.LibrarySubDetail
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.LibrarySubDetail
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsSection
 
 sealed interface DesktopNavTarget {

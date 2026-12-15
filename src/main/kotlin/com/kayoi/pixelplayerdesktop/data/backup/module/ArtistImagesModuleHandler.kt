@@ -2,7 +2,7 @@ package com.kayoi.pixelplayerdesktop.data.backup.module
 
 import com.kayoi.pixelplayerdesktop.data.backup.model.BackupSection
 import com.kayoi.pixelplayerdesktop.data.database.PixelPlayerDatabase
-import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.system.DesktopPathProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable

@@ -1,5 +1,9 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings.accounts
 
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
+
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -94,7 +98,7 @@ internal fun ListenBrainzCard(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "ListenBrainz",
+                                    text = stringResource(Res.string.listenbrainz_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.onSurface
@@ -104,10 +108,10 @@ internal fun ListenBrainzCard(
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = if (isConnected) {
-                                        val pendingPart = if (accountState.pendingCount > 0) " • ${accountState.pendingCount} pending" else ""
-                                        "Connected as @${accountState.userName ?: "User"}$pendingPart"
+                                        val pendingPart = if (accountState.pendingCount > 0) stringResource(Res.string.listenbrainz_pending_suffix, accountState.pendingCount) else ""
+                                        stringResource(Res.string.listenbrainz_connected_as, accountState.userName ?: stringResource(Res.string.listenbrainz_default_user), pendingPart)
                                     } else {
-                                        "Scrobble your listening history to ListenBrainz or custom Maloja"
+                                        stringResource(Res.string.listenbrainz_subtitle)
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = colors.onSurfaceVariant
@@ -151,7 +155,7 @@ internal fun ListenBrainzCard(
                             Column {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = "ListenBrainz",
+                                        text = stringResource(Res.string.listenbrainz_title),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = colors.onSurface
@@ -162,10 +166,10 @@ internal fun ListenBrainzCard(
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = if (isConnected) {
-                                        val pendingPart = if (accountState.pendingCount > 0) " • ${accountState.pendingCount} pending" else ""
-                                        "Connected as @${accountState.userName ?: "User"}$pendingPart"
+                                        val pendingPart = if (accountState.pendingCount > 0) stringResource(Res.string.listenbrainz_pending_suffix, accountState.pendingCount) else ""
+                                        stringResource(Res.string.listenbrainz_connected_as, accountState.userName ?: stringResource(Res.string.listenbrainz_default_user), pendingPart)
                                     } else {
-                                        "Scrobble your listening history to ListenBrainz or custom Maloja"
+                                        stringResource(Res.string.listenbrainz_subtitle)
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = colors.onSurfaceVariant
@@ -229,33 +233,33 @@ internal fun ListenBrainzCard(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     ScrobbleToggleRow(
-                        title = "Enable Scrobbling",
-                        subtitle = "Submit playback sessions to your ListenBrainz account",
+                        title = stringResource(Res.string.listenbrainz_enable_title),
+                        subtitle = stringResource(Res.string.listenbrainz_enable_subtitle),
                         checked = enabled,
                         onCheckedChange = onToggleEnabled
                     )
                     ScrobbleToggleRow(
-                        title = "Scrobble local files",
-                        subtitle = "Record listens from your local music collection",
+                        title = stringResource(Res.string.listenbrainz_local_title),
+                        subtitle = stringResource(Res.string.listenbrainz_local_subtitle),
                         checked = scrobbleLocal,
                         onCheckedChange = onToggleLocal
                     )
                     ScrobbleToggleRow(
-                        title = "Scrobble Subsonic streaming",
-                        subtitle = "Record listens streamed from Navidrome/Subsonic",
+                        title = stringResource(Res.string.listenbrainz_subsonic_title),
+                        subtitle = stringResource(Res.string.listenbrainz_subsonic_subtitle),
                         checked = scrobbleNavidrome,
                         onCheckedChange = onToggleNavidrome
                     )
                     ScrobbleToggleRow(
-                        title = "Scrobble Jellyfin streaming",
-                        subtitle = "Record listens streamed from Jellyfin",
+                        title = stringResource(Res.string.listenbrainz_jellyfin_title),
+                        subtitle = stringResource(Res.string.listenbrainz_jellyfin_subtitle),
                         checked = scrobbleJellyfin,
                         onCheckedChange = onToggleJellyfin
                     )
 
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "If your server already scrobbles to ListenBrainz, turn that source off here to avoid duplicate listens.",
+                        text = stringResource(Res.string.listenbrainz_duplicate_warning),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.onSurfaceVariant.copy(alpha = 0.8f)
                     )
@@ -287,7 +291,7 @@ internal fun ListenBrainzActionButtons(
                 ) {
                     Icon(painter = painterResource(Res.drawable.ic_rounded_refresh), contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (pendingCount > 0) "Flush Queue ($pendingCount)" else "Flush Queue")
+                    Text(if (pendingCount > 0) stringResource(Res.string.listenbrainz_flush_queue_count, pendingCount) else stringResource(Res.string.listenbrainz_flush_queue))
                 }
                 OutlinedButton(
                     onClick = onDisconnectClick,
@@ -296,7 +300,7 @@ internal fun ListenBrainzActionButtons(
                 ) {
                     Icon(painter = painterResource(Res.drawable.ic_automirrored_rounded_logout), contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Disconnect")
+                    Text(stringResource(Res.string.account_disconnect_action))
                 }
             }
         } else {
@@ -306,7 +310,7 @@ internal fun ListenBrainzActionButtons(
             ) {
                 Icon(painter = painterResource(Res.drawable.ic_automirrored_rounded_logout), contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Disconnect")
+                Text(stringResource(Res.string.account_disconnect_action))
             }
             Spacer(modifier = Modifier.width(8.dp))
             FilledTonalButton(
@@ -315,7 +319,7 @@ internal fun ListenBrainzActionButtons(
             ) {
                 Icon(painter = painterResource(Res.drawable.ic_rounded_refresh), contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(if (pendingCount > 0) "Flush Queue ($pendingCount)" else "Flush Queue")
+                Text(if (pendingCount > 0) stringResource(Res.string.listenbrainz_flush_queue_count, pendingCount) else stringResource(Res.string.listenbrainz_flush_queue))
             }
         }
     } else {
@@ -324,7 +328,7 @@ internal fun ListenBrainzActionButtons(
             shape = RoundedCornerShape(12.dp),
             modifier = if (isVertical) Modifier.fillMaxWidth() else Modifier
         ) {
-            Text("Connect ListenBrainz")
+            Text(stringResource(Res.string.listenbrainz_connect))
         }
     }
 }

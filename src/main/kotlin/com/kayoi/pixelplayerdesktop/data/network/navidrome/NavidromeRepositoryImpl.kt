@@ -10,7 +10,7 @@ import com.kayoi.pixelplayerdesktop.data.network.navidrome.model.NavidromeAuthMe
 import com.kayoi.pixelplayerdesktop.data.network.navidrome.model.NavidromeCredentials
 import com.kayoi.pixelplayerdesktop.domain.repository.NavidromeRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
-import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.system.DesktopPathProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

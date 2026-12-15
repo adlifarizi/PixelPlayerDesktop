@@ -3,8 +3,8 @@ package com.kayoi.pixelplayerdesktop.data.network
 import com.kayoi.pixelplayerdesktop.data.network.telegram.TelegramClient
 import com.kayoi.pixelplayerdesktop.domain.repository.JellyfinRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.NavidromeRepository
-import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
-import com.kayoi.pixelplayerdesktop.utils.trimDirectoryLru
+import com.kayoi.pixelplayerdesktop.utils.system.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.system.trimDirectoryLru
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient

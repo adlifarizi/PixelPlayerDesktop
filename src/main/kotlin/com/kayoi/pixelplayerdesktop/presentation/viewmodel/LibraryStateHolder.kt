@@ -40,10 +40,10 @@ import com.kayoi.pixelplayerdesktop.data.watcher.LibraryWatcherService
 import com.kayoi.pixelplayerdesktop.domain.repository.LyricsRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.MusicRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
-import com.kayoi.pixelplayerdesktop.utils.AlbumArtCacheManager
-import com.kayoi.pixelplayerdesktop.utils.DEFAULT_ARTIST_DELIMITERS
-import com.kayoi.pixelplayerdesktop.utils.DEFAULT_WORD_DELIMITERS
-import com.kayoi.pixelplayerdesktop.utils.DirectoryFilterUtils
+import com.kayoi.pixelplayerdesktop.utils.image.AlbumArtCacheManager
+import com.kayoi.pixelplayerdesktop.utils.audio.DEFAULT_ARTIST_DELIMITERS
+import com.kayoi.pixelplayerdesktop.utils.audio.DEFAULT_WORD_DELIMITERS
+import com.kayoi.pixelplayerdesktop.utils.system.DirectoryFilterUtils
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LibraryStateHolder(

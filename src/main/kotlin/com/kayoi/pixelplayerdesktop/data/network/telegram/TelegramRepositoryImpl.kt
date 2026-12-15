@@ -4,8 +4,8 @@ import com.kayoi.pixelplayerdesktop.BuildConfig
 import com.kayoi.pixelplayerdesktop.data.database.MusicDao
 import com.kayoi.pixelplayerdesktop.data.model.ArtistRef
 import com.kayoi.pixelplayerdesktop.data.model.Song
-import com.kayoi.pixelplayerdesktop.utils.collectArtistNames
-import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.audio.collectArtistNames
+import com.kayoi.pixelplayerdesktop.utils.system.DesktopPathProvider
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.TelegramAuthState
 import com.kayoi.pixelplayerdesktop.domain.repository.TelegramRepository

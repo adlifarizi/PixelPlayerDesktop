@@ -1,7 +1,7 @@
 package com.kayoi.pixelplayerdesktop.data.network.telegram
 
 import com.kayoi.pixelplayerdesktop.domain.repository.TelegramAuthState
-import com.kayoi.pixelplayerdesktop.utils.trimDirectoryLru
+import com.kayoi.pixelplayerdesktop.utils.system.trimDirectoryLru
 import it.tdlight.Init
 import it.tdlight.client.APIToken
 import it.tdlight.client.AuthenticationSupplier

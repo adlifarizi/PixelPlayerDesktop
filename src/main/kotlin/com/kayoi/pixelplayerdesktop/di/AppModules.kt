@@ -68,7 +68,7 @@ import com.kayoi.pixelplayerdesktop.presentation.viewmodel.SleepTimerStateHolder
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.StatsStateHolder
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.ThemeStateHolder
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.UpdateStateHolder
-import com.kayoi.pixelplayerdesktop.utils.DesktopPathProvider
+import com.kayoi.pixelplayerdesktop.utils.system.DesktopPathProvider
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

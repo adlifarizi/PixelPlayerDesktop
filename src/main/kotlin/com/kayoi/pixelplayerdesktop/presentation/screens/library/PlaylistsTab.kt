@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,20 +41,16 @@ import com.kayoi.pixelplayerdesktop.data.model.Playlist
 import com.kayoi.pixelplayerdesktop.data.model.QuickAccessType
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.data.model.SortOption
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_playlist_play
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_add
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_upload_file
-import com.kayoi.pixelplayerdesktop.presentation.components.CreatePlaylistDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.CreatePlaylistDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveScrollBar
 import com.kayoi.pixelplayerdesktop.presentation.components.TrackDialogInput
 import com.kayoi.pixelplayerdesktop.presentation.components.playlistFastScrollLabel
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryActionRow
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.PlaylistListItem
-import com.kayoi.pixelplayerdesktop.presentation.screens.PlaylistDetailScreen
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryActionRow
+import com.kayoi.pixelplayerdesktop.presentation.components.library.PlaylistListItem
+import com.kayoi.pixelplayerdesktop.presentation.screens.library.PlaylistDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
-import com.kayoi.pixelplayerdesktop.utils.DirectoryPicker
+import com.kayoi.pixelplayerdesktop.utils.system.DirectoryPicker
 
 @Composable
 fun PlaylistsTab(
@@ -124,14 +122,14 @@ fun PlaylistsTab(
         Column(modifier = modifier.fillMaxSize()) {
             LibraryActionRow(
                 itemCount = filteredPlaylists.size,
-                itemCountLabel = "playlists",
+                itemCountLabel = stringResource(Res.string.library_count_playlists),
                 currentSortOption = currentPlaylistSortOption,
                 availableSortOptions = SortOption.PLAYLISTS,
                 showCreateButton = true,
-                createButtonLabel = "New",
+                createButtonLabel = stringResource(Res.string.action_new),
                 onCreateClick = { showCreatePlaylistDialog = true },
                 showImportButton = true,
-                importButtonLabel = "Import",
+                importButtonLabel = stringResource(Res.string.action_import),
                 onImportClick = {
                     DirectoryPicker.chooseM3uFile { file ->
                         viewModel.importPlaylistFromM3u(file)
@@ -160,7 +158,11 @@ fun PlaylistsTab(
                             modifier = Modifier.size(54.dp)
                         )
                         Text(
-                            text = if (searchQuery.isNotBlank()) "No playlists matching \"$searchQuery\"" else "No playlists created yet",
+                            text = if (searchQuery.isNotBlank()) {
+                        stringResource(Res.string.library_playlists_empty_search, searchQuery)
+                    } else {
+                        stringResource(Res.string.library_playlists_empty)
+                    },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.onSurfaceVariant
@@ -179,7 +181,7 @@ fun PlaylistsTab(
                                 ) {
                                     Icon(painterResource(Res.drawable.ic_rounded_add), contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Create Playlist", fontWeight = FontWeight.Bold)
+                                    Text(stringResource(Res.string.playlist_create), fontWeight = FontWeight.Bold)
                                 }
                                 Button(
                                     onClick = {
@@ -196,7 +198,7 @@ fun PlaylistsTab(
                                 ) {
                                     Icon(painterResource(Res.drawable.ic_rounded_upload_file), contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Import M3U", fontWeight = FontWeight.Bold)
+                                    Text(stringResource(Res.string.playlist_import_m3u), fontWeight = FontWeight.Bold)
                                 }
                             }
 
@@ -274,7 +276,7 @@ fun PlaylistsTab(
 
         if (showCreatePlaylistDialog) {
             CreatePlaylistDialog(
-                title = "New Playlist",
+                title = stringResource(Res.string.playlist_new_title),
                 showCoverCustomization = true,
                 onDismiss = { showCreatePlaylistDialog = false },
                 onConfirm = { name, coverImageUri, coverColorArgb, coverIconName, coverShapeType ->
@@ -292,9 +294,9 @@ fun PlaylistsTab(
 
         playlistToRename?.let { pl ->
             CreatePlaylistDialog(
-                title = "Edit Playlist",
+                title = stringResource(Res.string.playlist_edit_title),
                 initialName = pl.name,
-                confirmButtonText = "Save",
+                confirmButtonText = stringResource(Res.string.action_save),
                 showCoverCustomization = true,
                 initialCoverImageUri = pl.coverImageUri,
                 initialCoverColor = pl.coverColorArgb,
@@ -320,8 +322,8 @@ fun PlaylistsTab(
             TrackDialogInput()
             AlertDialog(
                 onDismissRequest = { playlistToDelete = null },
-                title = { Text("Delete Playlist") },
-                text = { Text("Are you sure you want to delete \"${pl.name}\"? This cannot be undone.") },
+                title = { Text(stringResource(Res.string.playlist_delete_title)) },
+                text = { Text(stringResource(Res.string.playlist_delete_message, pl.name)) },
                 confirmButton = {
                     Button(
                         onClick = {
@@ -334,7 +336,7 @@ fun PlaylistsTab(
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Delete")
+                        Text(stringResource(Res.string.action_delete))
                     }
                 },
                 dismissButton = {
@@ -342,7 +344,7 @@ fun PlaylistsTab(
                         onClick = { playlistToDelete = null },
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Cancel")
+                        Text(stringResource(Res.string.action_cancel))
                     }
                 },
                 shape = RoundedCornerShape(24.dp)

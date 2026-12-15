@@ -12,12 +12,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 import com.kayoi.pixelplayerdesktop.BuildConfig
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.getString
 import com.kayoi.pixelplayerdesktop.data.network.github.GitHubReleaseClient
 import com.kayoi.pixelplayerdesktop.domain.model.AppReleaseInfo
 import com.kayoi.pixelplayerdesktop.domain.model.SemanticVersion
 import com.kayoi.pixelplayerdesktop.domain.model.UpdateCheckResult
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
-import com.kayoi.pixelplayerdesktop.utils.BrowserUtils
+import com.kayoi.pixelplayerdesktop.utils.system.BrowserUtils
 
 class UpdateStateHolder(
     private val releaseClient: GitHubReleaseClient,
@@ -70,7 +72,7 @@ class UpdateStateHolder(
 
         if (release == null) {
             if (isManual) {
-                _checkResult.value = UpdateCheckResult.Error("Could not reach GitHub Releases.")
+                _checkResult.value = UpdateCheckResult.Error(getString(Res.string.update_error_github_unreachable))
             }
             return
         }

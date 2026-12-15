@@ -1,50 +1,52 @@
 package com.kayoi.pixelplayerdesktop.data.model
 
 import androidx.compose.runtime.Immutable
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.StringResource
 
 @Immutable
 sealed class SortOption(
     val storageKey: String,
-    val displayName: String
+    val displayNameRes: StringResource
 ) {
-    data object SongDefaultOrder : SortOption("song_default_order", "Default Order")
-    data object SongTitleAZ : SortOption("song_title_az", "Title (A-Z)")
-    data object SongTitleZA : SortOption("song_title_za", "Title (Z-A)")
-    data object SongArtist : SortOption("song_artist", "Artist")
-    data object SongArtistDesc : SortOption("song_artist_desc", "Artist (Z-A)")
-    data object SongAlbum : SortOption("song_album", "Album")
-    data object SongAlbumDesc : SortOption("song_album_desc", "Album (Z-A)")
-    data object SongDateAdded : SortOption("song_date_added", "Date Added")
-    data object SongDateAddedAsc : SortOption("song_date_added_asc", "Date Added (Oldest First)")
-    data object SongDuration : SortOption("song_duration", "Duration")
-    data object SongDurationAsc : SortOption("song_duration_asc", "Duration (Shortest First)")
+    data object SongDefaultOrder : SortOption("song_default_order", Res.string.library_sort_default_order)
+    data object SongTitleAZ : SortOption("song_title_az", Res.string.library_sort_title_az)
+    data object SongTitleZA : SortOption("song_title_za", Res.string.library_sort_title_za)
+    data object SongArtist : SortOption("song_artist", Res.string.library_sort_artist)
+    data object SongArtistDesc : SortOption("song_artist_desc", Res.string.library_sort_artist_za)
+    data object SongAlbum : SortOption("song_album", Res.string.library_sort_album)
+    data object SongAlbumDesc : SortOption("song_album_desc", Res.string.library_sort_album_za)
+    data object SongDateAdded : SortOption("song_date_added", Res.string.library_sort_date_added)
+    data object SongDateAddedAsc : SortOption("song_date_added_asc", Res.string.library_sort_date_added_oldest)
+    data object SongDuration : SortOption("song_duration", Res.string.library_sort_duration)
+    data object SongDurationAsc : SortOption("song_duration_asc", Res.string.library_sort_duration_shortest)
 
-    data object AlbumTitleAZ : SortOption("album_title_az", "Title (A-Z)")
-    data object AlbumTitleZA : SortOption("album_title_za", "Title (Z-A)")
-    data object AlbumArtist : SortOption("album_artist", "Artist")
-    data object AlbumArtistDesc : SortOption("album_artist_desc", "Artist (Z-A)")
-    data object AlbumReleaseYear : SortOption("album_release_year", "Release Year")
-    data object AlbumReleaseYearAsc : SortOption("album_release_year_asc", "Release Year (Oldest First)")
-    data object AlbumDateAdded : SortOption("album_date_added", "Date Added")
-    data object AlbumSizeAsc : SortOption("album_size_asc", "Fewest Songs")
-    data object AlbumSizeDesc : SortOption("album_size_desc", "Most Songs")
+    data object AlbumTitleAZ : SortOption("album_title_az", Res.string.library_sort_title_az)
+    data object AlbumTitleZA : SortOption("album_title_za", Res.string.library_sort_title_za)
+    data object AlbumArtist : SortOption("album_artist", Res.string.library_sort_artist)
+    data object AlbumArtistDesc : SortOption("album_artist_desc", Res.string.library_sort_artist_za)
+    data object AlbumReleaseYear : SortOption("album_release_year", Res.string.library_sort_release_year)
+    data object AlbumReleaseYearAsc : SortOption("album_release_year_asc", Res.string.library_sort_release_year_oldest)
+    data object AlbumDateAdded : SortOption("album_date_added", Res.string.library_sort_date_added)
+    data object AlbumSizeAsc : SortOption("album_size_asc", Res.string.library_sort_fewest_songs)
+    data object AlbumSizeDesc : SortOption("album_size_desc", Res.string.library_sort_most_songs)
 
-    data object ArtistNameAZ : SortOption("artist_name_az", "Name (A-Z)")
-    data object ArtistNameZA : SortOption("artist_name_za", "Name (Z-A)")
-    data object ArtistNumSongsDesc : SortOption("artist_num_songs_desc", "Number of Songs (Most)")
-    data object ArtistNumSongsAsc : SortOption("artist_num_songs_asc", "Number of Songs (Fewest)")
+    data object ArtistNameAZ : SortOption("artist_name_az", Res.string.library_sort_name_az)
+    data object ArtistNameZA : SortOption("artist_name_za", Res.string.library_sort_name_za)
+    data object ArtistNumSongsDesc : SortOption("artist_num_songs_desc", Res.string.library_sort_num_songs_most)
+    data object ArtistNumSongsAsc : SortOption("artist_num_songs_asc", Res.string.library_sort_num_songs_fewest)
 
-    data object PlaylistNameAZ : SortOption("playlist_name_az", "Name (A-Z)")
-    data object PlaylistNameZA : SortOption("playlist_name_za", "Name (Z-A)")
-    data object PlaylistDateCreated : SortOption("playlist_date_created", "Date Created")
-    data object PlaylistDateCreatedAsc : SortOption("playlist_date_created_asc", "Date Created (Oldest First)")
+    data object PlaylistNameAZ : SortOption("playlist_name_az", Res.string.library_sort_name_az)
+    data object PlaylistNameZA : SortOption("playlist_name_za", Res.string.library_sort_name_za)
+    data object PlaylistDateCreated : SortOption("playlist_date_created", Res.string.library_sort_date_created)
+    data object PlaylistDateCreatedAsc : SortOption("playlist_date_created_asc", Res.string.library_sort_date_created_oldest)
 
-    data object FolderNameAZ : SortOption("folder_name_az", "Name (A-Z)")
-    data object FolderNameZA : SortOption("folder_name_za", "Name (Z-A)")
-    data object FolderSongCountAsc : SortOption("folder_song_count_asc", "Fewest Songs")
-    data object FolderSongCountDesc : SortOption("folder_song_count_desc", "Most Songs")
-    data object FolderSubdirCountAsc : SortOption("folder_subdir_count_asc", "Fewest Subfolders")
-    data object FolderSubdirCountDesc : SortOption("folder_subdir_count_desc", "Most Subfolders")
+    data object FolderNameAZ : SortOption("folder_name_az", Res.string.library_sort_name_az)
+    data object FolderNameZA : SortOption("folder_name_za", Res.string.library_sort_name_za)
+    data object FolderSongCountAsc : SortOption("folder_song_count_asc", Res.string.library_sort_fewest_songs)
+    data object FolderSongCountDesc : SortOption("folder_song_count_desc", Res.string.library_sort_most_songs)
+    data object FolderSubdirCountAsc : SortOption("folder_subdir_count_asc", Res.string.library_sort_subfolders_fewest)
+    data object FolderSubdirCountDesc : SortOption("folder_subdir_count_desc", Res.string.library_sort_subfolders_most)
 
     companion object {
         val SONGS: List<SortOption> by lazy {

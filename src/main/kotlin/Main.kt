@@ -52,28 +52,28 @@ import com.kayoi.pixelplayerdesktop.generated.resources.Res
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray
 import com.kayoi.pixelplayerdesktop.presentation.components.InputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalInputFocusTracker
-import com.kayoi.pixelplayerdesktop.presentation.components.LocalWindowMinimized
-import com.kayoi.pixelplayerdesktop.presentation.components.LocalWindowChrome
-import com.kayoi.pixelplayerdesktop.presentation.components.WindowChrome
-import com.kayoi.pixelplayerdesktop.presentation.components.ARTWORK_TIER_MAX_WIDTH_DP
-import com.kayoi.pixelplayerdesktop.presentation.components.MiniPlayerWindowFrame
-import com.kayoi.pixelplayerdesktop.presentation.components.MiniPlayerWindowView
-import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MIN_HEIGHT_DP
-import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MIN_WIDTH_DP
-import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_CLOSED_HEIGHT_DP
-import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_MAX_WIDTH_DP
-import com.kayoi.pixelplayerdesktop.utils.MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP
-import com.kayoi.pixelplayerdesktop.utils.CaptionHitAreas
-import com.kayoi.pixelplayerdesktop.utils.NativeTrackingLimit
-import com.kayoi.pixelplayerdesktop.utils.miniPlayerHeightCap
-import com.kayoi.pixelplayerdesktop.utils.miniPlayerBarContentHeightDp
-import com.kayoi.pixelplayerdesktop.utils.drawerWindowHeightDp
-import com.kayoi.pixelplayerdesktop.utils.lyricsCapEligible
-import com.kayoi.pixelplayerdesktop.utils.DrawerAction
-import com.kayoi.pixelplayerdesktop.utils.resolveDrawerAction
-import com.kayoi.pixelplayerdesktop.utils.limitNativeMaxTrackingSize
-import com.kayoi.pixelplayerdesktop.utils.applyWindowBackground
-import com.kayoi.pixelplayerdesktop.utils.restoreNativeMaxTrackingSize
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowChrome
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.WindowChrome
+import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.ARTWORK_TIER_MAX_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.MiniPlayerWindowFrame
+import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.MiniPlayerWindowView
+import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_MIN_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_MIN_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_CLOSED_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_MAX_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.window.CaptionHitAreas
+import com.kayoi.pixelplayerdesktop.utils.window.NativeTrackingLimit
+import com.kayoi.pixelplayerdesktop.utils.window.miniPlayerHeightCap
+import com.kayoi.pixelplayerdesktop.utils.window.miniPlayerBarContentHeightDp
+import com.kayoi.pixelplayerdesktop.utils.window.drawerWindowHeightDp
+import com.kayoi.pixelplayerdesktop.utils.window.lyricsCapEligible
+import com.kayoi.pixelplayerdesktop.utils.window.DrawerAction
+import com.kayoi.pixelplayerdesktop.utils.window.resolveDrawerAction
+import com.kayoi.pixelplayerdesktop.utils.window.limitNativeMaxTrackingSize
+import com.kayoi.pixelplayerdesktop.utils.window.applyWindowBackground
+import com.kayoi.pixelplayerdesktop.utils.window.restoreNativeMaxTrackingSize
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopBackDispatcher
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavDestination
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavigator
@@ -85,13 +85,13 @@ import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.SystemAccentColorProvider
-import com.kayoi.pixelplayerdesktop.utils.applyNativeWindowAppearance
-import com.kayoi.pixelplayerdesktop.utils.applyNativeWindowMinimize
-import com.kayoi.pixelplayerdesktop.utils.applyNativeWindowTransition
-import com.kayoi.pixelplayerdesktop.utils.AwtWindowDrag
-import com.kayoi.pixelplayerdesktop.utils.installWindowsWindowFrame
-import com.kayoi.pixelplayerdesktop.utils.isWindowsNativeFrameSupported
-import com.kayoi.pixelplayerdesktop.utils.releaseWindowsWindowFrame
+import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowAppearance
+import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowMinimize
+import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowTransition
+import com.kayoi.pixelplayerdesktop.utils.window.AwtWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.installWindowsWindowFrame
+import com.kayoi.pixelplayerdesktop.utils.window.isWindowsNativeFrameSupported
+import com.kayoi.pixelplayerdesktop.utils.window.releaseWindowsWindowFrame
 import io.github.vinceglb.filekit.FileKit
 import java.awt.AWTEvent
 import java.awt.Dimension
@@ -796,8 +796,15 @@ fun main(args: Array<String> = emptyArray()) {
                 Box(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    if (!initialSetupDone) {
-                        SetupScreen(
+                    val systemDefaultLocale = remember { java.util.Locale.getDefault() }
+                    val appLanguage by playerViewModel.appLanguage.collectAsState()
+                    val targetLocale = remember(appLanguage) {
+                        if (appLanguage == "system") systemDefaultLocale else java.util.Locale.forLanguageTag(appLanguage)
+                    }
+                    java.util.Locale.setDefault(targetLocale)
+                    androidx.compose.runtime.key(appLanguage) {
+                        if (!initialSetupDone) {
+                            SetupScreen(
                             viewModel = playerViewModel,
                             onSetupComplete = {
                                 playerViewModel.setInitialSetupDone(true)
@@ -819,6 +826,7 @@ fun main(args: Array<String> = emptyArray()) {
                 }
             }
         }
+    }
     }
 
     val miniWindowState = rememberWindowState(

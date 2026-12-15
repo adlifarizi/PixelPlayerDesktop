@@ -329,6 +329,7 @@ class PlayerViewModel(
     val showPlayerFileInfo = themeStateHolder.showPlayerFileInfo
     val navBarCompactMode = themeStateHolder.navBarCompactMode
     val defaultTab = themeStateHolder.defaultTab
+    val appLanguage = themeStateHolder.appLanguage
     fun toggleDarkMode() = themeStateHolder.toggleDarkMode()
     fun setUiScale(scale: Float) = themeStateHolder.setUiScale(scale)
     fun adjustUiScale(delta: Float) = themeStateHolder.adjustUiScale(delta)
@@ -344,6 +345,7 @@ class PlayerViewModel(
     fun setNavBarCompactMode(enabled: Boolean) = themeStateHolder.setNavBarCompactMode(enabled)
     fun toggleNavBarCompactMode() = themeStateHolder.toggleNavBarCompactMode()
     fun setDefaultTab(tab: String) = themeStateHolder.setDefaultTab(tab)
+    fun setAppLanguage(language: String) = themeStateHolder.setAppLanguage(language)
     val lyricsAlignment = themeStateHolder.lyricsAlignment
     fun setLyricsAlignment(alignment: String) = themeStateHolder.setLyricsAlignment(alignment)
     val lyricsTextSize = themeStateHolder.lyricsTextSize

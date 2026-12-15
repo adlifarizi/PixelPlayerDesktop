@@ -1,34 +1,28 @@
 package com.kayoi.pixelplayerdesktop.presentation.navigation
 
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_artist
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.DrawableResource
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_playlist_play
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_album
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_folder
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_home
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_settings
-enum class NavSection(val label: String) {
-    MENU("Menu"),
-    LIBRARY("Library"),
-    SYSTEM("System")
+import org.jetbrains.compose.resources.StringResource
+
+enum class NavSection(val label: StringResource) {
+    MENU(Res.string.nav_section_menu),
+    LIBRARY(Res.string.nav_section_library),
+    SYSTEM(Res.string.nav_section_system)
 }
 
 enum class DesktopNavDestination(
-    val title: String,
+    val title: StringResource,
     val icon: DrawableResource,
     val section: NavSection
 ) {
-    HOME("Home", Res.drawable.ic_rounded_home, NavSection.MENU),
+    HOME(Res.string.nav_home, Res.drawable.ic_rounded_home, NavSection.MENU),
 
-    SONGS("Songs", Res.drawable.ic_rounded_music_note, NavSection.LIBRARY),
-    ALBUMS("Albums", Res.drawable.ic_rounded_album, NavSection.LIBRARY),
-    ARTISTS("Artists", Res.drawable.ic_artist, NavSection.LIBRARY),
-    PLAYLISTS("Playlists", Res.drawable.ic_automirrored_rounded_playlist_play, NavSection.LIBRARY),
-    FOLDERS("Folders", Res.drawable.ic_rounded_folder, NavSection.LIBRARY),
-    LIKED("Liked", Res.drawable.ic_rounded_favorite, NavSection.LIBRARY),
+    SONGS(Res.string.nav_songs, Res.drawable.ic_rounded_music_note, NavSection.LIBRARY),
+    ALBUMS(Res.string.nav_albums, Res.drawable.ic_rounded_album, NavSection.LIBRARY),
+    ARTISTS(Res.string.nav_artists, Res.drawable.ic_artist, NavSection.LIBRARY),
+    PLAYLISTS(Res.string.nav_playlists, Res.drawable.ic_automirrored_rounded_playlist_play, NavSection.LIBRARY),
+    FOLDERS(Res.string.nav_folders, Res.drawable.ic_rounded_folder, NavSection.LIBRARY),
+    LIKED(Res.string.nav_liked, Res.drawable.ic_rounded_favorite, NavSection.LIBRARY),
 
-    SETTINGS("Settings", Res.drawable.ic_rounded_settings, NavSection.SYSTEM)
+    SETTINGS(Res.string.nav_settings, Res.drawable.ic_rounded_settings, NavSection.SYSTEM)
 }

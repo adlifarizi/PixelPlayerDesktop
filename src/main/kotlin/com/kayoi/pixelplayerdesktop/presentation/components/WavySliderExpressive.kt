@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.components
 
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+
 import kotlin.math.PI
 import kotlin.math.sin
 

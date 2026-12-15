@@ -1,4 +1,4 @@
-package com.kayoi.pixelplayerdesktop.utils
+package com.kayoi.pixelplayerdesktop.utils.lyrics
 
 import kotlin.system.measureTimeMillis
 import kotlin.test.Test

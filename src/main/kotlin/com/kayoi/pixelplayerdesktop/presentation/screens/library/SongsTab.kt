@@ -1,8 +1,10 @@
-package com.kayoi.pixelplayerdesktop.presentation.screens.library
+﻿package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,10 +31,10 @@ import androidx.compose.ui.unit.dp
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveScrollBar
 import com.kayoi.pixelplayerdesktop.presentation.components.songFastScrollLabel
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.EnhancedSongListItem
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryActionRow
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryEmptyState
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryTabKind
+import com.kayoi.pixelplayerdesktop.presentation.components.library.EnhancedSongListItem
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryActionRow
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryEmptyState
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryTabKind
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
 
@@ -109,7 +111,7 @@ fun SongsTab(
     Column(modifier = modifier.fillMaxSize()) {
         LibraryActionRow(
             itemCount = filteredSongs.size,
-            itemCountLabel = if (isLikedTab) "liked songs" else "songs",
+            itemCountLabel = if (isLikedTab) stringResource(Res.string.library_count_liked_songs) else stringResource(Res.string.library_count_songs),
             currentSortOption = currentSongSortOption,
             showLocateButton = showLocateButton,
             showStorageFilterButton = true,

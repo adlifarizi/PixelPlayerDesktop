@@ -1,10 +1,8 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_automirrored_rounded_keyboard_arrow_right
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_folder
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_folder_open
+import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,14 +40,14 @@ import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.data.model.SortOption
 import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveScrollBar
 import com.kayoi.pixelplayerdesktop.presentation.components.folderFastScrollLabel
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.EnhancedSongListItem
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.FolderListItem
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.FolderPlaylistItem
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryActionRow
-import com.kayoi.pixelplayerdesktop.presentation.screens.FolderDetailScreen
+import com.kayoi.pixelplayerdesktop.presentation.components.library.EnhancedSongListItem
+import com.kayoi.pixelplayerdesktop.presentation.components.library.FolderListItem
+import com.kayoi.pixelplayerdesktop.presentation.components.library.FolderPlaylistItem
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryActionRow
+import com.kayoi.pixelplayerdesktop.presentation.screens.library.FolderDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
-import com.kayoi.pixelplayerdesktop.utils.FolderTreeBuilder
+import com.kayoi.pixelplayerdesktop.utils.system.FolderTreeBuilder
 
 @Composable
 fun FoldersTab(
@@ -178,7 +176,13 @@ fun FoldersTab(
         Column(modifier = modifier.fillMaxSize()) {
             LibraryActionRow(
                 itemCount = totalItemsCount,
-                itemCountLabel = if (isFoldersPlaylistView) "folders" else if (activeTreeFolder != null) "items" else "folders",
+                itemCountLabel = if (isFoldersPlaylistView) {
+                stringResource(Res.string.library_count_folders)
+            } else if (activeTreeFolder != null) {
+                stringResource(Res.string.library_count_items)
+            } else {
+                stringResource(Res.string.library_count_folders)
+            },
                 currentSortOption = currentFolderSortOption,
                 availableSortOptions = SortOption.FOLDERS,
                 showViewModeToggle = true,
@@ -210,7 +214,7 @@ fun FoldersTab(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Root",
+                                        text = stringResource(Res.string.library_folders_root),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = colors.onSurface
@@ -266,7 +270,11 @@ fun FoldersTab(
                             modifier = Modifier.size(54.dp)
                         )
                         Text(
-                            text = if (searchQuery.isNotBlank()) "No folders matching \"$searchQuery\"" else "No folders found in library",
+                            text = if (searchQuery.isNotBlank()) {
+                            stringResource(Res.string.library_folders_empty_search, searchQuery)
+                        } else {
+                            stringResource(Res.string.library_folders_empty)
+                        },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.onSurfaceVariant

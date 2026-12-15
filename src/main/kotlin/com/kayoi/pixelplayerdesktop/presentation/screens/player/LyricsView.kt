@@ -1,5 +1,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.player
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -61,10 +63,10 @@ import com.kayoi.pixelplayerdesktop.generated.resources.Res
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_lyrics
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_search
 import com.kayoi.pixelplayerdesktop.presentation.components.ContainedLoadingIndicator
-import com.kayoi.pixelplayerdesktop.presentation.components.LocalWindowMinimized
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.BubblesLine
-import com.kayoi.pixelplayerdesktop.utils.MultiLangRomanizer
-import com.kayoi.pixelplayerdesktop.utils.lyricOverflowPx
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.BubblesLine
+import com.kayoi.pixelplayerdesktop.utils.lyrics.MultiLangRomanizer
+import com.kayoi.pixelplayerdesktop.utils.lyrics.lyricOverflowPx
 
 @Composable
 fun LyricsView(
@@ -122,7 +124,7 @@ fun LyricsView(
                 )
                 Spacer(modifier = Modifier.height(14.dp))
                 Text(
-                    text = "Loading lyrics...",
+                    text = stringResource(Res.string.lyrics_loading),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant.copy(alpha = 0.6f)
                 )
@@ -145,7 +147,7 @@ fun LyricsView(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "No lyrics found for this song",
+                    text = stringResource(Res.string.lyrics_not_found),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant.copy(alpha = 0.6f)
                 )
@@ -162,7 +164,7 @@ fun LyricsView(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Search Lyrics")
+                        Text(stringResource(Res.string.lyrics_search_cd))
                     }
                 }
             }

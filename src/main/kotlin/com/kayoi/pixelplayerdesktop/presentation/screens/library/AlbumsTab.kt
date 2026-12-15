@@ -1,5 +1,7 @@
-package com.kayoi.pixelplayerdesktop.presentation.screens.library
+﻿package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -33,12 +35,12 @@ import com.kayoi.pixelplayerdesktop.data.model.SortOption
 import com.kayoi.pixelplayerdesktop.data.model.StorageFilter
 import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveScrollBar
 import com.kayoi.pixelplayerdesktop.presentation.components.albumFastScrollLabel
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AlbumGridItem
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.AlbumListItem
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryActionRow
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryEmptyState
-import com.kayoi.pixelplayerdesktop.presentation.components.subcomps.LibraryTabKind
-import com.kayoi.pixelplayerdesktop.presentation.screens.AlbumDetailScreen
+import com.kayoi.pixelplayerdesktop.presentation.components.library.AlbumGridItem
+import com.kayoi.pixelplayerdesktop.presentation.components.library.AlbumListItem
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryActionRow
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryEmptyState
+import com.kayoi.pixelplayerdesktop.presentation.components.library.LibraryTabKind
+import com.kayoi.pixelplayerdesktop.presentation.screens.library.AlbumDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
 
@@ -123,7 +125,7 @@ fun AlbumsTab(
         Column(modifier = modifier.fillMaxSize()) {
             LibraryActionRow(
                 itemCount = filteredAlbums.size,
-                itemCountLabel = "albums",
+                itemCountLabel = stringResource(Res.string.library_count_albums),
                 currentSortOption = currentAlbumSortOption,
                 availableSortOptions = SortOption.ALBUMS,
                 showViewModeToggle = true,

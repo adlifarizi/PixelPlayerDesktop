@@ -1,0 +1,144 @@
+<resources>
+    <string name="home_your_mix_title">Your\nMix</string>
+    <string name="home_todays_mix_subtitle">Today\'s Mix for you</string>
+    <string name="home_getting_started_eyebrow">GETTING STARTED</string>
+    <string name="home_welcome_title">Welcome to PixelPlayer</string>
+    <string name="home_empty_library_desc_compact">Your music library is currently empty. Add your music folders or trigger a scan to start listening with personalized mixes, dynamic themes, and lyrics.</string>
+    <string name="home_empty_library_desc_expanded">Your music library is currently empty. Add your music folders or trigger a scan to start listening with personalized mixes, dynamic colors, and synced lyrics.</string>
+    <string name="home_feature_local_library_title">Local Music Library</string>
+    <string name="home_feature_local_library_desc">Plays MP3, FLAC, AAC, WAV, OGG, and OPUS with fast indexing.</string>
+    <string name="home_feature_dynamic_theming_title">Dynamic Theming</string>
+    <string name="home_feature_dynamic_theming_desc">Adapts interface colors dynamically to match your current song artwork.</string>
+    <string name="home_feature_personalized_mixes_title">Personalized Mixes</string>
+    <string name="home_feature_personalized_mixes_desc">Generates Daily Mixes and smart queues as you listen.</string>
+    <string name="home_daily_mix_eyebrow">DAILY MIX</string>
+    <string name="home_daily_mix_subtitle">Based on History</string>
+    <string name="home_daily_mix_see_all">Check all of Daily Mix</string>
+    <string name="home_recently_played_title">Recently Played</string>
+    <string name="home_recently_played_see_all">See all recently played</string>
+    <string name="home_stats_title">Listening Stats</string>
+    <string name="home_stats_view_all">View Listening Stats</string>
+    <string name="home_stats_total_plays">Total Plays</string>
+    <string name="home_stats_avg_per_day">Avg per Day</string>
+    <string name="home_stats_top_track">Top Track</string>
+    <string name="home_stats_top_track_plays">%1$s • %2$d plays</string>
+
+    <string name="recently_played_count_one">1 track played</string>
+    <string name="recently_played_count_other">%1$d tracks played</string>
+    <string name="recently_played_play_latest">Play Latest</string>
+    <string name="recently_played_empty_title">No tracks played in %1$s</string>
+    <string name="recently_played_empty_subtitle">Songs you listen to will appear here.</string>
+
+    <string name="recently_added_title">Recently Added</string>
+    <string name="recently_added_no_songs">No songs found</string>
+    <string name="recently_added_play_all">Play All</string>
+
+    <string name="stats_refresh_cd">Refresh Stats</string>
+    <string name="stats_rhythm_info_cd">Rhythm Info</string>
+    <string name="stats_percent_of_total">%1$d% of total</string>
+    <string name="stats_heavy_rotation_title">Heavy rotation</string>
+    <string name="stats_heavy_rotation_subtitle">What you kept coming back to in this range.</string>
+    <string name="stats_top_pick">Top pick</string>
+    <string name="stats_listening_habits">Listening habits</string>
+    <string name="stats_listening_variety_title">Listening variety</string>
+    <string name="stats_listening_variety_subtitle">How your listening time is distributed across your top tracks.</string>
+    <string name="stats_no_concentration_title">No concentration data yet</string>
+    <string name="stats_no_concentration_subtitle">Play more tracks to see how focused your listening is.</string>
+    <string name="stats_no_activity_title">No Activity for %1$s</string>
+    <string name="stats_no_activity_subtitle">Play songs in PixelPlayer to track your listening statistics and habits.</string>
+
+    <string name="most_listened_title">Most Listened</string>
+    <string name="most_listened_empty_songs">No songs played yet</string>
+    <string name="most_listened_empty_albums">No albums played yet</string>
+    <string name="most_listened_empty_artists">No artists played yet</string>
+
+    <string name="daily_mix_title">Daily Mix</string>
+    <string name="daily_mix_play_it">Play It</string>
+
+    <string name="stats_range_day">Today</string>
+    <string name="stats_range_week">Week to Date</string>
+    <string name="stats_range_month">Month to Date</string>
+    <string name="stats_range_year">Year to Date</string>
+    <string name="stats_range_all">All Time</string>
+
+    <string name="stats_metric_time">Listening time</string>
+    <string name="stats_metric_time_desc">Track playback minutes</string>
+    <string name="stats_metric_plays">Play count</string>
+    <string name="stats_metric_plays_desc">Track play counts</string>
+
+    <string name="stats_dim_tracks">Tracks</string>
+    <string name="stats_dim_tracks_empty_title">No top tracks</string>
+    <string name="stats_dim_tracks_empty_subtitle">Listen to your favorites to see them highlighted here.</string>
+    <string name="stats_dim_artists">Artists</string>
+    <string name="stats_dim_artists_empty_title">No top artists</string>
+    <string name="stats_dim_artists_empty_subtitle">Keep listening and your favorite artists will show up here.</string>
+    <string name="stats_dim_albums">Albums</string>
+    <string name="stats_dim_albums_empty_title">No top albums</string>
+    <string name="stats_dim_albums_empty_subtitle">Albums you revisit often will appear here.</string>
+    <string name="stats_dim_genres">Genres</string>
+    <string name="stats_dim_genres_empty_title">No category data yet</string>
+    <string name="stats_dim_genres_empty_subtitle">Press play to surface your listening highlights</string>
+
+    <string name="stats_track_count_one">1 track</string>
+    <string name="stats_track_count_other">%1$d tracks</string>
+    <string name="stats_artist_count_one">1 artist</string>
+    <string name="stats_artist_count_other">%1$d artists</string>
+    <string name="stats_play_count_one">1 play</string>
+    <string name="stats_play_count_other">%1$d plays</string>
+
+    <string name="stats_session_count_one">1 session</string>
+    <string name="stats_session_count_other">%1$d sessions</string>
+    <string name="stats_day_count_one">1 day</string>
+    <string name="stats_day_count_other">%1$d days</string>
+    <string name="stats_active_day_count_one">1 active day</string>
+    <string name="stats_active_day_count_other">%1$d active days</string>
+    <string name="stats_no_playback_yet">No playback yet</string>
+    <string name="stats_variety_top1">Top 1</string>
+    <string name="stats_variety_top23">Top 2-3</string>
+    <string name="stats_variety_others">Others</string>
+
+    <string name="stats_hero_listening">Listening</string>
+    <string name="stats_hero_plays">Plays</string>
+    <string name="stats_hero_per_day">%1$s / day</string>
+
+    <string name="stats_rhythm_daily">Daily rhythm</string>
+    <string name="stats_rhythm_weekly">Weekly rhythm</string>
+    <string name="stats_rhythm_monthly">Monthly rhythm</string>
+    <string name="stats_rhythm_yearly">Yearly rhythm</string>
+    <string name="stats_rhythm_all_time">All-time rhythm</string>
+
+    <string name="stats_habit_avg_session">Avg session</string>
+    <string name="stats_habit_longest_streak">Longest streak</string>
+    <string name="stats_habit_most_active_day">Most active day</string>
+    <string name="stats_habit_sessions_per_day">Sessions / day</string>
+    <string name="stats_habit_longest_session">Longest session</string>
+
+    <string name="stats_variety_top3_share">Top 3 share</string>
+    <string name="stats_variety_avg_plays_per_track">Avg plays / track</string>
+
+    <string name="stats_grouping_day">Divided into 4-hour windows</string>
+    <string name="stats_grouping_week">Daily bars by day of week</string>
+    <string name="stats_grouping_month">Grouped by week of month</string>
+    <string name="stats_grouping_year">Grouped by month</string>
+    <string name="stats_grouping_all">Grouped by year</string>
+
+    <string name="stats_rhythm_desc_day">Split into 4-hour windows to reveal your daily rhythm.</string>
+    <string name="stats_rhythm_desc_week">Daily bars make week-to-week habits easy to compare.</string>
+    <string name="stats_rhythm_desc_month">Weekly bars show how the month is trending.</string>
+    <string name="stats_rhythm_desc_year">Monthly bars show seasonality across the year.</string>
+    <string name="stats_rhythm_desc_all">Yearly bars summarize your full history.</string>
+    <string name="stats_week_label">Week %1$d</string>
+
+    <string name="most_listened_tab_songs">Songs</string>
+    <string name="most_listened_tab_albums">Albums</string>
+    <string name="most_listened_tab_artists">Artists</string>
+    <string name="most_listened_song_count_one">1 song</string>
+    <string name="most_listened_song_count_other">%1$d songs</string>
+    <string name="most_listened_album_count_one">1 album</string>
+    <string name="most_listened_album_count_other">%1$d albums</string>
+
+    <string name="quick_access_type_smart_playlist">Smart Playlist</string>
+    <string name="quick_access_type_album">Album</string>
+    <string name="quick_access_type_artist">Artist</string>
+    <string name="quick_access_type_playlist">Playlist</string>
+</resources>
