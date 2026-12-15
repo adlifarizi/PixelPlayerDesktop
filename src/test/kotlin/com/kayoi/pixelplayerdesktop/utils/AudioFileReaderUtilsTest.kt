@@ -1,4 +1,4 @@
-package com.kayoi.pixelplayerdesktop.utils
+package com.kayoi.pixelplayerdesktop.utils.audio
 
 import java.io.File
 import kotlin.test.Test

@@ -1,4 +1,4 @@
-package com.kayoi.pixelplayerdesktop.presentation.components
+package com.kayoi.pixelplayerdesktop.presentation.components.miniplayer
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

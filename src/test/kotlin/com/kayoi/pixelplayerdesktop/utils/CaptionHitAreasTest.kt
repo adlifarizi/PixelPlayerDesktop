@@ -1,4 +1,4 @@
-package com.kayoi.pixelplayerdesktop.utils
+package com.kayoi.pixelplayerdesktop.utils.window
 
 import androidx.compose.ui.geometry.Rect
 import kotlin.test.Test

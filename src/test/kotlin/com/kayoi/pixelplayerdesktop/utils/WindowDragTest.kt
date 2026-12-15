@@ -1,4 +1,4 @@
-package com.kayoi.pixelplayerdesktop.utils
+package com.kayoi.pixelplayerdesktop.utils.window
 
 import java.awt.Dimension
 import java.awt.Point

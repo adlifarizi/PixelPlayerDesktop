@@ -1,10 +1,11 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.player
 
 import com.kayoi.pixelplayerdesktop.data.model.Song
+import com.kayoi.pixelplayerdesktop.utils.audio.AudioMetaUtils
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-class DesktopLandscapeHeroPlayerTest {
+class ExpandedPlayerHeroTest {
 
     private fun createSong(
         path: String = "test.flac",
@@ -85,18 +86,18 @@ class DesktopLandscapeHeroPlayerTest {
 
     @Test
     fun audioMetaUtils_formatBitrateHandlesKbpsAndBps() {
-        assertEquals("1171 kbps", com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils.formatBitrate(1171))
-        assertEquals("320 kbps", com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils.formatBitrate(320))
-        assertEquals("320 kbps", com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils.formatBitrate(320000))
-        assertEquals(null, com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils.formatBitrate(null))
-        assertEquals(null, com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils.formatBitrate(0))
+        assertEquals("1171 kbps", AudioMetaUtils.formatBitrate(1171))
+        assertEquals("320 kbps", AudioMetaUtils.formatBitrate(320))
+        assertEquals("320 kbps", AudioMetaUtils.formatBitrate(320000))
+        assertEquals(null, AudioMetaUtils.formatBitrate(null))
+        assertEquals(null, AudioMetaUtils.formatBitrate(0))
     }
 
     @Test
     fun audioMetaUtils_formatSampleRate() {
-        assertEquals("44.1 kHz", com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils.formatSampleRate(44100))
-        assertEquals("48.0 kHz", com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils.formatSampleRate(48000))
-        assertEquals("96.0 kHz", com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils.formatSampleRate(96000))
-        assertEquals(null, com.kayoi.pixelplayerdesktop.utils.AudioMetaUtils.formatSampleRate(null))
+        assertEquals("44.1 kHz", AudioMetaUtils.formatSampleRate(44100))
+        assertEquals("48.0 kHz", AudioMetaUtils.formatSampleRate(48000))
+        assertEquals("96.0 kHz", AudioMetaUtils.formatSampleRate(96000))
+        assertEquals(null, AudioMetaUtils.formatSampleRate(null))
     }
 }

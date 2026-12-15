@@ -50,9 +50,22 @@ class SleepTimerStateHolder(
                 _isEndOfTrackTimerActive.value = currentTimer is SleepTimerSession.Timer.EndOfTrack
                 _activeTimerDurationMinutes.value = (currentTimer as? SleepTimerSession.Timer.Duration)?.minutes
                 _activeTimerValueDisplay.value = when (currentTimer) {
-                    is SleepTimerSession.Timer.Duration -> getString(Res.string.common_duration_min, currentTimer.minutes)
-                    is SleepTimerSession.Timer.EndOfTrack -> getString(Res.string.sleep_timer_end_of_track)
+                    is SleepTimerSession.Timer.Duration -> "${currentTimer.minutes} min"
+                    is SleepTimerSession.Timer.EndOfTrack -> "End of track"
                     null -> null
+                }
+                if (currentTimer != null) {
+                    coroutineScope.launch {
+                        val localized = runCatching {
+                            when (currentTimer) {
+                                is SleepTimerSession.Timer.Duration -> getString(Res.string.common_duration_min, currentTimer.minutes)
+                                is SleepTimerSession.Timer.EndOfTrack -> getString(Res.string.sleep_timer_end_of_track)
+                            }
+                        }.getOrNull()
+                        if (localized != null && session.timer.value == currentTimer) {
+                            _activeTimerValueDisplay.value = localized
+                        }
+                    }
                 }
                 if (currentTimer !is SleepTimerSession.Timer.Duration) {
                     _remainingSeconds.value = null
