@@ -4,6 +4,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -342,7 +343,7 @@ fun ArtistDetailScreen(
 
                             Spacer(modifier = Modifier.height(if (isWide) 6.dp else 4.dp))
 
-                            val songsCountText = if (artistSongs.size == 1) stringResource(Res.string.artist_song_count_one) else stringResource(Res.string.artist_song_count_other, artistSongs.size)
+                            val songsCountText = pluralStringResource(Res.plurals.artist_song_count, artistSongs.size, artistSongs.size)
                             Text(
                                 text = songsCountText,
                                 style = subtitleStyle,
@@ -598,7 +599,7 @@ private fun CollapsibleAlbumHeader(
         label = "AlbumExpandRotation"
     )
 
-    val songCountText = if (section.songs.size == 1) stringResource(Res.string.artist_song_count_one) else stringResource(Res.string.artist_song_count_other, section.songs.size)
+    val songCountText = pluralStringResource(Res.plurals.artist_song_count, section.songs.size, section.songs.size)
     val subtitle = remember(section.year, songCountText) {
         if (section.year != null && section.year > 0) {
             "${section.year} • $songCountText"

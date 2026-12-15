@@ -6,6 +6,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.settings.playback
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_attach_file
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_auto_awesome
@@ -368,7 +369,7 @@ SettingsSubsection(title = stringResource(Res.string.settings_section_queue_tran
                                                 Spacer(modifier = Modifier.height(2.dp))
                                                 Text(
                                                     text = if (savedSpeedsCount > 0) {
-                                                        if (savedSpeedsCount == 1) stringResource(Res.string.settings_saved_speeds_one, savedSpeedsCount) else stringResource(Res.string.settings_saved_speeds_other, savedSpeedsCount)
+                                                        pluralStringResource(Res.plurals.settings_saved_speeds, savedSpeedsCount, savedSpeedsCount)
                                                     } else {
                                                         stringResource(Res.string.settings_saved_speeds_none)
                                                     },
@@ -428,7 +429,7 @@ SettingsSubsection(title = stringResource(Res.string.settings_section_queue_tran
                                                 )
                                                 Text(
                                                     text = if (savedSpeedsCount > 0) {
-                                                        if (savedSpeedsCount == 1) stringResource(Res.string.settings_saved_speeds_one, savedSpeedsCount) else stringResource(Res.string.settings_saved_speeds_other, savedSpeedsCount)
+                                                        pluralStringResource(Res.plurals.settings_saved_speeds, savedSpeedsCount, savedSpeedsCount)
                                                     } else {
                                                         stringResource(Res.string.settings_saved_speeds_none)
                                                     },

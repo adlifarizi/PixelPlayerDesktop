@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.home
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -411,11 +412,7 @@ private fun ExpressiveDailyMixHeader(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(4.dp))
-                val songCountText = if (songs.size == 1) {
-                    stringResource(Res.string.common_song_count_one)
-                } else {
-                    stringResource(Res.string.common_song_count_other, songs.size)
-                }
+                val songCountText = pluralStringResource(Res.plurals.common_song_count, songs.size, songs.size)
                 val durationText = formatTotalDuration(songs)
                 Text(
                     text = "$songCountText • $durationText",

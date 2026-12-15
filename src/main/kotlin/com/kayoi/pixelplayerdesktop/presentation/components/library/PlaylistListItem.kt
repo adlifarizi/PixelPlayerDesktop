@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.components.library
 
 import androidx.compose.animation.animateColorAsState
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.PointerMatcher
@@ -138,11 +139,7 @@ fun PlaylistListItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(3.dp))
-                val songCountText = if (playlist.songIds.size == 1) {
-                    stringResource(Res.string.artist_song_count_one)
-                } else {
-                    stringResource(Res.string.artist_song_count_other, playlist.songIds.size)
-                }
+                val songCountText = pluralStringResource(Res.plurals.artist_song_count, playlist.songIds.size, playlist.songIds.size)
                 Text(
                     text = songCountText,
                     style = MaterialTheme.typography.bodySmall,

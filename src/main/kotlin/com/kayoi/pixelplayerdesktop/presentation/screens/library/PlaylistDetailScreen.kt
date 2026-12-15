@@ -4,6 +4,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -281,7 +282,7 @@ fun PlaylistDetailScreen(
 
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        val countText = if (plainSongs.size == 1) stringResource(Res.string.common_song_count_one) else stringResource(Res.string.common_song_count_other, plainSongs.size)
+                        val countText = pluralStringResource(Res.plurals.common_song_count, plainSongs.size, plainSongs.size)
                         val durationText = formatDurationHuman(totalDurationMs)
                         Text(
                             text = if (durationText.isNotBlank()) "$countText • $durationText" else countText,
@@ -394,7 +395,7 @@ fun PlaylistDetailScreen(
 
                             Spacer(modifier = Modifier.height(2.dp))
 
-                            val countText = if (plainSongs.size == 1) stringResource(Res.string.common_song_count_one) else stringResource(Res.string.common_song_count_other, plainSongs.size)
+                            val countText = pluralStringResource(Res.plurals.common_song_count, plainSongs.size, plainSongs.size)
                             val durationText = formatDurationHuman(totalDurationMs)
                             Text(
                                 text = if (durationText.isNotBlank()) "$countText • $durationText" else countText,

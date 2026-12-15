@@ -7,6 +7,7 @@ import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -197,7 +198,7 @@ fun TelegramSyncDetailScreen(
                         )
                         Text(
                             text = if (savedMessagesCount > 0) {
-                                stringResource(Res.string.telegram_saved_messages_synced, savedMessagesCount)
+                                pluralStringResource(Res.plurals.telegram_saved_messages_synced, savedMessagesCount, savedMessagesCount)
                             } else {
                                 stringResource(Res.string.telegram_saved_messages_desc)
                             },
@@ -362,7 +363,7 @@ fun TelegramSyncDetailScreen(
                                     )
                                     if (songCount > 0) {
                                         Text(
-                                            text = stringResource(Res.string.telegram_channel_songs_synced, songCount),
+                                            text = pluralStringResource(Res.plurals.telegram_channel_songs_synced, songCount, songCount),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

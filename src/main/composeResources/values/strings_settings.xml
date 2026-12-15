@@ -1,16 +1,20 @@
 <resources>
     <string name="settings_title">Settings</string>
     <string name="settings_search_title">Search Settings</string>
-    <string name="settings_search_result_one">%1$d result for "%2$s"</string>
-    <string name="settings_search_result_other">%1$d results for "%2$s"</string>
+    <plurals name="settings_search_result">
+        <item quantity="one">%1$d result for "%2$s"</item>
+        <item quantity="other">%1$d results for "%2$s"</item>
+    </plurals>
     <string name="settings_search_empty">No settings found matching "%1$s"</string>
     <string name="settings_search_empty_hint">Try searching for audio, theme, folders, or equalizer</string>
 
     <string name="settings_section_library_structure">LIBRARY STRUCTURE</string>
     <string name="settings_music_folders_title">Music Folders</string>
     <string name="settings_music_folders_none">No folders configured</string>
-    <string name="settings_music_folders_one">%1$d configured directory</string>
-    <string name="settings_music_folders_other">%1$d configured directories</string>
+    <plurals name="settings_music_folders">
+        <item quantity="one">%1$d configured directory</item>
+        <item quantity="other">%1$d configured directories</item>
+    </plurals>
     <string name="settings_music_folders_excluded">%1$d configured • %2$d excluded</string>
     <string name="settings_artists_title">Artists</string>
     <string name="settings_artists_subtitle">%1$s • %2$d word delimiters</string>
@@ -49,8 +53,10 @@
     <string name="settings_reset_lyrics_confirm_title">Reset imported lyrics?</string>
     <string name="settings_reset_lyrics_confirm_message">This will remove all cached lyrics from the local database. Songs will re-fetch lyrics according to your source priority.</string>
 
-    <string name="settings_folders_configured_one">%1$d configured folder</string>
-    <string name="settings_folders_configured_other">%1$d configured folders</string>
+    <plurals name="settings_folders_configured">
+        <item quantity="one">%1$d configured folder</item>
+        <item quantity="other">%1$d configured folders</item>
+    </plurals>
     <string name="settings_folders_root_cd">Root directories</string>
     <string name="settings_section_add_directory">ADD DIRECTORY</string>
     <string name="settings_folders_add_title">Add Music Folder</string>
@@ -101,8 +107,6 @@
     <string name="settings_dark_theme_subtitle">Switch between Material You Dark and Light theme</string>
     <string name="settings_language_title">App Language</string>
     <string name="settings_language_system_default">System Default</string>
-    <string name="settings_language_english">English</string>
-    <string name="settings_language_indonesian">Bahasa Indonesia</string>
     <string name="settings_section_interface_scale">INTERFACE SCALE</string>
     <string name="settings_display_scale_title">Display Scale</string>
     <string name="settings_display_scale_subtitle">Adjust UI zoom level (Ctrl/Cmd + Plus / Minus to zoom, Ctrl/Cmd + 0 to reset)</string>
@@ -137,8 +141,10 @@
     <string name="settings_show_queue_history_subtitle">Show previously played songs in the queue.</string>
     <string name="settings_section_playback_speed">PLAYBACK SPEED</string>
     <string name="settings_saved_speeds_title">Saved Song Speeds</string>
-    <string name="settings_saved_speeds_one">%1$d song with custom playback speed</string>
-    <string name="settings_saved_speeds_other">%1$d songs with custom playback speed</string>
+    <plurals name="settings_saved_speeds">
+        <item quantity="one">%1$d song with custom playback speed</item>
+        <item quantity="other">%1$d songs with custom playback speed</item>
+    </plurals>
     <string name="settings_saved_speeds_none">No individual songs saved with custom speed</string>
     <string name="settings_clear_all">Clear All</string>
     <string name="settings_clear_speeds_title">Clear All Saved Speeds?</string>
@@ -201,8 +207,10 @@
     <string name="about_contributors_loading">Loading contributors...</string>
     <string name="about_contributors_error">Unable to load contributors right now</string>
     <string name="about_role_contributor">Community contributor</string>
-    <string name="about_contributions_one">1 contribution</string>
-    <string name="about_contributions_other">%1$d contributions</string>
+    <plurals name="about_contributions">
+        <item quantity="one">1 contribution</item>
+        <item quantity="other">%1$d contributions</item>
+    </plurals>
     <string name="about_github_profile_cd">GitHub profile</string>
     <string name="about_telegram_profile_cd">Telegram profile</string>
 

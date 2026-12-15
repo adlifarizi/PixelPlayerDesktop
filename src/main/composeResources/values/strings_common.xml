@@ -29,8 +29,10 @@
     <string name="common_more_options_cd">More options</string>
     <string name="common_options_for_cd">Options for %1$s</string>
     <string name="common_unknown_album">Unknown Album</string>
-    <string name="common_song_count_one">1 song</string>
-    <string name="common_song_count_other">%1$d songs</string>
+    <plurals name="common_song_count">
+        <item quantity="one">1 song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
     <string name="common_duration_hr_min">%1$d hr %2$d min</string>
     <string name="common_duration_min">%1$d min</string>
     <string name="common_duration_hm">%1$dh %2$dm</string>

@@ -12,6 +12,7 @@ import kotlin.math.roundToInt
 import androidx.compose.animation.AnimatedVisibility
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -218,8 +219,8 @@ private fun buildRotationEntries(
 private fun rotationSupportingText(entry: RotationEntry): String? = when (entry.dimension) {
     RotationDimension.Tracks -> entry.artist?.takeIf { it.isNotBlank() }
     RotationDimension.Artists,
-    RotationDimension.Albums -> if (entry.childCount == 1) stringResource(Res.string.stats_track_count_one) else stringResource(Res.string.stats_track_count_other, entry.childCount)
-    RotationDimension.Genres -> if (entry.childCount == 1) stringResource(Res.string.stats_artist_count_one) else stringResource(Res.string.stats_artist_count_other, entry.childCount)
+    RotationDimension.Albums -> pluralStringResource(Res.plurals.stats_track_count, entry.childCount, entry.childCount)
+    RotationDimension.Genres -> pluralStringResource(Res.plurals.stats_artist_count, entry.childCount, entry.childCount)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -442,11 +443,7 @@ private fun RotationSpotlightCard(
                     text = formatListeningDurationCompact(entry.durationMs),
                     contentColor = content
                 )
-                val playText = if (entry.playCount == 1) {
-                    stringResource(Res.string.stats_play_count_one)
-                } else {
-                    stringResource(Res.string.stats_play_count_other, entry.playCount)
-                }
+                val playText = pluralStringResource(Res.plurals.stats_play_count, entry.playCount, entry.playCount)
                 SpotlightStatChip(
                     text = playText,
                     contentColor = content
@@ -556,11 +553,7 @@ private fun RotationRankRow(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1
             )
-            val playsText = if (entry.playCount == 1) {
-                stringResource(Res.string.stats_play_count_one)
-            } else {
-                stringResource(Res.string.stats_play_count_other, entry.playCount)
-            }
+            val playsText = pluralStringResource(Res.plurals.stats_play_count, entry.playCount, entry.playCount)
             Text(
                 text = playsText,
                 style = MaterialTheme.typography.labelSmall,

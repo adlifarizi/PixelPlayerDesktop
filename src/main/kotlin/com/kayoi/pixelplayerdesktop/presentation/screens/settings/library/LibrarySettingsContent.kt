@@ -6,6 +6,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.settings.library
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_attach_file
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_auto_awesome
@@ -111,7 +112,7 @@ fun LazyListScope.librarySettingsContent(
 
                     val folderSubtitle = when {
                         musicDirectories.isEmpty() -> stringResource(Res.string.settings_music_folders_none)
-                        excludedDirectories.isEmpty() -> if (musicDirectories.size == 1) stringResource(Res.string.settings_music_folders_one, musicDirectories.size) else stringResource(Res.string.settings_music_folders_other, musicDirectories.size)
+                        excludedDirectories.isEmpty() -> pluralStringResource(Res.plurals.settings_music_folders, musicDirectories.size, musicDirectories.size)
                         else -> stringResource(Res.string.settings_music_folders_excluded, musicDirectories.size, excludedDirectories.size)
                     }
 

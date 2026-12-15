@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.settings
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -71,7 +72,7 @@ fun SettingsSearchResults(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = if (results.size == 1) stringResource(Res.string.settings_search_result_one, results.size, query) else stringResource(Res.string.settings_search_result_other, results.size, query),
+                        text = pluralStringResource(Res.plurals.settings_search_result, results.size, results.size, query),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant
                     )

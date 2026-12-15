@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -267,7 +268,7 @@ fun AlbumDetailScreen(
 
                             Spacer(modifier = Modifier.height(if (isWide) 4.dp else 2.dp))
 
-                            val countText = if (albumSongs.size == 1) stringResource(Res.string.common_song_count_one) else stringResource(Res.string.common_song_count_other, albumSongs.size)
+                            val countText = pluralStringResource(Res.plurals.common_song_count, albumSongs.size, albumSongs.size)
                             val durationText = formatTotalDuration(albumSongs)
                             Text(
                                 text = if (durationText.isNotBlank()) "$countText • $durationText" else countText,

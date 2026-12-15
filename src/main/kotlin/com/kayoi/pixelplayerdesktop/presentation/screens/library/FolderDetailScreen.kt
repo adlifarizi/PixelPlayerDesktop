@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -169,7 +170,7 @@ fun FolderDetailScreen(
 
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        val countText = if (folderSongs.size == 1) stringResource(Res.string.common_song_count_one) else stringResource(Res.string.common_song_count_other, folderSongs.size)
+                        val countText = pluralStringResource(Res.plurals.common_song_count, folderSongs.size, folderSongs.size)
                         Text(
                             text = "$countText • ${formatTotalDuration(folderSongs)}",
                             style = MaterialTheme.typography.bodySmall,
@@ -285,7 +286,7 @@ fun FolderDetailScreen(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            val countText = if (folderSongs.size == 1) stringResource(Res.string.common_song_count_one) else stringResource(Res.string.common_song_count_other, folderSongs.size)
+                            val countText = pluralStringResource(Res.plurals.common_song_count, folderSongs.size, folderSongs.size)
                             Text(
                                 text = "$countText • ${formatTotalDuration(folderSongs)}",
                                 style = MaterialTheme.typography.bodySmall,

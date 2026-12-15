@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.components.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -111,11 +112,7 @@ fun FolderPlaylistItem(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = if (folder.totalSongCount == 1) {
-                        stringResource(Res.string.common_song_count_one)
-                    } else {
-                        stringResource(Res.string.common_song_count_other, folder.totalSongCount)
-                    },
+                    text = pluralStringResource(Res.plurals.common_song_count, folder.totalSongCount, folder.totalSongCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,

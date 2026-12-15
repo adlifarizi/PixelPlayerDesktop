@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.components.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -114,16 +115,8 @@ fun FolderListItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                val songCountText = if (folder.totalSongCount == 1) {
-                    stringResource(Res.string.common_song_count_one)
-                } else {
-                    stringResource(Res.string.common_song_count_other, folder.totalSongCount)
-                }
-                val subfolderCountText = if (folder.subFolders.size == 1) {
-                    stringResource(Res.string.folder_subfolder_count_one)
-                } else {
-                    stringResource(Res.string.folder_subfolder_count_other, folder.subFolders.size)
-                }
+                val songCountText = pluralStringResource(Res.plurals.common_song_count, folder.totalSongCount, folder.totalSongCount)
+                val subfolderCountText = pluralStringResource(Res.plurals.folder_subfolder_count, folder.subFolders.size, folder.subFolders.size)
                 val subtitle = if (folder.subFolders.isNotEmpty()) {
                     "$songCountText • $subfolderCountText"
                 } else {

@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.home
 
 import androidx.compose.animation.animateColorAsState
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -296,11 +297,7 @@ internal fun MostListenedAlbumItem(
                         color = colors.onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
-                    val songCountText = if (album.songCount == 1) {
-                        stringResource(Res.string.most_listened_song_count_one)
-                    } else {
-                        stringResource(Res.string.most_listened_song_count_other, album.songCount)
-                    }
+                    val songCountText = pluralStringResource(Res.plurals.most_listened_song_count, album.songCount, album.songCount)
                     val subtitle = buildString {
                         if (album.artist.isNotBlank()) append(album.artist)
                         if (album.songCount > 0) {
@@ -454,11 +451,7 @@ internal fun MostListenedArtistItem(
                         color = colors.onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
-                    val subtitle = if (artist.songCount == 1) {
-                        stringResource(Res.string.common_song_count_one)
-                    } else {
-                        stringResource(Res.string.common_song_count_other, artist.songCount)
-                    }
+                    val subtitle = pluralStringResource(Res.plurals.common_song_count, artist.songCount, artist.songCount)
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,

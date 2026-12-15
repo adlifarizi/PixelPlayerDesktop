@@ -11,6 +11,7 @@ import kotlin.math.roundToInt
 
 import androidx.compose.animation.AnimatedVisibility
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -135,11 +136,7 @@ internal fun ListeningHabitsGrid(
                 modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                val sessionsText = if (summary.totalSessions == 1) {
-                    stringResource(Res.string.stats_session_count_one)
-                } else {
-                    stringResource(Res.string.stats_session_count_other, summary.totalSessions)
-                }
+                val sessionsText = pluralStringResource(Res.plurals.stats_session_count, summary.totalSessions, summary.totalSessions)
                 HabitTile(
                     icon = Res.drawable.ic_outlined_hearing,
                     iconShape = CircleShape,
@@ -152,11 +149,7 @@ internal fun ListeningHabitsGrid(
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 if (timelineShowsPeakDay) {
-                    val daysText = if (summary.longestStreakDays == 1) {
-                        stringResource(Res.string.stats_day_count_one)
-                    } else {
-                        stringResource(Res.string.stats_day_count_other, summary.longestStreakDays)
-                    }
+                    val daysText = pluralStringResource(Res.plurals.stats_day_count, summary.longestStreakDays, summary.longestStreakDays)
                     HabitTile(
                         icon = Res.drawable.ic_outlined_calendar_month,
                         iconShape = ShapeCache.ExpressiveAvatar,
@@ -208,11 +201,7 @@ internal fun ListeningHabitsGrid(
                     shape = bentoShape(2),
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
-                val activeDaysText = if (summary.activeDays == 1) {
-                    stringResource(Res.string.stats_active_day_count_one)
-                } else {
-                    stringResource(Res.string.stats_active_day_count_other, summary.activeDays)
-                }
+                val activeDaysText = pluralStringResource(Res.plurals.stats_active_day_count, summary.activeDays, summary.activeDays)
                 val avgSessionsPerDay = if (summary.activeDays > 0) summary.totalSessions.toDouble() / summary.activeDays.toDouble() else 0.0
                 HabitTile(
                     icon = Res.drawable.ic_outlined_auto_graph,

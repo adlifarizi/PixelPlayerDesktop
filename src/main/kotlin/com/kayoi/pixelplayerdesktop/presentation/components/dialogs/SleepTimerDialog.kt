@@ -6,6 +6,7 @@ package com.kayoi.pixelplayerdesktop.presentation.components.dialogs
 import com.kayoi.pixelplayerdesktop.presentation.components.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -388,7 +389,7 @@ fun SleepTimerDialog(
                                             color = colors.onSurface
                                         )
                                         Text(
-                                            text = if (localPlayCount == 1) stringResource(Res.string.sleep_timer_time_one, localPlayCount) else stringResource(Res.string.sleep_timer_time_other, localPlayCount),
+                                            text = pluralStringResource(Res.plurals.sleep_timer_time, localPlayCount, localPlayCount),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = if (playCount > 1f) colors.primary else colors.onSurfaceVariant
                                         )

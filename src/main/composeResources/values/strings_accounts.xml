@@ -16,7 +16,10 @@
     <string name="account_disconnect_scrobble_message">Are you sure you want to disconnect from %1$s? Your scrobbles will no longer be submitted.</string>
     <string name="account_disconnect_action">Disconnect</string>
 
-    <string name="account_songs_synced">%1$s • %2$d songs synced</string>
+    <plurals name="account_songs_synced">
+        <item quantity="one">%1$s • %2$d song synced</item>
+        <item quantity="other">%1$s • %2$d songs synced</item>
+    </plurals>
     <string name="account_syncing">Syncing…</string>
     <string name="account_sync_library">Sync Library</string>
     <string name="account_connect_server">Connect Server</string>
@@ -78,7 +81,10 @@
     <string name="telegram_sync_subtitle">Sync audio from Saved Messages or individual channels</string>
     <string name="telegram_syncing_audio">Syncing Telegram audio...</string>
     <string name="telegram_saved_messages_title">Saved Messages</string>
-    <string name="telegram_saved_messages_synced">Sync audio files saved in your personal Saved Messages chat • %1$d songs synced</string>
+    <plurals name="telegram_saved_messages_synced">
+        <item quantity="one">Sync audio files saved in your personal Saved Messages chat • %1$d song synced</item>
+        <item quantity="other">Sync audio files saved in your personal Saved Messages chat • %1$d songs synced</item>
+    </plurals>
     <string name="telegram_saved_messages_desc">Sync audio files saved in your personal Saved Messages chat.</string>
     <string name="telegram_saved_messages_failed">Failed to sync Saved Messages</string>
     <string name="telegram_sync_action">Sync</string>
@@ -89,7 +95,10 @@
     <string name="telegram_channel_not_found">Channel not found or inaccessible</string>
     <string name="telegram_add_channel">Add channel</string>
     <string name="telegram_channels_empty">No channels added yet. Add a channel above to sync it individually.</string>
-    <string name="telegram_channel_songs_synced">%1$d songs synced</string>
+    <plurals name="telegram_channel_songs_synced">
+        <item quantity="one">%1$d song synced</item>
+        <item quantity="other">%1$d songs synced</item>
+    </plurals>
     <string name="telegram_sync_channel_tooltip">Sync channel</string>
     <string name="telegram_sync_channel_failed">Failed to sync %1$s</string>
     <string name="telegram_sync_channel_cd">Sync %1$s</string>

@@ -23,8 +23,10 @@
     <string name="home_stats_top_track">Top Track</string>
     <string name="home_stats_top_track_plays">%1$s • %2$d plays</string>
 
-    <string name="recently_played_count_one">1 track played</string>
-    <string name="recently_played_count_other">%1$d tracks played</string>
+    <plurals name="recently_played_count">
+        <item quantity="one">1 track played</item>
+        <item quantity="other">%1$d tracks played</item>
+    </plurals>
     <string name="recently_played_play_latest">Play Latest</string>
     <string name="recently_played_empty_title">No tracks played in %1$s</string>
     <string name="recently_played_empty_subtitle">Songs you listen to will appear here.</string>
@@ -79,19 +81,31 @@
     <string name="stats_dim_genres_empty_title">No category data yet</string>
     <string name="stats_dim_genres_empty_subtitle">Press play to surface your listening highlights</string>
 
-    <string name="stats_track_count_one">1 track</string>
-    <string name="stats_track_count_other">%1$d tracks</string>
-    <string name="stats_artist_count_one">1 artist</string>
-    <string name="stats_artist_count_other">%1$d artists</string>
-    <string name="stats_play_count_one">1 play</string>
-    <string name="stats_play_count_other">%1$d plays</string>
+    <plurals name="stats_track_count">
+        <item quantity="one">1 track</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+    <plurals name="stats_artist_count">
+        <item quantity="one">1 artist</item>
+        <item quantity="other">%1$d artists</item>
+    </plurals>
+    <plurals name="stats_play_count">
+        <item quantity="one">1 play</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
 
-    <string name="stats_session_count_one">1 session</string>
-    <string name="stats_session_count_other">%1$d sessions</string>
-    <string name="stats_day_count_one">1 day</string>
-    <string name="stats_day_count_other">%1$d days</string>
-    <string name="stats_active_day_count_one">1 active day</string>
-    <string name="stats_active_day_count_other">%1$d active days</string>
+    <plurals name="stats_session_count">
+        <item quantity="one">1 session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+    <plurals name="stats_day_count">
+        <item quantity="one">1 day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="stats_active_day_count">
+        <item quantity="one">1 active day</item>
+        <item quantity="other">%1$d active days</item>
+    </plurals>
     <string name="stats_no_playback_yet">No playback yet</string>
     <string name="stats_variety_top1">Top 1</string>
     <string name="stats_variety_top23">Top 2-3</string>
@@ -132,10 +146,14 @@
     <string name="most_listened_tab_songs">Songs</string>
     <string name="most_listened_tab_albums">Albums</string>
     <string name="most_listened_tab_artists">Artists</string>
-    <string name="most_listened_song_count_one">1 song</string>
-    <string name="most_listened_song_count_other">%1$d songs</string>
-    <string name="most_listened_album_count_one">1 album</string>
-    <string name="most_listened_album_count_other">%1$d albums</string>
+    <plurals name="most_listened_song_count">
+        <item quantity="one">1 song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="most_listened_album_count">
+        <item quantity="one">1 album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
 
     <string name="quick_access_type_smart_playlist">Smart Playlist</string>
     <string name="quick_access_type_album">Album</string>

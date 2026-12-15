@@ -12,6 +12,7 @@ import kotlin.math.roundToInt
 import androidx.compose.animation.AnimatedVisibility
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -340,12 +341,12 @@ private fun StatsHeroSection(
 ) {
     val listeningFooter = if (summary.range == StatsTimeRange.DAY) {
         val count = summary.totalSessions
-        if (count == 1) stringResource(Res.string.stats_session_count_one) else stringResource(Res.string.stats_session_count_other, count)
+        pluralStringResource(Res.plurals.stats_session_count, count, count)
     } else {
         stringResource(Res.string.stats_hero_per_day, formatListeningDurationCompact(summary.averageDailyDurationMs))
     }
     val playsValue = NumberFormat.getIntegerInstance().format(summary.totalPlayCount)
-    val tracksFooter = if (summary.uniqueSongs == 1) stringResource(Res.string.stats_track_count_one) else stringResource(Res.string.stats_track_count_other, summary.uniqueSongs)
+    val tracksFooter = pluralStringResource(Res.plurals.stats_track_count, summary.uniqueSongs, summary.uniqueSongs)
 
     Row(
         modifier = modifier.fillMaxWidth(),

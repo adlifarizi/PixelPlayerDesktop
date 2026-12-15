@@ -4,6 +4,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.components.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -195,11 +196,7 @@ fun AlbumGridItem(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                val songCountText = if (album.songCount == 1) {
-                    stringResource(Res.string.artist_song_count_one)
-                } else {
-                    stringResource(Res.string.artist_song_count_other, album.songCount)
-                }
+                val songCountText = pluralStringResource(Res.plurals.artist_song_count, album.songCount, album.songCount)
                 Text(
                     text = songCountText,
                     style = MaterialTheme.typography.bodySmall,

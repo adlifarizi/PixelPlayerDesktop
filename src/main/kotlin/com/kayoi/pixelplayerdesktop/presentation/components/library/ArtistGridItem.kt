@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.components.library
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.PointerMatcher
@@ -150,11 +151,7 @@ fun ArtistGridItem(
 
             Spacer(modifier = Modifier.height(2.dp))
 
-            val songCountText = if (artist.songCount == 1) {
-                stringResource(Res.string.common_song_count_one)
-            } else {
-                stringResource(Res.string.common_song_count_other, artist.songCount)
-            }
+            val songCountText = pluralStringResource(Res.plurals.common_song_count, artist.songCount, artist.songCount)
             Text(
                 text = songCountText,
                 style = MaterialTheme.typography.bodySmall,

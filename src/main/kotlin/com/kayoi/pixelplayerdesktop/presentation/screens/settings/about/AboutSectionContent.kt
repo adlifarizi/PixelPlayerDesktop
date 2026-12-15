@@ -6,6 +6,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.settings.about
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import java.net.HttpURLConnection
@@ -181,7 +182,7 @@ private suspend fun fetchGitHubContributors(): List<Contributor> {
                     displayName = "@${item.login}",
                     role = getString(Res.string.about_role_contributor),
                     detail = "",
-                    badge = if (item.contributions == 1) getString(Res.string.about_contributions_one) else getString(Res.string.about_contributions_other, item.contributions),
+                    badge = getPluralString(Res.plurals.about_contributions, item.contributions, item.contributions),
                     avatarUrl = item.avatarUrl,
                     githubUrl = item.htmlUrl
                 )

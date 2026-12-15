@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 
@@ -99,7 +100,7 @@ fun AlbumOptionsDropdownMenu(
                         overflow = TextOverflow.Ellipsis
                     )
                     val subtitle = if (album.songCount > 0) {
-                        "${album.artist} • ${if (album.songCount == 1) stringResource(Res.string.common_song_count_one) else stringResource(Res.string.common_song_count_other, album.songCount)}"
+                        "${album.artist} • ${pluralStringResource(Res.plurals.common_song_count, album.songCount, album.songCount)}"
                     } else {
                         album.artist
                     }

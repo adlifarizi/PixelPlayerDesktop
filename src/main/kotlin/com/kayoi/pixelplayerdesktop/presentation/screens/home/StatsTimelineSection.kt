@@ -11,6 +11,7 @@ import kotlin.math.roundToInt
 
 import androidx.compose.animation.AnimatedVisibility
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -161,7 +162,7 @@ internal fun ListeningTimelineSection(
 
     val formattedActiveValue = when (selectedMetric) {
         TimelineMetric.ListeningTime -> formatListeningDurationCompact(activeValue)
-        TimelineMetric.PlayCount -> if (activeValue == 1L) stringResource(Res.string.stats_play_count_one) else stringResource(Res.string.stats_play_count_other, activeValue.toInt())
+        TimelineMetric.PlayCount -> pluralStringResource(Res.plurals.stats_play_count, activeValue.toInt(), activeValue.toInt())
     }
 
     val percentOfTotal = if (totalValue > 0L) {

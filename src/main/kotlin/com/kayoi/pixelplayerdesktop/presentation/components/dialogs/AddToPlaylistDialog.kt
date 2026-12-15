@@ -7,6 +7,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -274,7 +275,7 @@ fun AddToPlaylistDialog(
                                         )
                                         val songCount = playlist.songIds.size
                                         Text(
-                                            text = if (songCount == 1) stringResource(Res.string.common_song_count_one) else stringResource(Res.string.common_song_count_other, songCount),
+                                            text = pluralStringResource(Res.plurals.common_song_count, songCount, songCount),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = colors.onSurfaceVariant
                                         )

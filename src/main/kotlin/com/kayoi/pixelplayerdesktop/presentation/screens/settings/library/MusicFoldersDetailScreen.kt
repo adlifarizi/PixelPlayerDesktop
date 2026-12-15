@@ -6,6 +6,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.settings.library
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_add
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_chevron_right
@@ -195,7 +196,7 @@ fun MusicFoldersDetailScreen(
 
     val folderSubtitle = if (isAtRoot) {
         if (musicDirectories.isEmpty()) stringResource(Res.string.settings_music_folders_none)
-        else if (excludedDirectories.isEmpty()) if (musicDirectories.size == 1) stringResource(Res.string.settings_folders_configured_one, musicDirectories.size) else stringResource(Res.string.settings_folders_configured_other, musicDirectories.size)
+        else if (excludedDirectories.isEmpty()) pluralStringResource(Res.plurals.settings_folders_configured, musicDirectories.size, musicDirectories.size)
         else stringResource(Res.string.settings_music_folders_excluded, musicDirectories.size, excludedDirectories.size)
     } else {
         currentDirectory?.name.orEmpty()
@@ -640,9 +641,8 @@ fun FileExplorerDirectoryItem(
                         Text(
                             text = when {
                                 audioCount == 0 -> stringResource(Res.string.settings_folders_no_songs)
-                                audioCount == 1 -> stringResource(Res.string.common_song_count_one)
                                 audioCount > 99 -> stringResource(Res.string.settings_folders_99_plus_songs)
-                                else -> stringResource(Res.string.common_song_count_other, audioCount)
+                                else -> pluralStringResource(Res.plurals.common_song_count, audioCount, audioCount)
                             },
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,

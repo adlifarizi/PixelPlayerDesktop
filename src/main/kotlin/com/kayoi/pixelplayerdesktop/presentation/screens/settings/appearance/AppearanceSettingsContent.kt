@@ -114,9 +114,10 @@ fun LazyListScope.appearanceSettingsContent(
                 item {
                     val appLanguage by viewModel.appLanguage.collectAsState()
                     var showLanguageDialog by remember { mutableStateOf(false) }
+                    // Keep language entries sorted alphabetically by their name after "system".
                     val languageOptions = listOf(
                         "system" to stringResource(Res.string.settings_language_system_default),
-                        "en" to stringResource(Res.string.settings_language_english)
+                        "en" to "English"
                     )
                     val currentLanguageLabel = languageOptions.firstOrNull { it.first == appLanguage }?.second
                         ?: stringResource(Res.string.settings_language_system_default)
@@ -136,7 +137,7 @@ fun LazyListScope.appearanceSettingsContent(
                             title = stringResource(Res.string.settings_language_title),
                             subtitle = currentLanguageLabel,
                             leadingIcon = {
-                                Icon(painterResource(Res.drawable.ic_rounded_settings), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
+                                Icon(painterResource(Res.drawable.ic_rounded_language), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
                             },
                             trailingIcon = {
                                 Icon(

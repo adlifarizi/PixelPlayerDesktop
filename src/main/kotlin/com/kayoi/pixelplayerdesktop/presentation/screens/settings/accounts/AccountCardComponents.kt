@@ -6,6 +6,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.settings.accounts
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -65,7 +66,7 @@ internal fun ServerAccountCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val displaySubtitle = if (isConnected && syncedSongCount != null && syncedSongCount > 0) {
-        stringResource(Res.string.account_songs_synced, subtitle, syncedSongCount)
+        pluralStringResource(Res.plurals.account_songs_synced, syncedSongCount, subtitle, syncedSongCount)
     } else {
         subtitle
     }

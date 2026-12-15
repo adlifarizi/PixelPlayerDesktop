@@ -84,8 +84,10 @@
     <string name="sleep_timer_duration_desc">Stop playback after duration</string>
     <string name="sleep_timer_custom_min">Custom: %1$d min</string>
     <string name="sleep_timer_play_current_song">Play Current Song</string>
-    <string name="sleep_timer_time_one">%1$d time</string>
-    <string name="sleep_timer_time_other">%1$d times</string>
+    <plurals name="sleep_timer_time">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
     <string name="sleep_timer_turn_off">Turn Off</string>
 
     <string name="audio_device_auto_desc">Autoselect device (System Default)</string>

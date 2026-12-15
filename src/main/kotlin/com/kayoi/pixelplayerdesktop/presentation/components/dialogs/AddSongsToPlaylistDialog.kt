@@ -7,6 +7,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.*
 
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -295,7 +296,7 @@ fun AddSongsToPlaylistDialog(
                         )
                     ) {
                         Text(
-                            if (selectedSongIds.size == 1) stringResource(Res.string.playlist_add_song_count_one) else stringResource(Res.string.playlist_add_song_count_other, selectedSongIds.size),
+                            pluralStringResource(Res.plurals.playlist_add_song_count, selectedSongIds.size, selectedSongIds.size),
                             fontWeight = FontWeight.Bold
                         )
                     }

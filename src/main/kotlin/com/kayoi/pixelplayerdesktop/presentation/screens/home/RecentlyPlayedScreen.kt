@@ -11,6 +11,7 @@ import java.util.Locale
 
 import androidx.compose.animation.animateColorAsState
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -148,11 +149,7 @@ fun RecentlyPlayedScreen(
                             ),
                             color = colors.onSurface
                         )
-                        val subtitle = if (filteredSongs.size == 1) {
-                            stringResource(Res.string.recently_played_count_one)
-                        } else {
-                            stringResource(Res.string.recently_played_count_other, filteredSongs.size)
-                        }
+                        val subtitle = pluralStringResource(Res.plurals.recently_played_count, filteredSongs.size, filteredSongs.size)
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodyMedium,

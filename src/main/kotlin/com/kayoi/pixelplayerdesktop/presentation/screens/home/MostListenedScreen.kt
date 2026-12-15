@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.home
 
 import androidx.compose.animation.animateColorAsState
 import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -292,9 +293,9 @@ fun MostListenedScreen(
                         color = colors.onSurface
                     )
                     val subtitle = when (selectedTab) {
-                        MostListenedTab.SONGS -> if (activeListCount == 1) stringResource(Res.string.most_listened_song_count_one) else stringResource(Res.string.most_listened_song_count_other, activeListCount)
-                        MostListenedTab.ALBUMS -> if (activeListCount == 1) stringResource(Res.string.most_listened_album_count_one) else stringResource(Res.string.most_listened_album_count_other, activeListCount)
-                        MostListenedTab.ARTISTS -> if (activeListCount == 1) stringResource(Res.string.stats_artist_count_one) else stringResource(Res.string.stats_artist_count_other, activeListCount)
+                        MostListenedTab.SONGS -> pluralStringResource(Res.plurals.most_listened_song_count, activeListCount, activeListCount)
+                        MostListenedTab.ALBUMS -> pluralStringResource(Res.plurals.most_listened_album_count, activeListCount, activeListCount)
+                        MostListenedTab.ARTISTS -> pluralStringResource(Res.plurals.stats_artist_count, activeListCount, activeListCount)
                     }
                     Text(
                         text = subtitle,
