@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -43,6 +45,7 @@ import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowDecoration
 import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import androidx.navigationevent.NavigationEventHandler
@@ -83,6 +86,7 @@ import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavigator
 import com.kayoi.pixelplayerdesktop.presentation.navigation.LocalBackDispatcher
 import com.kayoi.pixelplayerdesktop.presentation.navigation.toDefaultTarget
 import com.kayoi.pixelplayerdesktop.presentation.screens.MainAppScaffold
+import com.kayoi.pixelplayerdesktop.presentation.screens.player.ImmersivePlayerScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.setup.SetupScreen
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
@@ -215,6 +219,51 @@ private fun isIgnorableSkikoDisposalException(throwable: Throwable?): Boolean {
     return false
 }
 
+private val isFullscreenTraceEnabled = System.getenv("PIXELPLAYER_FULLSCREEN_TRACE") != null
+
+/**
+ * Drives a window-placement change through Compose's [WindowState] and the real [ComposeWindow]
+ * until both agree.
+ *
+ * Compose Desktop's `WindowPlacement.Maximized` branch only calls `setMaximized(true)` — it does
+ * not leave AWT's fullscreen window — so leaving the stage for a maximized shell brings the frame
+ * back while `getFullScreenWindow()` still points at the window, and the asynchronous resize /
+ * window-state events that follow keep writing Fullscreen back into [WindowState]. Step through
+ * Floating to call `setFullscreen(false)` explicitly and re-assert the target for a few frames.
+ */
+private suspend fun reconcileWindowPlacement(
+    window: ComposeWindow,
+    windowState: WindowState,
+    target: WindowPlacement,
+    stillWanted: () -> Boolean,
+    maxTicks: Int = 18,
+    tickMs: Long = 70L
+) {
+    var stableTicks = 0
+    repeat(maxTicks) {
+        if (!stillWanted()) return
+        val actual = window.placement
+        when {
+            actual == target -> Unit
+            // Going straight to Maximized would keep AWT's exclusive fullscreen window active.
+            actual == WindowPlacement.Fullscreen -> window.placement = WindowPlacement.Floating
+            else -> window.placement = target
+        }
+        if (windowState.placement != target) {
+            windowState.placement = target
+        }
+        val reached = window.placement == target && windowState.placement == target
+        stableTicks = if (reached) stableTicks + 1 else 0
+        if (isFullscreenTraceEnabled) {
+            System.err.println(
+                "[fullscreen] target=$target actual=${window.placement} state=${windowState.placement} stable=$stableTicks"
+            )
+        }
+        if (stableTicks >= 3) return
+        delay(tickMs)
+    }
+}
+
 @OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String> = emptyArray()) {
     val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -261,10 +310,67 @@ fun main(args: Array<String> = emptyArray()) {
     val closeToTray by playerViewModel.closeToTray.collectAsState()
     val isMiniPlayerMode by playerViewModel.isMiniPlayerMode.collectAsState()
     val isMiniPlayerAlwaysOnTop by playerViewModel.isMiniPlayerAlwaysOnTop.collectAsState()
+    val isImmersivePlayerOpen by playerViewModel.isImmersivePlayerOpen.collectAsState()
     val miniPlayerWidthDp by playerViewModel.miniPlayerWidthDp.collectAsState()
     val miniPlayerHeightDp by playerViewModel.miniPlayerHeightDp.collectAsState()
     var isWindowVisible by remember { mutableStateOf(true) }
     var isExiting by remember { mutableStateOf(false) }
+    // The real Compose window, captured from the Window content. AWT's fullscreen changes are
+    // asynchronous and WindowState can disagree with the window for a few frames, so the stage
+    // placement transitions below reconcile against the real window instead of one write.
+    var hostWindow by remember { mutableStateOf<ComposeWindow?>(null) }
+    // Where the window was before the fullscreen stage took it over, so leaving the stage
+    // restores the same windowed state it was entered from (maximized stays maximized,
+    // floating stays floating).
+    var placementBeforeImmersive by remember { mutableStateOf<WindowPlacement?>(null) }
+    LaunchedEffect(isImmersivePlayerOpen) {
+        if (isImmersivePlayerOpen) {
+            // Remember whatever the shell was doing, even if it was already fullscreen, so
+            // leaving the stage restores exactly that state. If the stage is re-opened while the
+            // previous restoration is still settling, keep the original shell placement instead
+            // of capturing the transient Fullscreen.
+            val saved = placementBeforeImmersive
+            if (saved == null || windowState.placement != WindowPlacement.Fullscreen) {
+                placementBeforeImmersive = windowState.placement
+            }
+            val window = hostWindow
+            if (window != null) {
+                reconcileWindowPlacement(
+                    window = window,
+                    windowState = windowState,
+                    target = WindowPlacement.Fullscreen,
+                    stillWanted = { isImmersivePlayerOpen }
+                )
+            } else if (windowState.placement != WindowPlacement.Fullscreen) {
+                windowState.placement = WindowPlacement.Fullscreen
+            }
+        } else {
+            val previous = placementBeforeImmersive ?: return@LaunchedEffect
+            // Leaving the stage must restore the shell's window placement. Going back to
+            // Maximized needs an explicit fullscreen exit first (see reconcileWindowPlacement),
+            // and the saved placement is re-asserted briefly so late AWT events cannot write
+            // Fullscreen back, keeping the title-bar pill (minimize / maximize / close) visible.
+            val window = hostWindow
+            if (window != null) {
+                reconcileWindowPlacement(
+                    window = window,
+                    windowState = windowState,
+                    target = previous,
+                    stillWanted = { !isImmersivePlayerOpen }
+                )
+            } else {
+                windowState.placement = previous
+            }
+            if (!isImmersivePlayerOpen) placementBeforeImmersive = null
+        }
+    }
+
+    // Stopping playback / clearing the queue clears currentSong and leaves the stage with
+    // nothing to show; close it so the app falls back to the shell. (A track simply ending keeps
+    // the song on screen, which is the nicer fullscreen behaviour.)
+    LaunchedEffect(currentSong) {
+        if (currentSong == null) playerViewModel.exitImmersivePlayer()
+    }
 
     val exitApp: () -> Unit = remember(audioEngine) {
         {
@@ -466,12 +572,24 @@ fun main(args: Array<String> = emptyArray()) {
             WindowDecoration.Undecorated(resizerThickness = 6.dp)
         },
         onPreviewKeyEvent = { keyEvent ->
+            // Any key press wakes the fullscreen stage's auto-hidden chrome, even for keys the
+            // handler below consumes (or ignores while the stage is open).
+            if (keyEvent.type == KeyEventType.KeyDown && playerViewModel.isImmersivePlayerOpen.value) {
+                playerViewModel.notifyImmersiveInteraction()
+            }
             val isModifier = keyEvent.isCtrlPressed || keyEvent.isMetaPressed
             if (keyEvent.type == KeyEventType.KeyDown) {
                 when {
                     isModifier && keyEvent.key == Key.K -> {
-                        searchFocusRequester.requestFocus()
-                        true
+                        if (playerViewModel.isImmersivePlayerOpen.value) {
+                            // The search bar lives in the shell behind the stage; in the stage
+                            // Ctrl+K opens the lyrics search instead.
+                            playerViewModel.requestImmersiveLyricsSearch()
+                            true
+                        } else {
+                            searchFocusRequester.requestFocus()
+                            true
+                        }
                     }
                     isModifier && keyEvent.key == Key.DirectionRight -> {
                         if (!isInputActive) {
@@ -524,18 +642,33 @@ fun main(args: Array<String> = emptyArray()) {
                         true
                     }
                     (isModifier || keyEvent.isAltPressed) && keyEvent.key == Key.Q -> {
-                        isQueueSidePanelOpen = !isQueueSidePanelOpen
-                        true
+                        if (playerViewModel.isImmersivePlayerOpen.value) {
+                            false
+                        } else {
+                            isQueueSidePanelOpen = !isQueueSidePanelOpen
+                            true
+                        }
                     }
                     isModifier && keyEvent.isShiftPressed && keyEvent.key == Key.M -> {
                         playerViewModel.toggleMiniPlayerMode()
                         true
                     }
                     keyEvent.key == Key.F11 -> {
-                        windowState.placement = if (windowState.placement == WindowPlacement.Fullscreen) {
-                            WindowPlacement.Maximized
-                        } else {
-                            WindowPlacement.Fullscreen
+                        when {
+                            playerViewModel.isImmersivePlayerOpen.value -> {
+                                playerViewModel.exitImmersivePlayer()
+                            }
+                            playerViewModel.currentSong.value != null && !isMiniPlayerMode -> {
+                                // F11 is the fullscreen player: the window goes fullscreen and the
+                                // shell is replaced by the now-playing stage.
+                                playerViewModel.enterImmersivePlayer()
+                            }
+                            else -> {
+                                // Nothing to stage (no current song, or the mini player owns the
+                                // window): leave the window alone. F11 is the fullscreen player, not
+                                // a plain window-fullscreen shortcut, so the shell (and its
+                                // window-control pill) stays exactly as it is.
+                            }
                         }
                         true
                     }
@@ -595,6 +728,10 @@ fun main(args: Array<String> = emptyArray()) {
             val frameHandle = if (usesNativeFrame) installWindowsWindowFrame(window, captionAreas) else null
             onDispose { releaseWindowsWindowFrame(frameHandle) }
         }
+
+        // Publish the real window to the placement effects above (and the F11 handler) once it
+        // exists. Assigning the same instance is a no-op for Compose state.
+        SideEffect { hostWindow = window }
 
         DisposableEffect(window) {
             if (icoIconImages.isNotEmpty()) {
@@ -768,7 +905,11 @@ fun main(args: Array<String> = emptyArray()) {
             isAvailable = true,
             captionAreas = captionAreas,
             isMaximized = windowState.placement == WindowPlacement.Maximized,
-            isFullscreen = windowState.placement == WindowPlacement.Fullscreen,
+            // The stage paints its own exit pill and covers the shell, so the shell's window
+            // controls only hide while it is open. Tying this to the stage (not raw placement)
+            // guarantees the pill is back the instant the stage closes, even while AWT's
+            // asynchronous fullscreen exit is still settling.
+            isFullscreen = isImmersivePlayerOpen && windowState.placement == WindowPlacement.Fullscreen,
             onMinimize = {
                 if (!applyNativeWindowMinimize(window)) {
                     windowState.isMinimized = true
@@ -824,6 +965,15 @@ fun main(args: Array<String> = emptyArray()) {
                             onCloseQueueSidePanel = { isQueueSidePanelOpen = false },
                             navigator = navigator,
                             backDispatcher = backDispatcher
+                        )
+                    }
+
+                    // The fullscreen stage sits above the shell (and above the expanded player),
+                    // and owns the whole window until it is closed.
+                    if (isImmersivePlayerOpen && initialSetupDone && currentSong != null) {
+                        ImmersivePlayerScreen(
+                            viewModel = playerViewModel,
+                            onExit = { playerViewModel.exitImmersivePlayer() }
                         )
                     }
                 }
