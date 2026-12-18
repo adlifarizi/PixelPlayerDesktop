@@ -306,8 +306,8 @@
     <string name="shortcut_search_desc">Quickly focus the search bar from anywhere</string>
     <string name="shortcut_queue_title">Toggle Queue Panel</string>
     <string name="shortcut_queue_desc">Open or collapse the right-side play queue drawer</string>
-    <string name="shortcut_fullscreen_title">Toggle Fullscreen</string>
-    <string name="shortcut_fullscreen_desc">Switch between maximized and fullscreen mode</string>
+    <string name="shortcut_fullscreen_title">Fullscreen Player</string>
+    <string name="shortcut_fullscreen_desc">Enter the immersive fullscreen now-playing stage, or leave it (Esc also exits)</string>
     <string name="shortcut_back_title">Navigate Back</string>
     <string name="shortcut_back_desc">Go back to previous screen or exit modal overlay</string>
     <string name="shortcut_fwd_title">Navigate Forward</string>

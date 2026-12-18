@@ -295,8 +295,8 @@
     <string name="shortcut_search_desc">Fokuskan bilah pencarian dengan cepat dari mana saja</string>
     <string name="shortcut_queue_title">Alihkan Panel Antrean</string>
     <string name="shortcut_queue_desc">Buka atau tutup laci antrean putar di sisi kanan</string>
-    <string name="shortcut_fullscreen_title">Alihkan Layar Penuh</string>
-    <string name="shortcut_fullscreen_desc">Beralih antara mode maksimal dan layar penuh</string>
+    <string name="shortcut_fullscreen_title">Pemutar Layar Penuh</string>
+    <string name="shortcut_fullscreen_desc">Masuk ke tampilan pemutar layar penuh yang imersif, atau keluar (Esc juga keluar)</string>
     <string name="shortcut_back_title">Navigasi Mundur</string>
     <string name="shortcut_back_desc">Kembali ke layar sebelumnya atau tutup overlay modal</string>
     <string name="shortcut_fwd_title">Navigasi Maju</string>

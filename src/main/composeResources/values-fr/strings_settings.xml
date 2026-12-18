@@ -306,8 +306,8 @@
     <string name="shortcut_search_desc">Place rapidement le focus sur la barre de recherche depuis n'importe où</string>
     <string name="shortcut_queue_title">Afficher/masquer le panneau de la file d'attente</string>
     <string name="shortcut_queue_desc">Ouvre ou réduit le tiroir de la file d'attente à droite</string>
-    <string name="shortcut_fullscreen_title">Activer/désactiver le plein écran</string>
-    <string name="shortcut_fullscreen_desc">Bascule entre le mode agrandi et le mode plein écran</string>
+    <string name="shortcut_fullscreen_title">Lecteur en plein écran</string>
+    <string name="shortcut_fullscreen_desc">Ouvrir ou quitter la scène immersive de lecture en plein écran (Échap permet aussi de quitter)</string>
     <string name="shortcut_back_title">Retour</string>
     <string name="shortcut_back_desc">Revient à l'écran précédent ou quitte la fenêtre modale</string>
     <string name="shortcut_fwd_title">Suivant</string>

@@ -311,8 +311,8 @@
     <string name="shortcut_search_desc">Enfoca rápidamente la barra de búsqueda desde cualquier lugar</string>
     <string name="shortcut_queue_title">Mostrar u ocultar panel de cola</string>
     <string name="shortcut_queue_desc">Abre o contrae el cajón de la cola de reproducción del lado derecho</string>
-    <string name="shortcut_fullscreen_title">Alternar pantalla completa</string>
-    <string name="shortcut_fullscreen_desc">Cambia entre el modo maximizado y el de pantalla completa</string>
+    <string name="shortcut_fullscreen_title">Reproductor a pantalla completa</string>
+    <string name="shortcut_fullscreen_desc">Entra en la vista inmersiva de reproducción a pantalla completa o sale de ella (Esc también sale)</string>
     <string name="shortcut_back_title">Navegar atrás</string>
     <string name="shortcut_back_desc">Vuelve a la pantalla anterior o cierra la ventana superpuesta</string>
     <string name="shortcut_fwd_title">Navegar adelante</string>
