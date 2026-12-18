@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtColorAccuracy
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtPaletteStyle
+import com.kayoi.pixelplayerdesktop.data.preferences.FullscreenBackdropMode
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
 
@@ -134,6 +135,20 @@ class ThemeStateHolder(
         coroutineScope.launch {
             settingsRepository.setShowLyricsRomanization(enabled)
         }
+    }
+
+    val fullscreenBackdropMode: StateFlow<FullscreenBackdropMode> = settingsRepository.settingsFlow
+        .map { FullscreenBackdropMode.fromStorageKey(it.fullscreenBackdropMode) }
+        .stateIn(coroutineScope, SharingStarted.Eagerly, FullscreenBackdropMode.default)
+
+    fun setFullscreenBackdropMode(mode: FullscreenBackdropMode) {
+        coroutineScope.launch {
+            settingsRepository.setFullscreenBackdropMode(mode)
+        }
+    }
+
+    fun cycleFullscreenBackdropMode() {
+        setFullscreenBackdropMode(fullscreenBackdropMode.value.next())
     }
 
     fun setDarkMode(dark: Boolean) {

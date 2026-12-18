@@ -74,6 +74,19 @@ class PlayerViewModel(
     private val _isMiniPlayerAlwaysOnTop = MutableStateFlow(true)
     val isMiniPlayerAlwaysOnTop: StateFlow<Boolean> = _isMiniPlayerAlwaysOnTop.asStateFlow()
 
+    /** Fullscreen "stage" player: the window goes fullscreen and the whole UI becomes the
+     *  now-playing stage. Owned here so the window-level F11 handler and the screens agree. */
+    private val _isImmersivePlayerOpen = MutableStateFlow(false)
+    val isImmersivePlayerOpen: StateFlow<Boolean> = _isImmersivePlayerOpen.asStateFlow()
+
+    /** Bumped by the window key handler so keyboard input can wake the auto-hidden chrome. */
+    private val _immersiveInteractionTick = MutableStateFlow(0)
+    val immersiveInteractionTick: StateFlow<Int> = _immersiveInteractionTick.asStateFlow()
+
+    /** Bumped by Ctrl+K while the fullscreen stage is open: opens the lyrics search dialog. */
+    private val _immersiveLyricsSearchTick = MutableStateFlow(0)
+    val immersiveLyricsSearchTick: StateFlow<Int> = _immersiveLyricsSearchTick.asStateFlow()
+
     private val _controlActionEvent = MutableSharedFlow<String>(extraBufferCapacity = 64)
     val controlActionEvent: SharedFlow<String> = _controlActionEvent.asSharedFlow()
 
@@ -91,14 +104,36 @@ class PlayerViewModel(
 
     fun setMiniPlayerMode(enabled: Boolean) {
         _isMiniPlayerMode.value = enabled
+        // The mini player owns the window; never leave the fullscreen stage layered under it.
+        if (enabled) _isImmersivePlayerOpen.value = false
     }
 
     fun toggleMiniPlayerMode() {
-        _isMiniPlayerMode.value = !_isMiniPlayerMode.value
+        setMiniPlayerMode(!_isMiniPlayerMode.value)
     }
 
     fun toggleMiniPlayerAlwaysOnTop() {
         _isMiniPlayerAlwaysOnTop.value = !_isMiniPlayerAlwaysOnTop.value
+    }
+
+    /** Opens the fullscreen player. Does nothing without a current song: there is no stage to
+     *  show, and the F11 handler falls back to plain window fullscreen in that case. */
+    fun enterImmersivePlayer() {
+        if (playbackStateHolder.currentSong.value != null) {
+            _isImmersivePlayerOpen.value = true
+        }
+    }
+
+    fun exitImmersivePlayer() {
+        _isImmersivePlayerOpen.value = false
+    }
+
+    fun notifyImmersiveInteraction() {
+        _immersiveInteractionTick.value += 1
+    }
+
+    fun requestImmersiveLyricsSearch() {
+        _immersiveLyricsSearchTick.value += 1
     }
 
     fun searchLyrics(query: String) = playbackStateHolder.searchLyrics(query)
@@ -355,6 +390,8 @@ class PlayerViewModel(
     fun setLyricsTextSize(size: String) = themeStateHolder.setLyricsTextSize(size)
     val showLyricsRomanization = themeStateHolder.showLyricsRomanization
     fun setShowLyricsRomanization(enabled: Boolean) = themeStateHolder.setShowLyricsRomanization(enabled)
+    val fullscreenBackdropMode = themeStateHolder.fullscreenBackdropMode
+    fun cycleFullscreenBackdropMode() = themeStateHolder.cycleFullscreenBackdropMode()
 
     suspend fun updateSongMetadata(
         song: Song,
