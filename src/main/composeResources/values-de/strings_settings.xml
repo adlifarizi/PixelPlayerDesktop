@@ -306,8 +306,8 @@
     <string name="shortcut_search_desc">Von überall schnell die Suchleiste fokussieren</string>
     <string name="shortcut_queue_title">Warteschlangen-Bereich umschalten</string>
     <string name="shortcut_queue_desc">Die Warteschlangen-Leiste auf der rechten Seite öffnen oder einklappen</string>
-    <string name="shortcut_fullscreen_title">Vollbild umschalten</string>
-    <string name="shortcut_fullscreen_desc">Zwischen maximiertem Modus und Vollbildmodus wechseln</string>
+    <string name="shortcut_fullscreen_title">Vollbild-Player</string>
+    <string name="shortcut_fullscreen_desc">Den immersiven Vollbild-Now-Playing-Bildschirm öffnen oder verlassen (Esc beendet ihn ebenfalls)</string>
     <string name="shortcut_back_title">Zurück navigieren</string>
     <string name="shortcut_back_desc">Zum vorherigen Bildschirm zurückkehren oder modales Overlay schließen</string>
     <string name="shortcut_fwd_title">Vorwärts navigieren</string>

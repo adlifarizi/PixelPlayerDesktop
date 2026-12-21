@@ -19,10 +19,13 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -259,51 +262,77 @@ fun ExpandedPlayerScreen(
                         .padding(top = 16.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AppTooltip(
-                        text = stringResource(Res.string.player_collapse_tooltip),
-                        alignment = Alignment.BottomCenter,
-                        offset = DpOffset(0.dp, 6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(42.dp)
-                                .windowInteractiveArea(captionOwner)
-                                .clip(CircleShape)
-                                .background(colors.surfaceContainerHighest)
-                                .clickable(onClick = onClose),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.ic_rounded_keyboard_arrow_down),
-                                contentDescription = stringResource(Res.string.player_collapse_tooltip),
-                                tint = colors.onSurface,
-                                modifier = Modifier.size(26.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(14.dp))
-
-                    Text(
-                        text = stringResource(Res.string.player_now_playing),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.onSurface
-                    )
-
                     val isCloudSong = currentSong?.let { song ->
                         song.navidromeId != null ||
                             song.jellyfinId != null ||
                             song.path.startsWith("telegram://")
                     } == true
-                    if (isCloudSong) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_rounded_cloud),
-                            contentDescription = stringResource(Res.string.player_cloud_song_cd),
-                            tint = colors.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
+                    val collapseHover = remember { MutableInteractionSource() }
+                    val collapseHovered by collapseHover.collectIsHoveredAsState()
+
+                    // The whole collapse cluster — not just the 42 dp circle — is the hit target,
+                    // and it hides while the window is unfocused so the player is pure content in
+                    // the background. The header drag area still starts outside this group.
+                    AnimatedVisibility(
+                        visible = windowInfo.isWindowFocused,
+                        enter = fadeIn(tween(160)),
+                        exit = fadeOut(tween(200))
+                    ) {
+                        AppTooltip(
+                            text = stringResource(Res.string.player_collapse_tooltip),
+                            alignment = Alignment.BottomCenter,
+                            offset = DpOffset(0.dp, 6.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .windowInteractiveArea(captionOwner)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(
+                                        colors.surfaceContainerHighest.copy(
+                                            alpha = if (collapseHovered) 0.45f else 0f
+                                        )
+                                    )
+                                    .hoverable(collapseHover)
+                                    .clickable(
+                                        interactionSource = collapseHover,
+                                        indication = LocalIndication.current,
+                                        onClick = onClose
+                                    )
+                                    .padding(end = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(42.dp)
+                                        .clip(CircleShape)
+                                        .background(colors.surfaceContainerHighest),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.ic_rounded_keyboard_arrow_down),
+                                        contentDescription = stringResource(Res.string.player_collapse_tooltip),
+                                        tint = colors.onSurface,
+                                        modifier = Modifier.size(26.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Text(
+                                    text = stringResource(Res.string.player_now_playing),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.onSurface
+                                )
+                                if (isCloudSong) {
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Icon(
+                                        painter = painterResource(Res.drawable.ic_rounded_cloud),
+                                        contentDescription = stringResource(Res.string.player_cloud_song_cd),
+                                        tint = colors.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
 
                     Spacer(modifier = Modifier.weight(1f))
@@ -318,6 +347,35 @@ fun ExpandedPlayerScreen(
                         val equalizerContentColor = if (equalizerEnabled) colors.onPrimary else colors.onSurface
 
                         AppTooltip(
+                            text = stringResource(Res.string.player_fullscreen_tooltip),
+                            alignment = Alignment.BottomCenter,
+                            offset = DpOffset(0.dp, 6.dp)
+                        ) {
+                            FilledIconButton(
+                                onClick = { viewModel.enterImmersivePlayer() },
+                                shape = RoundedCornerShape(
+                                    topStart = outerCorner,
+                                    bottomStart = outerCorner,
+                                    topEnd = innerCorner,
+                                    bottomEnd = innerCorner
+                                ),
+                                colors = IconButtonDefaults.filledIconButtonColors(
+                                    containerColor = colors.surfaceContainerHighest,
+                                    contentColor = colors.onSurface
+                                ),
+                                modifier = Modifier.size(buttonSize)
+                            ) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.ic_rounded_fullscreen),
+                                    contentDescription = stringResource(Res.string.player_fullscreen_cd),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(buttonGap))
+
+                        AppTooltip(
                             text = stringResource(Res.string.player_equalizer),
                             alignment = Alignment.BottomCenter,
                             offset = DpOffset(0.dp, 6.dp)
@@ -325,8 +383,8 @@ fun ExpandedPlayerScreen(
                             FilledIconButton(
                                 onClick = { showEqualizerDialog = true },
                                 shape = RoundedCornerShape(
-                                    topStart = outerCorner,
-                                    bottomStart = outerCorner,
+                                    topStart = innerCorner,
+                                    bottomStart = innerCorner,
                                     topEnd = innerCorner,
                                     bottomEnd = innerCorner
                                 ),

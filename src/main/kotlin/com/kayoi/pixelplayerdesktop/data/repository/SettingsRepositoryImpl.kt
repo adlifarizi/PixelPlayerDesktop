@@ -24,6 +24,7 @@ import com.kayoi.pixelplayerdesktop.data.model.QuickAccessItem
 import com.kayoi.pixelplayerdesktop.data.model.QuickAccessType
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtColorAccuracy
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtPaletteStyle
+import com.kayoi.pixelplayerdesktop.data.preferences.FullscreenBackdropMode
 import com.kayoi.pixelplayerdesktop.data.preferences.LyricsSourcePreference
 import com.kayoi.pixelplayerdesktop.data.preferences.UserSettings
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
@@ -304,6 +305,10 @@ class SettingsRepositoryImpl(
 
     override suspend fun setShowLyricsRomanization(enabled: Boolean) {
         updateSettings { it.copy(showLyricsRomanization = enabled) }
+    }
+
+    override suspend fun setFullscreenBackdropMode(mode: FullscreenBackdropMode) {
+        updateSettings { it.copy(fullscreenBackdropMode = mode.storageKey) }
     }
 
     override suspend fun setReplayGainEnabled(enabled: Boolean) {

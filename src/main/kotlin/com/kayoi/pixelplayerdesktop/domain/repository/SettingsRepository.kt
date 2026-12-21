@@ -9,6 +9,7 @@ import com.kayoi.pixelplayerdesktop.data.model.EqualizerPreset
 import com.kayoi.pixelplayerdesktop.data.model.QuickAccessItem
 import com.kayoi.pixelplayerdesktop.data.model.QuickAccessType
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtPaletteStyle
+import com.kayoi.pixelplayerdesktop.data.preferences.FullscreenBackdropMode
 import com.kayoi.pixelplayerdesktop.data.preferences.LyricsSourcePreference
 import com.kayoi.pixelplayerdesktop.data.preferences.UserSettings
 
@@ -61,6 +62,7 @@ interface SettingsRepository {
     suspend fun setSongPlaybackSpeed(songId: String, speed: Float?)
     suspend fun clearAllSongPlaybackSpeeds()
     suspend fun setShowLyricsRomanization(enabled: Boolean)
+    suspend fun setFullscreenBackdropMode(mode: FullscreenBackdropMode)
     suspend fun setReplayGainEnabled(enabled: Boolean)
     suspend fun setReplayGainMode(mode: String)
     suspend fun setCrossfadeEnabled(enabled: Boolean)
