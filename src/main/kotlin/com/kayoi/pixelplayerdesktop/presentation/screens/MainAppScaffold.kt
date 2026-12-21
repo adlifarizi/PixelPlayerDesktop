@@ -102,6 +102,7 @@ fun MainAppScaffold(
     onCloseQueueSidePanel: () -> Unit = onToggleQueueSidePanel,
     navigator: DesktopNavigator? = null,
     backDispatcher: DesktopBackDispatcher = LocalBackDispatcher.current,
+    isImmersiveStageOpen: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
@@ -788,7 +789,7 @@ fun MainAppScaffold(
         }
 
         AnimatedVisibility(
-            visible = isExpandedPlayerOpen && currentSong != null,
+            visible = isExpandedPlayerOpen && currentSong != null && !isImmersiveStageOpen,
             enter = slideInVertically(initialOffsetY = { it }, animationSpec = tween(380)) + fadeIn(tween(300)),
             exit = slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300)) + fadeOut(tween(250))
         ) {

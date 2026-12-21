@@ -45,7 +45,6 @@ import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowDecoration
 import androidx.compose.ui.window.WindowPlacement
-import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import androidx.navigationevent.NavigationEventHandler
@@ -99,6 +98,8 @@ import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowAppearance
 import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowMinimize
 import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowTransition
 import com.kayoi.pixelplayerdesktop.utils.window.AwtWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.enterWindowFullscreen
+import com.kayoi.pixelplayerdesktop.utils.window.exitWindowFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.installWindowsWindowFrame
 import com.kayoi.pixelplayerdesktop.utils.window.isWindowsNativeFrameSupported
 import com.kayoi.pixelplayerdesktop.utils.window.releaseWindowsWindowFrame
@@ -222,51 +223,6 @@ private fun isIgnorableSkikoDisposalException(throwable: Throwable?): Boolean {
     return false
 }
 
-private val isFullscreenTraceEnabled = System.getenv("PIXELPLAYER_FULLSCREEN_TRACE") != null
-
-/**
- * Drives a window-placement change through Compose's [WindowState] and the real [ComposeWindow]
- * until both agree.
- *
- * Compose Desktop's `WindowPlacement.Maximized` branch only calls `setMaximized(true)` — it does
- * not leave AWT's fullscreen window — so leaving the stage for a maximized shell brings the frame
- * back while `getFullScreenWindow()` still points at the window, and the asynchronous resize /
- * window-state events that follow keep writing Fullscreen back into [WindowState]. Step through
- * Floating to call `setFullscreen(false)` explicitly and re-assert the target for a few frames.
- */
-private suspend fun reconcileWindowPlacement(
-    window: ComposeWindow,
-    windowState: WindowState,
-    target: WindowPlacement,
-    stillWanted: () -> Boolean,
-    maxTicks: Int = 18,
-    tickMs: Long = 70L
-) {
-    var stableTicks = 0
-    repeat(maxTicks) {
-        if (!stillWanted()) return
-        val actual = window.placement
-        when {
-            actual == target -> Unit
-            // Going straight to Maximized would keep AWT's exclusive fullscreen window active.
-            actual == WindowPlacement.Fullscreen -> window.placement = WindowPlacement.Floating
-            else -> window.placement = target
-        }
-        if (windowState.placement != target) {
-            windowState.placement = target
-        }
-        val reached = window.placement == target && windowState.placement == target
-        stableTicks = if (reached) stableTicks + 1 else 0
-        if (isFullscreenTraceEnabled) {
-            System.err.println(
-                "[fullscreen] target=$target actual=${window.placement} state=${windowState.placement} stable=$stableTicks"
-            )
-        }
-        if (stableTicks >= 3) return
-        delay(tickMs)
-    }
-}
-
 @OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String> = emptyArray()) {
     val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -318,53 +274,28 @@ fun main(args: Array<String> = emptyArray()) {
     val miniPlayerHeightDp by playerViewModel.miniPlayerHeightDp.collectAsState()
     var isWindowVisible by remember { mutableStateOf(true) }
     var isExiting by remember { mutableStateOf(false) }
-    // The real Compose window, captured from the Window content. AWT's fullscreen changes are
-    // asynchronous and WindowState can disagree with the window for a few frames, so the stage
-    // placement transitions below reconcile against the real window instead of one write.
+    // The real Compose window, captured from the Window content. Placement changes are issued
+    // against it directly because Compose's `WindowState` listeners lag behind AWT fullscreen
+    // transitions.
     var hostWindow by remember { mutableStateOf<ComposeWindow?>(null) }
     // Where the window was before the fullscreen stage took it over, so leaving the stage
     // restores the same windowed state it was entered from (maximized stays maximized,
     // floating stays floating).
     var placementBeforeImmersive by remember { mutableStateOf<WindowPlacement?>(null) }
-    LaunchedEffect(isImmersivePlayerOpen) {
+    LaunchedEffect(isImmersivePlayerOpen, hostWindow) {
+        val window = hostWindow ?: return@LaunchedEffect
         if (isImmersivePlayerOpen) {
-            // Remember whatever the shell was doing, even if it was already fullscreen, so
-            // leaving the stage restores exactly that state. If the stage is re-opened while the
-            // previous restoration is still settling, keep the original shell placement instead
-            // of capturing the transient Fullscreen.
-            val saved = placementBeforeImmersive
-            if (saved == null || windowState.placement != WindowPlacement.Fullscreen) {
-                placementBeforeImmersive = windowState.placement
+            if (placementBeforeImmersive == null) {
+                placementBeforeImmersive = window.placement
             }
-            val window = hostWindow
-            if (window != null) {
-                reconcileWindowPlacement(
-                    window = window,
-                    windowState = windowState,
-                    target = WindowPlacement.Fullscreen,
-                    stillWanted = { isImmersivePlayerOpen }
-                )
-            } else if (windowState.placement != WindowPlacement.Fullscreen) {
+            if (enterWindowFullscreen(window)) {
                 windowState.placement = WindowPlacement.Fullscreen
             }
         } else {
             val previous = placementBeforeImmersive ?: return@LaunchedEffect
-            // Leaving the stage must restore the shell's window placement. Going back to
-            // Maximized needs an explicit fullscreen exit first (see reconcileWindowPlacement),
-            // and the saved placement is re-asserted briefly so late AWT events cannot write
-            // Fullscreen back, keeping the title-bar pill (minimize / maximize / close) visible.
-            val window = hostWindow
-            if (window != null) {
-                reconcileWindowPlacement(
-                    window = window,
-                    windowState = windowState,
-                    target = previous,
-                    stillWanted = { !isImmersivePlayerOpen }
-                )
-            } else {
-                windowState.placement = previous
-            }
-            if (!isImmersivePlayerOpen) placementBeforeImmersive = null
+            exitWindowFullscreen(window, previous)
+            windowState.placement = previous
+            placementBeforeImmersive = null
         }
     }
 
@@ -967,7 +898,8 @@ fun main(args: Array<String> = emptyArray()) {
                             onToggleQueueSidePanel = { isQueueSidePanelOpen = !isQueueSidePanelOpen },
                             onCloseQueueSidePanel = { isQueueSidePanelOpen = false },
                             navigator = navigator,
-                            backDispatcher = backDispatcher
+                            backDispatcher = backDispatcher,
+                            isImmersiveStageOpen = isImmersivePlayerOpen && initialSetupDone && currentSong != null
                         )
                     }
 
