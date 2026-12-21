@@ -36,7 +36,6 @@
     <string name="player_fullscreen_cd">Reproductor a pantalla completa</string>
     <string name="stage_exit_fullscreen">Salir de pantalla completa</string>
     <string name="stage_exit_shortcut_hint">Esc / F11</string>
-    <string name="stage_shortcut_hint">Espacio reproducir  ·  ← → buscar</string>
     <string name="stage_backdrop_split">Dividido</string>
     <string name="stage_backdrop_ambient">Ambiente</string>
     <string name="stage_backdrop_plain">Liso</string>
@@ -49,8 +48,6 @@
     <string name="stage_next_tooltip">Siguiente (Ctrl+→)</string>
     <string name="stage_favorite_add_tooltip">Añadir a favoritos (L)</string>
     <string name="stage_favorite_remove_tooltip">Quitar de favoritos (L)</string>
-    <string name="stage_no_lyrics_hint">Añade un archivo LRC o TTML, o busca en línea para ver aquí las letras sincronizadas.</string>
-    <string name="stage_search_lyrics">Buscar letras</string>
     <string name="player_equalizer">Ecualizador</string>
     <string name="player_audio_output_device">Dispositivo de salida de audio</string>
     <string name="player_speed_label">Velocidad de reproducción</string>

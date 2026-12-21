@@ -32,6 +32,7 @@ import com.kayoi.pixelplayerdesktop.data.network.musicbrainz.OnlineTrackMetadata
 import com.kayoi.pixelplayerdesktop.data.playlist.M3uParseResult
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtPaletteStyle
 import com.kayoi.pixelplayerdesktop.data.preferences.LyricsSourcePreference
+import com.kayoi.pixelplayerdesktop.data.preferences.PlayerLayoutMode
 import com.kayoi.pixelplayerdesktop.platform.mediasession.MediaSessionBridge
 
 class PlayerViewModel(
@@ -392,6 +393,8 @@ class PlayerViewModel(
     fun setShowLyricsRomanization(enabled: Boolean) = themeStateHolder.setShowLyricsRomanization(enabled)
     val fullscreenBackdropMode = themeStateHolder.fullscreenBackdropMode
     fun cycleFullscreenBackdropMode() = themeStateHolder.cycleFullscreenBackdropMode()
+    val playerLayoutMode = themeStateHolder.playerLayoutMode
+    fun setPlayerLayoutMode(mode: PlayerLayoutMode) = themeStateHolder.setPlayerLayoutMode(mode)
 
     suspend fun updateSongMetadata(
         song: Song,

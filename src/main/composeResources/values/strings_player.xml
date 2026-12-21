@@ -36,7 +36,6 @@
     <string name="player_fullscreen_cd">Fullscreen Player</string>
     <string name="stage_exit_fullscreen">Exit fullscreen</string>
     <string name="stage_exit_shortcut_hint">Esc / F11</string>
-    <string name="stage_shortcut_hint">Space play  ·  ← → seek</string>
     <string name="stage_backdrop_split">Split</string>
     <string name="stage_backdrop_ambient">Ambient</string>
     <string name="stage_backdrop_plain">Plain</string>
@@ -49,8 +48,6 @@
     <string name="stage_next_tooltip">Next (Ctrl+→)</string>
     <string name="stage_favorite_add_tooltip">Add to favorites (L)</string>
     <string name="stage_favorite_remove_tooltip">Remove from favorites (L)</string>
-    <string name="stage_no_lyrics_hint">Add an LRC or TTML file, or search online to see synced lyrics here.</string>
-    <string name="stage_search_lyrics">Search lyrics</string>
     <string name="player_equalizer">Equalizer</string>
     <string name="player_audio_output_device">Audio Output Device</string>
     <string name="player_speed_label">Playback Speed</string>

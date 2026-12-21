@@ -49,6 +49,7 @@ data class UserSettings(
     val songPlaybackSpeeds: Map<String, Float> = emptyMap(),
     val showLyricsRomanization: Boolean = true,
     val fullscreenBackdropMode: String = "split",
+    val playerLayoutMode: String = "immersive",
     val replayGainEnabled: Boolean = false,
     val replayGainMode: String = "track",
     val crossfadeEnabled: Boolean = false,

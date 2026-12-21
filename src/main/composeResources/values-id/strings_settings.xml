@@ -123,6 +123,8 @@
     <string name="settings_palette_style_subtitle">Saat ini: %1$s. Buka pratinjau langsung dan pilih gaya.</string>
     <string name="settings_player_file_info_title">Tampilkan Info File di Player</string>
     <string name="settings_player_file_info_subtitle">Tampilkan codec, bitrate, dan sample rate di bagian progres player</string>
+    <string name="settings_player_layout_title">Tata Letak Player Baru</string>
+    <string name="settings_player_layout_subtitle">Gunakan tata letak Sedang Diputar baru dengan latar yang dapat diganti</string>
     <string name="settings_section_navigation_bar">BILAH NAVIGASI</string>
     <string name="settings_compact_mode_title">Mode Ringkas</string>
     <string name="settings_compact_mode_subtitle">Tampilkan ikon saja dan perkecil lebar bilah navigasi</string>

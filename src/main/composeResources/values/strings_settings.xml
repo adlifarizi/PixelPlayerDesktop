@@ -129,6 +129,8 @@
     <string name="settings_palette_style_subtitle">Current: %1$s. Open live preview and choose style.</string>
     <string name="settings_player_file_info_title">Show Player File Info</string>
     <string name="settings_player_file_info_subtitle">Show codec, bitrate, and sample rate in the player progress section</string>
+    <string name="settings_player_layout_title">New Player Layout</string>
+    <string name="settings_player_layout_subtitle">Use the redesigned Now Playing layout with switchable backdrops</string>
     <string name="settings_section_navigation_bar">NAVIGATION BAR</string>
     <string name="settings_compact_mode_title">Compact Mode</string>
     <string name="settings_compact_mode_subtitle">Show only icons and reduce navigation bar width</string>

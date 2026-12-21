@@ -132,6 +132,8 @@
     <string name="settings_palette_style_subtitle">Actual: %1$s. Abre la vista previa en vivo y elige un estilo.</string>
     <string name="settings_player_file_info_title">Mostrar información del archivo en el reproductor</string>
     <string name="settings_player_file_info_subtitle">Muestra el códec, la tasa de bits y la frecuencia de muestreo en la sección de progreso del reproductor</string>
+    <string name="settings_player_layout_title">Nuevo diseño del reproductor</string>
+    <string name="settings_player_layout_subtitle">Usar el diseño rediseñado de Reproduciendo ahora con fondos intercambiables</string>
     <string name="settings_section_navigation_bar">BARRA DE NAVEGACIÓN</string>
     <string name="settings_compact_mode_title">Modo compacto</string>
     <string name="settings_compact_mode_subtitle">Muestra solo iconos y reduce el ancho de la barra de navegación</string>

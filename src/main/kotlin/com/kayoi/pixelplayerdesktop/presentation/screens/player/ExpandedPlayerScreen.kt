@@ -108,7 +108,7 @@ import com.kayoi.pixelplayerdesktop.utils.lyrics.MultiLangRomanizer
 private val outerCorner = 26.dp
 private val innerCorner = 4.dp
 private val buttonGap = 4.dp
-private val buttonSize = 42.dp
+private val buttonSize = 36.dp
 
 enum class ExpandedTab {
     LYRICS,
@@ -303,7 +303,7 @@ fun ExpandedPlayerScreen(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(42.dp)
+                                        .size(buttonSize)
                                         .clip(CircleShape)
                                         .background(colors.surfaceContainerHighest),
                                     contentAlignment = Alignment.Center
@@ -312,7 +312,7 @@ fun ExpandedPlayerScreen(
                                         painter = painterResource(Res.drawable.ic_rounded_keyboard_arrow_down),
                                         contentDescription = stringResource(Res.string.player_collapse_tooltip),
                                         tint = colors.onSurface,
-                                        modifier = Modifier.size(26.dp)
+                                        modifier = Modifier.size(17.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(14.dp))
@@ -368,7 +368,7 @@ fun ExpandedPlayerScreen(
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_fullscreen),
                                     contentDescription = stringResource(Res.string.player_fullscreen_cd),
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(17.dp)
                                 )
                             }
                         }
@@ -397,7 +397,7 @@ fun ExpandedPlayerScreen(
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_graphic_eq),
                                     contentDescription = stringResource(Res.string.player_equalizer),
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(17.dp)
                                 )
                             }
                         }
@@ -426,7 +426,7 @@ fun ExpandedPlayerScreen(
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_speaker),
                                     contentDescription = stringResource(Res.string.player_audio_output_device),
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(17.dp)
                                 )
                             }
                         }
@@ -458,7 +458,7 @@ fun ExpandedPlayerScreen(
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_speed),
                                     contentDescription = stringResource(Res.string.player_speed_label),
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(17.dp)
                                 )
                             }
                         }
@@ -499,7 +499,7 @@ fun ExpandedPlayerScreen(
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_timer),
                                     contentDescription = stringResource(Res.string.player_sleep_timer),
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(17.dp)
                                 )
                             }
                         }

@@ -129,6 +129,8 @@
     <string name="settings_palette_style_subtitle">Aktuell: %1$s. Live-Vorschau öffnen und Stil auswählen.</string>
     <string name="settings_player_file_info_title">Dateiinfos im Player anzeigen</string>
     <string name="settings_player_file_info_subtitle">Codec, Bitrate und Abtastrate im Fortschrittsbereich des Players anzeigen</string>
+    <string name="settings_player_layout_title">Neues Player-Layout</string>
+    <string name="settings_player_layout_subtitle">Das überarbeitete Now-Playing-Layout mit umschaltbaren Hintergründen verwenden</string>
     <string name="settings_section_navigation_bar">NAVIGATIONSLEISTE</string>
     <string name="settings_compact_mode_title">Kompaktmodus</string>
     <string name="settings_compact_mode_subtitle">Nur Symbole anzeigen und die Breite der Navigationsleiste verringern</string>

@@ -79,8 +79,10 @@ import com.kayoi.pixelplayerdesktop.presentation.screens.library.FoldersTab
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.PlaylistDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.PlaylistsTab
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.SongsTab
+import com.kayoi.pixelplayerdesktop.data.preferences.PlayerLayoutMode
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.ExpandedPlayerScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.ExpandedTab
+import com.kayoi.pixelplayerdesktop.presentation.screens.player.ImmersivePlayerScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.LibrarySubDetail
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsSection
@@ -127,6 +129,7 @@ fun MainAppScaffold(
     val paletteStyle by viewModel.albumArtPaletteStyle.collectAsState()
     val colorAccuracy by viewModel.albumArtColorAccuracy.collectAsState()
     val navBarCompactMode by viewModel.navBarCompactMode.collectAsState()
+    val playerLayoutMode by viewModel.playerLayoutMode.collectAsState()
     val defaultTabKey by viewModel.defaultTab.collectAsState()
     val showQueueHistory by viewModel.showQueueHistory.collectAsState()
     val storageFilter by viewModel.storageFilter.collectAsState()
@@ -780,22 +783,41 @@ fun MainAppScaffold(
             enter = slideInVertically(initialOffsetY = { it }, animationSpec = tween(380)) + fadeIn(tween(300)),
             exit = slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300)) + fadeOut(tween(250))
         ) {
-            ExpandedPlayerScreen(
-                viewModel = viewModel,
-                initialTab = initialExpandedTab,
-                onClose = { isExpandedPlayerOpen = false },
-                onEditMetadata = { song -> songToEditMetadata = song },
-                onAddToPlaylist = { song -> songToAddToPlaylist = song },
-                onDelete = { song -> songToDelete = song },
-                onNavigateToArtist = { artist ->
-                    isExpandedPlayerOpen = false
-                    nav.navigate(DesktopNavTarget.ArtistDetail(artist))
-                },
-                onNavigateToAlbum = { album ->
-                    isExpandedPlayerOpen = false
-                    nav.navigate(DesktopNavTarget.AlbumDetail(album))
-                }
-            )
+            if (playerLayoutMode == PlayerLayoutMode.IMMERSIVE) {
+                ImmersivePlayerScreen(
+                    viewModel = viewModel,
+                    isFullscreen = false,
+                    onExit = { isExpandedPlayerOpen = false },
+                    onEditMetadata = { song -> songToEditMetadata = song },
+                    onAddToPlaylist = { song -> songToAddToPlaylist = song },
+                    onDelete = { song -> songToDelete = song },
+                    onNavigateToArtist = { artist ->
+                        isExpandedPlayerOpen = false
+                        nav.navigate(DesktopNavTarget.ArtistDetail(artist))
+                    },
+                    onNavigateToAlbum = { album ->
+                        isExpandedPlayerOpen = false
+                        nav.navigate(DesktopNavTarget.AlbumDetail(album))
+                    }
+                )
+            } else {
+                ExpandedPlayerScreen(
+                    viewModel = viewModel,
+                    initialTab = initialExpandedTab,
+                    onClose = { isExpandedPlayerOpen = false },
+                    onEditMetadata = { song -> songToEditMetadata = song },
+                    onAddToPlaylist = { song -> songToAddToPlaylist = song },
+                    onDelete = { song -> songToDelete = song },
+                    onNavigateToArtist = { artist ->
+                        isExpandedPlayerOpen = false
+                        nav.navigate(DesktopNavTarget.ArtistDetail(artist))
+                    },
+                    onNavigateToAlbum = { album ->
+                        isExpandedPlayerOpen = false
+                        nav.navigate(DesktopNavTarget.AlbumDetail(album))
+                    }
+                )
+            }
         }
 
         MainAppDialogs(

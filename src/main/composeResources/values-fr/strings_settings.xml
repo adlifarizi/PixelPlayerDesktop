@@ -129,6 +129,8 @@
     <string name="settings_palette_style_subtitle">Actuel : %1$s. Ouvre l'aperçu en direct et choisis un style.</string>
     <string name="settings_player_file_info_title">Afficher les infos du fichier dans le lecteur</string>
     <string name="settings_player_file_info_subtitle">Affiche le codec, le débit et la fréquence d'échantillonnage dans la section de progression du lecteur</string>
+    <string name="settings_player_layout_title">Nouvelle disposition du lecteur</string>
+    <string name="settings_player_layout_subtitle">Utiliser la disposition repensée de Lecture en cours avec arrière-plans interchangeables</string>
     <string name="settings_section_navigation_bar">BARRE DE NAVIGATION</string>
     <string name="settings_compact_mode_title">Mode compact</string>
     <string name="settings_compact_mode_subtitle">Affiche uniquement les icônes et réduit la largeur de la barre de navigation</string>

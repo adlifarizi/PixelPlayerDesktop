@@ -36,7 +36,6 @@
     <string name="player_fullscreen_cd">Lecteur en plein écran</string>
     <string name="stage_exit_fullscreen">Quitter le plein écran</string>
     <string name="stage_exit_shortcut_hint">Échap / F11</string>
-    <string name="stage_shortcut_hint">Espace lecture  ·  ← → se déplacer</string>
     <string name="stage_backdrop_split">Séparé</string>
     <string name="stage_backdrop_ambient">Ambiant</string>
     <string name="stage_backdrop_plain">Uni</string>
@@ -49,8 +48,6 @@
     <string name="stage_next_tooltip">Suivant (Ctrl+→)</string>
     <string name="stage_favorite_add_tooltip">Ajouter aux favoris (L)</string>
     <string name="stage_favorite_remove_tooltip">Retirer des favoris (L)</string>
-    <string name="stage_no_lyrics_hint">Ajoutez un fichier LRC ou TTML, ou recherchez en ligne pour voir ici des paroles synchronisées.</string>
-    <string name="stage_search_lyrics">Rechercher des paroles</string>
     <string name="player_equalizer">Égaliseur</string>
     <string name="player_audio_output_device">Périphérique de sortie audio</string>
     <string name="player_speed_label">Vitesse de lecture</string>
