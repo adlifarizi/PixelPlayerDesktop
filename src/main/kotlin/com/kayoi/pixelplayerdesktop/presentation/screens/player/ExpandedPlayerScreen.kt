@@ -83,6 +83,7 @@ import com.kayoi.pixelplayerdesktop.data.model.Artist
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.AudioDeviceSelectorDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.LyricsSearchDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.PlayerLayoutIntroDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.PlaybackSpeedDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.HeaderControlButton
 import com.kayoi.pixelplayerdesktop.presentation.components.HeaderControlHeight
@@ -100,6 +101,8 @@ import com.kayoi.pixelplayerdesktop.presentation.screens.player.LyricsOptionsMen
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.LyricsSyncControls
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.DesktopLandscapeHeroPlayer
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.LyricsView
+import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopBackHandler
+import com.kayoi.pixelplayerdesktop.presentation.navigation.LocalBackDispatcher
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.equalizer.EqualizerDialog
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
@@ -126,6 +129,7 @@ fun ExpandedPlayerScreen(
     onDelete: ((Song) -> Unit)? = null,
     onNavigateToArtist: ((Artist) -> Unit)? = null,
     onNavigateToAlbum: ((Album) -> Unit)? = null,
+    onOpenPlayerLayoutSettings: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val playerInfo by viewModel.playerInfo.collectAsState()
@@ -164,6 +168,9 @@ fun ExpandedPlayerScreen(
     var showLyricsSyncControls by remember { mutableStateOf(false) }
     var lyricsStatusMessage by remember { mutableStateOf<String?>(null) }
     var isQueueExpanded by remember { mutableStateOf(false) }
+    val hasSeenPlayerLayoutIntro by viewModel.hasSeenPlayerLayoutIntro.collectAsState()
+    var playerLayoutIntroDismissed by remember { mutableStateOf(false) }
+    val showPlayerLayoutIntro = !hasSeenPlayerLayoutIntro && !playerLayoutIntroDismissed
 
     LaunchedEffect(lyricsStatusMessage) {
         if (lyricsStatusMessage != null) {
@@ -899,6 +906,27 @@ fun ExpandedPlayerScreen(
                     }
                 }
             }
+        }
+
+        if (showPlayerLayoutIntro) {
+            val backDispatcher = LocalBackDispatcher.current
+            val dismissPlayerLayoutIntro: () -> Unit = {
+                playerLayoutIntroDismissed = true
+                viewModel.setHasSeenPlayerLayoutIntro(true)
+            }
+            DesktopBackHandler(enabled = true, dispatcher = backDispatcher) {
+                dismissPlayerLayoutIntro()
+                true
+            }
+            PlayerLayoutIntroDialog(
+                onDismiss = dismissPlayerLayoutIntro,
+                onChangeLayout = onOpenPlayerLayoutSettings?.let { openSettings ->
+                    {
+                        dismissPlayerLayoutIntro()
+                        openSettings()
+                    }
+                }
+            )
         }
 
         if (showLyricsSearchDialog) {

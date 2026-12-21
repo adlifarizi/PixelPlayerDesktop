@@ -65,6 +65,7 @@ interface SettingsRepository {
     suspend fun setShowLyricsRomanization(enabled: Boolean)
     suspend fun setFullscreenBackdropMode(mode: FullscreenBackdropMode)
     suspend fun setPlayerLayoutMode(mode: PlayerLayoutMode)
+    suspend fun setHasSeenPlayerLayoutIntro(seen: Boolean)
     suspend fun setReplayGainEnabled(enabled: Boolean)
     suspend fun setReplayGainMode(mode: String)
     suspend fun setCrossfadeEnabled(enabled: Boolean)

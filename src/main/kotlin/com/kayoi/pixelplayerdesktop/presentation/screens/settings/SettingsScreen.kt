@@ -22,6 +22,7 @@ import com.kayoi.pixelplayerdesktop.presentation.screens.settings.library.Duplic
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.about.LicensesDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.library.MusicFoldersDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.appearance.PaletteStyleDetailScreen
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.appearance.PlayerStyleDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsCategoryDetail
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsOverviewMenu
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsSearchCatalog
@@ -36,6 +37,7 @@ enum class LibrarySubDetail {
     ARTISTS,
     DUPLICATES,
     PALETTE_STYLE,
+    PLAYER_STYLE,
     LICENSES,
     TELEGRAM_SYNC
 }
@@ -134,6 +136,12 @@ fun SettingsScreen(
                     onBack = onBack
                 )
             }
+            section == SettingsSection.APPEARANCE && subDetail == LibrarySubDetail.PLAYER_STYLE -> {
+                PlayerStyleDetailScreen(
+                    viewModel = viewModel,
+                    onBack = onBack
+                )
+            }
             subDetail == LibrarySubDetail.LICENSES -> {
                 LicensesDetailScreen(
                     onBack = onBack
@@ -157,6 +165,7 @@ fun SettingsScreen(
                     onOpenArtistsDetail = { onNavigate(section, LibrarySubDetail.ARTISTS) },
                     onOpenDuplicatesDetail = { onNavigate(section, LibrarySubDetail.DUPLICATES) },
                     onOpenPaletteStyleDetail = { onNavigate(section, LibrarySubDetail.PALETTE_STYLE) },
+                    onOpenPlayerStyleDetail = { onNavigate(section, LibrarySubDetail.PLAYER_STYLE) },
                     onOpenLicensesDetail = { onNavigate(section, LibrarySubDetail.LICENSES) },
                     onOpenTelegramSync = { onNavigate(section, LibrarySubDetail.TELEGRAM_SYNC) },
                     onBack = onBack

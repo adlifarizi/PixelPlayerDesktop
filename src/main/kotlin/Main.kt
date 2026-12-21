@@ -82,11 +82,14 @@ import com.kayoi.pixelplayerdesktop.utils.window.applyWindowBackground
 import com.kayoi.pixelplayerdesktop.utils.window.restoreNativeMaxTrackingSize
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopBackDispatcher
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavDestination
+import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavTarget
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavigator
 import com.kayoi.pixelplayerdesktop.presentation.navigation.LocalBackDispatcher
 import com.kayoi.pixelplayerdesktop.presentation.navigation.toDefaultTarget
 import com.kayoi.pixelplayerdesktop.presentation.screens.MainAppScaffold
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.ImmersivePlayerScreen
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.LibrarySubDetail
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsSection
 import com.kayoi.pixelplayerdesktop.presentation.screens.setup.SetupScreen
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
@@ -973,7 +976,16 @@ fun main(args: Array<String> = emptyArray()) {
                     if (isImmersivePlayerOpen && initialSetupDone && currentSong != null) {
                         ImmersivePlayerScreen(
                             viewModel = playerViewModel,
-                            onExit = { playerViewModel.exitImmersivePlayer() }
+                            onExit = { playerViewModel.exitImmersivePlayer() },
+                            onOpenPlayerLayoutSettings = {
+                                playerViewModel.exitImmersivePlayer()
+                                navigator.navigate(
+                                    DesktopNavTarget.Settings(
+                                        section = SettingsSection.APPEARANCE,
+                                        subDetail = LibrarySubDetail.PLAYER_STYLE
+                                    )
+                                )
+                            }
                         )
                     }
                 }

@@ -203,6 +203,15 @@ fun MainAppScaffold(
     }
 
     var isExpandedPlayerOpen by remember { mutableStateOf(false) }
+    val openPlayerLayoutSettings: () -> Unit = {
+        isExpandedPlayerOpen = false
+        nav.navigate(
+            DesktopNavTarget.Settings(
+                section = SettingsSection.APPEARANCE,
+                subDetail = LibrarySubDetail.PLAYER_STYLE
+            )
+        )
+    }
     var initialExpandedTab by remember { mutableStateOf(ExpandedTab.LYRICS) }
     var songToAddToPlaylist by remember { mutableStateOf<Song?>(null) }
     var songsToAddToPlaylist by remember { mutableStateOf<List<Song>?>(null) }
@@ -798,7 +807,8 @@ fun MainAppScaffold(
                     onNavigateToAlbum = { album ->
                         isExpandedPlayerOpen = false
                         nav.navigate(DesktopNavTarget.AlbumDetail(album))
-                    }
+                    },
+                    onOpenPlayerLayoutSettings = openPlayerLayoutSettings
                 )
             } else {
                 ExpandedPlayerScreen(
@@ -815,7 +825,8 @@ fun MainAppScaffold(
                     onNavigateToAlbum = { album ->
                         isExpandedPlayerOpen = false
                         nav.navigate(DesktopNavTarget.AlbumDetail(album))
-                    }
+                    },
+                    onOpenPlayerLayoutSettings = openPlayerLayoutSettings
                 )
             }
         }

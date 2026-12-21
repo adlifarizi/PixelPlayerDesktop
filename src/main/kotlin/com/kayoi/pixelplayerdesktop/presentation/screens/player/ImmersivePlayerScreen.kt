@@ -151,6 +151,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.chrome.windowDragAre
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.windowInteractiveArea
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.AudioDeviceSelectorDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.LyricsSearchDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.PlayerLayoutIntroDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.PlaybackSpeedDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.SaveLyricsDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.SleepTimerDialog
@@ -243,6 +244,7 @@ fun ImmersivePlayerScreen(
     onDelete: ((Song) -> Unit)? = null,
     onNavigateToArtist: ((Artist) -> Unit)? = null,
     onNavigateToAlbum: ((Album) -> Unit)? = null,
+    onOpenPlayerLayoutSettings: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val playerInfo by viewModel.playerInfo.collectAsState()
@@ -349,6 +351,9 @@ fun ImmersivePlayerScreen(
     var lyricsStatusMessage by remember { mutableStateOf<String?>(null) }
     var focusRequestTick by remember { mutableIntStateOf(0) }
     var playbackError by remember { mutableStateOf<String?>(null) }
+    val hasSeenPlayerLayoutIntro by viewModel.hasSeenPlayerLayoutIntro.collectAsState()
+    var playerLayoutIntroDismissed by remember { mutableStateOf(false) }
+    val showPlayerLayoutIntro = !hasSeenPlayerLayoutIntro && !playerLayoutIntroDismissed
     val lyricsSearchUiState by viewModel.lyricsSearchUiState.collectAsState()
 
     LaunchedEffect(lyricsStatusMessage) {
@@ -430,7 +435,7 @@ fun ImmersivePlayerScreen(
 
     val anyDialogOpen = showLyricsSearch || showLyricsMenu || showSaveLyricsDialog ||
         showResetConfirmDialog || showEqualizerDialog || showAudioDeviceDialog ||
-        showPlaybackSpeedDialog || showSleepTimerDialog
+        showPlaybackSpeedDialog || showSleepTimerDialog || showPlayerLayoutIntro
     val favoriteSongIds = remember(favoriteSongs) { favoriteSongs.map { it.id }.toSet() }
 
     ImmersivePlayerContent(
@@ -491,6 +496,26 @@ fun ImmersivePlayerScreen(
         playbackError = playbackError,
         modifier = modifier
     )
+
+    if (showPlayerLayoutIntro) {
+        val dismissPlayerLayoutIntro: () -> Unit = {
+            playerLayoutIntroDismissed = true
+            viewModel.setHasSeenPlayerLayoutIntro(true)
+        }
+        DesktopBackHandler(enabled = true, dispatcher = backDispatcher) {
+            dismissPlayerLayoutIntro()
+            true
+        }
+        PlayerLayoutIntroDialog(
+            onDismiss = dismissPlayerLayoutIntro,
+            onChangeLayout = onOpenPlayerLayoutSettings?.let { openSettings ->
+                {
+                    dismissPlayerLayoutIntro()
+                    openSettings()
+                }
+            }
+        )
+    }
 
     if (showLyricsSearch) {
         // Registered while the dialog is open so Esc closes the dialog first, not the stage.
@@ -1561,11 +1586,14 @@ private fun NowPlayingPanel(
         animationSpec = spring(dampingRatio = 0.8f, stiffness = 380f),
         label = "stageControlsReserve"
     )
+    // The underdamped spring overshoots past zero when the controls hide; padding rejects
+    // negative values, so clamp the animated reserve instead of letting the frame crash.
+    val safeControlsReserve = controlsReserve.coerceAtLeast(0.dp)
     Box(modifier = modifier.fillMaxHeight()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = controlsReserve),
+                .padding(bottom = safeControlsReserve),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -1876,7 +1904,11 @@ private fun ImmersiveTopBar(
                 modifier = if (!isFullscreen) Modifier.windowInteractiveArea(captionOwner) else Modifier
             ) {
                 val backdropLabel = backdropModeLabel(backdropMode)
-                AppTooltip(stringResource(Res.string.stage_backdrop_tooltip, backdropLabel)) {
+                AppTooltip(
+                    text = stringResource(Res.string.stage_backdrop_tooltip, backdropLabel),
+                    alignment = Alignment.BottomCenter,
+                    offset = DpOffset(0.dp, 6.dp)
+                ) {
                     Box(
                         modifier = Modifier
                             .graphicsLayer {

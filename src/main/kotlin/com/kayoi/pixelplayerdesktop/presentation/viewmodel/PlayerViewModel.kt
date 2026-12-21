@@ -395,6 +395,8 @@ class PlayerViewModel(
     fun cycleFullscreenBackdropMode() = themeStateHolder.cycleFullscreenBackdropMode()
     val playerLayoutMode = themeStateHolder.playerLayoutMode
     fun setPlayerLayoutMode(mode: PlayerLayoutMode) = themeStateHolder.setPlayerLayoutMode(mode)
+    val hasSeenPlayerLayoutIntro = themeStateHolder.hasSeenPlayerLayoutIntro
+    fun setHasSeenPlayerLayoutIntro(seen: Boolean) = themeStateHolder.setHasSeenPlayerLayoutIntro(seen)
 
     suspend fun updateSongMetadata(
         song: Song,

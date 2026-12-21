@@ -162,6 +162,16 @@ class ThemeStateHolder(
         }
     }
 
+    val hasSeenPlayerLayoutIntro: StateFlow<Boolean> = settingsRepository.settingsFlow
+        .map { it.hasSeenPlayerLayoutIntro }
+        .stateIn(coroutineScope, SharingStarted.Eagerly, false)
+
+    fun setHasSeenPlayerLayoutIntro(seen: Boolean) {
+        coroutineScope.launch {
+            settingsRepository.setHasSeenPlayerLayoutIntro(seen)
+        }
+    }
+
     fun setDarkMode(dark: Boolean) {
         coroutineScope.launch {
             settingsRepository.setDarkMode(dark)

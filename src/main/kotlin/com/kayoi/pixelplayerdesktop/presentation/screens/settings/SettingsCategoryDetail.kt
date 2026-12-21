@@ -111,6 +111,7 @@ fun SettingsCategoryDetail(
     onOpenArtistsDetail: () -> Unit,
     onOpenDuplicatesDetail: () -> Unit,
     onOpenPaletteStyleDetail: () -> Unit,
+    onOpenPlayerStyleDetail: () -> Unit = {},
     onOpenLicensesDetail: () -> Unit = {},
     onOpenTelegramSync: () -> Unit = {},
     onBack: () -> Unit,
@@ -163,7 +164,8 @@ fun SettingsCategoryDetail(
                 isDynamicColor = isDynamicColor,
                 onToggleDarkTheme = onToggleDarkTheme,
                 onToggleDynamicColor = onToggleDynamicColor,
-                onOpenPaletteStyleDetail = onOpenPaletteStyleDetail
+                onOpenPaletteStyleDetail = onOpenPaletteStyleDetail,
+                onOpenPlayerStyleDetail = onOpenPlayerStyleDetail
             )
 
             SettingsSection.PLAYBACK -> playbackSettingsContent(

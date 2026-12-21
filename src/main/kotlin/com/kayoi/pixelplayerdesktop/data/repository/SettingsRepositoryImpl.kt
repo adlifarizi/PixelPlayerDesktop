@@ -316,6 +316,10 @@ class SettingsRepositoryImpl(
         updateSettings { it.copy(playerLayoutMode = mode.storageKey) }
     }
 
+    override suspend fun setHasSeenPlayerLayoutIntro(seen: Boolean) {
+        updateSettings { it.copy(hasSeenPlayerLayoutIntro = seen) }
+    }
+
     override suspend fun setReplayGainEnabled(enabled: Boolean) {
         updateSettings { it.copy(replayGainEnabled = enabled) }
     }

@@ -50,6 +50,7 @@ data class UserSettings(
     val showLyricsRomanization: Boolean = true,
     val fullscreenBackdropMode: String = "split",
     val playerLayoutMode: String = "immersive",
+    val hasSeenPlayerLayoutIntro: Boolean = false,
     val replayGainEnabled: Boolean = false,
     val replayGainMode: String = "track",
     val crossfadeEnabled: Boolean = false,

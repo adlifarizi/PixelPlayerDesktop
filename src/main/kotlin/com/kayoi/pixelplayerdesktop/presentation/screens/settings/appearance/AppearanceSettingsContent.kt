@@ -53,7 +53,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.kayoi.pixelplayerdesktop.data.preferences.PlayerLayoutMode
 import com.kayoi.pixelplayerdesktop.presentation.components.TrackDialogInput
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavDestination
 import androidx.compose.material3.AlertDialog
@@ -112,7 +111,8 @@ fun LazyListScope.appearanceSettingsContent(
     isDynamicColor: Boolean,
     onToggleDarkTheme: () -> Unit,
     onToggleDynamicColor: () -> Unit,
-    onOpenPaletteStyleDetail: () -> Unit
+    onOpenPaletteStyleDetail: () -> Unit,
+    onOpenPlayerStyleDetail: () -> Unit
 ) {
                 item {
                     val appLanguage by viewModel.appLanguage.collectAsState()
@@ -302,23 +302,20 @@ fun LazyListScope.appearanceSettingsContent(
                 item {
                     val currentPaletteStyle by viewModel.albumArtPaletteStyle.collectAsState()
                     val showPlayerFileInfo by viewModel.showPlayerFileInfo.collectAsState()
-                    val playerLayoutMode by viewModel.playerLayoutMode.collectAsState()
                     val nowPlayingCount = if (isDynamicColor) 4 else 3
 
                     SettingsSubsection(title = stringResource(Res.string.settings_section_now_playing)) {
-                        ExpressiveSwitchRow(
+                        ExpressiveSettingsRow(
                             title = stringResource(Res.string.settings_player_layout_title),
                             subtitle = stringResource(Res.string.settings_player_layout_subtitle),
-                            checked = playerLayoutMode == PlayerLayoutMode.IMMERSIVE,
-                            onCheckedChange = { useNew ->
-                                viewModel.setPlayerLayoutMode(
-                                    if (useNew) PlayerLayoutMode.IMMERSIVE else PlayerLayoutMode.CLASSIC
-                                )
-                            },
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_view_quilt), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
                             },
-                            shape = getGroupShape(0, nowPlayingCount)
+                            trailingIcon = {
+                                Icon(painterResource(Res.drawable.ic_rounded_chevron_right), null, tint = colors.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(22.dp))
+                            },
+                            shape = getGroupShape(0, nowPlayingCount),
+                            onClick = onOpenPlayerStyleDetail
                         )
 
                         ExpressiveSwitchRow(
