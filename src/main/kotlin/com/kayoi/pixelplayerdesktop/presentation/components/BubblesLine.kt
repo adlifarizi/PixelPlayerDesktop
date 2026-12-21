@@ -98,9 +98,10 @@ fun BubblesLine(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = 4.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onSeek)
-                .padding(vertical = 8.dp, horizontal = 10.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             contentAlignment = contentAlignment
         ) {
             Canvas(

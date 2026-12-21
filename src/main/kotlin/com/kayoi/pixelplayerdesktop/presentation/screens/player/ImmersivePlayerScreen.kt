@@ -1214,7 +1214,6 @@ private fun CardWideStage(
         val referenceCardHeight = maxHeight - chromeTopInset - outerBottom
         val cardGap = if (maxWidth < 1100.dp) 16.dp else 20.dp
         val cardShape = RoundedCornerShape(if (maxWidth < 1100.dp) 24.dp else 28.dp)
-        val lyricsHorizontalPadding = if (maxWidth < 1100.dp) 18.dp else 26.dp
         val lyricsVerticalPadding = if (maxHeight < 720.dp) 12.dp else 16.dp
 
         Row(
@@ -1299,10 +1298,7 @@ private fun CardWideStage(
                     onChromeHoverChanged = onChromeHoverChanged,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(
-                            horizontal = lyricsHorizontalPadding,
-                            vertical = lyricsVerticalPadding
-                        )
+                        .padding(vertical = lyricsVerticalPadding)
                 )
             }
         }
@@ -1364,6 +1360,13 @@ private fun CompactStage(
     val headerPlaceholder = lerp(colors.primaryContainer, accentPlaceholder, accentAmount)
     val headerShadow = lerp(colors.primary, colors.onPrimaryContainer, accentAmount)
     val hasArtwork = !song.albumArtUriString.isNullOrBlank()
+    // Both cards are drawn past their content bounds by the same amount, so their outer edges
+    // line up even though the header and the lyrics pane pad their contents differently.
+    val cardBleedH = if (isTiny) 10.dp else 12.dp
+    val cardBleedV = if (isTiny) 6.dp else 10.dp
+    val cardGap = cardBleedV * 2 + 8.dp
+    val lyricsCardRadius = if (isTiny) 16.dp else 22.dp
+    val lyricsCardShape = RoundedCornerShape(lyricsCardRadius)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1380,8 +1383,8 @@ private fun CompactStage(
                 // Draw the song card behind the header instead of padding the row, so the card
                 // geometry is identical across Split / Ambient / Plain.
                 .drawBehind {
-                    val h = (if (isTiny) 10.dp else 12.dp).toPx()
-                    val v = (if (isTiny) 6.dp else 10.dp).toPx()
+                    val h = cardBleedH.toPx()
+                    val v = cardBleedV.toPx()
                     drawRoundRect(
                         color = headerCard,
                         topLeft = Offset(-h, -v),
@@ -1453,14 +1456,23 @@ private fun CompactStage(
             }
         }
 
-        Spacer(Modifier.height(if (isTiny) 8.dp else 12.dp))
+        Spacer(Modifier.height(cardGap))
 
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(if (isTiny) 16.dp else 22.dp))
-                .background(lyricsCard)
+                .drawBehind {
+                    val h = cardBleedH.toPx()
+                    val v = cardBleedV.toPx()
+                    drawRoundRect(
+                        color = lyricsCard,
+                        topLeft = Offset(-h, -v),
+                        size = Size(size.width + h * 2, size.height + v * 2),
+                        cornerRadius = CornerRadius(lyricsCardRadius.toPx())
+                    )
+                }
+                .clip(lyricsCardShape)
         ) {
             LyricsPane(
                 lyrics = playerInfo.lyrics,
@@ -1488,10 +1500,7 @@ private fun CompactStage(
                 onChromeHoverChanged = onChromeHoverChanged,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(
-                        horizontal = if (isTiny) 8.dp else 14.dp,
-                        vertical = if (isTiny) 4.dp else 8.dp
-                    )
+                    .padding(vertical = if (isTiny) 4.dp else 8.dp)
             )
         }
 

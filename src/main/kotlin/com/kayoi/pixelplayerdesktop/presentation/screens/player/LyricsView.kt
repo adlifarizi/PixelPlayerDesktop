@@ -46,12 +46,17 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,6 +75,42 @@ import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMi
 import com.kayoi.pixelplayerdesktop.presentation.components.BubblesLine
 import com.kayoi.pixelplayerdesktop.utils.lyrics.MultiLangRomanizer
 import com.kayoi.pixelplayerdesktop.utils.lyrics.lyricOverflowPx
+
+private const val INACTIVE_LINE_SCALE = 17f / 23f
+
+private fun lyricTierSizes(textSize: String): Pair<Float, Float> = when (textSize.lowercase()) {
+    "small" -> 18f to 13f
+    "large" -> 33f to 24f
+    else -> 25f to 18f
+}
+
+private fun compactLyricSize(base: TextUnit, isCompact: Boolean, isVeryCompact: Boolean): TextUnit = when {
+    isVeryCompact -> (base.value - 4f).sp
+    isCompact -> (base.value - 2f).sp
+    else -> base
+}
+
+private fun compactRomanizationSize(base: TextUnit, isCompact: Boolean): TextUnit =
+    if (isCompact) (base.value - 3f).sp else base
+
+// Masks the list's own rendering with an alpha gradient at both ends; DstIn needs an offscreen
+// layer so the mask only applies to the list, not whatever is drawn behind it.
+private fun Modifier.verticalEdgeFade(fadeHeight: Dp): Modifier = graphicsLayer {
+    compositingStrategy = CompositingStrategy.Offscreen
+}.drawWithContent {
+    drawContent()
+    val fraction = (fadeHeight.toPx() / size.height).coerceIn(0f, 0.5f)
+    if (fraction <= 0f) return@drawWithContent
+    drawRect(
+        brush = Brush.verticalGradient(
+            0f to Color.Transparent,
+            fraction to Color.Black,
+            1f - fraction to Color.Black,
+            1f to Color.Transparent
+        ),
+        blendMode = BlendMode.DstIn
+    )
+}
 
 @Composable
 fun LyricsView(
@@ -208,24 +249,18 @@ fun LyricsView(
                 isCompact -> 28.dp
                 else -> 64.dp
             }
-            val itemSpacing = (if (isCompact) 8.dp else 12.dp) * textScale
+            val itemSpacing = (if (isCompact) 4.dp else 8.dp) * textScale
+            val edgeFade = when {
+                isVeryCompact -> 8.dp
+                isCompact -> 12.dp
+                else -> 24.dp
+            }
 
-            val (rawMainSize, rawRomanSize) = when (textSize.lowercase()) {
-                "small" -> 18.sp to 13.5.sp
-                "large" -> 28.sp to 19.5.sp
-                else -> 23.sp to 16.5.sp
-            }
-            val baseMainSize = (rawMainSize.value * textScale).sp
-            val baseRomanSize = (rawRomanSize.value * textScale).sp
-            val mainFontSize = when {
-                isVeryCompact -> (baseMainSize.value - 4f).sp
-                isCompact -> (baseMainSize.value - 2f).sp
-                else -> baseMainSize
-            }
-            val romanizationFontSize = when {
-                isCompact -> (baseRomanSize.value - 3f).sp
-                else -> baseRomanSize
-            }
+            val (rawMainSize, rawRomanSize) = lyricTierSizes(textSize)
+            val baseMainSize = (rawMainSize * textScale).sp
+            val baseRomanSize = (rawRomanSize * textScale).sp
+            val mainFontSize = compactLyricSize(baseMainSize, isCompact, isVeryCompact)
+            val romanizationFontSize = compactRomanizationSize(baseRomanSize, isCompact)
 
             if (visibleHeightPx != null) {
                 // Offset from the active line's own top, so variable item heights (wrapped
@@ -300,7 +335,8 @@ fun LyricsView(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = if (isCompact) 16.dp else 24.dp),
+                    .verticalEdgeFade(edgeFade)
+                    .padding(horizontal = if (isCompact) 12.dp else 16.dp),
                 contentPadding = PaddingValues(top = topPadding, bottom = bottomPadding),
                 verticalArrangement = Arrangement.spacedBy(itemSpacing)
             ) {
@@ -318,7 +354,7 @@ fun LyricsView(
                     )
                 } else {
                     val scaleAnim = animateFloatAsState(
-                        targetValue = if (isActive) 1f else 17f / 23f,
+                        targetValue = if (isActive) 1f else INACTIVE_LINE_SCALE,
                         animationSpec = spring(stiffness = Spring.StiffnessLow),
                         label = "lyricScale"
                     )
@@ -351,9 +387,10 @@ fun LyricsView(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(horizontal = 4.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { onSeekToMs(((line.time - syncOffsetMs).toLong()).coerceAtLeast(0L)) }
-                            .padding(vertical = 4.dp * textScale, horizontal = 10.dp)
+                            .padding(horizontal = 8.dp, vertical = 3.dp * textScale)
                             .graphicsLayer {
                                 scaleX = scaleAnim.value
                                 scaleY = scaleAnim.value
@@ -428,22 +465,32 @@ fun LyricsView(
         BoxWithConstraints(modifier = modifier.fillMaxSize()) {
             val totalHeight = maxHeight
             val isCompact = totalHeight < 280.dp
+            val isVeryCompact = totalHeight < 190.dp
             val topPadding = if (isCompact) 12.dp else 28.dp
             val bottomPadding = if (isCompact) 20.dp else 56.dp
-            val itemSpacing = if (isCompact) 8.dp else 12.dp
-
-            val (rawPlainMainSize, rawPlainRomanSize) = when (textSize.lowercase()) {
-                "small" -> 15.sp to 12.5.sp
-                "large" -> 21.sp to 17.sp
-                else -> 18.sp to 14.5.sp
+            val itemSpacing = (if (isCompact) 4.dp else 8.dp) * textScale
+            val edgeFade = when {
+                isVeryCompact -> 8.dp
+                isCompact -> 12.dp
+                else -> 24.dp
             }
-            val plainMainFontSize = (rawPlainMainSize.value * textScale).sp
-            val plainRomanFontSize = (rawPlainRomanSize.value * textScale).sp
+
+            val (rawMainSize, rawRomanSize) = lyricTierSizes(textSize)
+            val plainMainFontSize = compactLyricSize(
+                (rawMainSize * INACTIVE_LINE_SCALE * textScale).sp,
+                isCompact = isCompact,
+                isVeryCompact = isVeryCompact
+            )
+            val plainRomanFontSize = compactRomanizationSize(
+                (rawRomanSize * 0.8f * textScale).sp,
+                isCompact = isCompact
+            )
 
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = if (isCompact) 18.dp else 28.dp),
+                    .verticalEdgeFade(edgeFade)
+                    .padding(horizontal = if (isCompact) 12.dp else 16.dp),
                 contentPadding = PaddingValues(top = topPadding, bottom = bottomPadding),
                 verticalArrangement = Arrangement.spacedBy(itemSpacing)
             ) {
@@ -459,7 +506,9 @@ fun LyricsView(
                 }
 
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 3.dp * textScale, horizontal = 12.dp),
                     horizontalAlignment = horizontalAlignment
                 ) {
                     Text(
