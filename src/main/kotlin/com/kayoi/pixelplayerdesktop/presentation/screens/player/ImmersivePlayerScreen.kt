@@ -36,12 +36,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -49,8 +51,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -97,6 +97,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -120,7 +121,6 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_cloud
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_favorite_border
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_fullscreen
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_graphic_eq
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_image
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_keyboard_arrow_down
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_more_vert
@@ -133,10 +133,6 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_search
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_shuffle
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_skip_next
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_skip_previous
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_speaker
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_speed
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_timer
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_tune
 import com.kayoi.pixelplayerdesktop.presentation.components.ArtworkCacheKey
 import com.kayoi.pixelplayerdesktop.presentation.components.ArtworkLoader
 import com.kayoi.pixelplayerdesktop.presentation.components.ArtworkSize
@@ -968,8 +964,13 @@ private fun ImmersiveStage(
                 if (cursorHidden && hiddenCursor != null) hiddenCursor else PointerIcon.Default
             )
     ) {
-        val isCompact = maxWidth < 960.dp || maxHeight < 600.dp
-        val isTiny = maxHeight < 520.dp
+        // Read LocalDensity directly so dp breakpoints re-evaluate on app scale changes even
+        // when the window's pixel constraints stay identical.
+        val density = LocalDensity.current
+        val stageWidth = with(density) { constraints.maxWidth.toDp() }
+        val stageHeight = with(density) { constraints.maxHeight.toDp() }
+        val isCompact = stageWidth < 800.dp || stageHeight < 600.dp
+        val isTiny = stageHeight < 520.dp
 
         // Warm the current cover while in Split/Plain so switching back to Ambient can crossfade
         // straight into the image, and prefetch the next track in every mode.
@@ -1085,7 +1086,7 @@ private fun ImmersiveStage(
                     )
                     .then(
                         if (isCompact) Modifier.fillMaxSize()
-                        else Modifier.fillMaxHeight().width(if (maxWidth < 1100.dp) 320.dp else 360.dp)
+                        else Modifier.fillMaxHeight().width(if (stageWidth < 1100.dp) 320.dp else 360.dp)
                     )
             ) {
                 Surface(
@@ -1197,9 +1198,12 @@ private fun CardWideStage(
     val songCard = colors.primaryContainer.copy(alpha = splitFraction)
     val lyricsCard = colors.surfaceContainerLow.copy(alpha = splitFraction)
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val outerHorizontal = if (maxWidth < 1100.dp) 20.dp else 26.dp
-        val chromeTopInset = if (maxHeight < 720.dp) 64.dp else 76.dp
-        val outerBottom = if (maxHeight < 720.dp) 20.dp else 24.dp
+        val density = LocalDensity.current
+        val availableWidth = with(density) { constraints.maxWidth.toDp() }
+        val availableHeight = with(density) { constraints.maxHeight.toDp() }
+        val outerHorizontal = if (availableWidth < 1100.dp) 20.dp else 26.dp
+        val chromeTopInset = if (availableHeight < 720.dp) 64.dp else 76.dp
+        val outerBottom = if (availableHeight < 720.dp) 20.dp else 24.dp
         // With the chrome up the top inset makes room for it; when the chrome hides it relaxes
         // down to the bottom margin so the cards grow upward instead of leaving a dead strip.
         // Both cards (and Ambient/Plain, which share this frame) use the same animated inset.
@@ -1211,10 +1215,21 @@ private fun CardWideStage(
         val frameGrowth = chromeTopInset - topInset
         // Keep the artwork sized for the chrome-visible frame so only the frame breathes; the
         // content re-centres in the taller card instead of growing.
-        val referenceCardHeight = maxHeight - chromeTopInset - outerBottom
-        val cardGap = if (maxWidth < 1100.dp) 16.dp else 20.dp
-        val cardShape = RoundedCornerShape(if (maxWidth < 1100.dp) 24.dp else 28.dp)
-        val lyricsVerticalPadding = if (maxHeight < 720.dp) 12.dp else 16.dp
+        val referenceCardHeight = availableHeight - chromeTopInset - outerBottom
+        val cardGap = if (availableWidth < 1100.dp) 16.dp else 20.dp
+        val cardShape = RoundedCornerShape(if (availableWidth < 1100.dp) 24.dp else 28.dp)
+        val lyricsVerticalPadding = if (availableHeight < 720.dp) 12.dp else 16.dp
+        val rowContentWidth = availableWidth - outerHorizontal * 2 - cardGap
+        // Keep the player wide enough for the full transport row plus card padding.
+        val playerPanelWidth = (rowContentWidth * 0.42f).coerceIn(380.dp, 560.dp)
+        val horizontalPadding = if (playerPanelWidth < 420.dp) 20.dp else 30.dp
+        val verticalPadding = if (referenceCardHeight < 620.dp) 16.dp else 22.dp
+        val artSide = minOf(
+            (playerPanelWidth - horizontalPadding * 2).coerceAtLeast(120.dp),
+            (referenceCardHeight - verticalPadding * 2 - WideTransportReserve - 150.dp).coerceAtLeast(120.dp),
+            460.dp
+        )
+        val panelWidth = (playerPanelWidth - horizontalPadding * 2).coerceAtLeast(1.dp)
 
         Row(
             modifier = Modifier
@@ -1229,45 +1244,30 @@ private fun CardWideStage(
         ) {
             Box(
                 modifier = Modifier
-                    .weight(0.40f)
+                    .width(playerPanelWidth)
                     .fillMaxHeight()
                     .clip(cardShape)
                     .background(songCard)
+                    .padding(horizontal = horizontalPadding, vertical = verticalPadding),
+                contentAlignment = Alignment.Center
             ) {
-                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                    val horizontalPadding = if (maxWidth < 420.dp) 20.dp else 30.dp
-                    val verticalPadding = if (referenceCardHeight < 620.dp) 16.dp else 22.dp
-                    val artSide = minOf(
-                        (maxWidth - horizontalPadding * 2).coerceAtLeast(120.dp),
-                        (referenceCardHeight - verticalPadding * 2 - WideTransportReserve - 150.dp).coerceAtLeast(120.dp),
-                        460.dp
-                    )
-                    val panelWidth = (maxWidth - horizontalPadding * 2).coerceAtLeast(1.dp)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = horizontalPadding, vertical = verticalPadding),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        NowPlayingPanel(
-                            actions = actions,
-                            song = song,
-                            playerInfo = playerInfo,
-                            currentPositionFlow = currentPositionFlow,
-                            artSide = artSide,
-                            controlsVisible = controlsVisible,
-                            showPlayerFileInfo = showPlayerFileInfo,
-                            onAccent = accented,
-                            onChromeHoverChanged = onChromeHoverChanged,
-                            modifier = Modifier.width(panelWidth)
-                        )
-                    }
-                }
+                NowPlayingPanel(
+                    actions = actions,
+                    song = song,
+                    playerInfo = playerInfo,
+                    currentPositionFlow = currentPositionFlow,
+                    artSide = artSide,
+                    controlsVisible = controlsVisible,
+                    showPlayerFileInfo = showPlayerFileInfo,
+                    onAccent = accented,
+                    onChromeHoverChanged = onChromeHoverChanged,
+                    modifier = Modifier.width(panelWidth)
+                )
             }
 
             Box(
                 modifier = Modifier
-                    .weight(0.60f)
+                    .weight(1f)
                     .fillMaxHeight()
                     .clip(cardShape)
                     .background(lyricsCard)
@@ -1563,11 +1563,12 @@ private fun NowPlayingPanel(
     )
     Box(modifier = modifier.fillMaxHeight()) {
         Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = controlsReserve),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            Spacer(Modifier.weight(1f))
-
             AsyncArtworkImage(
                 artworkUri = song.albumArtUriString,
                 targetSize = ArtworkSize.LARGE,
@@ -1578,7 +1579,9 @@ private fun NowPlayingPanel(
                 contentColor = colors.onPrimaryContainer,
                 contentDescription = stringResource(Res.string.player_artwork_cd, song.title),
                 modifier = Modifier
-                    .size(artSide)
+                    .weight(1f, fill = false)
+                    .sizeIn(maxWidth = artSide, maxHeight = artSide)
+                    .aspectRatio(1f)
                     .then(
                         if (hasArtwork) {
                             Modifier.shadow(
@@ -1658,9 +1661,6 @@ private fun NowPlayingPanel(
                         )
                 )
             }
-
-            Spacer(Modifier.height(controlsReserve))
-            Spacer(Modifier.weight(1f))
         }
 
         Box(
@@ -1826,7 +1826,7 @@ private fun ImmersiveTopBar(
                                 indication = LocalIndication.current,
                                 onClick = onExit
                             )
-                            .padding(end = 12.dp),
+                            .padding(end = if (compact) 0.dp else 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
@@ -1843,21 +1843,23 @@ private fun ImmersiveTopBar(
                                 modifier = Modifier.size(HeaderControlIconSize)
                             )
                         }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = stringResource(Res.string.player_now_playing),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.onSurface
-                        )
-                        if (isCloudSong) {
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Icon(
-                                painter = painterResource(Res.drawable.ic_rounded_cloud),
-                                contentDescription = stringResource(Res.string.player_cloud_song_cd),
-                                tint = colors.primary,
-                                modifier = Modifier.size(HeaderControlIconSize)
+                        if (!compact) {
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = stringResource(Res.string.player_now_playing),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.onSurface
                             )
+                            if (isCloudSong) {
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Icon(
+                                    painter = painterResource(Res.drawable.ic_rounded_cloud),
+                                    contentDescription = stringResource(Res.string.player_cloud_song_cd),
+                                    tint = colors.primary,
+                                    modifier = Modifier.size(HeaderControlIconSize)
+                                )
+                            }
                         }
                     }
                 }
@@ -1917,10 +1919,6 @@ private fun ImmersiveTopBar(
 
                 if (!isFullscreen) {
                     Spacer(Modifier.width(8.dp))
-                    var showTuneMenu by remember { mutableStateOf(false) }
-                    val anyAudioTweakActive = equalizerEnabled || playbackSpeed != 1.0f || isSleepTimerActive
-                    val tuneContainerColor = if (anyAudioTweakActive) colors.primary else colors.surfaceContainerHighest
-                    val tuneContentColor = if (anyAudioTweakActive) colors.onPrimary else colors.onSurface
 
                     AppTooltip(
                         text = stringResource(Res.string.player_fullscreen_tooltip),
@@ -1950,145 +1948,16 @@ private fun ImmersiveTopBar(
 
                     Spacer(modifier = Modifier.width(buttonGap))
 
-                    Box {
-                        AppTooltip(
-                            text = stringResource(Res.string.player_equalizer) + " / " +
-                                stringResource(Res.string.player_speed_label) + " / " +
-                                stringResource(Res.string.player_sleep_timer),
-                            alignment = Alignment.BottomCenter,
-                            offset = DpOffset(0.dp, 6.dp)
-                        ) {
-                            HeaderControlButton(
-                                onClick = { showTuneMenu = true },
-                                shape = RoundedCornerShape(innerCorner),
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = tuneContainerColor,
-                                    contentColor = tuneContentColor
-                                ),
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.ic_rounded_tune),
-                                    contentDescription = stringResource(Res.string.player_equalizer),
-                                    modifier = Modifier.size(HeaderControlIconSize)
-                                )
-                            }
-                        }
-
-                        DropdownMenu(
-                            expanded = showTuneMenu,
-                            onDismissRequest = { showTuneMenu = false },
-                            offset = DpOffset(0.dp, 8.dp),
-                            shape = RoundedCornerShape(18.dp),
-                            containerColor = colors.surfaceContainerHigh
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(Res.string.player_equalizer)) },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(Res.drawable.ic_rounded_graphic_eq),
-                                        contentDescription = null,
-                                        tint = if (equalizerEnabled) colors.primary else colors.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                },
-                                trailingIcon = if (equalizerEnabled) {
-                                    {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(8.dp)
-                                                .clip(CircleShape)
-                                                .background(colors.primary)
-                                        )
-                                    }
-                                } else null,
-                                onClick = {
-                                    showTuneMenu = false
-                                    actions.onOpenEqualizer()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(Res.string.player_audio_output_device)) },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(Res.drawable.ic_rounded_speaker),
-                                        contentDescription = null,
-                                        tint = colors.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                },
-                                onClick = {
-                                    showTuneMenu = false
-                                    actions.onOpenAudioDevice()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        if (playbackSpeed != 1.0f) {
-                                            stringResource(Res.string.player_speed_active, playbackSpeed.toString())
-                                        } else {
-                                            stringResource(Res.string.player_speed_label)
-                                        }
-                                    )
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(Res.drawable.ic_rounded_speed),
-                                        contentDescription = null,
-                                        tint = if (playbackSpeed != 1.0f) colors.primary else colors.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                },
-                                trailingIcon = if (playbackSpeed != 1.0f) {
-                                    {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(8.dp)
-                                                .clip(CircleShape)
-                                                .background(colors.primary)
-                                        )
-                                    }
-                                } else null,
-                                onClick = {
-                                    showTuneMenu = false
-                                    actions.onOpenPlaybackSpeed()
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        if (isSleepTimerActive) {
-                                            stringResource(Res.string.player_sleep_timer_active)
-                                        } else {
-                                            stringResource(Res.string.player_sleep_timer)
-                                        }
-                                    )
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(Res.drawable.ic_rounded_timer),
-                                        contentDescription = null,
-                                        tint = if (isSleepTimerActive) colors.primary else colors.onSurfaceVariant,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                },
-                                trailingIcon = if (isSleepTimerActive) {
-                                    {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(8.dp)
-                                                .clip(CircleShape)
-                                                .background(colors.primary)
-                                        )
-                                    }
-                                } else null,
-                                onClick = {
-                                    showTuneMenu = false
-                                    actions.onOpenSleepTimer()
-                                }
-                            )
-                        }
-                    }
+                    PlayerTuneButton(
+                        equalizerEnabled = equalizerEnabled,
+                        playbackSpeed = playbackSpeed,
+                        isSleepTimerActive = isSleepTimerActive,
+                        onOpenEqualizer = actions.onOpenEqualizer,
+                        onOpenAudioDevice = actions.onOpenAudioDevice,
+                        onOpenPlaybackSpeed = actions.onOpenPlaybackSpeed,
+                        onOpenSleepTimer = actions.onOpenSleepTimer,
+                        shape = RoundedCornerShape(innerCorner)
+                    )
 
                     Spacer(modifier = Modifier.width(buttonGap))
 

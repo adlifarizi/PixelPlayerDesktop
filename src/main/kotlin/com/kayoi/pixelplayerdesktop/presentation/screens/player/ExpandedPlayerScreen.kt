@@ -299,7 +299,7 @@ fun ExpandedPlayerScreen(
                                         indication = LocalIndication.current,
                                         onClick = onClose
                                     )
-                                    .padding(end = 12.dp),
+                                    .padding(end = if (isCompactLayout) 0.dp else 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
@@ -316,21 +316,23 @@ fun ExpandedPlayerScreen(
                                         modifier = Modifier.size(HeaderControlIconSize)
                                     )
                                 }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = stringResource(Res.string.player_now_playing),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.onSurface
-                                )
-                                if (isCloudSong) {
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Icon(
-                                        painter = painterResource(Res.drawable.ic_rounded_cloud),
-                                        contentDescription = stringResource(Res.string.player_cloud_song_cd),
-                                        tint = colors.primary,
-                                        modifier = Modifier.size(HeaderControlIconSize)
+                                if (!isCompactLayout) {
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        text = stringResource(Res.string.player_now_playing),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = colors.onSurface
                                     )
+                                    if (isCloudSong) {
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Icon(
+                                            painter = painterResource(Res.drawable.ic_rounded_cloud),
+                                            contentDescription = stringResource(Res.string.player_cloud_song_cd),
+                                            tint = colors.primary,
+                                            modifier = Modifier.size(HeaderControlIconSize)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -344,9 +346,6 @@ fun ExpandedPlayerScreen(
                         modifier = Modifier.windowInteractiveArea(captionOwner),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val equalizerContainerColor = if (equalizerEnabled) colors.primary else colors.surfaceContainerHighest
-                        val equalizerContentColor = if (equalizerEnabled) colors.onPrimary else colors.onSurface
-
                         AppTooltip(
                             text = stringResource(Res.string.player_fullscreen_tooltip),
                             alignment = Alignment.BottomCenter,
@@ -375,128 +374,140 @@ fun ExpandedPlayerScreen(
 
                         Spacer(modifier = Modifier.width(buttonGap))
 
-                        AppTooltip(
-                            text = stringResource(Res.string.player_equalizer),
-                            alignment = Alignment.BottomCenter,
-                            offset = DpOffset(0.dp, 6.dp)
-                        ) {
-                            HeaderControlButton(
-                                onClick = { showEqualizerDialog = true },
+                        if (isCompactLayout) {
+                            PlayerTuneButton(
+                                equalizerEnabled = equalizerEnabled,
+                                playbackSpeed = playbackSpeed,
+                                isSleepTimerActive = isSleepTimerActive,
+                                onOpenEqualizer = { showEqualizerDialog = true },
+                                onOpenAudioDevice = { showAudioDeviceDialog = true },
+                                onOpenPlaybackSpeed = { showPlaybackSpeedDialog = true },
+                                onOpenSleepTimer = { showSleepTimerDialog = true },
                                 shape = RoundedCornerShape(
                                     topStart = innerCorner,
                                     bottomStart = innerCorner,
                                     topEnd = innerCorner,
                                     bottomEnd = innerCorner
-                                ),
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = equalizerContainerColor,
-                                    contentColor = equalizerContentColor
-                                ),
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.ic_rounded_graphic_eq),
-                                    contentDescription = stringResource(Res.string.player_equalizer),
-                                    modifier = Modifier.size(HeaderControlIconSize)
                                 )
-                            }
-                        }
+                            )
+                        } else {
+                            val equalizerContainerColor = if (equalizerEnabled) colors.primary else colors.surfaceContainerHighest
+                            val equalizerContentColor = if (equalizerEnabled) colors.onPrimary else colors.onSurface
 
-                        Spacer(modifier = Modifier.width(buttonGap))
-
-                        AppTooltip(
-                            text = stringResource(Res.string.player_audio_output_device),
-                            alignment = Alignment.BottomCenter,
-                            offset = DpOffset(0.dp, 6.dp)
-                        ) {
-                            HeaderControlButton(
-                                onClick = { showAudioDeviceDialog = true },
-                                shape = RoundedCornerShape(
-                                    topStart = innerCorner,
-                                    bottomStart = innerCorner,
-                                    topEnd = innerCorner,
-                                    bottomEnd = innerCorner
-                                ),
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = colors.surfaceContainerHighest,
-                                    contentColor = colors.onSurface
-                                ),
+                            AppTooltip(
+                                text = stringResource(Res.string.player_equalizer),
+                                alignment = Alignment.BottomCenter,
+                                offset = DpOffset(0.dp, 6.dp)
                             ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.ic_rounded_speaker),
-                                    contentDescription = stringResource(Res.string.player_audio_output_device),
-                                    modifier = Modifier.size(HeaderControlIconSize)
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.width(buttonGap))
-
-                        val speedContainerColor = if (playbackSpeed != 1.0f) colors.primary else colors.surfaceContainerHighest
-                        val speedContentColor = if (playbackSpeed != 1.0f) colors.onPrimary else colors.onSurface
-
-                        AppTooltip(
-                            text = if (playbackSpeed != 1.0f) stringResource(Res.string.player_speed_active, playbackSpeed.toString()) else stringResource(Res.string.player_speed_label),
-                            alignment = Alignment.BottomCenter,
-                            offset = DpOffset(0.dp, 6.dp)
-                        ) {
-                            HeaderControlButton(
-                                onClick = { showPlaybackSpeedDialog = true },
-                                shape = RoundedCornerShape(
-                                    topStart = innerCorner,
-                                    bottomStart = innerCorner,
-                                    topEnd = innerCorner,
-                                    bottomEnd = innerCorner
-                                ),
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = speedContainerColor,
-                                    contentColor = speedContentColor
-                                ),
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.ic_rounded_speed),
-                                    contentDescription = stringResource(Res.string.player_speed_label),
-                                    modifier = Modifier.size(HeaderControlIconSize)
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.width(buttonGap))
-
-                        val sleepTimerContainerColor = if (isSleepTimerActive) colors.primary else colors.surfaceContainerHighest
-                        val sleepTimerContentColor = if (isSleepTimerActive) colors.onPrimary else colors.onSurface
-
-                        AppTooltip(
-                            text = if (isSleepTimerActive) stringResource(Res.string.player_sleep_timer_active) else stringResource(Res.string.player_sleep_timer),
-                            alignment = Alignment.BottomCenter,
-                            offset = DpOffset(0.dp, 6.dp)
-                        ) {
-                            HeaderControlButton(
-                                onClick = { showSleepTimerDialog = true },
-                                shape = if (isCompactLayout) {
-                                    RoundedCornerShape(
+                                HeaderControlButton(
+                                    onClick = { showEqualizerDialog = true },
+                                    shape = RoundedCornerShape(
                                         topStart = innerCorner,
                                         bottomStart = innerCorner,
                                         topEnd = innerCorner,
                                         bottomEnd = innerCorner
+                                    ),
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        containerColor = equalizerContainerColor,
+                                        contentColor = equalizerContentColor
+                                    ),
+                                ) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.ic_rounded_graphic_eq),
+                                        contentDescription = stringResource(Res.string.player_equalizer),
+                                        modifier = Modifier.size(HeaderControlIconSize)
                                     )
-                                } else {
-                                    RoundedCornerShape(
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.width(buttonGap))
+
+                            AppTooltip(
+                                text = stringResource(Res.string.player_audio_output_device),
+                                alignment = Alignment.BottomCenter,
+                                offset = DpOffset(0.dp, 6.dp)
+                            ) {
+                                HeaderControlButton(
+                                    onClick = { showAudioDeviceDialog = true },
+                                    shape = RoundedCornerShape(
+                                        topStart = innerCorner,
+                                        bottomStart = innerCorner,
+                                        topEnd = innerCorner,
+                                        bottomEnd = innerCorner
+                                    ),
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        containerColor = colors.surfaceContainerHighest,
+                                        contentColor = colors.onSurface
+                                    ),
+                                ) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.ic_rounded_speaker),
+                                        contentDescription = stringResource(Res.string.player_audio_output_device),
+                                        modifier = Modifier.size(HeaderControlIconSize)
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.width(buttonGap))
+
+                            val speedContainerColor = if (playbackSpeed != 1.0f) colors.primary else colors.surfaceContainerHighest
+                            val speedContentColor = if (playbackSpeed != 1.0f) colors.onPrimary else colors.onSurface
+
+                            AppTooltip(
+                                text = if (playbackSpeed != 1.0f) stringResource(Res.string.player_speed_active, playbackSpeed.toString()) else stringResource(Res.string.player_speed_label),
+                                alignment = Alignment.BottomCenter,
+                                offset = DpOffset(0.dp, 6.dp)
+                            ) {
+                                HeaderControlButton(
+                                    onClick = { showPlaybackSpeedDialog = true },
+                                    shape = RoundedCornerShape(
+                                        topStart = innerCorner,
+                                        bottomStart = innerCorner,
+                                        topEnd = innerCorner,
+                                        bottomEnd = innerCorner
+                                    ),
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        containerColor = speedContainerColor,
+                                        contentColor = speedContentColor
+                                    ),
+                                ) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.ic_rounded_speed),
+                                        contentDescription = stringResource(Res.string.player_speed_label),
+                                        modifier = Modifier.size(HeaderControlIconSize)
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.width(buttonGap))
+
+                            val sleepTimerContainerColor = if (isSleepTimerActive) colors.primary else colors.surfaceContainerHighest
+                            val sleepTimerContentColor = if (isSleepTimerActive) colors.onPrimary else colors.onSurface
+
+                            AppTooltip(
+                                text = if (isSleepTimerActive) stringResource(Res.string.player_sleep_timer_active) else stringResource(Res.string.player_sleep_timer),
+                                alignment = Alignment.BottomCenter,
+                                offset = DpOffset(0.dp, 6.dp)
+                            ) {
+                                HeaderControlButton(
+                                    onClick = { showSleepTimerDialog = true },
+                                    shape = RoundedCornerShape(
                                         topStart = innerCorner,
                                         bottomStart = innerCorner,
                                         topEnd = outerCorner,
                                         bottomEnd = outerCorner
+                                    ),
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        containerColor = sleepTimerContainerColor,
+                                        contentColor = sleepTimerContentColor
+                                    ),
+                                ) {
+                                    Icon(
+                                        painter = painterResource(Res.drawable.ic_rounded_timer),
+                                        contentDescription = stringResource(Res.string.player_sleep_timer),
+                                        modifier = Modifier.size(HeaderControlIconSize)
                                     )
-                                },
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = sleepTimerContainerColor,
-                                    contentColor = sleepTimerContentColor
-                                ),
-                            ) {
-                                Icon(
-                                    painter = painterResource(Res.drawable.ic_rounded_timer),
-                                    contentDescription = stringResource(Res.string.player_sleep_timer),
-                                    modifier = Modifier.size(HeaderControlIconSize)
-                                )
+                                }
                             }
                         }
 
