@@ -191,7 +191,7 @@ fun SetupScreen(
                 }
             }
 
-            WindowControls(compact = true)
+            WindowControls()
         }
 
         BoxWithConstraints(

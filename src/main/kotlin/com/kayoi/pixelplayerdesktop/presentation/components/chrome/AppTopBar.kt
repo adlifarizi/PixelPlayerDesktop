@@ -3,8 +3,6 @@
 
 package com.kayoi.pixelplayerdesktop.presentation.components.chrome
 
-import com.kayoi.pixelplayerdesktop.presentation.components.*
-
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -54,6 +52,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kayoi.pixelplayerdesktop.presentation.components.AppTooltip
+import com.kayoi.pixelplayerdesktop.presentation.components.QueueToggleButton
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavDestination
 import com.kayoi.pixelplayerdesktop.utils.window.topBarSearchWidth
 
@@ -232,10 +231,7 @@ fun AppTopBar(
                 if (controlsVisible) {
                     Spacer(modifier = Modifier.width(if (queueWidth > 0.dp) 8.dp else 0.dp))
                     Box(modifier = Modifier.windowInteractiveArea()) {
-                        WindowControls(
-                            compact = availableWidth < 900.dp,
-                            chrome = windowChrome
-                        )
+                        WindowControls(chrome = windowChrome)
                     }
                 }
             }

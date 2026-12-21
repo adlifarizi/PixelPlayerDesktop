@@ -141,6 +141,9 @@ import com.kayoi.pixelplayerdesktop.presentation.components.ArtworkCacheKey
 import com.kayoi.pixelplayerdesktop.presentation.components.ArtworkLoader
 import com.kayoi.pixelplayerdesktop.presentation.components.ArtworkSize
 import com.kayoi.pixelplayerdesktop.presentation.components.AsyncArtworkImage
+import com.kayoi.pixelplayerdesktop.presentation.components.HeaderControlButton
+import com.kayoi.pixelplayerdesktop.presentation.components.HeaderControlHeight
+import com.kayoi.pixelplayerdesktop.presentation.components.HeaderControlIconSize
 import com.kayoi.pixelplayerdesktop.presentation.components.PlaybackCurrentTimeText
 import com.kayoi.pixelplayerdesktop.presentation.components.WavySliderExpressive
 import com.kayoi.pixelplayerdesktop.presentation.components.AppTooltip
@@ -1723,7 +1726,6 @@ private fun ImmersiveTopBar(
     val outerCorner = 26.dp
     val innerCorner = 4.dp
     val buttonGap = 4.dp
-    val buttonSize = 36.dp
 
     val barModifier = if (!isFullscreen) {
         modifier
@@ -1760,6 +1762,7 @@ private fun ImmersiveTopBar(
                             scaleX = pillScale
                             scaleY = pillScale
                         }
+                        .height(HeaderControlHeight)
                         .clip(RoundedCornerShape(50))
                         .background(pillBackground)
                         .clickable(
@@ -1767,7 +1770,8 @@ private fun ImmersiveTopBar(
                             indication = LocalIndication.current,
                             onClick = onExit
                         )
-                        .padding(start = 12.dp, end = 16.dp, top = 9.dp, bottom = 9.dp)
+                        .padding(start = 12.dp, end = 16.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -1777,7 +1781,7 @@ private fun ImmersiveTopBar(
                             painter = painterResource(Res.drawable.ic_rounded_keyboard_arrow_down),
                             contentDescription = null,
                             tint = pillContent,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(HeaderControlIconSize)
                         )
                         Text(
                             text = stringResource(Res.string.stage_exit_fullscreen),
@@ -1818,7 +1822,7 @@ private fun ImmersiveTopBar(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(HeaderControlHeight)
                                 .clip(CircleShape)
                                 .background(colors.surfaceContainerHighest),
                             contentAlignment = Alignment.Center
@@ -1827,7 +1831,7 @@ private fun ImmersiveTopBar(
                                 painter = painterResource(Res.drawable.ic_rounded_keyboard_arrow_down),
                                 contentDescription = stringResource(Res.string.player_collapse_tooltip),
                                 tint = colors.onSurface,
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(HeaderControlIconSize)
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
@@ -1843,7 +1847,7 @@ private fun ImmersiveTopBar(
                                 painter = painterResource(Res.drawable.ic_rounded_cloud),
                                 contentDescription = stringResource(Res.string.player_cloud_song_cd),
                                 tint = colors.primary,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(HeaderControlIconSize)
                             )
                         }
                     }
@@ -1868,6 +1872,7 @@ private fun ImmersiveTopBar(
                                 scaleX = backdropScale
                                 scaleY = backdropScale
                             }
+                            .height(HeaderControlHeight)
                             .clip(RoundedCornerShape(50))
                             .background(colors.surfaceContainerHighest.copy(alpha = if (isFullscreen) 0.62f else 0.90f))
                             .clickable(
@@ -1875,10 +1880,8 @@ private fun ImmersiveTopBar(
                                 indication = LocalIndication.current,
                                 onClick = onCycleBackdrop
                             )
-                            .padding(
-                                horizontal = if (compact) 8.dp else 10.dp,
-                                vertical = 7.dp
-                            )
+                            .padding(horizontal = if (compact) 8.dp else 10.dp),
+                        contentAlignment = Alignment.Center
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -1888,7 +1891,7 @@ private fun ImmersiveTopBar(
                                 painter = painterResource(Res.drawable.ic_rounded_image),
                                 contentDescription = stringResource(Res.string.stage_backdrop_cd, backdropLabel),
                                 tint = colors.onSurface.copy(alpha = 0.78f),
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(HeaderControlIconSize)
                             )
                             if (!compact) {
                                 Text(
@@ -1915,7 +1918,7 @@ private fun ImmersiveTopBar(
                         alignment = Alignment.BottomCenter,
                         offset = DpOffset(0.dp, 6.dp)
                     ) {
-                        FilledIconButton(
+                        HeaderControlButton(
                             onClick = actions.onEnterFullscreen,
                             shape = RoundedCornerShape(
                                 topStart = outerCorner,
@@ -1927,12 +1930,11 @@ private fun ImmersiveTopBar(
                                 containerColor = colors.surfaceContainerHighest,
                                 contentColor = colors.onSurface
                             ),
-                            modifier = Modifier.size(buttonSize)
                         ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_rounded_fullscreen),
                                 contentDescription = stringResource(Res.string.player_fullscreen_cd),
-                                modifier = Modifier.size(17.dp)
+                                modifier = Modifier.size(HeaderControlIconSize)
                             )
                         }
                     }
@@ -1947,19 +1949,18 @@ private fun ImmersiveTopBar(
                             alignment = Alignment.BottomCenter,
                             offset = DpOffset(0.dp, 6.dp)
                         ) {
-                            FilledIconButton(
+                            HeaderControlButton(
                                 onClick = { showTuneMenu = true },
                                 shape = RoundedCornerShape(innerCorner),
                                 colors = IconButtonDefaults.filledIconButtonColors(
                                     containerColor = tuneContainerColor,
                                     contentColor = tuneContentColor
                                 ),
-                                modifier = Modifier.size(buttonSize)
                             ) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_tune),
                                     contentDescription = stringResource(Res.string.player_equalizer),
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(HeaderControlIconSize)
                                 )
                             }
                         }
@@ -2094,14 +2095,13 @@ private fun ImmersiveTopBar(
                             topEnd = outerCorner,
                             bottomEnd = outerCorner
                         ),
-                        height = buttonSize,
                         containerColor = colors.surfaceContainerHighest,
                         contentColor = colors.onSurface
                     )
 
                     Spacer(modifier = Modifier.width(10.dp))
 
-                    WindowControls(compact = true, owner = captionOwner)
+                    WindowControls(owner = captionOwner)
                 }
             }
         }

@@ -3,8 +3,6 @@
 
 package com.kayoi.pixelplayerdesktop.presentation.components.chrome
 
-import com.kayoi.pixelplayerdesktop.presentation.components.*
-
 import androidx.compose.animation.animateColorAsState
 import com.kayoi.pixelplayerdesktop.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -19,6 +17,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -51,6 +50,8 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_maximize
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_minimize
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_window_restore
 import com.kayoi.pixelplayerdesktop.presentation.components.AppTooltip
+import com.kayoi.pixelplayerdesktop.presentation.components.HeaderControlHeight
+import com.kayoi.pixelplayerdesktop.presentation.components.HeaderControlIconSize
 import com.kayoi.pixelplayerdesktop.utils.window.CaptionButton
 import com.kayoi.pixelplayerdesktop.utils.window.CaptionHitAreas
 import com.kayoi.pixelplayerdesktop.utils.window.WINDOW_CONTROLS_WIDTH_DP
@@ -251,6 +252,10 @@ private val mediaControlPalette = ControlPalette(
     destructiveGlyph = Color.White
 )
 
+private val WindowControlPillPadding = 3.dp
+private val WindowControlGap = 2.dp
+private val WindowControlButtonSize = HeaderControlHeight - WindowControlPillPadding * 2
+
 /**
  * Minimize / close, and maximize where the window has a maximized state.
  *
@@ -268,7 +273,6 @@ private val mediaControlPalette = ControlPalette(
 fun WindowControls(
     modifier: Modifier = Modifier,
     chrome: WindowChrome = LocalWindowChrome.current,
-    compact: Boolean = false,
     includeMaximize: Boolean = true,
     onMedia: Boolean = false,
     owner: Any = LocalCaptionOwner.current
@@ -276,8 +280,6 @@ fun WindowControls(
     if (!chrome.isAvailable || chrome.isFullscreen) return
 
     val palette = if (onMedia) mediaControlPalette else themeControlPalette(MaterialTheme.colorScheme)
-    val buttonSize = if (compact) 28.dp else 30.dp
-    val glyphSize = if (compact) 14.dp else 15.dp
     val areas = chrome.captionAreas
 
     // The rects belong to whoever draws the bar: once this one leaves the composition (another
@@ -289,21 +291,21 @@ fun WindowControls(
     }
 
     Surface(
-        modifier = modifier,
+        modifier = modifier.height(HeaderControlHeight),
         shape = CircleShape,
         color = palette.shell,
         tonalElevation = 0.dp
     ) {
         Row(
-            modifier = Modifier.padding(3.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.padding(WindowControlPillPadding),
+            horizontalArrangement = Arrangement.spacedBy(WindowControlGap),
             verticalAlignment = Alignment.CenterVertically
         ) {
             WindowControlButton(
                 painter = painterResource(Res.drawable.ic_window_minimize),
                 contentDescription = stringResource(Res.string.action_minimize),
-                buttonSize = buttonSize,
-                glyphSize = glyphSize,
+                buttonSize = WindowControlButtonSize,
+                glyphSize = HeaderControlIconSize,
                 onClick = chrome.onMinimize,
                 palette = palette,
                 captionButton = CaptionButton.Minimize,
@@ -316,8 +318,8 @@ fun WindowControls(
                         if (chrome.isMaximized) Res.drawable.ic_window_restore else Res.drawable.ic_window_maximize
                     ),
                     contentDescription = if (chrome.isMaximized) stringResource(Res.string.window_restore_cd) else stringResource(Res.string.window_maximize_cd),
-                    buttonSize = buttonSize,
-                    glyphSize = glyphSize,
+                    buttonSize = WindowControlButtonSize,
+                    glyphSize = HeaderControlIconSize,
                     onClick = chrome.onToggleMaximize,
                     palette = palette,
                     captionButton = CaptionButton.Maximize,
@@ -328,8 +330,8 @@ fun WindowControls(
             WindowControlButton(
                 painter = painterResource(Res.drawable.ic_rounded_close),
                 contentDescription = stringResource(Res.string.action_close),
-                buttonSize = buttonSize,
-                glyphSize = glyphSize,
+                buttonSize = WindowControlButtonSize,
+                glyphSize = HeaderControlIconSize,
                 onClick = chrome.onClose,
                 destructive = true,
                 palette = palette,

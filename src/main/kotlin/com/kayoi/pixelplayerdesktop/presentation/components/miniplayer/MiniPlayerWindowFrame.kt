@@ -58,7 +58,7 @@ import com.kayoi.pixelplayerdesktop.utils.window.miniPlayerWindowControlsFit
  * two pieces of window furniture the bar cannot hold, both as overlays on the bar's top edge:
  *
  *  - a slim drag strip, so the whole window can be moved from its top edge, and
- *  - the compact [WindowControls] pill at the top-end, revealed once the pointer is over the
+ *  - the [WindowControls] pill at the top-end, revealed once the pointer is over the
  *    window (or a control inside it has focus) and only where the bar has no buttons of its
  *    own at that edge.
  *
@@ -254,9 +254,9 @@ private fun MiniPlayerWindowControlsReveal(
         }
 
         Box(modifier = Modifier.onFocusChanged { onFocusChange(it.hasFocus) }) {
-            // Compact, on the artwork palette: the pill is 62 dp wide rather than the 94 dp the
-            // fit check budgets for, which only ever over-reserves space.
-            WindowControls(compact = true, includeMaximize = false, onMedia = true, chrome = chrome)
+            // On the artwork palette: with minimize and close only, the pill is 68 dp wide
+            // rather than the 100 dp the fit check budgets for, which over-reserves space.
+            WindowControls(includeMaximize = false, onMedia = true, chrome = chrome)
         }
     }
 }

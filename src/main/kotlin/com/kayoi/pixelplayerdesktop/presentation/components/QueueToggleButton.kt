@@ -42,7 +42,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.painterResource
@@ -67,7 +66,6 @@ fun QueueToggleButton(
     showLabel: Boolean,
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(18.dp),
-    height: Dp = 36.dp,
     containerColor: Color? = null,
     contentColor: Color? = null,
     badgeContainerColor: Color? = null,
@@ -127,7 +125,7 @@ fun QueueToggleButton(
 
         Surface(
             modifier = Modifier
-                .height(height)
+                .height(HeaderControlHeight)
                 .clip(shape)
                 .clickable(onClick = onClick),
             shape = shape,
@@ -135,7 +133,7 @@ fun QueueToggleButton(
         ) {
             Row(
                 modifier = Modifier
-                    .height(height)
+                    .height(HeaderControlHeight)
                     .padding(
                         horizontal = if (showLabel) 12.dp else 10.dp,
                         vertical = 6.dp
@@ -147,7 +145,7 @@ fun QueueToggleButton(
                     painter = painterResource(Res.drawable.ic_automirrored_rounded_queue_music),
                     contentDescription = stringResource(Res.string.queue_toggle_panel_cd),
                     tint = contentColorState,
-                    modifier = Modifier.size(17.dp)
+                    modifier = Modifier.size(HeaderControlIconSize)
                 )
                 if (showLabel) {
                     Text(

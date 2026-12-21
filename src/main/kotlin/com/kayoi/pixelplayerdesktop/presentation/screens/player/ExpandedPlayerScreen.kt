@@ -44,7 +44,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -85,6 +84,9 @@ import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.AudioDeviceSelectorDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.LyricsSearchDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.PlaybackSpeedDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.HeaderControlButton
+import com.kayoi.pixelplayerdesktop.presentation.components.HeaderControlHeight
+import com.kayoi.pixelplayerdesktop.presentation.components.HeaderControlIconSize
 import com.kayoi.pixelplayerdesktop.presentation.components.QueueSidePanel
 import com.kayoi.pixelplayerdesktop.presentation.components.QueueToggleButton
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.SaveLyricsDialog
@@ -108,7 +110,6 @@ import com.kayoi.pixelplayerdesktop.utils.lyrics.MultiLangRomanizer
 private val outerCorner = 26.dp
 private val innerCorner = 4.dp
 private val buttonGap = 4.dp
-private val buttonSize = 36.dp
 
 enum class ExpandedTab {
     LYRICS,
@@ -303,7 +304,7 @@ fun ExpandedPlayerScreen(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(buttonSize)
+                                        .size(HeaderControlHeight)
                                         .clip(CircleShape)
                                         .background(colors.surfaceContainerHighest),
                                     contentAlignment = Alignment.Center
@@ -312,10 +313,10 @@ fun ExpandedPlayerScreen(
                                         painter = painterResource(Res.drawable.ic_rounded_keyboard_arrow_down),
                                         contentDescription = stringResource(Res.string.player_collapse_tooltip),
                                         tint = colors.onSurface,
-                                        modifier = Modifier.size(17.dp)
+                                        modifier = Modifier.size(HeaderControlIconSize)
                                     )
                                 }
-                                Spacer(modifier = Modifier.width(14.dp))
+                                Spacer(modifier = Modifier.width(12.dp))
                                 Text(
                                     text = stringResource(Res.string.player_now_playing),
                                     style = MaterialTheme.typography.titleMedium,
@@ -328,7 +329,7 @@ fun ExpandedPlayerScreen(
                                         painter = painterResource(Res.drawable.ic_rounded_cloud),
                                         contentDescription = stringResource(Res.string.player_cloud_song_cd),
                                         tint = colors.primary,
-                                        modifier = Modifier.size(18.dp)
+                                        modifier = Modifier.size(HeaderControlIconSize)
                                     )
                                 }
                             }
@@ -351,7 +352,7 @@ fun ExpandedPlayerScreen(
                             alignment = Alignment.BottomCenter,
                             offset = DpOffset(0.dp, 6.dp)
                         ) {
-                            FilledIconButton(
+                            HeaderControlButton(
                                 onClick = { viewModel.enterImmersivePlayer() },
                                 shape = RoundedCornerShape(
                                     topStart = outerCorner,
@@ -363,12 +364,11 @@ fun ExpandedPlayerScreen(
                                     containerColor = colors.surfaceContainerHighest,
                                     contentColor = colors.onSurface
                                 ),
-                                modifier = Modifier.size(buttonSize)
                             ) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_fullscreen),
                                     contentDescription = stringResource(Res.string.player_fullscreen_cd),
-                                    modifier = Modifier.size(17.dp)
+                                    modifier = Modifier.size(HeaderControlIconSize)
                                 )
                             }
                         }
@@ -380,7 +380,7 @@ fun ExpandedPlayerScreen(
                             alignment = Alignment.BottomCenter,
                             offset = DpOffset(0.dp, 6.dp)
                         ) {
-                            FilledIconButton(
+                            HeaderControlButton(
                                 onClick = { showEqualizerDialog = true },
                                 shape = RoundedCornerShape(
                                     topStart = innerCorner,
@@ -392,12 +392,11 @@ fun ExpandedPlayerScreen(
                                     containerColor = equalizerContainerColor,
                                     contentColor = equalizerContentColor
                                 ),
-                                modifier = Modifier.size(buttonSize)
                             ) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_graphic_eq),
                                     contentDescription = stringResource(Res.string.player_equalizer),
-                                    modifier = Modifier.size(17.dp)
+                                    modifier = Modifier.size(HeaderControlIconSize)
                                 )
                             }
                         }
@@ -409,7 +408,7 @@ fun ExpandedPlayerScreen(
                             alignment = Alignment.BottomCenter,
                             offset = DpOffset(0.dp, 6.dp)
                         ) {
-                            FilledIconButton(
+                            HeaderControlButton(
                                 onClick = { showAudioDeviceDialog = true },
                                 shape = RoundedCornerShape(
                                     topStart = innerCorner,
@@ -421,12 +420,11 @@ fun ExpandedPlayerScreen(
                                     containerColor = colors.surfaceContainerHighest,
                                     contentColor = colors.onSurface
                                 ),
-                                modifier = Modifier.size(buttonSize)
                             ) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_speaker),
                                     contentDescription = stringResource(Res.string.player_audio_output_device),
-                                    modifier = Modifier.size(17.dp)
+                                    modifier = Modifier.size(HeaderControlIconSize)
                                 )
                             }
                         }
@@ -441,7 +439,7 @@ fun ExpandedPlayerScreen(
                             alignment = Alignment.BottomCenter,
                             offset = DpOffset(0.dp, 6.dp)
                         ) {
-                            FilledIconButton(
+                            HeaderControlButton(
                                 onClick = { showPlaybackSpeedDialog = true },
                                 shape = RoundedCornerShape(
                                     topStart = innerCorner,
@@ -453,12 +451,11 @@ fun ExpandedPlayerScreen(
                                     containerColor = speedContainerColor,
                                     contentColor = speedContentColor
                                 ),
-                                modifier = Modifier.size(buttonSize)
                             ) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_speed),
                                     contentDescription = stringResource(Res.string.player_speed_label),
-                                    modifier = Modifier.size(17.dp)
+                                    modifier = Modifier.size(HeaderControlIconSize)
                                 )
                             }
                         }
@@ -473,7 +470,7 @@ fun ExpandedPlayerScreen(
                             alignment = Alignment.BottomCenter,
                             offset = DpOffset(0.dp, 6.dp)
                         ) {
-                            FilledIconButton(
+                            HeaderControlButton(
                                 onClick = { showSleepTimerDialog = true },
                                 shape = if (isCompactLayout) {
                                     RoundedCornerShape(
@@ -494,12 +491,11 @@ fun ExpandedPlayerScreen(
                                     containerColor = sleepTimerContainerColor,
                                     contentColor = sleepTimerContentColor
                                 ),
-                                modifier = Modifier.size(buttonSize)
                             ) {
                                 Icon(
                                     painter = painterResource(Res.drawable.ic_rounded_timer),
                                     contentDescription = stringResource(Res.string.player_sleep_timer),
-                                    modifier = Modifier.size(17.dp)
+                                    modifier = Modifier.size(HeaderControlIconSize)
                                 )
                             }
                         }
@@ -520,7 +516,6 @@ fun ExpandedPlayerScreen(
                                 topEnd = outerCorner,
                                 bottomEnd = outerCorner
                             ),
-                            height = buttonSize,
                             containerColor = colors.surfaceContainerHighest,
                             contentColor = colors.onSurface
                         )
@@ -528,7 +523,7 @@ fun ExpandedPlayerScreen(
 
                     Spacer(modifier = Modifier.width(10.dp))
 
-                    WindowControls(compact = true, owner = captionOwner)
+                    WindowControls(owner = captionOwner)
                 }
 
                 BoxWithConstraints(
