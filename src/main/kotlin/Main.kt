@@ -691,7 +691,13 @@ fun main(args: Array<String> = emptyArray()) {
                 Item(
                     "Search",
                     shortcut = KeyShortcut(Key.K, meta = isMac, ctrl = !isMac),
-                    onClick = { playerViewModel.openSearch() }
+                    onClick = {
+                        if (playerViewModel.isImmersivePlayerOpen.value) {
+                            playerViewModel.requestImmersiveLyricsSearch()
+                        } else {
+                            searchFocusRequester.requestFocus()
+                        }
+                    }
                 )
             }
             Menu("View", mnemonic = 'V') {

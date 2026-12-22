@@ -156,6 +156,17 @@ fun hideMacTrafficLights(window: Window) {
             val button = rt.objc_msgSend(nsWindow, selButton, buttonId) ?: continue
             rt.objc_msgSend(button, selSetHidden, 1.toByte())
         }
+        if (title == "PixelPlayer") {
+            val nsStringClass = rt.objc_getClass("NSString")
+            val selWithUtf8 = rt.sel_registerName("stringWithUTF8String:")
+            val selSetAutosave = rt.sel_registerName("setFrameAutosaveName:")
+            if (nsStringClass != null && selWithUtf8 != null && selSetAutosave != null) {
+                val nsName = rt.objc_msgSend(nsStringClass, selWithUtf8, com.sun.jna.Memory(24).apply { setString(0, "PixelPlayerMainWindow") })
+                if (nsName != null) {
+                    rt.objc_msgSend(nsWindow, selSetAutosave, nsName)
+                }
+            }
+        }
     }
 }
 
@@ -207,6 +218,44 @@ fun toggleMacFullscreen(window: Window): Boolean {
     }
 }
 
+private interface PixelPlayerPanelLib : Library {
+    fun pixelplayer_promote_mini_to_panel(utf8Title: String?, alwaysOnTop: Int)
+    fun pixelplayer_restore_mini_from_panel()
+    fun pixelplayer_set_panel_always_on_top(utf8Title: String?, alwaysOnTop: Int)
+}
+
+private val panelLib: PixelPlayerPanelLib? by lazy {
+    if (!Platform.isMac()) return@lazy null
+    val candidates = listOfNotNull(
+        System.getProperty("user.dir")?.let { "$it/src/main/resources-packaged/macos/libPixelPlayerPanel.dylib" },
+        System.getProperty("compose.application.resources.dir")?.let { "$it/macos/libPixelPlayerPanel.dylib" },
+        System.getProperty("compose.application.resources.dir")?.let { "$it/libPixelPlayerPanel.dylib" }
+    )
+    for (path in candidates) {
+        val file = java.io.File(path)
+        if (file.isFile) {
+            val loaded = runCatching { Native.load(file.absolutePath, PixelPlayerPanelLib::class.java) }.getOrNull()
+            if (loaded != null) return@lazy loaded
+        }
+    }
+    runCatching { Native.load("PixelPlayerPanel", PixelPlayerPanelLib::class.java) }.getOrNull()
+}
+
+fun promoteMacMiniToPanel(window: Window, alwaysOnTop: Boolean) {
+    if (!Platform.isMac()) return
+    val lib = panelLib
+    if (lib != null) {
+        lib.pixelplayer_promote_mini_to_panel(windowTitle(window), if (alwaysOnTop) 1 else 0)
+    } else {
+        setMacAlwaysOnTop(window, alwaysOnTop)
+    }
+}
+
+fun restoreMacMiniFromPanel() {
+    if (!Platform.isMac()) return
+    panelLib?.pixelplayer_restore_mini_from_panel()
+}
+
 /**
  * Keeps a macOS window above fullscreen apps / Spaces (matching Firefox PiP):
  * clears `FullScreenPrimary`, sets `CanJoinAllSpaces | Stationary | FullScreenAuxiliary`,
@@ -214,6 +263,11 @@ fun toggleMacFullscreen(window: Window): Boolean {
  */
 fun setMacAlwaysOnTop(window: Window, alwaysOnTop: Boolean) {
     if (!Platform.isMac()) return
+    val lib = panelLib
+    if (lib != null) {
+        lib.pixelplayer_set_panel_always_on_top(windowTitle(window), if (alwaysOnTop) 1 else 0)
+        return
+    }
     val rt = objc ?: return
     val title = windowTitle(window)
     runOnMacMainThread {
