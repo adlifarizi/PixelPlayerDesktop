@@ -13,13 +13,6 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_light_mode
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -59,13 +52,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -81,6 +77,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.WindowControls
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.windowDragArea
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.library.countAudioFilesDeep
@@ -154,16 +151,21 @@ internal fun SetupSineWaveLine(
     waves: Float = 2f
 ) {
     val density = LocalDensity.current
-    val infiniteTransition = rememberInfiniteTransition(label = "SineWaveAnimation")
-    val animatedPhase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 2f * PI.toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2400, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "phaseAnimation"
-    )
+    val isWindowActive = LocalWindowActive.current
+    var phase by remember { mutableFloatStateOf(0f) }
+
+    LaunchedEffect(isWindowActive) {
+        if (!isWindowActive) return@LaunchedEffect
+        val fullRotation = 2f * PI.toFloat()
+        val speed = fullRotation / 2.4f
+        var lastFrameNanos = withFrameNanos { it }
+        while (true) {
+            val frameNanos = withFrameNanos { it }
+            val dtSeconds = (frameNanos - lastFrameNanos) / 1_000_000_000f
+            lastFrameNanos = frameNanos
+            phase = (phase + dtSeconds * speed) % fullRotation
+        }
+    }
 
     Canvas(modifier = modifier) {
         val w = size.width
@@ -177,10 +179,10 @@ internal fun SetupSineWaveLine(
 
         val path = Path().apply {
             val step = w / (samples - 1)
-            moveTo(0f, centerY + (ampPx * sin(animatedPhase)))
+            moveTo(0f, centerY + (ampPx * sin(phase)))
             for (i in 1 until samples) {
                 val x = i * step
-                val theta = (x / w) * (2f * PI.toFloat() * waves) + animatedPhase
+                val theta = (x / w) * (2f * PI.toFloat() * waves) + phase
                 val y = centerY + ampPx * sin(theta)
                 lineTo(x, y)
             }

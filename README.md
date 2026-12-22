@@ -75,7 +75,7 @@
 | **Metadata & Tagging** | Single and batch ID3 tag editor (Jaudiotagger), online metadata and cover art fetching via MusicBrainz, multi-artist delimiter parsing |
 | **Interactive Lyrics** | Comprehensive format support (Standard & Enhanced LRC, TTML XML, Kugou/Paxsenix, LRCLIB YAML), multi-tag embedded lyrics (`LYRICS`, `SYNCEDLYRICS`, `TTML`, `UNSYNCEDLYRICS`), real-time sync offset adjustment, word-by-word / syllable synchronized playback, interactive line jumping, online lyrics search via LRCLIB, automatic local sidecar discovery (`.lrc`, `.ttml`), file import/export, and multi-language romanization (Pinyin, Romaji, Furigana, Hangul, Cyrillic, Devanagari) |
 | **Expressive Theming** | Material 3 dynamic color extraction with customizable palette styles (Vibrant, Expressive, Muted, etc.), light and dark modes, and compact sidebar option |
-| **Desktop Experience** | Native OS window frame (snapping, tiling, edge resize), themed title bar, system media key / MPRIS integration, responsive queue side panel, mini player bar, and fullscreen expanded view |
+| **Desktop Experience** | Native OS window frame (snapping, tiling, edge resize), themed title bar, system media key / MPRIS integration, responsive queue side panel, mini player bar, and switchable Immersive / Classic Now Playing layouts with fullscreen mode |
 
 ---
 
@@ -98,10 +98,19 @@ PixelPlayer Desktop includes full keyboard navigation for seamless playback and 
 | **Favorite Track** | <kbd>L</kbd> |
 | **Search Library** | <kbd>Ctrl</kbd> + <kbd>K</kbd> |
 | **Toggle Queue Panel** | <kbd>Ctrl</kbd> + <kbd>Q</kbd> or <kbd>Alt</kbd> + <kbd>Q</kbd> |
-| **Toggle Fullscreen** | <kbd>F11</kbd> |
+| **Fullscreen Player** (immersive now-playing stage) | <kbd>F11</kbd> (exit with <kbd>F11</kbd> or <kbd>Esc</kbd>) |
 | **Navigate Back** | <kbd>Alt</kbd> + <kbd>←</kbd> or <kbd>Esc</kbd> |
 | **Navigate Forward** | <kbd>Alt</kbd> + <kbd>→</kbd> |
 | **Shortcuts Cheatsheet** | <kbd>Ctrl</kbd> + <kbd>/</kbd> or <kbd>F1</kbd> |
+
+## Now Playing & Fullscreen Player
+
+PixelPlayer Desktop defaults to the **Immersive** layout for both the Now Playing view and fullscreen mode. You can switch between **Immersive** and **Classic** anytime under **Settings > Appearance > Player Layout Style**.
+
+- **Fullscreen:** Press <kbd>F11</kbd> (or click the fullscreen button in the player header) to enter; press <kbd>F11</kbd> or <kbd>Esc</kbd> to exit. Controls auto-hide after a few seconds of inactivity in fullscreen.
+- **Backdrop modes:** Cycle between **Split**, **Ambient**, and **Plain** from the player header.
+
+On Windows, if fullscreen triggers a Skiko Direct3D error (`skiko-windows-x64.dll`), launch with `SKIKO_RENDER_API=OPENGL` or `SKIKO_RENDER_API=SOFTWARE`.
 
 ---
 
@@ -208,4 +217,3 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 - **Desktop app:** [adlifarizi](https://github.com/adlifarizi)
 - **Original Android app:** [theovilardo](https://github.com/theovilardo) ([PixelPlayer](https://github.com/PixelPlayerHQ/PixelPlayer)) and [PixelPlayer Contributors](https://github.com/PixelPlayerHQ/PixelPlayer/graphs/contributors)
-

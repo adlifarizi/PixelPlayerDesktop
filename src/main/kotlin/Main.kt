@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -55,8 +57,10 @@ import com.kayoi.pixelplayerdesktop.generated.resources.Res
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray
 import com.kayoi.pixelplayerdesktop.presentation.components.InputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalInputFocusTracker
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowChrome
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.rememberWindowFocused
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.WindowChrome
 import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.ARTWORK_TIER_MAX_WIDTH_DP
 import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.MiniPlayerWindowFrame
@@ -79,10 +83,14 @@ import com.kayoi.pixelplayerdesktop.utils.window.applyWindowBackground
 import com.kayoi.pixelplayerdesktop.utils.window.restoreNativeMaxTrackingSize
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopBackDispatcher
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavDestination
+import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavTarget
 import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavigator
 import com.kayoi.pixelplayerdesktop.presentation.navigation.LocalBackDispatcher
 import com.kayoi.pixelplayerdesktop.presentation.navigation.toDefaultTarget
 import com.kayoi.pixelplayerdesktop.presentation.screens.MainAppScaffold
+import com.kayoi.pixelplayerdesktop.presentation.screens.player.ImmersivePlayerScreen
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.LibrarySubDetail
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsSection
 import com.kayoi.pixelplayerdesktop.presentation.screens.setup.SetupScreen
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
 import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
@@ -92,6 +100,8 @@ import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowAppearance
 import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowMinimize
 import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowTransition
 import com.kayoi.pixelplayerdesktop.utils.window.AwtWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.enterWindowFullscreen
+import com.kayoi.pixelplayerdesktop.utils.window.exitWindowFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.installWindowsWindowFrame
 import com.kayoi.pixelplayerdesktop.utils.window.isWindowsNativeFrameSupported
 import com.kayoi.pixelplayerdesktop.utils.window.releaseWindowsWindowFrame
@@ -261,10 +271,42 @@ fun main(args: Array<String> = emptyArray()) {
     val closeToTray by playerViewModel.closeToTray.collectAsState()
     val isMiniPlayerMode by playerViewModel.isMiniPlayerMode.collectAsState()
     val isMiniPlayerAlwaysOnTop by playerViewModel.isMiniPlayerAlwaysOnTop.collectAsState()
+    val isImmersivePlayerOpen by playerViewModel.isImmersivePlayerOpen.collectAsState()
     val miniPlayerWidthDp by playerViewModel.miniPlayerWidthDp.collectAsState()
     val miniPlayerHeightDp by playerViewModel.miniPlayerHeightDp.collectAsState()
     var isWindowVisible by remember { mutableStateOf(true) }
     var isExiting by remember { mutableStateOf(false) }
+    // The real Compose window, captured from the Window content. Placement changes are issued
+    // against it directly because Compose's `WindowState` listeners lag behind AWT fullscreen
+    // transitions.
+    var hostWindow by remember { mutableStateOf<ComposeWindow?>(null) }
+    // Where the window was before the fullscreen stage took it over, so leaving the stage
+    // restores the same windowed state it was entered from (maximized stays maximized,
+    // floating stays floating).
+    var placementBeforeImmersive by remember { mutableStateOf<WindowPlacement?>(null) }
+    LaunchedEffect(isImmersivePlayerOpen, hostWindow) {
+        val window = hostWindow ?: return@LaunchedEffect
+        if (isImmersivePlayerOpen) {
+            if (placementBeforeImmersive == null) {
+                placementBeforeImmersive = window.placement
+            }
+            if (enterWindowFullscreen(window)) {
+                windowState.placement = WindowPlacement.Fullscreen
+            }
+        } else {
+            val previous = placementBeforeImmersive ?: return@LaunchedEffect
+            exitWindowFullscreen(window, previous)
+            windowState.placement = previous
+            placementBeforeImmersive = null
+        }
+    }
+
+    // Stopping playback / clearing the queue clears currentSong and leaves the stage with
+    // nothing to show; close it so the app falls back to the shell. (A track simply ending keeps
+    // the song on screen, which is the nicer fullscreen behaviour.)
+    LaunchedEffect(currentSong) {
+        if (currentSong == null) playerViewModel.exitImmersivePlayer()
+    }
 
     val exitApp: () -> Unit = remember(audioEngine) {
         {
@@ -466,12 +508,24 @@ fun main(args: Array<String> = emptyArray()) {
             WindowDecoration.Undecorated(resizerThickness = 6.dp)
         },
         onPreviewKeyEvent = { keyEvent ->
+            // Any key press wakes the fullscreen stage's auto-hidden chrome, even for keys the
+            // handler below consumes (or ignores while the stage is open).
+            if (keyEvent.type == KeyEventType.KeyDown && playerViewModel.isImmersivePlayerOpen.value) {
+                playerViewModel.notifyImmersiveInteraction()
+            }
             val isModifier = keyEvent.isCtrlPressed || keyEvent.isMetaPressed
             if (keyEvent.type == KeyEventType.KeyDown) {
                 when {
                     isModifier && keyEvent.key == Key.K -> {
-                        searchFocusRequester.requestFocus()
-                        true
+                        if (playerViewModel.isImmersivePlayerOpen.value) {
+                            // The search bar lives in the shell behind the stage; in the stage
+                            // Ctrl+K opens the lyrics search instead.
+                            playerViewModel.requestImmersiveLyricsSearch()
+                            true
+                        } else {
+                            searchFocusRequester.requestFocus()
+                            true
+                        }
                     }
                     isModifier && keyEvent.key == Key.DirectionRight -> {
                         if (!isInputActive) {
@@ -524,18 +578,33 @@ fun main(args: Array<String> = emptyArray()) {
                         true
                     }
                     (isModifier || keyEvent.isAltPressed) && keyEvent.key == Key.Q -> {
-                        isQueueSidePanelOpen = !isQueueSidePanelOpen
-                        true
+                        if (playerViewModel.isImmersivePlayerOpen.value) {
+                            false
+                        } else {
+                            isQueueSidePanelOpen = !isQueueSidePanelOpen
+                            true
+                        }
                     }
                     isModifier && keyEvent.isShiftPressed && keyEvent.key == Key.M -> {
                         playerViewModel.toggleMiniPlayerMode()
                         true
                     }
                     keyEvent.key == Key.F11 -> {
-                        windowState.placement = if (windowState.placement == WindowPlacement.Fullscreen) {
-                            WindowPlacement.Maximized
-                        } else {
-                            WindowPlacement.Fullscreen
+                        when {
+                            playerViewModel.isImmersivePlayerOpen.value -> {
+                                playerViewModel.exitImmersivePlayer()
+                            }
+                            playerViewModel.currentSong.value != null && !isMiniPlayerMode -> {
+                                // F11 is the fullscreen player: the window goes fullscreen and the
+                                // shell is replaced by the now-playing stage.
+                                playerViewModel.enterImmersivePlayer()
+                            }
+                            else -> {
+                                // Nothing to stage (no current song, or the mini player owns the
+                                // window): leave the window alone. F11 is the fullscreen player, not
+                                // a plain window-fullscreen shortcut, so the shell (and its
+                                // window-control pill) stays exactly as it is.
+                            }
                         }
                         true
                     }
@@ -595,6 +664,10 @@ fun main(args: Array<String> = emptyArray()) {
             val frameHandle = if (usesNativeFrame) installWindowsWindowFrame(window, captionAreas) else null
             onDispose { releaseWindowsWindowFrame(frameHandle) }
         }
+
+        // Publish the real window to the placement effects above (and the F11 handler) once it
+        // exists. Assigning the same instance is a no-op for Compose state.
+        SideEffect { hostWindow = window }
 
         DisposableEffect(window) {
             if (icoIconImages.isNotEmpty()) {
@@ -768,7 +841,11 @@ fun main(args: Array<String> = emptyArray()) {
             isAvailable = true,
             captionAreas = captionAreas,
             isMaximized = windowState.placement == WindowPlacement.Maximized,
-            isFullscreen = windowState.placement == WindowPlacement.Fullscreen,
+            // The stage paints its own exit pill and covers the shell, so the shell's window
+            // controls only hide while it is open. Tying this to the stage (not raw placement)
+            // guarantees the pill is back the instant the stage closes, even while AWT's
+            // asynchronous fullscreen exit is still settling.
+            isFullscreen = isImmersivePlayerOpen && windowState.placement == WindowPlacement.Fullscreen,
             onMinimize = {
                 if (!applyNativeWindowMinimize(window)) {
                     windowState.isMinimized = true
@@ -785,9 +862,16 @@ fun main(args: Array<String> = emptyArray()) {
             drag = windowDrag
         )
 
+        val isWindowFocused = rememberWindowFocused(window)
+        val isWindowActive = isWindowFocused &&
+            !windowState.isMinimized &&
+            isWindowVisible &&
+            !isMiniPlayerMode
+
         CompositionLocalProvider(
             LocalDensity provides scaledDensity,
             LocalWindowMinimized provides windowState.isMinimized,
+            LocalWindowActive provides isWindowActive,
             LocalInputFocusTracker provides inputFocusTracker,
             LocalBackDispatcher provides backDispatcher,
             LocalWindowChrome provides windowChrome
@@ -815,6 +899,7 @@ fun main(args: Array<String> = emptyArray()) {
                             }
                         )
                     } else {
+                        val isImmersiveStageVisible = isImmersivePlayerOpen && currentSong != null
                         MainAppScaffold(
                             viewModel = playerViewModel,
                             searchFocusRequester = searchFocusRequester,
@@ -823,7 +908,23 @@ fun main(args: Array<String> = emptyArray()) {
                             onToggleQueueSidePanel = { isQueueSidePanelOpen = !isQueueSidePanelOpen },
                             onCloseQueueSidePanel = { isQueueSidePanelOpen = false },
                             navigator = navigator,
-                            backDispatcher = backDispatcher
+                            backDispatcher = backDispatcher,
+                            isImmersiveStageOpen = isImmersiveStageVisible,
+                            immersiveStageContent = {
+                                ImmersivePlayerScreen(
+                                    viewModel = playerViewModel,
+                                    onExit = { playerViewModel.exitImmersivePlayer() },
+                                    onOpenPlayerLayoutSettings = {
+                                        playerViewModel.exitImmersivePlayer()
+                                        navigator.navigate(
+                                            DesktopNavTarget.Settings(
+                                                section = SettingsSection.APPEARANCE,
+                                                subDetail = LibrarySubDetail.PLAYER_STYLE
+                                            )
+                                        )
+                                    }
+                                )
+                            }
                         )
                     }
                 }
@@ -1165,11 +1266,20 @@ fun main(args: Array<String> = emptyArray()) {
                 }
             )
 
+            val isMiniWindowFocused = rememberWindowFocused(window)
+            val isMiniWindowActive = isMiniWindowFocused &&
+                !miniWindowState.isMinimized &&
+                isWindowVisible
+
             PixelPlayerTheme(
                 darkTheme = isDarkTheme,
                 colorSchemeOverride = systemColorScheme
             ) {
-                CompositionLocalProvider(LocalWindowChrome provides miniChrome) {
+                CompositionLocalProvider(
+                    LocalWindowMinimized provides miniWindowState.isMinimized,
+                    LocalWindowActive provides isMiniWindowActive,
+                    LocalWindowChrome provides miniChrome
+                ) {
                     MiniPlayerWindowFrame(
                         modifier = Modifier.fillMaxSize(),
                         barHeight = barHeightDp.dp,

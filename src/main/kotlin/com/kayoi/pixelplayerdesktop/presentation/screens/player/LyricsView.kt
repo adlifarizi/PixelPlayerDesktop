@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,25 +37,34 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 
@@ -66,10 +75,108 @@ import com.kayoi.pixelplayerdesktop.generated.resources.Res
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_lyrics
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_search
 import com.kayoi.pixelplayerdesktop.presentation.components.ContainedLoadingIndicator
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
 import com.kayoi.pixelplayerdesktop.presentation.components.BubblesLine
 import com.kayoi.pixelplayerdesktop.utils.lyrics.MultiLangRomanizer
 import com.kayoi.pixelplayerdesktop.utils.lyrics.lyricOverflowPx
+
+private const val INACTIVE_LINE_SCALE = 17f / 23f
+
+private fun lyricTierSizes(textSize: String): Pair<Float, Float> = when (textSize.lowercase()) {
+    "small" -> 18f to 13f
+    "large" -> 33f to 24f
+    else -> 25f to 18f
+}
+
+private fun compactLyricSize(base: TextUnit, isCompact: Boolean, isVeryCompact: Boolean): TextUnit = when {
+    isVeryCompact -> (base.value - 4f).sp
+    isCompact -> (base.value - 2f).sp
+    else -> base
+}
+
+private fun compactRomanizationSize(base: TextUnit, isCompact: Boolean): TextUnit =
+    if (isCompact) (base.value - 3f).sp else base
+
+// Only items crossing the viewport's fade bands get an offscreen mask, sized to that item
+// instead of the whole lyric viewport. Interior items (including the active karaoke line) skip it.
+private fun Modifier.lyricEdgeFade(
+    listState: LazyListState,
+    index: Int,
+    fadeHeight: Dp
+): Modifier = graphicsLayer {
+    val fadePx = edgeFadeHeightPx(listState, fadeHeight.toPx())
+    compositingStrategy = if (listState.edgeMaskFlags(index, fadePx) != 0) {
+        CompositingStrategy.Offscreen
+    } else {
+        CompositingStrategy.Auto
+    }
+}.drawWithContent {
+    drawContent()
+    val fadePx = edgeFadeHeightPx(listState, fadeHeight.toPx())
+    if (fadePx <= 0f) return@drawWithContent
+    val layout = listState.layoutInfo
+    val item = layout.visibleItemsInfo.firstOrNull { it.index == index } ?: return@drawWithContent
+    val itemTop = item.offset.toFloat()
+    val itemBottom = itemTop + item.size.toFloat()
+    val viewportTop = layout.viewportStartOffset.toFloat()
+    val viewportBottom = layout.viewportEndOffset.toFloat()
+    if (itemTop < viewportTop + fadePx && itemBottom > viewportTop) {
+        val startY = viewportTop - itemTop
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color.Transparent, Color.Black),
+                startY = startY,
+                endY = startY + fadePx
+            ),
+            blendMode = BlendMode.DstIn
+        )
+    }
+    if (itemBottom > viewportBottom - fadePx && itemTop < viewportBottom) {
+        val endY = viewportBottom - itemTop
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color.Black, Color.Transparent),
+                startY = endY - fadePx,
+                endY = endY
+            ),
+            blendMode = BlendMode.DstIn
+        )
+    }
+}
+
+private fun edgeFadeHeightPx(listState: LazyListState, fadeHeightPx: Float): Float {
+    if (fadeHeightPx <= 0f) return 0f
+    val layout = listState.layoutInfo
+    val viewportHeight = layout.viewportEndOffset - layout.viewportStartOffset
+    return minOf(fadeHeightPx, viewportHeight * 0.5f).coerceAtLeast(0f)
+}
+
+private fun LazyListState.edgeMaskFlags(index: Int, fadeHeightPx: Float): Int {
+    if (fadeHeightPx <= 0f) return 0
+    val layout = layoutInfo
+    val item = layout.visibleItemsInfo.firstOrNull { it.index == index } ?: return 0
+    val itemTop = item.offset.toFloat()
+    val itemBottom = itemTop + item.size.toFloat()
+    val viewportTop = layout.viewportStartOffset.toFloat()
+    val viewportBottom = layout.viewportEndOffset.toFloat()
+    var flags = 0
+    if (itemTop < viewportTop + fadeHeightPx && itemBottom > viewportTop) flags = flags or 1
+    if (itemBottom > viewportBottom - fadeHeightPx && itemTop < viewportBottom) flags = flags or 2
+    return flags
+}
+
+@Composable
+private fun rememberLyricsVisibility(visibleHeightPx: (() -> Int)?): State<Boolean> {
+    val visibleState = remember { mutableStateOf(true) }
+    val currentVisibleHeightPx by rememberUpdatedState(visibleHeightPx)
+    LaunchedEffect(Unit) {
+        snapshotFlow {
+            val provider = currentVisibleHeightPx
+            provider == null || provider() > 0
+        }.collect { visibleState.value = it }
+    }
+    return visibleState
+}
 
 @Composable
 fun LyricsView(
@@ -79,6 +186,7 @@ fun LyricsView(
     onSeekToMs: (Long) -> Unit,
     onSearchLyrics: (() -> Unit)? = null,
     isPlaying: Boolean = true,
+    playbackSpeed: Float = 1f,
     currentPositionMs: Long = 0L,
     alignment: String = "left",
     textSize: String = "medium",
@@ -98,7 +206,6 @@ fun LyricsView(
 ) {
     val colors = MaterialTheme.colorScheme
     val listState = rememberLazyListState()
-    val positionMsState = currentPositionFlow?.collectAsState()
     val lyricTextAlign = when (alignment.lowercase()) {
         "center" -> TextAlign.Center
         "right" -> TextAlign.End
@@ -177,21 +284,40 @@ fun LyricsView(
 
     if (!lyrics.synced.isNullOrEmpty()) {
         val syncedLines = lyrics.synced
-        val isMinimized = LocalWindowMinimized.current
-        val hasWordTimings = remember(syncedLines) { syncedLines.any { !it.words.isNullOrEmpty() } }
-        val rawPosition = (positionMsState?.value ?: currentPositionMs) + syncOffsetMs
-        val interpolatedPosition = rememberInterpolatedPlaybackPosition(
-            sampledPositionMs = rawPosition,
-            isPlaying = isPlaying,
-            enabled = hasWordTimings && !isMinimized
-        )
-
-        val activeIndex by remember(syncedLines, positionMsState, syncOffsetMs) {
+        val isWindowActive = LocalWindowActive.current
+        val positionFlow = currentPositionFlow
+        val sampledPositionState = if (positionFlow != null) {
+            positionFlow.collectAsState()
+        } else {
+            rememberUpdatedState(currentPositionMs)
+        }
+        val rawPositionState = remember(sampledPositionState, syncOffsetMs) {
+            derivedStateOf { sampledPositionState.value + syncOffsetMs }
+        }
+        val initialPositionMs = remember(positionFlow, syncOffsetMs) {
+            (positionFlow?.value ?: currentPositionMs) + syncOffsetMs
+        }
+        val lyricsVisibleState = rememberLyricsVisibility(visibleHeightPx)
+        val activeIndexState = remember(syncedLines, rawPositionState) {
             derivedStateOf {
-                val currentPos = (positionMsState?.value ?: currentPositionMs) + syncOffsetMs
+                val currentPos = rawPositionState.value
                 syncedLines.indexOfLast { it.time <= currentPos }
             }
         }
+        val activeLineHasWordTimingsState = remember(syncedLines, activeIndexState) {
+            derivedStateOf {
+                syncedLines.getOrNull(activeIndexState.value)?.words?.isNotEmpty() == true
+            }
+        }
+        val interpolatedPositionState = rememberInterpolatedPlaybackPosition(
+            sampledPositionState = rawPositionState,
+            initialPositionMs = initialPositionMs,
+            isPlaying = isPlaying,
+            activeLineHasWordTimings = activeLineHasWordTimingsState,
+            lyricsVisible = lyricsVisibleState,
+            windowActive = isWindowActive,
+            playbackSpeed = playbackSpeed
+        )
 
         BoxWithConstraints(modifier = modifier.fillMaxSize()) {
             val totalHeight = maxHeight
@@ -208,31 +334,25 @@ fun LyricsView(
                 isCompact -> 28.dp
                 else -> 64.dp
             }
-            val itemSpacing = (if (isCompact) 8.dp else 12.dp) * textScale
+            val itemSpacing = (if (isCompact) 4.dp else 8.dp) * textScale
+            val edgeFade = when {
+                isVeryCompact -> 8.dp
+                isCompact -> 12.dp
+                else -> 24.dp
+            }
 
-            val (rawMainSize, rawRomanSize) = when (textSize.lowercase()) {
-                "small" -> 18.sp to 13.5.sp
-                "large" -> 28.sp to 19.5.sp
-                else -> 23.sp to 16.5.sp
-            }
-            val baseMainSize = (rawMainSize.value * textScale).sp
-            val baseRomanSize = (rawRomanSize.value * textScale).sp
-            val mainFontSize = when {
-                isVeryCompact -> (baseMainSize.value - 4f).sp
-                isCompact -> (baseMainSize.value - 2f).sp
-                else -> baseMainSize
-            }
-            val romanizationFontSize = when {
-                isCompact -> (baseRomanSize.value - 3f).sp
-                else -> baseRomanSize
-            }
+            val (rawMainSize, rawRomanSize) = lyricTierSizes(textSize)
+            val baseMainSize = (rawMainSize * textScale).sp
+            val baseRomanSize = (rawRomanSize * textScale).sp
+            val mainFontSize = compactLyricSize(baseMainSize, isCompact, isVeryCompact)
+            val romanizationFontSize = compactRomanizationSize(baseRomanSize, isCompact)
 
             if (visibleHeightPx != null) {
                 // Offset from the active line's own top, so variable item heights (wrapped
                 // lines, romanization, background vocals) do not shift the target.
-                LaunchedEffect(syncedLines) {
+                LaunchedEffect(syncedLines, activeIndexState) {
                     var lastIndex: Int? = null
-                    snapshotFlow { activeIndex to visibleHeightPx() }
+                    snapshotFlow { activeIndexState.value to visibleHeightPx() }
                         .collectLatest { (index, _) ->
                             if (index !in syncedLines.indices) return@collectLatest
                             val panel = visibleHeightPx()
@@ -277,17 +397,19 @@ fun LyricsView(
                         }
                 }
             } else {
-                LaunchedEffect(activeIndex, isCompact, isVeryCompact, linesAboveActive) {
-                    if (activeIndex in syncedLines.indices) {
-                        val targetIndex = when {
-                            linesAboveActive != null -> (activeIndex - linesAboveActive).coerceAtLeast(0)
-                            isVeryCompact -> activeIndex
-                            isCompact -> (activeIndex - 1).coerceAtLeast(0)
-                            else -> (activeIndex - 2).coerceAtLeast(0)
+                LaunchedEffect(activeIndexState, isCompact, isVeryCompact, linesAboveActive) {
+                    snapshotFlow { activeIndexState.value }.collectLatest { activeIndex ->
+                        if (activeIndex in syncedLines.indices) {
+                            val targetIndex = when {
+                                linesAboveActive != null -> (activeIndex - linesAboveActive).coerceAtLeast(0)
+                                isVeryCompact -> activeIndex
+                                isCompact -> (activeIndex - 1).coerceAtLeast(0)
+                                else -> (activeIndex - 2).coerceAtLeast(0)
+                            }
+                            listState.animateScrollToItem(targetIndex)
+                        } else if (activeIndex < 0) {
+                            listState.animateScrollToItem(0)
                         }
-                        listState.animateScrollToItem(targetIndex)
-                    } else if (activeIndex < 0) {
-                        listState.animateScrollToItem(0)
                     }
                 }
             }
@@ -300,11 +422,12 @@ fun LyricsView(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = if (isCompact) 16.dp else 24.dp),
+                    .padding(horizontal = if (isCompact) 12.dp else 16.dp),
                 contentPadding = PaddingValues(top = topPadding, bottom = bottomPadding),
                 verticalArrangement = Arrangement.spacedBy(itemSpacing)
             ) {
             itemsIndexed(syncedLines) { index, line ->
+                val activeIndex = activeIndexState.value
                 val isActive = activeIndex >= 0 && index == activeIndex
                 val isPast = activeIndex >= 0 && index < activeIndex
 
@@ -314,11 +437,12 @@ fun LyricsView(
                         isPlaying = isPlaying,
                         color = colors.primary,
                         alignment = alignment,
-                        onSeek = { onSeekToMs(((line.time - syncOffsetMs).toLong()).coerceAtLeast(0L)) }
+                        onSeek = { onSeekToMs(((line.time - syncOffsetMs).toLong()).coerceAtLeast(0L)) },
+                        modifier = Modifier.lyricEdgeFade(listState, index, edgeFade)
                     )
                 } else {
                     val scaleAnim = animateFloatAsState(
-                        targetValue = if (isActive) 1f else 17f / 23f,
+                        targetValue = if (isActive) 1f else INACTIVE_LINE_SCALE,
                         animationSpec = spring(stiffness = Spring.StiffnessLow),
                         label = "lyricScale"
                     )
@@ -351,9 +475,11 @@ fun LyricsView(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .lyricEdgeFade(listState, index, edgeFade)
+                            .padding(horizontal = 4.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { onSeekToMs(((line.time - syncOffsetMs).toLong()).coerceAtLeast(0L)) }
-                            .padding(vertical = 4.dp * textScale, horizontal = 10.dp)
+                            .padding(horizontal = 8.dp, vertical = 3.dp * textScale)
                             .graphicsLayer {
                                 scaleX = scaleAnim.value
                                 scaleY = scaleAnim.value
@@ -379,7 +505,7 @@ fun LyricsView(
                                 line = line,
                                 isActive = isActive,
                                 isPast = isPast,
-                                positionMs = interpolatedPosition,
+                                positionState = interpolatedPositionState,
                                 nextLineStartMs = syncedLines.getOrNull(index + 1)?.time ?: 0,
                                 alignment = alignment,
                                 activeColor = colors.primary,
@@ -424,30 +550,41 @@ fun LyricsView(
         val hasKana = remember(lyrics.plain) {
             lyrics.plain.any { line -> line.any { it in '\u3040'..'\u309F' || it in '\u30A0'..'\u30FF' } }
         }
+        val plainListState = rememberLazyListState()
 
         BoxWithConstraints(modifier = modifier.fillMaxSize()) {
             val totalHeight = maxHeight
             val isCompact = totalHeight < 280.dp
+            val isVeryCompact = totalHeight < 190.dp
             val topPadding = if (isCompact) 12.dp else 28.dp
             val bottomPadding = if (isCompact) 20.dp else 56.dp
-            val itemSpacing = if (isCompact) 8.dp else 12.dp
-
-            val (rawPlainMainSize, rawPlainRomanSize) = when (textSize.lowercase()) {
-                "small" -> 15.sp to 12.5.sp
-                "large" -> 21.sp to 17.sp
-                else -> 18.sp to 14.5.sp
+            val itemSpacing = (if (isCompact) 4.dp else 8.dp) * textScale
+            val edgeFade = when {
+                isVeryCompact -> 8.dp
+                isCompact -> 12.dp
+                else -> 24.dp
             }
-            val plainMainFontSize = (rawPlainMainSize.value * textScale).sp
-            val plainRomanFontSize = (rawPlainRomanSize.value * textScale).sp
+
+            val (rawMainSize, rawRomanSize) = lyricTierSizes(textSize)
+            val plainMainFontSize = compactLyricSize(
+                (rawMainSize * INACTIVE_LINE_SCALE * textScale).sp,
+                isCompact = isCompact,
+                isVeryCompact = isVeryCompact
+            )
+            val plainRomanFontSize = compactRomanizationSize(
+                (rawRomanSize * 0.8f * textScale).sp,
+                isCompact = isCompact
+            )
 
             LazyColumn(
+                state = plainListState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = if (isCompact) 18.dp else 28.dp),
+                    .padding(horizontal = if (isCompact) 12.dp else 16.dp),
                 contentPadding = PaddingValues(top = topPadding, bottom = bottomPadding),
                 verticalArrangement = Arrangement.spacedBy(itemSpacing)
             ) {
-            items(lyrics.plain) { rawLine ->
+            itemsIndexed(lyrics.plain) { index, rawLine ->
                 val parts = remember(rawLine) { rawLine.split("\n") }
                 val primary = parts.firstOrNull().orEmpty()
                 val romanization = remember(rawLine, primary, hasKana) {
@@ -459,7 +596,10 @@ fun LyricsView(
                 }
 
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .lyricEdgeFade(plainListState, index, edgeFade)
+                        .padding(vertical = 3.dp * textScale, horizontal = 12.dp),
                     horizontalAlignment = horizontalAlignment
                 ) {
                     Text(
@@ -493,7 +633,7 @@ private fun WordSyncedLineContent(
     line: SyncedLine,
     isActive: Boolean,
     isPast: Boolean,
-    positionMs: Long,
+    positionState: State<Long>,
     nextLineStartMs: Int,
     alignment: String,
     activeColor: Color,
@@ -507,16 +647,13 @@ private fun WordSyncedLineContent(
     val lineEndTime = remember(line, nextLineStartMs) {
         resolveLineEndTimeMs(line, nextLineStartMs)
     }
-
-    val visualStates = if (isActive) {
-        resolveWordVisualStates(
+    val wordSyncState = remember(words, line.time, lineEndTime, positionState) {
+        WordSyncState(
             words = words,
-            positionMs = positionMs,
             lineStartTimeMs = line.time.toLong(),
-            lineEndTimeMs = lineEndTime
+            lineEndTimeMs = lineEndTime,
+            positionState = positionState
         )
-    } else {
-        null
     }
 
     FlowRow(
@@ -535,11 +672,11 @@ private fun WordSyncedLineContent(
             ) {
                 cluster.words.forEachIndexed { clusterOffset, word ->
                     val wordIndex = cluster.startIndex + clusterOffset
-                    val visualState = visualStates?.getOrNull(wordIndex)
                     key("${line.time}_${word.time}_${word.word}_$wordIndex") {
                         LyricWordSpan(
                             word = word,
-                            visualState = visualState,
+                            wordIndex = wordIndex,
+                            wordSyncState = wordSyncState,
                             isActive = isActive,
                             isPast = isPast,
                             activeColor = activeColor,
@@ -557,7 +694,8 @@ private fun WordSyncedLineContent(
 @Composable
 private fun LyricWordSpan(
     word: SyncedWord,
-    visualState: LyricWordVisualState?,
+    wordIndex: Int,
+    wordSyncState: WordSyncState,
     isActive: Boolean,
     isPast: Boolean,
     activeColor: Color,
@@ -566,14 +704,11 @@ private fun LyricWordSpan(
     fontSize: TextUnit = 23.sp,
     modifier: Modifier = Modifier
 ) {
-    val isHighlighted = if (isActive) {
-        visualState?.phase != LyricWordPhase.Future
-    } else {
-        isPast
+    val isHighlighted by remember(wordSyncState, wordIndex, isActive, isPast) {
+        derivedStateOf {
+            if (isActive) wordSyncState.isHighlighted(wordIndex) else isPast
+        }
     }
-    val scale = if (isActive && visualState != null) {
-        resolveWordScale(visualState, motionEnabled = true)
-    } else 1f
 
     val textColor = when {
         isHighlighted && isActive -> activeColor
@@ -587,6 +722,7 @@ private fun LyricWordSpan(
         fontWeight = FontWeight.ExtraBold,
         color = textColor,
         modifier = modifier.graphicsLayer {
+            val scale = if (isActive) wordSyncState.scaleFor(wordIndex) else 1f
             scaleX = scale
             scaleY = scale
             transformOrigin = TransformOrigin(0.5f, 0.5f)

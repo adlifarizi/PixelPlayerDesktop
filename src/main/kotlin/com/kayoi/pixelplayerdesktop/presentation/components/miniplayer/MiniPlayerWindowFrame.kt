@@ -3,16 +3,16 @@
 
 package com.kayoi.pixelplayerdesktop.presentation.components.miniplayer
 
-import com.kayoi.pixelplayerdesktop.presentation.components.*
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.*
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowChrome
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.WindowChrome
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.WindowControls
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.windowDragArea
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -33,11 +33,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -58,7 +61,7 @@ import com.kayoi.pixelplayerdesktop.utils.window.miniPlayerWindowControlsFit
  * two pieces of window furniture the bar cannot hold, both as overlays on the bar's top edge:
  *
  *  - a slim drag strip, so the whole window can be moved from its top edge, and
- *  - the compact [WindowControls] pill at the top-end, revealed once the pointer is over the
+ *  - the [WindowControls] pill at the top-end, revealed once the pointer is over the
  *    window (or a control inside it has focus) and only where the bar has no buttons of its
  *    own at that edge.
  *
@@ -72,7 +75,8 @@ import com.kayoi.pixelplayerdesktop.utils.window.miniPlayerWindowControlsFit
  * Window(..., decoration = WindowDecoration.Undecorated(resizerThickness = 6.dp)) {
  *     CompositionLocalProvider(
  *         LocalWindowChrome provides miniWindowChrome,   // minimize / close / drag
- *         LocalWindowMinimized provides miniWindowState.isMinimized
+ *         LocalWindowMinimized provides miniWindowState.isMinimized,
+ *         LocalWindowActive provides isMiniWindowActive
  *     ) {
  *         MiniPlayerWindowFrame(
  *             barHeight = barHeightDp.dp,
@@ -102,6 +106,7 @@ fun MiniPlayerWindowFrame(
     content: @Composable () -> Unit
 ) {
     val isMinimized = LocalWindowMinimized.current
+    val isWindowActive = LocalWindowActive.current
 
     // Hover is tracked on the frame rather than on the controls: the pill sits on the bar's top
     // edge, so moving the pointer up there has to reveal it before it can be hovered. Focus is
@@ -145,6 +150,7 @@ fun MiniPlayerWindowFrame(
 
         MiniPlayerDragHint(
             isMinimized = isMinimized,
+            isWindowActive = isWindowActive,
             isHovered = isHovered,
             modifier = Modifier.align(Alignment.TopCenter)
         )
@@ -169,28 +175,46 @@ fun MiniPlayerWindowFrame(
  * The frame's only idle animation: a slow breath on the grab handle, so a bar with no title
  * text still says it can be dragged.
  *
- * Pinned while the window is minimized — nothing is on screen to hint at, and the rest of the
- * app's idle animations pause the same way — and faded out while the pointer is over the
- * window, where the revealed window controls are the better affordance for the same edge.
+ * The breath pauses while the window is inactive or minimized — nothing is on screen to hint at,
+ * and the rest of the app's idle animations pause the same way — and fades out while the pointer
+ * is over the window, where the revealed window controls are the better affordance for the same
+ * edge.
  */
 @Composable
 private fun MiniPlayerDragHint(
     isMinimized: Boolean,
+    isWindowActive: Boolean,
     isHovered: Boolean,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val shouldBreathe = isWindowActive && !isMinimized && !isHovered
+    var breathe by remember { mutableFloatStateOf(DRAG_HINT_ALPHA_PEAK) }
 
-    val idle = rememberInfiniteTransition(label = "miniPlayerDragHint")
-    val breathe by idle.animateFloat(
-        initialValue = DRAG_HINT_ALPHA_RESTING,
-        targetValue = if (isMinimized) DRAG_HINT_ALPHA_RESTING else DRAG_HINT_ALPHA_PEAK,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = DRAG_HINT_BREATHE_MS, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "miniPlayerDragHintBreathe"
-    )
+    LaunchedEffect(shouldBreathe) {
+        if (!shouldBreathe) return@LaunchedEffect
+        val speed = (DRAG_HINT_ALPHA_PEAK - DRAG_HINT_ALPHA_RESTING) /
+            DRAG_HINT_BREATHE_MS.toFloat()
+        var direction = -1f
+        var lastFrameNanos = withFrameNanos { it }
+        while (true) {
+            val frameNanos = withFrameNanos { it }
+            val dtMs = (frameNanos - lastFrameNanos) / 1_000_000f
+            lastFrameNanos = frameNanos
+            val next = breathe + direction * speed * dtMs
+            when {
+                next <= DRAG_HINT_ALPHA_RESTING -> {
+                    breathe = DRAG_HINT_ALPHA_RESTING
+                    direction = 1f
+                }
+                next >= DRAG_HINT_ALPHA_PEAK -> {
+                    breathe = DRAG_HINT_ALPHA_PEAK
+                    direction = -1f
+                }
+                else -> breathe = next
+            }
+        }
+    }
 
     val hintAlpha by animateFloatAsState(
         targetValue = if (isHovered || isMinimized) 0f else breathe,
@@ -254,9 +278,9 @@ private fun MiniPlayerWindowControlsReveal(
         }
 
         Box(modifier = Modifier.onFocusChanged { onFocusChange(it.hasFocus) }) {
-            // Compact, on the artwork palette: the pill is 62 dp wide rather than the 94 dp the
-            // fit check budgets for, which only ever over-reserves space.
-            WindowControls(compact = true, includeMaximize = false, onMedia = true, chrome = chrome)
+            // On the artwork palette: with minimize and close only, the pill is 68 dp wide
+            // rather than the 100 dp the fit check budgets for, which over-reserves space.
+            WindowControls(includeMaximize = false, onMedia = true, chrome = chrome)
         }
     }
 }

@@ -16,6 +16,8 @@ import kotlinx.coroutines.launch
 
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtColorAccuracy
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtPaletteStyle
+import com.kayoi.pixelplayerdesktop.data.preferences.FullscreenBackdropMode
+import com.kayoi.pixelplayerdesktop.data.preferences.PlayerLayoutMode
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
 
@@ -133,6 +135,40 @@ class ThemeStateHolder(
     fun setShowLyricsRomanization(enabled: Boolean) {
         coroutineScope.launch {
             settingsRepository.setShowLyricsRomanization(enabled)
+        }
+    }
+
+    val fullscreenBackdropMode: StateFlow<FullscreenBackdropMode> = settingsRepository.settingsFlow
+        .map { FullscreenBackdropMode.fromStorageKey(it.fullscreenBackdropMode) }
+        .stateIn(coroutineScope, SharingStarted.Eagerly, FullscreenBackdropMode.default)
+
+    fun setFullscreenBackdropMode(mode: FullscreenBackdropMode) {
+        coroutineScope.launch {
+            settingsRepository.setFullscreenBackdropMode(mode)
+        }
+    }
+
+    fun cycleFullscreenBackdropMode() {
+        setFullscreenBackdropMode(fullscreenBackdropMode.value.next())
+    }
+
+    val playerLayoutMode: StateFlow<PlayerLayoutMode> = settingsRepository.settingsFlow
+        .map { PlayerLayoutMode.fromStorageKey(it.playerLayoutMode) }
+        .stateIn(coroutineScope, SharingStarted.Eagerly, PlayerLayoutMode.default)
+
+    fun setPlayerLayoutMode(mode: PlayerLayoutMode) {
+        coroutineScope.launch {
+            settingsRepository.setPlayerLayoutMode(mode)
+        }
+    }
+
+    val hasSeenPlayerLayoutIntro: StateFlow<Boolean> = settingsRepository.settingsFlow
+        .map { it.hasSeenPlayerLayoutIntro }
+        .stateIn(coroutineScope, SharingStarted.Eagerly, false)
+
+    fun setHasSeenPlayerLayoutIntro(seen: Boolean) {
+        coroutineScope.launch {
+            settingsRepository.setHasSeenPlayerLayoutIntro(seen)
         }
     }
 

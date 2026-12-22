@@ -4,6 +4,7 @@
 package com.kayoi.pixelplayerdesktop.presentation.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -28,11 +29,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,9 +44,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
 import com.kayoi.pixelplayerdesktop.data.model.Album
 import com.kayoi.pixelplayerdesktop.data.model.Artist
-import com.kayoi.pixelplayerdesktop.data.model.MusicFolder
+import com.kayoi.pixelplayerdesktop.data.model.Playlist
+import com.kayoi.pixelplayerdesktop.data.model.QuickAccessItem
 import com.kayoi.pixelplayerdesktop.data.model.Song
-import com.kayoi.pixelplayerdesktop.data.model.StorageFilter
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.AddToPlaylistDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.AppSidebar
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.AppTopBar
@@ -79,8 +82,10 @@ import com.kayoi.pixelplayerdesktop.presentation.screens.library.FoldersTab
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.PlaylistDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.PlaylistsTab
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.SongsTab
+import com.kayoi.pixelplayerdesktop.data.preferences.PlayerLayoutMode
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.ExpandedPlayerScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.player.ExpandedTab
+import com.kayoi.pixelplayerdesktop.presentation.screens.player.ImmersivePlayerScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.LibrarySubDetail
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsSection
@@ -89,6 +94,20 @@ import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+@Stable
+private class MainAppScaffoldState {
+    var searchQuery by mutableStateOf("")
+    var previousTargetBeforeSearch by mutableStateOf<DesktopNavTarget?>(null)
+    var isExpandedPlayerOpen by mutableStateOf(false)
+    var initialExpandedTab by mutableStateOf(ExpandedTab.LYRICS)
+    var songToAddToPlaylist by mutableStateOf<Song?>(null)
+    var songsToAddToPlaylist by mutableStateOf<List<Song>?>(null)
+    var songToDelete by mutableStateOf<Song?>(null)
+    var songToEditMetadata by mutableStateOf<Song?>(null)
+    var batchSongsToEdit by mutableStateOf<List<Song>?>(null)
+    var showQuickAccessSettingsDialog by mutableStateOf(false)
+}
 
 @Composable
 fun MainAppScaffold(
@@ -100,6 +119,207 @@ fun MainAppScaffold(
     onCloseQueueSidePanel: () -> Unit = onToggleQueueSidePanel,
     navigator: DesktopNavigator? = null,
     backDispatcher: DesktopBackDispatcher = LocalBackDispatcher.current,
+    isImmersiveStageOpen: Boolean = false,
+    immersiveStageContent: (@Composable () -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    val state = remember { MainAppScaffoldState() }
+    val initialDestination = remember {
+        DesktopNavDestination.entries.firstOrNull { it.name == viewModel.defaultTab.value } ?: DesktopNavDestination.HOME
+    }
+    val nav = navigator ?: remember { DesktopNavigator(initialDestination.toDefaultTarget()) }
+    val openPlayerLayoutSettings: () -> Unit = remember(nav) {
+        {
+            state.isExpandedPlayerOpen = false
+            nav.navigate(
+                DesktopNavTarget.Settings(
+                    section = SettingsSection.APPEARANCE,
+                    subDetail = LibrarySubDetail.PLAYER_STYLE
+                )
+            )
+        }
+    }
+    val saveableStateHolder = rememberSaveableStateHolder()
+
+    LaunchedEffect(Unit) {
+        viewModel.updateStateHolder?.runStartupCheckIfNeeded()
+    }
+
+    if (isImmersiveStageOpen) {
+        immersiveStageContent?.invoke()
+        return
+    }
+
+    val playlists by viewModel.playlists.collectAsState()
+    val albums by viewModel.albums.collectAsState()
+    val artists by viewModel.artists.collectAsState()
+    val quickAccessItems by viewModel.quickAccessItems.collectAsState()
+    val showShortcutsDialog by viewModel.showShortcutsDialog.collectAsState()
+    val showQuickAccessLimitDialog by viewModel.showQuickAccessLimitDialog.collectAsState()
+    val showUpdateDialog = viewModel.updateStateHolder?.showUpdateDialog?.collectAsState()?.value ?: false
+    val availableRelease = viewModel.updateStateHolder?.availableRelease?.collectAsState()?.value
+    val currentSong by viewModel.currentSong.collectAsState()
+
+    DesktopBackHandler(enabled = state.batchSongsToEdit != null, dispatcher = backDispatcher) {
+        state.batchSongsToEdit = null
+        true
+    }
+    DesktopBackHandler(enabled = state.songToEditMetadata != null, dispatcher = backDispatcher) {
+        state.songToEditMetadata = null
+        true
+    }
+    DesktopBackHandler(enabled = state.songToDelete != null, dispatcher = backDispatcher) {
+        state.songToDelete = null
+        true
+    }
+    DesktopBackHandler(enabled = state.songToAddToPlaylist != null, dispatcher = backDispatcher) {
+        state.songToAddToPlaylist = null
+        true
+    }
+    DesktopBackHandler(enabled = showShortcutsDialog, dispatcher = backDispatcher) {
+        viewModel.hideShortcutsDialog()
+        true
+    }
+    DesktopBackHandler(enabled = showQuickAccessLimitDialog, dispatcher = backDispatcher) {
+        viewModel.dismissQuickAccessLimitDialog()
+        true
+    }
+    DesktopBackHandler(enabled = state.isExpandedPlayerOpen && !isImmersiveStageOpen, dispatcher = backDispatcher) {
+        state.isExpandedPlayerOpen = false
+        true
+    }
+    DisposableEffect(nav, backDispatcher) {
+        val reg = backDispatcher.registerForwardHandler {
+            if (!state.isExpandedPlayerOpen && !isImmersiveStageOpen && nav.canGoForward) {
+                nav.goForward()
+            } else {
+                false
+            }
+        }
+        onDispose { reg.close() }
+    }
+
+    val showExpandedPlayer = state.isExpandedPlayerOpen && currentSong != null
+    val expandedPlayerTransition = remember { MutableTransitionState(false) }
+    expandedPlayerTransition.targetState = showExpandedPlayer
+    val keepShellBehindPlayerTransition = !showExpandedPlayer || !expandedPlayerTransition.isIdle
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        if (keepShellBehindPlayerTransition) {
+            saveableStateHolder.SaveableStateProvider("main-shell") {
+                MainAppShell(
+                    viewModel = viewModel,
+                    nav = nav,
+                    backDispatcher = backDispatcher,
+                    state = state,
+                    playlists = playlists,
+                    albums = albums,
+                    artists = artists,
+                    quickAccessItems = quickAccessItems,
+                    showShortcutsDialog = showShortcutsDialog,
+                    showQuickAccessLimitDialog = showQuickAccessLimitDialog,
+                    searchFocusRequester = searchFocusRequester,
+                    onSearchFocusChange = onSearchFocusChange,
+                    isQueueSidePanelOpen = isQueueSidePanelOpen,
+                    onToggleQueueSidePanel = onToggleQueueSidePanel,
+                    onCloseQueueSidePanel = onCloseQueueSidePanel
+                )
+            }
+        }
+
+        AnimatedVisibility(
+            visibleState = expandedPlayerTransition,
+            enter = slideInVertically(initialOffsetY = { it }, animationSpec = tween(380)) + fadeIn(tween(300)),
+            exit = slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300)) + fadeOut(tween(250))
+        ) {
+            val playerLayoutMode by viewModel.playerLayoutMode.collectAsState()
+            if (playerLayoutMode == PlayerLayoutMode.IMMERSIVE) {
+                ImmersivePlayerScreen(
+                    viewModel = viewModel,
+                    isFullscreen = false,
+                    onExit = { state.isExpandedPlayerOpen = false },
+                    onEditMetadata = { song -> state.songToEditMetadata = song },
+                    onAddToPlaylist = { song -> state.songToAddToPlaylist = song },
+                    onDelete = { song -> state.songToDelete = song },
+                    onNavigateToArtist = { artist ->
+                        state.isExpandedPlayerOpen = false
+                        nav.navigate(DesktopNavTarget.ArtistDetail(artist))
+                    },
+                    onNavigateToAlbum = { album ->
+                        state.isExpandedPlayerOpen = false
+                        nav.navigate(DesktopNavTarget.AlbumDetail(album))
+                    },
+                    onOpenPlayerLayoutSettings = openPlayerLayoutSettings
+                )
+            } else {
+                ExpandedPlayerScreen(
+                    viewModel = viewModel,
+                    initialTab = state.initialExpandedTab,
+                    onClose = { state.isExpandedPlayerOpen = false },
+                    onEditMetadata = { song -> state.songToEditMetadata = song },
+                    onAddToPlaylist = { song -> state.songToAddToPlaylist = song },
+                    onDelete = { song -> state.songToDelete = song },
+                    onNavigateToArtist = { artist ->
+                        state.isExpandedPlayerOpen = false
+                        nav.navigate(DesktopNavTarget.ArtistDetail(artist))
+                    },
+                    onNavigateToAlbum = { album ->
+                        state.isExpandedPlayerOpen = false
+                        nav.navigate(DesktopNavTarget.AlbumDetail(album))
+                    },
+                    onOpenPlayerLayoutSettings = openPlayerLayoutSettings
+                )
+            }
+        }
+
+        MainAppDialogs(
+            viewModel = viewModel,
+            playlists = playlists,
+            albums = albums,
+            artists = artists,
+            quickAccessItems = quickAccessItems,
+            songToAddToPlaylist = state.songToAddToPlaylist,
+            onClearSongToAddToPlaylist = { state.songToAddToPlaylist = null },
+            songsToAddToPlaylist = state.songsToAddToPlaylist,
+            onClearSongsToAddToPlaylist = { state.songsToAddToPlaylist = null },
+            songToDelete = state.songToDelete,
+            onClearSongToDelete = { state.songToDelete = null },
+            songToEditMetadata = state.songToEditMetadata,
+            onClearSongToEditMetadata = { state.songToEditMetadata = null },
+            batchSongsToEdit = state.batchSongsToEdit,
+            onClearBatchSongsToEdit = { state.batchSongsToEdit = null },
+            showShortcutsDialog = showShortcutsDialog,
+            showQuickAccessLimitDialog = showQuickAccessLimitDialog,
+            showUpdateDialog = showUpdateDialog,
+            availableRelease = availableRelease,
+            showQuickAccessSettingsDialog = state.showQuickAccessSettingsDialog,
+            onDismissQuickAccessSettings = { state.showQuickAccessSettingsDialog = false },
+            onOpenQuickAccessSettings = { state.showQuickAccessSettingsDialog = true }
+        )
+    }
+}
+
+@Composable
+private fun MainAppShell(
+    viewModel: PlayerViewModel,
+    nav: DesktopNavigator,
+    backDispatcher: DesktopBackDispatcher,
+    state: MainAppScaffoldState,
+    playlists: List<Playlist>,
+    albums: List<Album>,
+    artists: List<Artist>,
+    quickAccessItems: List<QuickAccessItem>,
+    showShortcutsDialog: Boolean,
+    showQuickAccessLimitDialog: Boolean,
+    searchFocusRequester: FocusRequester,
+    onSearchFocusChange: (Boolean) -> Unit,
+    isQueueSidePanelOpen: Boolean,
+    onToggleQueueSidePanel: () -> Unit,
+    onCloseQueueSidePanel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
@@ -108,11 +328,8 @@ fun MainAppScaffold(
     val songs by viewModel.songs.collectAsState()
     val filteredSongs by viewModel.filteredSongs.collectAsState()
     val filteredFavoriteSongs by viewModel.filteredFavoriteSongs.collectAsState()
-    val albums by viewModel.albums.collectAsState()
     val filteredAlbums by viewModel.filteredAlbums.collectAsState()
-    val artists by viewModel.artists.collectAsState()
     val filteredArtists by viewModel.filteredArtists.collectAsState()
-    val playlists by viewModel.playlists.collectAsState()
     val favoriteSongs by viewModel.favoriteSongs.collectAsState()
     val recentlyPlayedSongs by viewModel.recentlyPlayedSongs.collectAsState()
     val homeStatsOverview by viewModel.homeStatsOverview.collectAsState()
@@ -127,25 +344,9 @@ fun MainAppScaffold(
     val paletteStyle by viewModel.albumArtPaletteStyle.collectAsState()
     val colorAccuracy by viewModel.albumArtColorAccuracy.collectAsState()
     val navBarCompactMode by viewModel.navBarCompactMode.collectAsState()
-    val defaultTabKey by viewModel.defaultTab.collectAsState()
     val showQueueHistory by viewModel.showQueueHistory.collectAsState()
-    val storageFilter by viewModel.storageFilter.collectAsState()
-    val showShortcutsDialog by viewModel.showShortcutsDialog.collectAsState()
-    val quickAccessItems by viewModel.quickAccessItems.collectAsState()
-    val showQuickAccessLimitDialog by viewModel.showQuickAccessLimitDialog.collectAsState()
     val fetchDeezerImages by viewModel.fetchDeezerArtistImages.collectAsState()
-    var showQuickAccessSettingsDialog by remember { mutableStateOf(false) }
-    val showUpdateDialog = viewModel.updateStateHolder?.showUpdateDialog?.collectAsState()?.value ?: false
-    val availableRelease = viewModel.updateStateHolder?.availableRelease?.collectAsState()?.value
 
-    LaunchedEffect(Unit) {
-        viewModel.updateStateHolder?.runStartupCheckIfNeeded()
-    }
-
-    val initialDestination = remember {
-        DesktopNavDestination.entries.firstOrNull { it.name == viewModel.defaultTab.value } ?: DesktopNavDestination.HOME
-    }
-    val nav = navigator ?: remember { DesktopNavigator(initialDestination.toDefaultTarget()) }
     val currentTarget = nav.currentTarget
     val currentDestination = nav.currentDestination
 
@@ -178,34 +379,6 @@ fun MainAppScaffold(
         value = scheme
     }
 
-    var searchQuery by remember { mutableStateOf("") }
-    var previousTargetBeforeSearch by remember { mutableStateOf<DesktopNavTarget?>(null) }
-
-    val handleSearchQueryChange: (String) -> Unit = { newQuery ->
-        if (newQuery.isNotBlank()) {
-            if (searchQuery.isBlank()) {
-                if (currentDestination == DesktopNavDestination.HOME) {
-                    previousTargetBeforeSearch = currentTarget
-                    nav.navigate(DesktopNavTarget.Songs)
-                }
-            }
-        } else {
-            if (previousTargetBeforeSearch != null) {
-                nav.navigate(previousTargetBeforeSearch!!)
-                previousTargetBeforeSearch = null
-            }
-        }
-        searchQuery = newQuery
-        viewModel.onSearchQueryChanged(newQuery)
-    }
-
-    var isExpandedPlayerOpen by remember { mutableStateOf(false) }
-    var initialExpandedTab by remember { mutableStateOf(ExpandedTab.LYRICS) }
-    var songToAddToPlaylist by remember { mutableStateOf<Song?>(null) }
-    var songsToAddToPlaylist by remember { mutableStateOf<List<Song>?>(null) }
-    var songToDelete by remember { mutableStateOf<Song?>(null) }
-    var songToEditMetadata by remember { mutableStateOf<Song?>(null) }
-    var batchSongsToEdit by remember { mutableStateOf<List<Song>?>(null) }
     var playbackErrorMessage by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         viewModel.playbackErrorEvents.collect { errorMsg ->
@@ -213,46 +386,26 @@ fun MainAppScaffold(
         }
     }
 
-    DesktopBackHandler(enabled = batchSongsToEdit != null, dispatcher = backDispatcher) {
-        batchSongsToEdit = null
-        true
-    }
-    DesktopBackHandler(enabled = songToEditMetadata != null, dispatcher = backDispatcher) {
-        songToEditMetadata = null
-        true
-    }
-    DesktopBackHandler(enabled = songToDelete != null, dispatcher = backDispatcher) {
-        songToDelete = null
-        true
-    }
-    DesktopBackHandler(enabled = songToAddToPlaylist != null, dispatcher = backDispatcher) {
-        songToAddToPlaylist = null
-        true
-    }
-    DesktopBackHandler(enabled = showShortcutsDialog, dispatcher = backDispatcher) {
-        viewModel.hideShortcutsDialog()
-        true
-    }
-    DesktopBackHandler(enabled = showQuickAccessLimitDialog, dispatcher = backDispatcher) {
-        viewModel.dismissQuickAccessLimitDialog()
-        true
-    }
-    DesktopBackHandler(enabled = isExpandedPlayerOpen, dispatcher = backDispatcher) {
-        isExpandedPlayerOpen = false
-        true
-    }
-    DesktopBackHandler(enabled = nav.canGoBack, dispatcher = backDispatcher) {
-        nav.goBack()
-    }
-    DisposableEffect(nav, backDispatcher) {
-        val reg = backDispatcher.registerForwardHandler {
-            if (!isExpandedPlayerOpen && nav.canGoForward) {
-                nav.goForward()
-            } else {
-                false
+    val handleSearchQueryChange: (String) -> Unit = { newQuery ->
+        if (newQuery.isNotBlank()) {
+            if (state.searchQuery.isBlank()) {
+                if (currentDestination == DesktopNavDestination.HOME) {
+                    state.previousTargetBeforeSearch = currentTarget
+                    nav.navigate(DesktopNavTarget.Songs)
+                }
+            }
+        } else {
+            if (state.previousTargetBeforeSearch != null) {
+                nav.navigate(state.previousTargetBeforeSearch!!)
+                state.previousTargetBeforeSearch = null
             }
         }
-        onDispose { reg.close() }
+        state.searchQuery = newQuery
+        viewModel.onSearchQueryChanged(newQuery)
+    }
+
+    DesktopBackHandler(enabled = nav.canGoBack, dispatcher = backDispatcher) {
+        nav.goBack()
     }
 
     val displayedSongs = if (currentDestination == DesktopNavDestination.LIKED) {
@@ -288,18 +441,18 @@ fun MainAppScaffold(
                 playlists = playlists,
                 fetchDeezerImages = fetchDeezerImages,
                 onNavigate = { destination ->
-                    previousTargetBeforeSearch = null
+                    state.previousTargetBeforeSearch = null
                     nav.navigateToRoot(destination)
                 },
                 onNavigateToTarget = { target ->
-                    previousTargetBeforeSearch = null
+                    state.previousTargetBeforeSearch = null
                     nav.navigate(target)
                 },
                 onUnpinQuickAccess = { id ->
                     viewModel.unpinFromQuickAccess(id)
                 },
                 onOpenQuickAccessSettings = {
-                    showQuickAccessSettingsDialog = true
+                    state.showQuickAccessSettingsDialog = true
                 },
                 isCompact = isSidebarCompact
             )
@@ -312,7 +465,7 @@ fun MainAppScaffold(
             ) {
                 AppTopBar(
                     currentDestination = currentDestination,
-                    searchQuery = searchQuery,
+                    searchQuery = state.searchQuery,
                     onSearchQueryChange = handleSearchQueryChange,
                     showQueueToggle = true,
                     isQueueOpen = isQueueSidePanelOpen,
@@ -320,8 +473,8 @@ fun MainAppScaffold(
                     onToggleQueue = onToggleQueueSidePanel,
                     searchFocusRequester = searchFocusRequester,
                     onSearchFocusChange = onSearchFocusChange,
-                    canGoBack = nav.canGoBack || isExpandedPlayerOpen || isCompactQueueMode || songToAddToPlaylist != null || songToDelete != null || songToEditMetadata != null || batchSongsToEdit != null || showShortcutsDialog || showQuickAccessLimitDialog,
-                    canGoForward = nav.canGoForward && !isExpandedPlayerOpen,
+                    canGoBack = nav.canGoBack || state.isExpandedPlayerOpen || isCompactQueueMode || state.songToAddToPlaylist != null || state.songToDelete != null || state.songToEditMetadata != null || state.batchSongsToEdit != null || showShortcutsDialog || showQuickAccessLimitDialog,
+                    canGoForward = nav.canGoForward && !state.isExpandedPlayerOpen,
                     onGoBack = { backDispatcher.dispatchBack() },
                     onGoForward = { backDispatcher.dispatchForward() }
                 )
@@ -349,9 +502,9 @@ fun MainAppScaffold(
                                                 isPlaying = playerInfo.isPlaying,
                                                 viewModel = viewModel,
                                                 onBack = { nav.goBack() },
-                                                onAddToPlaylist = { song -> songToAddToPlaylist = song },
-                                                onDelete = { song -> songToDelete = song },
-                                                onEditMetadata = { song -> songToEditMetadata = song }
+                                                onAddToPlaylist = { song -> state.songToAddToPlaylist = song },
+                                                onDelete = { song -> state.songToDelete = song },
+                                                onEditMetadata = { song -> state.songToEditMetadata = song }
                                             )
                                         }
                                         is DesktopNavTarget.RecentlyPlayed -> {
@@ -361,9 +514,9 @@ fun MainAppScaffold(
                                                 isPlaying = playerInfo.isPlaying,
                                                 viewModel = viewModel,
                                                 onBack = { nav.goBack() },
-                                                onAddToPlaylist = { song -> songToAddToPlaylist = song },
-                                                onDelete = { song -> songToDelete = song },
-                                                onEditMetadata = { song -> songToEditMetadata = song }
+                                                onAddToPlaylist = { song -> state.songToAddToPlaylist = song },
+                                                onDelete = { song -> state.songToDelete = song },
+                                                onEditMetadata = { song -> state.songToEditMetadata = song }
                                             )
                                         }
                                         is DesktopNavTarget.RecentlyAdded -> {
@@ -372,9 +525,9 @@ fun MainAppScaffold(
                                                 currentSong = currentSong,
                                                 isPlaying = playerInfo.isPlaying,
                                                 viewModel = viewModel,
-                                                onAddToPlaylist = { song -> songToAddToPlaylist = song },
-                                                onDelete = { song -> songToDelete = song },
-                                                onEditMetadata = { song -> songToEditMetadata = song }
+                                                onAddToPlaylist = { song -> state.songToAddToPlaylist = song },
+                                                onDelete = { song -> state.songToDelete = song },
+                                                onEditMetadata = { song -> state.songToEditMetadata = song }
                                             )
                                         }
                                         is DesktopNavTarget.MostListened -> {
@@ -387,10 +540,10 @@ fun MainAppScaffold(
                                                 viewModel = viewModel,
                                                 onSelectAlbum = { album -> nav.navigate(DesktopNavTarget.AlbumDetail(album)) },
                                                 onSelectArtist = { artist -> nav.navigate(DesktopNavTarget.ArtistDetail(artist)) },
-                                                onAddToPlaylist = { song -> songToAddToPlaylist = song },
-                                                onAddSongsToPlaylist = { albumSongs -> songsToAddToPlaylist = albumSongs },
-                                                onDelete = { song -> songToDelete = song },
-                                                onEditMetadata = { song -> songToEditMetadata = song }
+                                                onAddToPlaylist = { song -> state.songToAddToPlaylist = song },
+                                                onAddSongsToPlaylist = { albumSongs -> state.songsToAddToPlaylist = albumSongs },
+                                                onDelete = { song -> state.songToDelete = song },
+                                                onEditMetadata = { song -> state.songToEditMetadata = song }
                                             )
                                         }
                                         is DesktopNavTarget.Stats -> {
@@ -435,10 +588,10 @@ fun MainAppScaffold(
                                                 onRescanLibrary = { viewModel.rescanLibrary() },
                                                 onPlayNext = { song -> viewModel.playSongNext(song) },
                                                 onAddToQueue = { song -> viewModel.addSongToQueue(song) },
-                                                onAddToPlaylist = { song -> songToAddToPlaylist = song },
-                                                onDelete = { song -> songToDelete = song },
+                                                onAddToPlaylist = { song -> state.songToAddToPlaylist = song },
+                                                onDelete = { song -> state.songToDelete = song },
                                                 onToggleFavorite = { song -> viewModel.toggleFavorite(song) },
-                                                onEditMetadata = { song -> songToEditMetadata = song }
+                                                onEditMetadata = { song -> state.songToEditMetadata = song }
                                             )
                                         }
                                     }
@@ -449,12 +602,12 @@ fun MainAppScaffold(
                                         filteredSongs = displayedSongs,
                                         currentSong = currentSong,
                                         isPlaying = playerInfo.isPlaying,
-                                        searchQuery = searchQuery,
+                                        searchQuery = state.searchQuery,
                                         viewModel = viewModel,
                                         isLikedTab = currentDestination == DesktopNavDestination.LIKED,
-                                        onAddToPlaylist = { song -> songToAddToPlaylist = song },
-                                        onDelete = { song -> songToDelete = song },
-                                        onEditMetadata = { song -> songToEditMetadata = song }
+                                        onAddToPlaylist = { song -> state.songToAddToPlaylist = song },
+                                        onDelete = { song -> state.songToDelete = song },
+                                        onEditMetadata = { song -> state.songToEditMetadata = song }
                                     )
                                 }
 
@@ -464,7 +617,7 @@ fun MainAppScaffold(
                                         albums = albums,
                                         songs = songs,
                                         isDarkTheme = isDarkTheme,
-                                        searchQuery = searchQuery,
+                                        searchQuery = state.searchQuery,
                                         selectedAlbum = selectedAlbum,
                                         onSelectAlbum = { album ->
                                             if (album != null) {
@@ -475,12 +628,12 @@ fun MainAppScaffold(
                                         },
                                         viewModel = viewModel,
                                         filteredAlbums = filteredAlbums,
-                                        onAddToPlaylist = { song -> songToAddToPlaylist = song },
-                                        onAddSongsToPlaylist = { albumSongs -> songsToAddToPlaylist = albumSongs },
+                                        onAddToPlaylist = { song -> state.songToAddToPlaylist = song },
+                                        onAddSongsToPlaylist = { albumSongs -> state.songsToAddToPlaylist = albumSongs },
                                         onNavigateToArtist = { artist -> nav.navigate(DesktopNavTarget.ArtistDetail(artist)) },
-                                        onDelete = { song -> songToDelete = song },
-                                        onEditMetadata = { song -> songToEditMetadata = song },
-                                        onBatchEditMetadata = { batchSongs -> batchSongsToEdit = batchSongs }
+                                        onDelete = { song -> state.songToDelete = song },
+                                        onEditMetadata = { song -> state.songToEditMetadata = song },
+                                        onBatchEditMetadata = { batchSongs -> state.batchSongsToEdit = batchSongs }
                                     )
                                 }
 
@@ -489,7 +642,7 @@ fun MainAppScaffold(
                                     ArtistsTab(
                                         artists = artists,
                                         songs = songs,
-                                        searchQuery = searchQuery,
+                                        searchQuery = state.searchQuery,
                                         selectedArtist = selectedArtist,
                                         onSelectArtist = { artist ->
                                             if (artist != null) {
@@ -500,10 +653,10 @@ fun MainAppScaffold(
                                         },
                                         viewModel = viewModel,
                                         filteredArtists = filteredArtists,
-                                        onAddToPlaylist = { song -> songToAddToPlaylist = song },
-                                        onAddSongsToPlaylist = { artistSongs -> songsToAddToPlaylist = artistSongs },
-                                        onDelete = { song -> songToDelete = song },
-                                        onEditMetadata = { song -> songToEditMetadata = song }
+                                        onAddToPlaylist = { song -> state.songToAddToPlaylist = song },
+                                        onAddSongsToPlaylist = { artistSongs -> state.songsToAddToPlaylist = artistSongs },
+                                        onDelete = { song -> state.songToDelete = song },
+                                        onEditMetadata = { song -> state.songToEditMetadata = song }
                                     )
                                 }
 
@@ -512,7 +665,7 @@ fun MainAppScaffold(
                                     PlaylistsTab(
                                         playlists = playlists,
                                         songs = songs,
-                                        searchQuery = searchQuery,
+                                        searchQuery = state.searchQuery,
                                         selectedPlaylistId = selectedPlaylistId,
                                         onSelectPlaylist = { playlistId ->
                                             if (playlistId != null) {
@@ -522,9 +675,9 @@ fun MainAppScaffold(
                                             }
                                         },
                                         viewModel = viewModel,
-                                        onAddToPlaylist = { song -> songToAddToPlaylist = song },
-                                        onDelete = { song -> songToDelete = song },
-                                        onEditMetadata = { song -> songToEditMetadata = song }
+                                        onAddToPlaylist = { song -> state.songToAddToPlaylist = song },
+                                        onDelete = { song -> state.songToDelete = song },
+                                        onEditMetadata = { song -> state.songToEditMetadata = song }
                                     )
                                 }
 
@@ -537,7 +690,7 @@ fun MainAppScaffold(
                                         currentSong = currentSong,
                                         isPlaying = playerInfo.isPlaying,
                                         favoriteSongs = favoriteSongs,
-                                        searchQuery = searchQuery,
+                                        searchQuery = state.searchQuery,
                                         selectedFolderDetail = selectedFolderDetail,
                                         onSelectFolderDetail = { folder ->
                                             if (folder != null) {
@@ -549,10 +702,10 @@ fun MainAppScaffold(
                                         currentFolderTreePath = currentFolderTreePath,
                                         onFolderTreePathChange = { path -> nav.navigate(DesktopNavTarget.Folders(path)) },
                                         viewModel = viewModel,
-                                        onAddToPlaylist = { song -> songToAddToPlaylist = song },
-                                        onDelete = { song -> songToDelete = song },
-                                        onEditMetadata = { song -> songToEditMetadata = song },
-                                        onBatchEditMetadata = { batchSongs -> batchSongsToEdit = batchSongs }
+                                        onAddToPlaylist = { song -> state.songToAddToPlaylist = song },
+                                        onDelete = { song -> state.songToDelete = song },
+                                        onEditMetadata = { song -> state.songToEditMetadata = song },
+                                        onBatchEditMetadata = { batchSongs -> state.batchSongsToEdit = batchSongs }
                                     )
                                 }
 
@@ -567,7 +720,7 @@ fun MainAppScaffold(
                                         onRescanLibrary = { viewModel.rescanLibrary() },
                                         activeSection = settingsTarget?.section,
                                         activeSubDetail = settingsTarget?.subDetail ?: LibrarySubDetail.NONE,
-                                        searchQuery = searchQuery,
+                                        searchQuery = state.searchQuery,
                                         onClearSearch = { handleSearchQueryChange("") },
                                         onNavigate = { section, subDetail ->
                                             nav.navigate(DesktopNavTarget.Settings(section, subDetail))
@@ -613,16 +766,16 @@ fun MainAppScaffold(
                                     viewModel.playSongNext(song)
                                 },
                                 onAddToPlaylist = { song ->
-                                    songToAddToPlaylist = song
+                                    state.songToAddToPlaylist = song
                                 },
                                 onDelete = { song ->
-                                    songToDelete = song
+                                    state.songToDelete = song
                                 },
                                 onToggleFavorite = { song ->
                                     viewModel.toggleFavorite(song)
                                 },
                                 onEditMetadata = { song ->
-                                    songToEditMetadata = song
+                                    state.songToEditMetadata = song
                                 },
                                 favoriteSongIds = remember(favoriteSongs) { favoriteSongs.map { it.id }.toSet() }
                             )
@@ -664,16 +817,16 @@ fun MainAppScaffold(
                                 viewModel.playSongNext(song)
                             },
                             onAddToPlaylist = { song ->
-                                songToAddToPlaylist = song
+                                state.songToAddToPlaylist = song
                             },
                             onDelete = { song ->
-                                songToDelete = song
+                                state.songToDelete = song
                             },
                             onToggleFavorite = { song ->
                                 viewModel.toggleFavorite(song)
                             },
                             onEditMetadata = { song ->
-                                songToEditMetadata = song
+                                state.songToEditMetadata = song
                             },
                             favoriteSongIds = remember(favoriteSongs) { favoriteSongs.map { it.id }.toSet() },
                             isFullPanel = true,
@@ -738,7 +891,7 @@ fun MainAppScaffold(
                             onToggleFavorite = { viewModel.toggleFavoriteCurrentSong() },
                             onVolumeChange = { viewModel.setVolume(it) },
                             onToggleMute = { viewModel.toggleMute() },
-                            onExpandClick = { isExpandedPlayerOpen = true },
+                            onExpandClick = { state.isExpandedPlayerOpen = true },
                             onQueueClick = onToggleQueueSidePanel,
                             onMiniPlayerClick = { viewModel.setMiniPlayerMode(true) },
                             onCloseClick = {
@@ -774,53 +927,5 @@ fun MainAppScaffold(
                 }
             }
         }
-
-        AnimatedVisibility(
-            visible = isExpandedPlayerOpen && currentSong != null,
-            enter = slideInVertically(initialOffsetY = { it }, animationSpec = tween(380)) + fadeIn(tween(300)),
-            exit = slideOutVertically(targetOffsetY = { it }, animationSpec = tween(300)) + fadeOut(tween(250))
-        ) {
-            ExpandedPlayerScreen(
-                viewModel = viewModel,
-                initialTab = initialExpandedTab,
-                onClose = { isExpandedPlayerOpen = false },
-                onEditMetadata = { song -> songToEditMetadata = song },
-                onAddToPlaylist = { song -> songToAddToPlaylist = song },
-                onDelete = { song -> songToDelete = song },
-                onNavigateToArtist = { artist ->
-                    isExpandedPlayerOpen = false
-                    nav.navigate(DesktopNavTarget.ArtistDetail(artist))
-                },
-                onNavigateToAlbum = { album ->
-                    isExpandedPlayerOpen = false
-                    nav.navigate(DesktopNavTarget.AlbumDetail(album))
-                }
-            )
-        }
-
-        MainAppDialogs(
-            viewModel = viewModel,
-            playlists = playlists,
-            albums = albums,
-            artists = artists,
-            quickAccessItems = quickAccessItems,
-            songToAddToPlaylist = songToAddToPlaylist,
-            onClearSongToAddToPlaylist = { songToAddToPlaylist = null },
-            songsToAddToPlaylist = songsToAddToPlaylist,
-            onClearSongsToAddToPlaylist = { songsToAddToPlaylist = null },
-            songToDelete = songToDelete,
-            onClearSongToDelete = { songToDelete = null },
-            songToEditMetadata = songToEditMetadata,
-            onClearSongToEditMetadata = { songToEditMetadata = null },
-            batchSongsToEdit = batchSongsToEdit,
-            onClearBatchSongsToEdit = { batchSongsToEdit = null },
-            showShortcutsDialog = showShortcutsDialog,
-            showQuickAccessLimitDialog = showQuickAccessLimitDialog,
-            showUpdateDialog = showUpdateDialog,
-            availableRelease = availableRelease,
-            showQuickAccessSettingsDialog = showQuickAccessSettingsDialog,
-            onDismissQuickAccessSettings = { showQuickAccessSettingsDialog = false },
-            onOpenQuickAccessSettings = { showQuickAccessSettingsDialog = true }
-        )
     }
 }

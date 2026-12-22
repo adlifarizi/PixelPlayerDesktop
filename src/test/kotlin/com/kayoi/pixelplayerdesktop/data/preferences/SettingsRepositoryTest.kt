@@ -45,6 +45,7 @@ class SettingsRepositoryTest {
         repository.setLyricsSyncOffset("song_456", -300)
         repository.setSongPlaybackSpeed("song_123", 1.25f)
         repository.setSongPlaybackSpeed("song_456", 0.85f)
+        repository.setHasSeenPlayerLayoutIntro(true)
 
         val updated = repository.getSettings()
         assertEquals(false, updated.isDynamicColorEnabled)
@@ -60,6 +61,7 @@ class SettingsRepositoryTest {
         assertEquals(-300, updated.lyricsSyncOffsets["song_456"])
         assertEquals(1.25f, updated.songPlaybackSpeeds["song_123"])
         assertEquals(0.85f, updated.songPlaybackSpeeds["song_456"])
+        assertTrue(updated.hasSeenPlayerLayoutIntro)
 
         // Setting speed to 1.0f saves 1.0f explicitly
         repository.setSongPlaybackSpeed("song_123", 1.0f)
@@ -104,6 +106,7 @@ class SettingsRepositoryTest {
         assertEquals(-300, reloadedSettings.lyricsSyncOffsets["song_456"])
         assertEquals(700, reloadedSettings.miniPlayerWidthDp)
         assertEquals(240, reloadedSettings.miniPlayerHeightDp)
+        assertTrue(reloadedSettings.hasSeenPlayerLayoutIntro)
     }
 
     @Test

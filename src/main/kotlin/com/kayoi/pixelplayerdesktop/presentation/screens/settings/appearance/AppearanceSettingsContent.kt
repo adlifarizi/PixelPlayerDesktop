@@ -18,6 +18,7 @@ import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_refresh
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_speaker
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_speed
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_tab
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_view_quilt
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_view_week
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.animation.AnimatedVisibility
@@ -110,7 +111,8 @@ fun LazyListScope.appearanceSettingsContent(
     isDynamicColor: Boolean,
     onToggleDarkTheme: () -> Unit,
     onToggleDynamicColor: () -> Unit,
-    onOpenPaletteStyleDetail: () -> Unit
+    onOpenPaletteStyleDetail: () -> Unit,
+    onOpenPlayerStyleDetail: () -> Unit
 ) {
                 item {
                     val appLanguage by viewModel.appLanguage.collectAsState()
@@ -300,8 +302,22 @@ fun LazyListScope.appearanceSettingsContent(
                 item {
                     val currentPaletteStyle by viewModel.albumArtPaletteStyle.collectAsState()
                     val showPlayerFileInfo by viewModel.showPlayerFileInfo.collectAsState()
+                    val nowPlayingCount = if (isDynamicColor) 4 else 3
 
                     SettingsSubsection(title = stringResource(Res.string.settings_section_now_playing)) {
+                        ExpressiveSettingsRow(
+                            title = stringResource(Res.string.settings_player_layout_title),
+                            subtitle = stringResource(Res.string.settings_player_layout_subtitle),
+                            leadingIcon = {
+                                Icon(painterResource(Res.drawable.ic_rounded_view_quilt), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
+                            },
+                            trailingIcon = {
+                                Icon(painterResource(Res.drawable.ic_rounded_chevron_right), null, tint = colors.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(22.dp))
+                            },
+                            shape = getGroupShape(0, nowPlayingCount),
+                            onClick = onOpenPlayerStyleDetail
+                        )
+
                         ExpressiveSwitchRow(
                             title = stringResource(Res.string.settings_dynamic_color_title),
                             subtitle = stringResource(Res.string.settings_dynamic_color_subtitle),
@@ -310,7 +326,7 @@ fun LazyListScope.appearanceSettingsContent(
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_auto_awesome), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
                             },
-                            shape = if (isDynamicColor) getGroupShape(0, 3) else getGroupShape(0, 2)
+                            shape = getGroupShape(1, nowPlayingCount)
                         )
 
                         AnimatedVisibility(
@@ -327,7 +343,7 @@ fun LazyListScope.appearanceSettingsContent(
                                 trailingIcon = {
                                     Icon(painterResource(Res.drawable.ic_rounded_chevron_right), null, tint = colors.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(22.dp))
                                 },
-                                shape = getGroupShape(1, 3),
+                                shape = getGroupShape(2, nowPlayingCount),
                                 onClick = onOpenPaletteStyleDetail
                             )
                         }
@@ -340,7 +356,7 @@ fun LazyListScope.appearanceSettingsContent(
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_attach_file), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
                             },
-                            shape = if (isDynamicColor) getGroupShape(2, 3) else getGroupShape(1, 2)
+                            shape = getGroupShape(nowPlayingCount - 1, nowPlayingCount)
                         )
                     }
                 }

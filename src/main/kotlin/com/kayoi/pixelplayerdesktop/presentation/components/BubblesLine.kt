@@ -42,7 +42,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
 
 @Composable
 fun BubblesLine(
@@ -52,7 +52,7 @@ fun BubblesLine(
     modifier: Modifier = Modifier,
     alignment: String = "left",
     isPlaying: Boolean = true,
-    isMinimized: Boolean = LocalWindowMinimized.current
+    isWindowActive: Boolean = LocalWindowActive.current
 ) {
     AnimatedVisibility(
         visible = isActive,
@@ -60,7 +60,7 @@ fun BubblesLine(
         exit = fadeOut(tween(250)) + shrinkVertically(tween(250)),
         modifier = modifier
     ) {
-        val shouldAnimate = isPlaying && !isMinimized
+        val shouldAnimate = isPlaying && isWindowActive
         var bubbleProgress by remember { mutableFloatStateOf(0f) }
 
         LaunchedEffect(shouldAnimate) {
@@ -98,9 +98,10 @@ fun BubblesLine(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = 4.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onSeek)
-                .padding(vertical = 8.dp, horizontal = 10.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             contentAlignment = contentAlignment
         ) {
             Canvas(
