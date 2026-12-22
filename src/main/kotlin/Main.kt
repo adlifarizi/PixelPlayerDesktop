@@ -45,6 +45,7 @@ import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowDecoration
 import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import androidx.navigationevent.NavigationEventHandler
@@ -100,6 +101,7 @@ import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowAppearance
 import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowMinimize
 import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowTransition
 import com.kayoi.pixelplayerdesktop.utils.window.AwtWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.performMacNativeWindowDrag
 import com.kayoi.pixelplayerdesktop.utils.window.enterWindowFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.exitWindowFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.installWindowsWindowFrame
@@ -243,10 +245,25 @@ fun main(args: Array<String> = emptyArray()) {
     AppShutdownCoordinator.registerShutdownHook()
     FileKit.init("com.kayoi.pixelplayerdesktop")
     application {
+        val windowPrefs = remember { java.util.prefs.Preferences.userNodeForPackage(WindowPlacement::class.java).node("pixelplayer-main-window") }
         val windowState = rememberWindowState(
-            placement = WindowPlacement.Maximized,
-            width = 1100.dp,
-            height = 800.dp
+            placement = if (windowPrefs.getBoolean("maximized", true)) {
+                WindowPlacement.Maximized
+            } else {
+                WindowPlacement.Floating
+            },
+            position = if (windowPrefs.getInt("x", Int.MIN_VALUE) != Int.MIN_VALUE &&
+                windowPrefs.getInt("y", Int.MIN_VALUE) != Int.MIN_VALUE
+            ) {
+                WindowPosition.Absolute(
+                    windowPrefs.getInt("x", 0).dp,
+                    windowPrefs.getInt("y", 0).dp
+                )
+            } else {
+                WindowPosition.PlatformDefault
+            },
+            width = windowPrefs.getInt("width", 1100).coerceAtLeast(600).dp,
+            height = windowPrefs.getInt("height", 800).coerceAtLeast(400).dp
         )
 
     val koin = remember {
@@ -355,6 +372,7 @@ fun main(args: Array<String> = emptyArray()) {
     }
 
     val isWindows = remember { System.getProperty("os.name").startsWith("Windows", ignoreCase = true) }
+    val isMac = remember { System.getProperty("os.name").contains("mac", ignoreCase = true) }
 
     // Windows keeps a real frame and only hides its caption (see WindowsWindowFrame.kt), which
     // is what gives the drag the native snap previews and layouts flyout. Everywhere else the
@@ -502,7 +520,7 @@ fun main(args: Array<String> = emptyArray()) {
         // what keeps snapping, the maximize animation and the resize border native. Elsewhere
         // the frame goes and Compose's edge resizers take over, which is why the thickness is
         // only about the grab band.
-        decoration = if (usesNativeFrame) {
+        decoration = if (usesNativeFrame || isMac) {
             WindowDecoration.SystemDefault
         } else {
             WindowDecoration.Undecorated(resizerThickness = 6.dp)
@@ -747,13 +765,25 @@ fun main(args: Array<String> = emptyArray()) {
             window.addWindowStateListener(windowStateListener)
 
             val componentListener = object : ComponentAdapter() {
+                private fun saveWindowBounds() {
+                    val isMax = windowState.placement == WindowPlacement.Maximized
+                    windowPrefs.putBoolean("maximized", isMax)
+                    if (!isMax && windowState.placement == WindowPlacement.Floating) {
+                        windowPrefs.putInt("x", window.x)
+                        windowPrefs.putInt("y", window.y)
+                        windowPrefs.putInt("width", window.width)
+                        windowPrefs.putInt("height", window.height)
+                    }
+                }
                 override fun componentMoved(e: ComponentEvent?) {
                     updateMaximizedBounds()
                     // Keep the minimum size in sync with the monitor's DPI.
                     applyMinimumContentSize()
+                    saveWindowBounds()
                 }
                 override fun componentResized(e: ComponentEvent?) {
                     updateMaximizedBounds()
+                    saveWindowBounds()
                 }
             }
             window.addComponentListener(componentListener)
@@ -820,6 +850,8 @@ fun main(args: Array<String> = emptyArray()) {
             AwtWindowDrag(
                 window = window,
                 canStart = { windowState.placement != WindowPlacement.Fullscreen },
+                snapping = false,
+                nativeMove = if (isMac) ({ performMacNativeWindowDrag(window) }) else null,
                 restoreFromMaximized = {
                     if (windowState.placement == WindowPlacement.Maximized) {
                         windowState.placement = WindowPlacement.Floating

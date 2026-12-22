@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Adli Farizi and contributors
+
+package com.kayoi.pixelplayerdesktop.utils.window
+
+import com.sun.jna.Callback
+import com.sun.jna.Library
+import com.sun.jna.Native
+import com.sun.jna.NativeLibrary
+import com.sun.jna.Platform
+import com.sun.jna.Pointer
+import java.awt.Window
+import java.util.concurrent.ConcurrentHashMap
+
+private const val NS_WINDOW_CLOSE_BUTTON = 0L
+private const val NS_WINDOW_MINIATURIZE_BUTTON = 1L
+private const val NS_WINDOW_ZOOM_BUTTON = 2L
+
+private interface ObjCRuntime : Library {
+    fun objc_getClass(name: String): Pointer?
+    fun sel_registerName(name: String): Pointer?
+    fun objc_msgSend(receiver: Pointer?, selector: Pointer?): Pointer?
+    fun objc_msgSend(receiver: Pointer?, selector: Pointer?, arg: Long): Pointer?
+    fun objc_msgSend(receiver: Pointer?, selector: Pointer?, arg: Byte): Pointer?
+    fun objc_msgSend(receiver: Pointer?, selector: Pointer?, arg: Pointer?): Pointer?
+}
+
+private interface ObjCRuntimeLong : Library {
+    fun objc_msgSend(receiver: Pointer?, selector: Pointer?): Long
+}
+
+private interface ObjCRuntimeString : Library {
+    fun objc_msgSend(receiver: Pointer?, selector: Pointer?): String?
+}
+
+private interface DispatchWork : Callback {
+    fun invoke(context: Pointer?)
+}
+
+private interface LibSystem : Library {
+    fun dispatch_async_f(queue: Pointer, context: Pointer?, work: DispatchWork)
+}
+
+private val objc: ObjCRuntime? by lazy {
+    if (!Platform.isMac()) return@lazy null
+    runCatching { Native.load("objc", ObjCRuntime::class.java) }.getOrNull()
+}
+
+private val objcLong: ObjCRuntimeLong? by lazy {
+    if (!Platform.isMac()) return@lazy null
+    runCatching { Native.load("objc", ObjCRuntimeLong::class.java) }.getOrNull()
+}
+
+private val objcString: ObjCRuntimeString? by lazy {
+    if (!Platform.isMac()) return@lazy null
+    runCatching { Native.load("objc", ObjCRuntimeString::class.java) }.getOrNull()
+}
+
+private val libSystem: LibSystem? by lazy {
+    if (!Platform.isMac()) return@lazy null
+    runCatching { Native.load("System", LibSystem::class.java) }.getOrNull()
+}
+
+private val mainQueue: Pointer? by lazy {
+    if (!Platform.isMac()) return@lazy null
+    runCatching { NativeLibrary.getInstance("System").getGlobalVariableAddress("_dispatch_main_q") }.getOrNull()
+}
+
+// Keep JNA callback trampolines alive until AppKit's main queue executes them.
+private val pendingWork = ConcurrentHashMap.newKeySet<DispatchWork>()
+
+private fun runOnMacMainThread(block: () -> Unit): Boolean {
+    val sys = libSystem ?: return false
+    val queue = mainQueue ?: return false
+    lateinit var work: DispatchWork
+    work = object : DispatchWork {
+        override fun invoke(context: Pointer?) {
+            try {
+                block()
+            } catch (t: Throwable) {
+                System.err.println("MacWindowHelper main-thread task failed: $t")
+            } finally {
+                pendingWork.remove(work)
+            }
+        }
+    }
+    pendingWork.add(work)
+    return try {
+        sys.dispatch_async_f(queue, null, work)
+        true
+    } catch (t: Throwable) {
+        pendingWork.remove(work)
+        System.err.println("MacWindowHelper dispatch_async_f failed: $t")
+        false
+    }
+}
+
+/**
+ * Must be called on the AppKit main thread. Finds the `NSWindow*` matching [title]
+ * without touching internal JDK classes (`sun.lwawt.macosx.*`).
+ */
+private fun findNSWindowByTitle(rt: ObjCRuntime, title: String?): Pointer? {
+    val rtLong = objcLong ?: return null
+    val rtStr = objcString ?: return null
+
+    val nsAppClass = rt.objc_getClass("NSApplication") ?: return null
+    val nsApp = rt.objc_msgSend(nsAppClass, rt.sel_registerName("sharedApplication")) ?: return null
+
+    if (!title.isNullOrEmpty()) {
+        val windows = rt.objc_msgSend(nsApp, rt.sel_registerName("windows"))
+        if (windows != null) {
+            val selCount = rt.sel_registerName("count")
+            val selObjectAt = rt.sel_registerName("objectAtIndex:")
+            val selTitle = rt.sel_registerName("title")
+            val selUtf8 = rt.sel_registerName("UTF8String")
+            val count = rtLong.objc_msgSend(windows, selCount)
+            for (i in 0L until count) {
+                val nsWin = rt.objc_msgSend(windows, selObjectAt, i) ?: continue
+                val nsTitle = rt.objc_msgSend(nsWin, selTitle) ?: continue
+                val winTitle = rtStr.objc_msgSend(nsTitle, selUtf8)
+                if (winTitle == title) return nsWin
+            }
+        }
+    }
+
+    return rt.objc_msgSend(nsApp, rt.sel_registerName("keyWindow"))
+        ?: rt.objc_msgSend(nsApp, rt.sel_registerName("mainWindow"))
+}
+
+private fun windowTitle(window: Window): String? =
+    (window as? java.awt.Frame)?.title ?: (window as? java.awt.Dialog)?.title
+
+/**
+ * Hides the standard macOS red/yellow/green traffic light buttons while keeping
+ * `NSWindowStyleMaskTitled`, rounded corners, smooth resizing, and native tiling.
+ */
+fun hideMacTrafficLights(window: Window) {
+    if (!Platform.isMac()) return
+    val rt = objc ?: return
+    val title = windowTitle(window)
+    runOnMacMainThread {
+        val nsWindow = findNSWindowByTitle(rt, title) ?: return@runOnMacMainThread
+        val selButton = rt.sel_registerName("standardWindowButton:") ?: return@runOnMacMainThread
+        val selSetHidden = rt.sel_registerName("setHidden:") ?: return@runOnMacMainThread
+        for (buttonId in longArrayOf(
+            NS_WINDOW_CLOSE_BUTTON,
+            NS_WINDOW_MINIATURIZE_BUTTON,
+            NS_WINDOW_ZOOM_BUTTON
+        )) {
+            val button = rt.objc_msgSend(nsWindow, selButton, buttonId) ?: continue
+            rt.objc_msgSend(button, selSetHidden, 1.toByte())
+        }
+    }
+}
+
+/**
+ * Hands the current mouse drag to AppKit via `[NSWindow performWindowDragWithEvent:]`,
+ * eliminating Compose EDT move stuttering and enabling native macOS edge tiling.
+ */
+fun performMacNativeWindowDrag(window: Window): Boolean {
+    if (!Platform.isMac()) return false
+    val rt = objc ?: return false
+    val title = windowTitle(window)
+    return runOnMacMainThread {
+        val nsWindow = findNSWindowByTitle(rt, title) ?: return@runOnMacMainThread
+        val nsAppClass = rt.objc_getClass("NSApplication") ?: return@runOnMacMainThread
+        val nsApp = rt.objc_msgSend(nsAppClass, rt.sel_registerName("sharedApplication")) ?: return@runOnMacMainThread
+        val event = rt.objc_msgSend(nsApp, rt.sel_registerName("currentEvent")) ?: return@runOnMacMainThread
+        val selPerformDrag = rt.sel_registerName("performWindowDragWithEvent:") ?: return@runOnMacMainThread
+        rt.objc_msgSend(nsWindow, selPerformDrag, event)
+    }
+}
