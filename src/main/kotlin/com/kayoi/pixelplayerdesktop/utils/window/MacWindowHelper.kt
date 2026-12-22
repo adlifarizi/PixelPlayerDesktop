@@ -303,6 +303,7 @@ private interface PixelPlayerPanelLib : Library {
     fun pixelplayer_promote_mini_to_panel(utf8Title: String?, alwaysOnTop: Int)
     fun pixelplayer_restore_mini_from_panel()
     fun pixelplayer_set_panel_always_on_top(utf8Title: String?, alwaysOnTop: Int)
+    fun pixelplayer_set_panel_size(width: Double, height: Double)
 }
 
 private val panelLib: PixelPlayerPanelLib? by lazy {
@@ -335,6 +336,11 @@ fun promoteMacMiniToPanel(window: Window, alwaysOnTop: Boolean) {
 fun restoreMacMiniFromPanel() {
     if (!Platform.isMac()) return
     panelLib?.pixelplayer_restore_mini_from_panel()
+}
+
+fun setMacMiniPanelSize(width: Double, height: Double) {
+    if (!Platform.isMac()) return
+    panelLib?.pixelplayer_set_panel_size(width, height)
 }
 
 /**

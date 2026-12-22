@@ -113,6 +113,7 @@ import com.kayoi.pixelplayerdesktop.utils.window.promoteMacMiniToPanel
 import com.kayoi.pixelplayerdesktop.utils.window.registerMacWindowsMenu
 import com.kayoi.pixelplayerdesktop.utils.window.restoreMacMiniFromPanel
 import com.kayoi.pixelplayerdesktop.utils.window.setMacAlwaysOnTop
+import com.kayoi.pixelplayerdesktop.utils.window.setMacMiniPanelSize
 import com.kayoi.pixelplayerdesktop.utils.window.toggleMacFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.enterWindowFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.exitWindowFullscreen
@@ -1419,7 +1420,11 @@ fun main(args: Array<String> = emptyArray()) {
                     targetValue = targetDp,
                     animationSpec = tween(durationMs, easing = FastOutSlowInEasing)
                 ) {
-                    miniWindowState.size = DpSize(width, value.roundToInt().dp)
+                    val h = value.roundToInt()
+                    miniWindowState.size = DpSize(width, h.dp)
+                    if (isMac) {
+                        setMacMiniPanelSize(width.value.toDouble(), h.toDouble())
+                    }
                 }
             }
 
@@ -1446,10 +1451,11 @@ fun main(args: Array<String> = emptyArray()) {
                             // exposes no new area, so there is no strip to cover here.
                             val width = miniWindowState.size.width
                             lyricsReveal.animateTo(0f, tween(DRAWER_CONCEAL_MS)) {
-                                miniWindowState.size = DpSize(
-                                    width,
-                                    drawerWindowHeightDp(value, panelFullDp).dp
-                                )
+                                val h = drawerWindowHeightDp(value, panelFullDp)
+                                miniWindowState.size = DpSize(width, h.dp)
+                                if (isMac) {
+                                    setMacMiniPanelSize(width.value.toDouble(), h.toDouble())
+                                }
                             }
                         }
                     } finally {

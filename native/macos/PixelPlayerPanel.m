@@ -10,16 +10,55 @@
 //         -o libPixelPlayerPanel.dylib PixelPlayerPanel.m
 
 #import <Cocoa/Cocoa.h>
+#import <QuartzCore/QuartzCore.h>
 
 static NSPanel *gPanel = nil;
 static NSWindow *gSourceWindow = nil;
 static NSView *gHostedView = nil;
 static id gResizeObserver = nil;
+static int gSyncLogCount = 0;
+
+static void syncMetalLayersInLayer(CALayer *layer, NSRect bounds, CGFloat scale) {
+    if (!layer) return;
+    if (!NSEqualRects(layer.frame, bounds)) {
+        layer.frame = bounds;
+    }
+    if (layer.contentsScale != scale) {
+        layer.contentsScale = scale;
+    }
+    if ([layer isKindOfClass:[CAMetalLayer class]]) {
+        CAMetalLayer *ml = (CAMetalLayer *)layer;
+        CGSize want = CGSizeMake(bounds.size.width * scale, bounds.size.height * scale);
+        if (!CGSizeEqualToSize(ml.drawableSize, want) && want.width > 0 && want.height > 0) {
+            ml.drawableSize = want;
+        }
+    }
+    for (CALayer *sub in layer.sublayers) {
+        syncMetalLayersInLayer(sub, bounds, scale);
+    }
+}
+
+static void syncHostedViewTree(NSView *view, NSRect targetBounds, CGFloat scale) {
+    if (!view) return;
+    if (!NSEqualRects([view frame], targetBounds)) {
+        [view setFrame:targetBounds];
+    }
+    if (view.layer) {
+        syncMetalLayersInLayer(view.layer, targetBounds, scale);
+    }
+    for (NSView *sub in view.subviews) {
+        syncHostedViewTree(sub, targetBounds, scale);
+    }
+    [view setNeedsLayout:YES];
+    [view setNeedsDisplay:YES];
+}
 
 static void syncPanelSizeToSource(void) {
     if (!gPanel || !gSourceWindow) return;
     NSRect srcFrame = [gSourceWindow frame];
     NSRect panelFrame = [gPanel frame];
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
     if (!NSEqualSizes(srcFrame.size, panelFrame.size)) {
         CGFloat topY = NSMaxY(panelFrame);
         panelFrame.size = srcFrame.size;
@@ -29,13 +68,13 @@ static void syncPanelSizeToSource(void) {
         [gPanel setFrame:panelFrame display:YES animate:NO];
     }
     if (gHostedView) {
-        NSRect bounds = [[gPanel contentView] bounds];
-        if (!NSEqualRects([gHostedView frame], bounds)) {
-            [gHostedView setFrame:bounds];
-        }
-        [gHostedView setNeedsLayout:YES];
-        [gHostedView setNeedsDisplay:YES];
+        NSRect contentRect = [gPanel contentRectForFrameRect:panelFrame];
+        NSRect targetBounds = NSMakeRect(0, 0, contentRect.size.width, contentRect.size.height);
+        CGFloat scale = gPanel.screen ? gPanel.screen.backingScaleFactor : [NSScreen mainScreen].backingScaleFactor;
+        if (scale <= 0) scale = 1.0;
+        syncHostedViewTree(gHostedView, targetBounds, scale);
     }
+    [CATransaction commit];
 }
 
 @interface PixelPlayerHostPanel : NSPanel
@@ -116,19 +155,18 @@ void pixelplayer_promote_mini_to_panel(const char *utf8Title, int alwaysOnTop) {
         [[panel standardWindowButton:NSWindowZoomButton] setHidden:YES];
 
         // Keep the AWT/Metal layer alive by moving contentView while keeping
-        // the placeholder contentView on src and setting src alpha to 0.
+        // a placeholder contentView on src and setting src alpha to 0.
         NSView *awtContent = [src contentView];
         [awtContent retain];
         NSView *placeholder = [[NSView alloc] initWithFrame:frame];
         [src setContentView:placeholder];
         [placeholder release];
 
+        awtContent.autoresizesSubviews = YES;
         awtContent.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
         [awtContent setFrame:[[panel contentView] bounds]];
         [awtContent setWantsLayer:YES];
         [panel setContentView:awtContent];
-        [awtContent setNeedsLayout:YES];
-        [awtContent setNeedsDisplay:YES];
         [awtContent release];
 
         // Keep src alive & invisible so AWT doesn't stop its CVDisplayLink/Skia commits.
@@ -138,6 +176,9 @@ void pixelplayer_promote_mini_to_panel(const char *utf8Title, int alwaysOnTop) {
         gSourceWindow = src;
         gHostedView = awtContent;
         gPanel = panel;
+        gSyncLogCount = 0;
+
+        syncPanelSizeToSource();
 
         gResizeObserver = [[[NSNotificationCenter defaultCenter]
             addObserverForName:NSWindowDidResizeNotification
@@ -158,6 +199,32 @@ void pixelplayer_set_panel_always_on_top(const char *utf8Title, int alwaysOnTop)
         if (gPanel) {
             applyFloatingConfig(gPanel, alwaysOnTop);
         }
+    });
+}
+
+void pixelplayer_set_panel_size(double width, double height) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (!gPanel || width <= 0 || height <= 0) return;
+        NSRect panelFrame = [gPanel frame];
+        NSSize targetSize = NSMakeSize(width, height);
+        [CATransaction begin];
+        [CATransaction setDisableActions:YES];
+        if (!NSEqualSizes(panelFrame.size, targetSize)) {
+            CGFloat topY = NSMaxY(panelFrame);
+            panelFrame.size = targetSize;
+            panelFrame.origin.y = topY - height;
+            [gPanel setMinSize:targetSize];
+            [gPanel setMaxSize:targetSize];
+            [gPanel setFrame:panelFrame display:YES animate:NO];
+        }
+        if (gHostedView) {
+            NSRect contentRect = [gPanel contentRectForFrameRect:panelFrame];
+            NSRect targetBounds = NSMakeRect(0, 0, contentRect.size.width, contentRect.size.height);
+            CGFloat scale = gPanel.screen ? gPanel.screen.backingScaleFactor : [NSScreen mainScreen].backingScaleFactor;
+            if (scale <= 0) scale = 1.0;
+            syncHostedViewTree(gHostedView, targetBounds, scale);
+        }
+        [CATransaction commit];
     });
 }
 
