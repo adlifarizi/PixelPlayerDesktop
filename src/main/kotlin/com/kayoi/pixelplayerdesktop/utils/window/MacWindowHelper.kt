@@ -170,3 +170,33 @@ fun performMacNativeWindowDrag(window: Window): Boolean {
         rt.objc_msgSend(nsWindow, selPerformDrag, event)
     }
 }
+
+/**
+ * Triggers native macOS minimize (`[NSWindow miniaturize:nil]`) so the Dock shows
+ * a live window thumbnail instead of just the app icon.
+ */
+fun minimizeMacWindow(window: Window): Boolean {
+    if (!Platform.isMac()) return false
+    val rt = objc ?: return false
+    val title = windowTitle(window)
+    return runOnMacMainThread {
+        val nsWindow = findNSWindowByTitle(rt, title) ?: return@runOnMacMainThread
+        val selMiniaturize = rt.sel_registerName("miniaturize:") ?: return@runOnMacMainThread
+        rt.objc_msgSend(nsWindow, selMiniaturize, Pointer.NULL)
+    }
+}
+
+/**
+ * Triggers native macOS fullscreen (`[NSWindow toggleFullScreen:nil]`), matching
+ * the standard green button behavior on macOS.
+ */
+fun toggleMacFullscreen(window: Window): Boolean {
+    if (!Platform.isMac()) return false
+    val rt = objc ?: return false
+    val title = windowTitle(window)
+    return runOnMacMainThread {
+        val nsWindow = findNSWindowByTitle(rt, title) ?: return@runOnMacMainThread
+        val selToggleFs = rt.sel_registerName("toggleFullScreen:") ?: return@runOnMacMainThread
+        rt.objc_msgSend(nsWindow, selToggleFs, Pointer.NULL)
+    }
+}

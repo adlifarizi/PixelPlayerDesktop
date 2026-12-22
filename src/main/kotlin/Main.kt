@@ -101,7 +101,9 @@ import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowAppearance
 import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowMinimize
 import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowTransition
 import com.kayoi.pixelplayerdesktop.utils.window.AwtWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.minimizeMacWindow
 import com.kayoi.pixelplayerdesktop.utils.window.performMacNativeWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.toggleMacFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.enterWindowFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.exitWindowFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.installWindowsWindowFrame
@@ -879,12 +881,24 @@ fun main(args: Array<String> = emptyArray()) {
             // asynchronous fullscreen exit is still settling.
             isFullscreen = isImmersivePlayerOpen && windowState.placement == WindowPlacement.Fullscreen,
             onMinimize = {
-                if (!applyNativeWindowMinimize(window)) {
+                if (isMac) {
+                    if (!minimizeMacWindow(window)) {
+                        windowState.isMinimized = true
+                    }
+                } else if (!applyNativeWindowMinimize(window)) {
                     windowState.isMinimized = true
                 }
             },
             onToggleMaximize = {
-                if (windowState.placement == WindowPlacement.Maximized) {
+                if (isMac) {
+                    if (!toggleMacFullscreen(window)) {
+                        if (windowState.placement == WindowPlacement.Maximized) {
+                            restoreWindow()
+                        } else {
+                            maximizeWindow()
+                        }
+                    }
+                } else if (windowState.placement == WindowPlacement.Maximized) {
                     restoreWindow()
                 } else {
                     maximizeWindow()
@@ -984,7 +998,7 @@ fun main(args: Array<String> = emptyArray()) {
             // Same treatment as the main window: on Windows the caption is hidden while the
             // frame — and with it the native resize border and shadow — stays; elsewhere the
             // frame goes entirely and Compose keeps the edge resizers.
-            decoration = if (usesNativeFrame) {
+            decoration = if (usesNativeFrame || isMac) {
                 WindowDecoration.SystemDefault
             } else {
                 WindowDecoration.Undecorated(resizerThickness = 4.dp)
