@@ -109,6 +109,7 @@ import com.kayoi.pixelplayerdesktop.utils.window.minimizeMacWindow
 import com.kayoi.pixelplayerdesktop.utils.window.moveMacWindowToLeftHalf
 import com.kayoi.pixelplayerdesktop.utils.window.moveMacWindowToRightHalf
 import com.kayoi.pixelplayerdesktop.utils.window.performMacNativeWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.registerMacWindowsMenu
 import com.kayoi.pixelplayerdesktop.utils.window.setMacAlwaysOnTop
 import com.kayoi.pixelplayerdesktop.utils.window.toggleMacFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.enterWindowFullscreen
@@ -683,6 +684,15 @@ fun main(args: Array<String> = emptyArray()) {
             }
          }
     ) {
+        val windowMenuTitle = stringResource(Res.string.menu_window)
+        LaunchedEffect(windowMenuTitle) {
+            if (isMac) {
+                // Allow Compose Desktop's AWT MenuBar to populate [NSApp mainMenu] first.
+                delay(250L)
+                registerMacWindowsMenu(windowMenuTitle)
+            }
+        }
+
         MenuBar {
             Menu(stringResource(Res.string.menu_file), mnemonic = 'F') {
                 Item(
@@ -785,12 +795,10 @@ fun main(args: Array<String> = emptyArray()) {
                     Separator()
                     Item(
                         stringResource(Res.string.menu_move_window_left),
-                        shortcut = KeyShortcut(Key.DirectionLeft, ctrl = true, meta = true),
                         onClick = { moveMacWindowToLeftHalf(window) }
                     )
                     Item(
                         stringResource(Res.string.menu_move_window_right),
-                        shortcut = KeyShortcut(Key.DirectionRight, ctrl = true, meta = true),
                         onClick = { moveMacWindowToRightHalf(window) }
                     )
                     Separator()

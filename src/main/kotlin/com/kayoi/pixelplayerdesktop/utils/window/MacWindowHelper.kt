@@ -219,25 +219,79 @@ fun toggleMacFullscreen(window: Window): Boolean {
 }
 
 /**
- * Triggers macOS's native `_zoomLeft:` window tiling action when available.
+ * Registers the app's localized Window menu with `[NSApp setWindowsMenu:]` so macOS
+ * automatically attaches native window list entries, tiling actions, and custom
+ * System Settings App Shortcuts (e.g. Hyperkey+Left/Right).
  */
-fun moveMacWindowToLeftHalf(window: Window): Boolean =
-    invokeMacWindowSelector(window, "_zoomLeft:")
+fun registerMacWindowsMenu(menuTitle: String) {
+    if (!Platform.isMac()) return
+    val rt = objc ?: return
+    val rtLong = objcLong ?: return
+    val rtStr = objcString ?: return
+    runOnMacMainThread {
+        val nsAppClass = rt.objc_getClass("NSApplication") ?: return@runOnMacMainThread
+        val nsApp = rt.objc_msgSend(nsAppClass, rt.sel_registerName("sharedApplication")) ?: return@runOnMacMainThread
+        val mainMenu = rt.objc_msgSend(nsApp, rt.sel_registerName("mainMenu")) ?: return@runOnMacMainThread
+        val selCount = rt.sel_registerName("numberOfItems") ?: return@runOnMacMainThread
+        val selItemAt = rt.sel_registerName("itemAtIndex:") ?: return@runOnMacMainThread
+        val selTitle = rt.sel_registerName("title") ?: return@runOnMacMainThread
+        val selUtf8 = rt.sel_registerName("UTF8String") ?: return@runOnMacMainThread
+        val selSubmenu = rt.sel_registerName("submenu") ?: return@runOnMacMainThread
+        val selSetWindowsMenu = rt.sel_registerName("setWindowsMenu:") ?: return@runOnMacMainThread
+
+        val count = rtLong.objc_msgSend(mainMenu, selCount)
+        val targets = setOf(menuTitle, "Window", "Fenster", "Ventana", "Fenêtre", "Jendela")
+        for (i in 0L until count) {
+            val item = rt.objc_msgSend(mainMenu, selItemAt, i) ?: continue
+            val nsTitle = rt.objc_msgSend(item, selTitle) ?: continue
+            val title = rtStr.objc_msgSend(nsTitle, selUtf8) ?: continue
+            if (title in targets) {
+                val submenu = rt.objc_msgSend(item, selSubmenu) ?: continue
+                rt.objc_msgSend(nsApp, selSetWindowsMenu, submenu)
+                return@runOnMacMainThread
+            }
+        }
+    }
+}
 
 /**
- * Triggers macOS's native `_zoomRight:` window tiling action when available.
+ * Triggers macOS's native `_zoomLeft:` window tiling action when available,
+ * falling back to tiling the window to the left half of the current screen.
+ */
+fun moveMacWindowToLeftHalf(window: Window): Boolean =
+    invokeMacWindowTile(window, "_zoomLeft:", left = true)
+
+/**
+ * Triggers macOS's native `_zoomRight:` window tiling action when available,
+ * falling back to tiling the window to the right half of the current screen.
  */
 fun moveMacWindowToRightHalf(window: Window): Boolean =
-    invokeMacWindowSelector(window, "_zoomRight:")
+    invokeMacWindowTile(window, "_zoomRight:", left = false)
 
-private fun invokeMacWindowSelector(window: Window, selectorName: String): Boolean {
+private fun invokeMacWindowTile(window: Window, selectorName: String, left: Boolean): Boolean {
     if (!Platform.isMac()) return false
     val rt = objc ?: return false
     val title = windowTitle(window)
     return runOnMacMainThread {
         val nsWindow = findNSWindowByTitle(rt, title) ?: return@runOnMacMainThread
-        val sel = rt.sel_registerName(selectorName) ?: return@runOnMacMainThread
-        rt.objc_msgSend(nsWindow, sel, Pointer.NULL)
+        val sel = rt.sel_registerName(selectorName)
+        val selResponds = rt.sel_registerName("respondsToSelector:")
+        val rtLong = objcLong
+        val canCall = sel != null && selResponds != null && rtLong != null &&
+            rt.objc_msgSend(nsWindow, selResponds, sel) != null
+        if (canCall && sel != null) {
+            rt.objc_msgSend(nsWindow, sel, Pointer.NULL)
+        } else {
+            val gc = window.graphicsConfiguration ?: return@runOnMacMainThread
+            val insets = java.awt.Toolkit.getDefaultToolkit().getScreenInsets(gc)
+            val b = gc.bounds
+            val areaW = b.width - insets.left - insets.right
+            val areaH = b.height - insets.top - insets.bottom
+            val x = if (left) b.x + insets.left else b.x + insets.left + areaW / 2
+            javax.swing.SwingUtilities.invokeLater {
+                window.setBounds(x, b.y + insets.top, areaW / 2, areaH)
+            }
+        }
     }
 }
 
