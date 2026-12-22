@@ -6,8 +6,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.player
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -20,7 +19,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -64,7 +62,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -77,6 +77,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -87,10 +88,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.asComposeImageBitmap
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -146,6 +147,7 @@ import com.kayoi.pixelplayerdesktop.presentation.components.AppTooltip
 import com.kayoi.pixelplayerdesktop.presentation.components.QueueSidePanel
 import com.kayoi.pixelplayerdesktop.presentation.components.QueueToggleButton
 import com.kayoi.pixelplayerdesktop.presentation.components.TrackDialogInput
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.WindowControls
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.windowDragArea
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.windowInteractiveArea
@@ -165,7 +167,10 @@ import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
 import com.kayoi.pixelplayerdesktop.utils.lyrics.MultiLangRomanizer
 import com.kayoi.pixelplayerdesktop.utils.system.DirectoryPicker
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -174,13 +179,14 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.skia.Bitmap as SkiaBitmap
+import org.jetbrains.skia.Canvas as SkiaCanvas
 import org.jetbrains.skia.FilterTileMode
 import org.jetbrains.skia.Image as SkiaImage
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.Paint
 import org.jetbrains.skia.Rect as SkiaRect
 import org.jetbrains.skia.SamplingMode
-import org.jetbrains.skia.Surface
 import java.awt.Point
 import java.awt.Toolkit
 import java.awt.image.BufferedImage
@@ -235,59 +241,14 @@ internal data class ImmersivePlayerActions(
 )
 
 @Composable
-fun ImmersivePlayerScreen(
+private fun rememberDisplayedSongScheme(
     viewModel: PlayerViewModel,
-    onExit: () -> Unit,
-    isFullscreen: Boolean = true,
-    onEditMetadata: ((Song) -> Unit)? = null,
-    onAddToPlaylist: ((Song) -> Unit)? = null,
-    onDelete: ((Song) -> Unit)? = null,
-    onNavigateToArtist: ((Artist) -> Unit)? = null,
-    onNavigateToAlbum: ((Album) -> Unit)? = null,
-    onOpenPlayerLayoutSettings: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
-) {
-    val playerInfo by viewModel.playerInfo.collectAsState()
-    val currentSong by viewModel.currentSong.collectAsState()
-    val isDarkTheme by viewModel.isDarkMode.collectAsState()
+    song: Song,
+    isDarkTheme: Boolean
+): ColorScheme? {
     val isDynamicColor by viewModel.isDynamicColorEnabled.collectAsState()
     val paletteStyle by viewModel.albumArtPaletteStyle.collectAsState()
     val colorAccuracy by viewModel.albumArtColorAccuracy.collectAsState()
-    val showRomanization by viewModel.showLyricsRomanization.collectAsState()
-    val showPlayerFileInfo by viewModel.showPlayerFileInfo.collectAsState()
-    val lyricsTextSize by viewModel.lyricsTextSize.collectAsState()
-    val lyricsAlignment by viewModel.lyricsAlignment.collectAsState()
-    val wakeChromeTick by viewModel.immersiveInteractionTick.collectAsState()
-    val lyricsSearchRequestTick by viewModel.immersiveLyricsSearchTick.collectAsState()
-    val playbackSpeed by viewModel.playbackSpeed.collectAsState()
-    val backdropMode by viewModel.fullscreenBackdropMode.collectAsState()
-    val queue by viewModel.queue.collectAsState()
-    val currentQueueIndex by viewModel.currentQueueIndex.collectAsState()
-    val allArtists by viewModel.artists.collectAsState()
-    val allAlbums by viewModel.albums.collectAsState()
-    val favoriteSongs by viewModel.favoriteSongs.collectAsState()
-    val equalizerEnabled by viewModel.equalizerEnabled.collectAsState()
-    val selectedAudioDevice by viewModel.selectedAudioDevice.collectAsState()
-    val availableAudioDevices by viewModel.availableAudioDevices.collectAsState()
-    val isCurrentSongSpeedSaved by viewModel.isCurrentSongSpeedSaved.collectAsState()
-    val isEndOfTrackActive by viewModel.isEndOfTrackTimerActive.collectAsState()
-    val activeDurationMinutes by viewModel.activeTimerDurationMinutes.collectAsState()
-    val sleepTimerPlayCount by viewModel.sleepTimerPlayCount.collectAsState()
-    val isSleepTimerActive = isEndOfTrackActive || activeDurationMinutes != null || sleepTimerPlayCount > 1f
-    val captionOwner = remember { Any() }
-
-    val backDispatcher = LocalBackDispatcher.current
-    DesktopBackHandler(enabled = true, dispatcher = backDispatcher) {
-        onExit()
-        true
-    }
-
-    val song = currentSong
-    if (song == null) {
-        LaunchedEffect(Unit) { onExit() }
-        return
-    }
-
     // Keep showing the previous song's palette while the new artwork is being extracted, then
     // let ImmersivePlayerContent animate between the two schemes. Without holding the old scheme
     // the stage would snap to the app theme and then jump to the album palette.
@@ -330,6 +291,57 @@ fun ImmersivePlayerScreen(
             displayedSongScheme = null
         }
     }
+    return displayedSongScheme
+}
+
+internal fun <T> State<PlayerInfo>.selectPlayerInfo(selector: (PlayerInfo) -> T): State<T> =
+    derivedStateOf { selector(value) }
+
+@Composable
+fun ImmersivePlayerScreen(
+    viewModel: PlayerViewModel,
+    onExit: () -> Unit,
+    isFullscreen: Boolean = true,
+    onEditMetadata: ((Song) -> Unit)? = null,
+    onAddToPlaylist: ((Song) -> Unit)? = null,
+    onDelete: ((Song) -> Unit)? = null,
+    onNavigateToArtist: ((Artist) -> Unit)? = null,
+    onNavigateToAlbum: ((Album) -> Unit)? = null,
+    onOpenPlayerLayoutSettings: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    val playerInfoState = viewModel.playerInfo.collectAsState()
+    val currentSong by viewModel.currentSong.collectAsState()
+    val isDarkTheme by viewModel.isDarkMode.collectAsState()
+    val showRomanization by viewModel.showLyricsRomanization.collectAsState()
+    val showPlayerFileInfo by viewModel.showPlayerFileInfo.collectAsState()
+    val lyricsTextSize by viewModel.lyricsTextSize.collectAsState()
+    val lyricsAlignment by viewModel.lyricsAlignment.collectAsState()
+    val wakeChromeTick by viewModel.immersiveInteractionTick.collectAsState()
+    val lyricsSearchRequestTick by viewModel.immersiveLyricsSearchTick.collectAsState()
+    val playbackSpeed by viewModel.playbackSpeed.collectAsState()
+    val backdropMode by viewModel.fullscreenBackdropMode.collectAsState()
+    val queue by viewModel.queue.collectAsState()
+    val equalizerEnabled by viewModel.equalizerEnabled.collectAsState()
+    val isEndOfTrackActive by viewModel.isEndOfTrackTimerActive.collectAsState()
+    val activeDurationMinutes by viewModel.activeTimerDurationMinutes.collectAsState()
+    val sleepTimerPlayCount by viewModel.sleepTimerPlayCount.collectAsState()
+    val isSleepTimerActive = isEndOfTrackActive || activeDurationMinutes != null || sleepTimerPlayCount > 1f
+    val captionOwner = remember { Any() }
+
+    val backDispatcher = LocalBackDispatcher.current
+    DesktopBackHandler(enabled = true, dispatcher = backDispatcher) {
+        onExit()
+        true
+    }
+
+    val song = currentSong
+    if (song == null) {
+        LaunchedEffect(Unit) { onExit() }
+        return
+    }
+
+    val displayedSongScheme = rememberDisplayedSongScheme(viewModel, song, isDarkTheme)
 
     // Warm the next track's blurred artwork so the crossfade can start immediately.
     val nextArtworkUri = remember(queue, song.id) {
@@ -354,7 +366,6 @@ fun ImmersivePlayerScreen(
     val hasSeenPlayerLayoutIntro by viewModel.hasSeenPlayerLayoutIntro.collectAsState()
     var playerLayoutIntroDismissed by remember { mutableStateOf(false) }
     val showPlayerLayoutIntro = !hasSeenPlayerLayoutIntro && !playerLayoutIntroDismissed
-    val lyricsSearchUiState by viewModel.lyricsSearchUiState.collectAsState()
 
     LaunchedEffect(lyricsStatusMessage) {
         if (lyricsStatusMessage != null) {
@@ -379,7 +390,7 @@ fun ImmersivePlayerScreen(
     }
 
     val unknownAlbum = stringResource(Res.string.common_unknown_album)
-    val actions = remember(viewModel, onExit, song.id, allArtists, allAlbums, onNavigateToArtist, onNavigateToAlbum, unknownAlbum) {
+    val actions = remember(viewModel, onExit, song.id, onNavigateToArtist, onNavigateToAlbum, unknownAlbum) {
         ImmersivePlayerActions(
             onExit = onExit,
             onSeekToMs = { viewModel.seekTo(it) },
@@ -409,7 +420,7 @@ fun ImmersivePlayerScreen(
             onToggleQueue = { isQueueExpanded = !isQueueExpanded },
             onArtistClick = if (onNavigateToArtist != null) {
                 {
-                    val targetArtist = allArtists.firstOrNull {
+                    val targetArtist = viewModel.artists.value.firstOrNull {
                         it.id == song.artistId || it.name.equals(song.artist, ignoreCase = true)
                     } ?: Artist(id = song.artistId, name = song.artist)
                     onExit()
@@ -418,7 +429,7 @@ fun ImmersivePlayerScreen(
             } else null,
             onAlbumClick = if (onNavigateToAlbum != null && song.album.isNotBlank()) {
                 {
-                    val targetAlbum = allAlbums.firstOrNull {
+                    val targetAlbum = viewModel.albums.value.firstOrNull {
                         it.id == song.albumId || it.title.equals(song.album, ignoreCase = true)
                     } ?: Album(
                         id = song.albumId,
@@ -436,12 +447,11 @@ fun ImmersivePlayerScreen(
     val anyDialogOpen = showLyricsSearch || showLyricsMenu || showSaveLyricsDialog ||
         showResetConfirmDialog || showEqualizerDialog || showAudioDeviceDialog ||
         showPlaybackSpeedDialog || showSleepTimerDialog || showPlayerLayoutIntro
-    val favoriteSongIds = remember(favoriteSongs) { favoriteSongs.map { it.id }.toSet() }
 
     ImmersivePlayerContent(
         isDarkTheme = isDarkTheme,
         song = song,
-        playerInfo = playerInfo,
+        playerInfoState = playerInfoState,
         currentPositionFlow = viewModel.currentPositionMs,
         showRomanization = showRomanization,
         showPlayerFileInfo = showPlayerFileInfo,
@@ -461,6 +471,10 @@ fun ImmersivePlayerScreen(
         queueCount = queue.size,
         queuePanelContent = if (!isFullscreen) {
             {
+                val playerInfo by playerInfoState
+                val currentQueueIndex by viewModel.currentQueueIndex.collectAsState()
+                val favoriteSongs by viewModel.favoriteSongs.collectAsState()
+                val favoriteSongIds = remember(favoriteSongs) { favoriteSongs.map { it.id }.toSet() }
                 QueueSidePanel(
                     queue = queue,
                     currentSong = song,
@@ -518,6 +532,7 @@ fun ImmersivePlayerScreen(
     }
 
     if (showLyricsSearch) {
+        val lyricsSearchUiState by viewModel.lyricsSearchUiState.collectAsState()
         // Registered while the dialog is open so Esc closes the dialog first, not the stage.
         DesktopBackHandler(enabled = true, dispatcher = backDispatcher) {
             showLyricsSearch = false
@@ -648,6 +663,8 @@ fun ImmersivePlayerScreen(
     }
 
     if (showAudioDeviceDialog) {
+        val selectedAudioDevice by viewModel.selectedAudioDevice.collectAsState()
+        val availableAudioDevices by viewModel.availableAudioDevices.collectAsState()
         DesktopBackHandler(enabled = true, dispatcher = backDispatcher) {
             showAudioDeviceDialog = false
             focusRequestTick += 1
@@ -666,6 +683,7 @@ fun ImmersivePlayerScreen(
     }
 
     if (showPlaybackSpeedDialog) {
+        val isCurrentSongSpeedSaved by viewModel.isCurrentSongSpeedSaved.collectAsState()
         DesktopBackHandler(enabled = true, dispatcher = backDispatcher) {
             showPlaybackSpeedDialog = false
             focusRequestTick += 1
@@ -707,78 +725,141 @@ private const val STAGE_PALETTE_TRANSITION_MS = 900
 /** Crossfade when switching Ambient / Split / Plain; content colours animate on the same clock. */
 private const val STAGE_MODE_TRANSITION_MS = 600
 
+private const val REPEAT_MODE_ONE = 2
+
 /** Frame "breathing" when the chrome hides: the top inset relaxes down to the bottom margin. */
 private const val STAGE_FRAME_TRANSITION_MS = 260
 
-@Composable
-private fun animateStageColor(
-    target: Color,
-    spec: AnimationSpec<Color>,
-    label: String
-): Color = animateColorAsState(
-    targetValue = target,
-    animationSpec = spec,
-    label = label
-).value
+private data class StagePalette(
+    val primary: Color,
+    val onPrimary: Color,
+    val primaryContainer: Color,
+    val onPrimaryContainer: Color,
+    val surface: Color,
+    val onSurface: Color,
+    val onSurfaceVariant: Color,
+    val surfaceContainerLow: Color,
+    val surfaceContainer: Color,
+    val surfaceContainerHighest: Color,
+    val tertiary: Color,
+    val error: Color,
+    val errorContainer: Color,
+    val onErrorContainer: Color
+)
+
+private fun ColorScheme.toStagePalette() = StagePalette(
+    primary = primary,
+    onPrimary = onPrimary,
+    primaryContainer = primaryContainer,
+    onPrimaryContainer = onPrimaryContainer,
+    surface = surface,
+    onSurface = onSurface,
+    onSurfaceVariant = onSurfaceVariant,
+    surfaceContainerLow = surfaceContainerLow,
+    surfaceContainer = surfaceContainer,
+    surfaceContainerHighest = surfaceContainerHighest,
+    tertiary = tertiary,
+    error = error,
+    errorContainer = errorContainer,
+    onErrorContainer = onErrorContainer
+)
+
+private fun lerpStagePalette(from: StagePalette, to: StagePalette, fraction: Float) = StagePalette(
+    primary = lerp(from.primary, to.primary, fraction),
+    onPrimary = lerp(from.onPrimary, to.onPrimary, fraction),
+    primaryContainer = lerp(from.primaryContainer, to.primaryContainer, fraction),
+    onPrimaryContainer = lerp(from.onPrimaryContainer, to.onPrimaryContainer, fraction),
+    surface = lerp(from.surface, to.surface, fraction),
+    onSurface = lerp(from.onSurface, to.onSurface, fraction),
+    onSurfaceVariant = lerp(from.onSurfaceVariant, to.onSurfaceVariant, fraction),
+    surfaceContainerLow = lerp(from.surfaceContainerLow, to.surfaceContainerLow, fraction),
+    surfaceContainer = lerp(from.surfaceContainer, to.surfaceContainer, fraction),
+    surfaceContainerHighest = lerp(from.surfaceContainerHighest, to.surfaceContainerHighest, fraction),
+    tertiary = lerp(from.tertiary, to.tertiary, fraction),
+    error = lerp(from.error, to.error, fraction),
+    errorContainer = lerp(from.errorContainer, to.errorContainer, fraction),
+    onErrorContainer = lerp(from.onErrorContainer, to.onErrorContainer, fraction)
+)
+
+private fun StagePalette.applyTo(scheme: ColorScheme) = scheme.copy(
+    primary = primary,
+    onPrimary = onPrimary,
+    primaryContainer = primaryContainer,
+    onPrimaryContainer = onPrimaryContainer,
+    surface = surface,
+    onSurface = onSurface,
+    onSurfaceVariant = onSurfaceVariant,
+    surfaceContainerLow = surfaceContainerLow,
+    surfaceContainer = surfaceContainer,
+    surfaceContainerHighest = surfaceContainerHighest,
+    tertiary = tertiary,
+    error = error,
+    errorContainer = errorContainer,
+    onErrorContainer = onErrorContainer
+)
+
+private data class StagePaletteTransition(
+    val fromPalette: StagePalette,
+    val toPalette: StagePalette,
+    val progress: State<Float>,
+    val scheme: ColorScheme
+)
 
 /**
- * Crossfades the stage's Material colour roles when the album palette changes, so the backdrop
- * tint, lyric accents and surfaces move together instead of snapping. Only the roles the stage
- * paints are interpolated; the rest come from the target scheme.
+ * Runs one crossfade clock for a palette change. The backdrop reads [StagePaletteTransition.progress]
+ * in the draw phase, so only the theme swap at the halfway point invalidates composition.
  */
 @Composable
-private fun rememberAnimatedColorScheme(target: ColorScheme): ColorScheme {
-    val spec = tween<Color>(durationMillis = STAGE_PALETTE_TRANSITION_MS, easing = FastOutSlowInEasing)
-    val primary = animateStageColor(target.primary, spec, "stagePrimary")
-    val onPrimary = animateStageColor(target.onPrimary, spec, "stageOnPrimary")
-    val primaryContainer = animateStageColor(target.primaryContainer, spec, "stagePrimaryContainer")
-    val onPrimaryContainer = animateStageColor(target.onPrimaryContainer, spec, "stageOnPrimaryContainer")
-    val secondary = animateStageColor(target.secondary, spec, "stageSecondary")
-    val onSecondary = animateStageColor(target.onSecondary, spec, "stageOnSecondary")
-    val secondaryContainer = animateStageColor(target.secondaryContainer, spec, "stageSecondaryContainer")
-    val onSecondaryContainer = animateStageColor(target.onSecondaryContainer, spec, "stageOnSecondaryContainer")
-    val tertiary = animateStageColor(target.tertiary, spec, "stageTertiary")
-    val onTertiary = animateStageColor(target.onTertiary, spec, "stageOnTertiary")
-    val surface = animateStageColor(target.surface, spec, "stageSurface")
-    val onSurface = animateStageColor(target.onSurface, spec, "stageOnSurface")
-    val surfaceVariant = animateStageColor(target.surfaceVariant, spec, "stageSurfaceVariant")
-    val onSurfaceVariant = animateStageColor(target.onSurfaceVariant, spec, "stageOnSurfaceVariant")
-    val surfaceContainerLow = animateStageColor(target.surfaceContainerLow, spec, "stageSurfaceContainerLow")
-    val surfaceContainer = animateStageColor(target.surfaceContainer, spec, "stageSurfaceContainer")
-    val surfaceContainerHigh = animateStageColor(target.surfaceContainerHigh, spec, "stageSurfaceContainerHigh")
-    val surfaceContainerHighest = animateStageColor(target.surfaceContainerHighest, spec, "stageSurfaceContainerHighest")
-    val errorContainer = animateStageColor(target.errorContainer, spec, "stageErrorContainer")
-    val onErrorContainer = animateStageColor(target.onErrorContainer, spec, "stageOnErrorContainer")
-    val outline = animateStageColor(target.outline, spec, "stageOutline")
-    val outlineVariant = animateStageColor(target.outlineVariant, spec, "stageOutlineVariant")
-    val inverseSurface = animateStageColor(target.inverseSurface, spec, "stageInverseSurface")
-    val inverseOnSurface = animateStageColor(target.inverseOnSurface, spec, "stageInverseOnSurface")
-    return target.copy(
-        primary = primary,
-        onPrimary = onPrimary,
-        primaryContainer = primaryContainer,
-        onPrimaryContainer = onPrimaryContainer,
-        secondary = secondary,
-        onSecondary = onSecondary,
-        secondaryContainer = secondaryContainer,
-        onSecondaryContainer = onSecondaryContainer,
-        tertiary = tertiary,
-        onTertiary = onTertiary,
-        surface = surface,
-        onSurface = onSurface,
-        surfaceVariant = surfaceVariant,
-        onSurfaceVariant = onSurfaceVariant,
-        surfaceContainerLow = surfaceContainerLow,
-        surfaceContainer = surfaceContainer,
-        surfaceContainerHigh = surfaceContainerHigh,
-        surfaceContainerHighest = surfaceContainerHighest,
-        errorContainer = errorContainer,
-        onErrorContainer = onErrorContainer,
-        outline = outline,
-        outlineVariant = outlineVariant,
-        inverseSurface = inverseSurface,
-        inverseOnSurface = inverseOnSurface
-    )
+private fun rememberStagePaletteTransition(target: ColorScheme): StagePaletteTransition {
+    val targetPalette = remember(target) { target.toStagePalette() }
+    val fromPalette = remember { mutableStateOf(targetPalette) }
+    val toPalette = remember { mutableStateOf(targetPalette) }
+    val fromScheme = remember { mutableStateOf(target) }
+    val toScheme = remember { mutableStateOf(target) }
+    val progress = remember { Animatable(1f) }
+    val progressState = remember(progress) { progress.asState() }
+
+    val activeScheme by remember {
+        derivedStateOf {
+            if (progressState.value < 0.5f) fromScheme.value else toScheme.value
+        }
+    }
+
+    LaunchedEffect(target) {
+        val newPalette = targetPalette
+        if (newPalette == toPalette.value) {
+            if (progress.value >= 1f) {
+                fromPalette.value = newPalette
+                toPalette.value = newPalette
+                fromScheme.value = target
+                toScheme.value = target
+            }
+            return@LaunchedEffect
+        }
+        val currentPalette = if (progress.value >= 1f) {
+            toPalette.value
+        } else {
+            lerpStagePalette(fromPalette.value, toPalette.value, progress.value)
+        }
+        fromPalette.value = currentPalette
+        toPalette.value = newPalette
+        fromScheme.value = currentPalette.applyTo(target)
+        toScheme.value = target
+        progress.snapTo(0f)
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(STAGE_PALETTE_TRANSITION_MS, easing = FastOutSlowInEasing)
+        )
+    }
+
+    return remember(fromPalette.value, toPalette.value, progressState, activeScheme) {
+        StagePaletteTransition(
+            fromPalette = fromPalette.value,
+            toPalette = toPalette.value,
+            progress = progressState,
+            scheme = activeScheme
+        )
+    }
 }
 
 /**
@@ -789,7 +870,7 @@ private fun rememberAnimatedColorScheme(target: ColorScheme): ColorScheme {
 internal fun ImmersivePlayerContent(
     isDarkTheme: Boolean,
     song: Song,
-    playerInfo: PlayerInfo,
+    playerInfoState: State<PlayerInfo>,
     currentPositionFlow: StateFlow<Long>?,
     showRomanization: Boolean,
     showPlayerFileInfo: Boolean = false,
@@ -820,14 +901,14 @@ internal fun ImmersivePlayerContent(
     modifier: Modifier = Modifier
 ) {
     val targetColorScheme = colorSchemeOverride ?: MaterialTheme.colorScheme
-    val activeColorScheme = rememberAnimatedColorScheme(targetColorScheme)
+    val paletteTransition = rememberStagePaletteTransition(targetColorScheme)
     PixelPlayerTheme(
         darkTheme = isDarkTheme,
-        colorSchemeOverride = activeColorScheme
+        colorSchemeOverride = paletteTransition.scheme
     ) {
         ImmersiveStage(
             song = song,
-            playerInfo = playerInfo,
+            playerInfoState = playerInfoState,
             currentPositionFlow = currentPositionFlow,
             isDarkTheme = isDarkTheme,
             showRomanization = showRomanization,
@@ -855,6 +936,7 @@ internal fun ImmersivePlayerContent(
             lyricsStatusMessage = lyricsStatusMessage,
             focusRequestTick = focusRequestTick,
             playbackError = playbackError,
+            paletteTransition = paletteTransition,
             modifier = modifier
         )
     }
@@ -863,7 +945,7 @@ internal fun ImmersivePlayerContent(
 @Composable
 private fun ImmersiveStage(
     song: Song,
-    playerInfo: PlayerInfo,
+    playerInfoState: State<PlayerInfo>,
     currentPositionFlow: StateFlow<Long>?,
     isDarkTheme: Boolean,
     showRomanization: Boolean,
@@ -891,9 +973,15 @@ private fun ImmersiveStage(
     lyricsStatusMessage: String?,
     focusRequestTick: Int,
     playbackError: String?,
+    paletteTransition: StagePaletteTransition,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val accentProgress = animateFloatAsState(
+        targetValue = if (backdropMode == FullscreenBackdropMode.SPLIT) 1f else 0f,
+        animationSpec = tween(STAGE_MODE_TRANSITION_MS, easing = FastOutSlowInEasing),
+        label = "stageAccent"
+    )
     val focusRequester = remember { FocusRequester() }
     val rootInteraction = remember { MutableInteractionSource() }
     var controlsVisible by remember { mutableStateOf(true) }
@@ -954,7 +1042,16 @@ private fun ImmersiveStage(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.surface)
+            .drawBehind {
+                val fraction = paletteTransition.progress.value
+                drawRect(
+                    lerp(
+                        paletteTransition.fromPalette.surface,
+                        paletteTransition.toPalette.surface,
+                        fraction
+                    )
+                )
+            }
             .focusRequester(focusRequester)
             .focusable()
             .clickable(
@@ -997,41 +1094,45 @@ private fun ImmersiveStage(
         val isCompact = stageWidth < 800.dp || stageHeight < 600.dp
         val isTiny = stageHeight < 520.dp
 
-        // Warm the current cover while in Split/Plain so switching back to Ambient can crossfade
-        // straight into the image, and prefetch the next track in every mode.
-        LaunchedEffect(backdropMode, song.albumArtUriString) {
-            if (backdropMode == FullscreenBackdropMode.AMBIENT) return@LaunchedEffect
-            val uri = song.albumArtUriString?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
-            delay(700L)
-            if (!BackdropBlurCache.contains(uri)) loadBlurredBackdrop(uri)
-        }
-        LaunchedEffect(nextArtworkUri) {
-            val next = nextArtworkUri?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
-            if (next == song.albumArtUriString) return@LaunchedEffect
-            delay(900L)
-            if (!BackdropBlurCache.contains(next)) loadBlurredBackdrop(next)
-        }
+        BackdropPrefetcher(
+            backdropMode = backdropMode,
+            currentArtworkUri = song.albumArtUriString,
+            nextArtworkUri = nextArtworkUri,
+            playerInfoState = playerInfoState
+        )
 
         // All modes share the same floating-card layout, so only the background crossfades here;
         // the cards and their on-accent colours animate in place, which keeps the lyric column and
-        // controls single-instance (no ghosted text) while the mode switches.
+        // controls single-instance (no ghosted text) while the mode switches. Split and Plain draw
+        // the same surface, so they share one state and don't animate when switching between them.
         Crossfade(
-            targetState = backdropMode,
+            targetState = backdropMode == FullscreenBackdropMode.AMBIENT,
             animationSpec = tween(durationMillis = STAGE_MODE_TRANSITION_MS, easing = FastOutSlowInEasing),
             label = "stageBackdropMode"
-        ) { mode ->
-            when (mode) {
-                FullscreenBackdropMode.AMBIENT -> ImmersiveBackdrop(
+        ) { isAmbient ->
+            if (isAmbient) {
+                ImmersiveBackdrop(
                     artworkUri = song.albumArtUriString,
                     isDark = isDarkTheme,
+                    fromPalette = paletteTransition.fromPalette,
+                    toPalette = paletteTransition.toPalette,
+                    paletteProgress = paletteTransition.progress,
                     modifier = Modifier.fillMaxSize()
                 )
-
-                FullscreenBackdropMode.SPLIT,
-                FullscreenBackdropMode.PLAIN -> Box(
+            } else {
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(colors.surface)
+                        .drawBehind {
+                            val fraction = paletteTransition.progress.value
+                            drawRect(
+                                lerp(
+                                    paletteTransition.fromPalette.surface,
+                                    paletteTransition.toPalette.surface,
+                                    fraction
+                                )
+                            )
+                        }
                 )
             }
         }
@@ -1040,8 +1141,9 @@ private fun ImmersiveStage(
             CompactStage(
                 actions = actions,
                 song = song,
-                playerInfo = playerInfo,
+                playerInfoState = playerInfoState,
                 currentPositionFlow = currentPositionFlow,
+                playbackSpeed = playbackSpeed,
                 controlsVisible = controlsVisible,
                 showRomanization = showRomanization,
                 showPlayerFileInfo = showPlayerFileInfo,
@@ -1053,15 +1155,16 @@ private fun ImmersiveStage(
                 onCloseSyncControls = onToggleSyncControls,
                 lyricsStatusMessage = lyricsStatusMessage,
                 isTiny = isTiny,
-                backdropMode = backdropMode,
+                accentProgress = accentProgress,
                 onChromeHoverChanged = { chromeHovered = it }
             )
         } else {
             WideStage(
                 actions = actions,
                 song = song,
-                playerInfo = playerInfo,
+                playerInfoState = playerInfoState,
                 currentPositionFlow = currentPositionFlow,
+                playbackSpeed = playbackSpeed,
                 controlsVisible = controlsVisible,
                 showRomanization = showRomanization,
                 showPlayerFileInfo = showPlayerFileInfo,
@@ -1072,7 +1175,7 @@ private fun ImmersiveStage(
                 showLyricsSyncControls = showLyricsSyncControls,
                 onCloseSyncControls = onToggleSyncControls,
                 lyricsStatusMessage = lyricsStatusMessage,
-                backdropMode = backdropMode,
+                accentProgress = accentProgress,
                 onChromeHoverChanged = { chromeHovered = it }
             )
         }
@@ -1148,8 +1251,9 @@ private fun ImmersiveStage(
 private fun WideStage(
     actions: ImmersivePlayerActions,
     song: Song,
-    playerInfo: PlayerInfo,
+    playerInfoState: State<PlayerInfo>,
     currentPositionFlow: StateFlow<Long>?,
+    playbackSpeed: Float,
     controlsVisible: Boolean,
     showRomanization: Boolean,
     showPlayerFileInfo: Boolean,
@@ -1160,14 +1264,15 @@ private fun WideStage(
     showLyricsSyncControls: Boolean,
     onCloseSyncControls: () -> Unit,
     lyricsStatusMessage: String?,
-    backdropMode: FullscreenBackdropMode,
+    accentProgress: State<Float>,
     onChromeHoverChanged: (Boolean) -> Unit
 ) {
     CardWideStage(
         actions = actions,
         song = song,
-        playerInfo = playerInfo,
+        playerInfoState = playerInfoState,
         currentPositionFlow = currentPositionFlow,
+        playbackSpeed = playbackSpeed,
         controlsVisible = controlsVisible,
         showRomanization = showRomanization,
         showPlayerFileInfo = showPlayerFileInfo,
@@ -1178,7 +1283,7 @@ private fun WideStage(
         showLyricsSyncControls = showLyricsSyncControls,
         onCloseSyncControls = onCloseSyncControls,
         lyricsStatusMessage = lyricsStatusMessage,
-        backdropMode = backdropMode,
+        accentProgress = accentProgress,
         onChromeHoverChanged = onChromeHoverChanged
     )
 }
@@ -1195,8 +1300,9 @@ private fun WideStage(
 private fun CardWideStage(
     actions: ImmersivePlayerActions,
     song: Song,
-    playerInfo: PlayerInfo,
+    playerInfoState: State<PlayerInfo>,
     currentPositionFlow: StateFlow<Long>?,
+    playbackSpeed: Float,
     controlsVisible: Boolean,
     showRomanization: Boolean,
     showPlayerFileInfo: Boolean,
@@ -1207,21 +1313,10 @@ private fun CardWideStage(
     showLyricsSyncControls: Boolean,
     onCloseSyncControls: () -> Unit,
     lyricsStatusMessage: String?,
-    backdropMode: FullscreenBackdropMode,
+    accentProgress: State<Float>,
     onChromeHoverChanged: (Boolean) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    // Only Split shows the floating card containers. Ambient/Plain keep the same content
-    // positions (the card geometry is still the layout frame) but with transparent cards, so
-    // they stay borderless and nothing moves when switching modes.
-    val accented = backdropMode == FullscreenBackdropMode.SPLIT
-    val splitFraction by animateFloatAsState(
-        targetValue = if (accented) 1f else 0f,
-        animationSpec = tween(STAGE_MODE_TRANSITION_MS, easing = FastOutSlowInEasing),
-        label = "stageSplitCards"
-    )
-    val songCard = colors.primaryContainer.copy(alpha = splitFraction)
-    val lyricsCard = colors.surfaceContainerLow.copy(alpha = splitFraction)
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val density = LocalDensity.current
         val availableWidth = with(density) { constraints.maxWidth.toDp() }
@@ -1272,19 +1367,21 @@ private fun CardWideStage(
                     .width(playerPanelWidth)
                     .fillMaxHeight()
                     .clip(cardShape)
-                    .background(songCard)
+                    .drawBehind {
+                        drawRect(colors.primaryContainer.copy(alpha = accentProgress.value))
+                    }
                     .padding(horizontal = horizontalPadding, vertical = verticalPadding),
                 contentAlignment = Alignment.Center
             ) {
                 NowPlayingPanel(
                     actions = actions,
                     song = song,
-                    playerInfo = playerInfo,
+                    playerInfoState = playerInfoState,
                     currentPositionFlow = currentPositionFlow,
                     artSide = artSide,
                     controlsVisible = controlsVisible,
                     showPlayerFileInfo = showPlayerFileInfo,
-                    onAccent = accented,
+                    accentProgress = accentProgress,
                     onChromeHoverChanged = onChromeHoverChanged,
                     modifier = Modifier.width(panelWidth)
                 )
@@ -1295,14 +1392,14 @@ private fun CardWideStage(
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(cardShape)
-                    .background(lyricsCard)
+                    .drawBehind {
+                        drawRect(colors.surfaceContainerLow.copy(alpha = accentProgress.value))
+                    }
             ) {
-                LyricsPane(
-                    lyrics = playerInfo.lyrics,
-                    isLoading = playerInfo.isLoadingLyrics,
+                StageLyricsPane(
+                    playerInfoState = playerInfoState,
                     currentPositionFlow = currentPositionFlow,
-                    isPlaying = playerInfo.isPlaying,
-                    syncOffsetMs = playerInfo.lyricsSyncOffsetMs,
+                    playbackSpeed = playbackSpeed,
                     showRomanization = showRomanization,
                     textSize = lyricsTextSize,
                     alignment = lyricsAlignment,
@@ -1334,8 +1431,9 @@ private fun CardWideStage(
 private fun CompactStage(
     actions: ImmersivePlayerActions,
     song: Song,
-    playerInfo: PlayerInfo,
+    playerInfoState: State<PlayerInfo>,
     currentPositionFlow: StateFlow<Long>?,
+    playbackSpeed: Float,
     controlsVisible: Boolean,
     showRomanization: Boolean,
     showPlayerFileInfo: Boolean,
@@ -1347,7 +1445,7 @@ private fun CompactStage(
     onCloseSyncControls: () -> Unit,
     lyricsStatusMessage: String?,
     isTiny: Boolean,
-    backdropMode: FullscreenBackdropMode,
+    accentProgress: State<Float>,
     onChromeHoverChanged: (Boolean) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -1362,29 +1460,6 @@ private fun CompactStage(
         label = "compactFrameTopInset"
     )
     val frameGrowth = chromeTopInset - topInset
-    // Only Split shows the floating card containers; Ambient/Plain keep the same frame with
-    // transparent cards and the normal onSurface roles.
-    val accented = backdropMode == FullscreenBackdropMode.SPLIT
-    val splitFraction by animateFloatAsState(
-        targetValue = if (accented) 1f else 0f,
-        animationSpec = tween(STAGE_MODE_TRANSITION_MS, easing = FastOutSlowInEasing),
-        label = "compactSplitCards"
-    )
-    val headerCard = colors.primaryContainer.copy(alpha = splitFraction)
-    val lyricsCard = colors.surfaceContainerLow.copy(alpha = splitFraction)
-    val accentAmount by animateFloatAsState(
-        targetValue = if (accented) 1f else 0f,
-        animationSpec = tween(STAGE_MODE_TRANSITION_MS, easing = FastOutSlowInEasing),
-        label = "compactAccent"
-    )
-    val headerContent = lerp(colors.onSurface, colors.onPrimaryContainer, accentAmount)
-    val headerPlaceholderContent = colors.onPrimaryContainer
-    // Opaque blend (not an alpha-tinted fill) so the placeholder stays a single clean card even
-    // while a cover is loading, or when a track has no cover at all.
-    val accentPlaceholder = lerp(colors.primaryContainer, colors.onPrimaryContainer, 0.12f)
-    val headerPlaceholder = lerp(colors.primaryContainer, accentPlaceholder, accentAmount)
-    val headerShadow = lerp(colors.primary, colors.onPrimaryContainer, accentAmount)
-    val hasArtwork = !song.albumArtUriString.isNullOrBlank()
     // Both cards are drawn past their content bounds by the same amount, so their outer edges
     // line up even though the header and the lyrics pane pad their contents differently.
     val cardBleedH = if (isTiny) 10.dp else 12.dp
@@ -1402,84 +1477,14 @@ private fun CompactStage(
                 bottom = bottomInset
             )
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                // Draw the song card behind the header instead of padding the row, so the card
-                // geometry is identical across Split / Ambient / Plain.
-                .drawBehind {
-                    val h = cardBleedH.toPx()
-                    val v = cardBleedV.toPx()
-                    drawRoundRect(
-                        color = headerCard,
-                        topLeft = Offset(-h, -v),
-                        size = Size(size.width + h * 2, size.height + v * 2),
-                        cornerRadius = CornerRadius(28.dp.toPx())
-                    )
-                },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AsyncArtworkImage(
-                artworkUri = song.albumArtUriString,
-                targetSize = ArtworkSize.LARGE,
-                shape = ShapeCache.Large,
-                placeholderIcon = Res.drawable.ic_rounded_music_note,
-                placeholderIconSize = if (isTiny) 22.dp else 28.dp,
-                containerColor = headerPlaceholder,
-                contentColor = headerPlaceholderContent,
-                contentDescription = stringResource(Res.string.player_artwork_cd, song.title),
-                modifier = Modifier
-                    .size(artSize)
-                    .then(
-                        if (hasArtwork) {
-                            Modifier.shadow(
-                                elevation = if (isTiny) 10.dp else 16.dp,
-                                shape = ShapeCache.Large,
-                                clip = false,
-                                ambientColor = headerShadow.copy(alpha = 0.35f),
-                                spotColor = headerShadow.copy(alpha = 0.45f)
-                            )
-                        } else {
-                            Modifier
-                        }
-                    )
-            )
-            Spacer(Modifier.width(if (isTiny) 12.dp else 16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = song.title,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = if (isTiny) 16.sp else 19.sp,
-                        lineHeight = if (isTiny) 19.sp else 23.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = (-0.3).sp
-                    ),
-                    color = headerContent,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = song.artist,
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontSize = if (isTiny) 12.sp else 13.5.sp,
-                        fontWeight = FontWeight.Medium
-                    ),
-                    color = headerContent.copy(alpha = 0.76f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (!isTiny && song.album.isNotBlank()) {
-                    Text(
-                        text = song.album,
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
-                        color = headerContent.copy(alpha = 0.5f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        }
+        CompactStageHeader(
+            song = song,
+            isTiny = isTiny,
+            artSize = artSize,
+            cardBleedH = cardBleedH,
+            cardBleedV = cardBleedV,
+            accentProgress = accentProgress
+        )
 
         Spacer(Modifier.height(cardGap))
 
@@ -1491,7 +1496,7 @@ private fun CompactStage(
                     val h = cardBleedH.toPx()
                     val v = cardBleedV.toPx()
                     drawRoundRect(
-                        color = lyricsCard,
+                        color = colors.surfaceContainerLow.copy(alpha = accentProgress.value),
                         topLeft = Offset(-h, -v),
                         size = Size(size.width + h * 2, size.height + v * 2),
                         cornerRadius = CornerRadius(lyricsCardRadius.toPx())
@@ -1499,12 +1504,10 @@ private fun CompactStage(
                 }
                 .clip(lyricsCardShape)
         ) {
-            LyricsPane(
-                lyrics = playerInfo.lyrics,
-                isLoading = playerInfo.isLoadingLyrics,
+            StageLyricsPane(
+                playerInfoState = playerInfoState,
                 currentPositionFlow = currentPositionFlow,
-                isPlaying = playerInfo.isPlaying,
-                syncOffsetMs = playerInfo.lyricsSyncOffsetMs,
+                playbackSpeed = playbackSpeed,
                 showRomanization = showRomanization,
                 textSize = lyricsTextSize,
                 alignment = lyricsAlignment,
@@ -1539,12 +1542,111 @@ private fun CompactStage(
                 ImmersiveControls(
                     actions = actions,
                     song = song,
-                    playerInfo = playerInfo,
+                    playerInfoState = playerInfoState,
                     currentPositionFlow = currentPositionFlow,
                     compact = true,
                     showSecondary = !isTiny,
                     showPlayerFileInfo = showPlayerFileInfo,
+                    accentProgress = null,
                     onChromeHoverChanged = onChromeHoverChanged
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactStageHeader(
+    song: Song,
+    isTiny: Boolean,
+    artSize: Dp,
+    cardBleedH: Dp,
+    cardBleedV: Dp,
+    accentProgress: State<Float>
+) {
+    val colors = MaterialTheme.colorScheme
+    val accentAmount by accentProgress
+    val headerContent = lerp(colors.onSurface, colors.onPrimaryContainer, accentAmount)
+    // Opaque blend (not an alpha-tinted fill) so the placeholder stays a single clean card even
+    // while a cover is loading, or when a track has no cover at all.
+    val accentPlaceholder = lerp(colors.primaryContainer, colors.onPrimaryContainer, 0.12f)
+    val headerPlaceholder = lerp(colors.primaryContainer, accentPlaceholder, accentAmount)
+    val headerShadow = lerp(colors.primary, colors.onPrimaryContainer, accentAmount)
+    val hasArtwork = !song.albumArtUriString.isNullOrBlank()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            // Draw the song card behind the header instead of padding the row, so the card
+            // geometry is identical across Split / Ambient / Plain.
+            .drawBehind {
+                val h = cardBleedH.toPx()
+                val v = cardBleedV.toPx()
+                drawRoundRect(
+                    color = colors.primaryContainer.copy(alpha = accentProgress.value),
+                    topLeft = Offset(-h, -v),
+                    size = Size(size.width + h * 2, size.height + v * 2),
+                    cornerRadius = CornerRadius(28.dp.toPx())
+                )
+            },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AsyncArtworkImage(
+            artworkUri = song.albumArtUriString,
+            targetSize = ArtworkSize.LARGE,
+            shape = ShapeCache.Large,
+            placeholderIcon = Res.drawable.ic_rounded_music_note,
+            placeholderIconSize = if (isTiny) 22.dp else 28.dp,
+            containerColor = headerPlaceholder,
+            contentColor = colors.onPrimaryContainer,
+            contentDescription = stringResource(Res.string.player_artwork_cd, song.title),
+            modifier = Modifier
+                .size(artSize)
+                .then(
+                    if (hasArtwork) {
+                        Modifier.shadow(
+                            elevation = if (isTiny) 10.dp else 16.dp,
+                            shape = ShapeCache.Large,
+                            clip = false,
+                            ambientColor = headerShadow.copy(alpha = 0.35f),
+                            spotColor = headerShadow.copy(alpha = 0.45f)
+                        )
+                    } else {
+                        Modifier
+                    }
+                )
+        )
+        Spacer(Modifier.width(if (isTiny) 12.dp else 16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = song.title,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = if (isTiny) 16.sp else 19.sp,
+                    lineHeight = if (isTiny) 19.sp else 23.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.3).sp
+                ),
+                color = headerContent,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = song.artist,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontSize = if (isTiny) 12.sp else 13.5.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                color = headerContent.copy(alpha = 0.76f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (!isTiny && song.album.isNotBlank()) {
+                Text(
+                    text = song.album,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                    color = headerContent.copy(alpha = 0.5f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -1555,21 +1657,17 @@ private fun CompactStage(
 private fun NowPlayingPanel(
     actions: ImmersivePlayerActions,
     song: Song,
-    playerInfo: PlayerInfo,
+    playerInfoState: State<PlayerInfo>,
     currentPositionFlow: StateFlow<Long>?,
     artSide: Dp,
     controlsVisible: Boolean,
     showPlayerFileInfo: Boolean = false,
-    onAccent: Boolean = false,
+    accentProgress: State<Float>,
     onChromeHoverChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
-    val accentAmount by animateFloatAsState(
-        targetValue = if (onAccent) 1f else 0f,
-        animationSpec = tween(STAGE_MODE_TRANSITION_MS, easing = FastOutSlowInEasing),
-        label = "panelAccent"
-    )
+    val accentAmount by accentProgress
     val contentColor = lerp(colors.onSurface, colors.onPrimaryContainer, accentAmount)
     // Opaque blend (not an alpha-tinted fill) so the placeholder stays a single clean card even
     // while a cover is loading, or when a track has no cover at all.
@@ -1702,12 +1800,12 @@ private fun NowPlayingPanel(
                 ImmersiveControls(
                     actions = actions,
                     song = song,
-                    playerInfo = playerInfo,
+                    playerInfoState = playerInfoState,
                     currentPositionFlow = currentPositionFlow,
                     compact = false,
                     showSecondary = true,
                     showPlayerFileInfo = showPlayerFileInfo,
-                    onAccent = onAccent,
+                    accentProgress = accentProgress,
                     onChromeHoverChanged = onChromeHoverChanged
                 )
             }
@@ -2049,16 +2147,24 @@ private fun FadeVisibility(
 private fun ImmersiveControls(
     actions: ImmersivePlayerActions,
     song: Song,
-    playerInfo: PlayerInfo,
+    playerInfoState: State<PlayerInfo>,
     currentPositionFlow: StateFlow<Long>?,
     compact: Boolean,
     showSecondary: Boolean,
     showPlayerFileInfo: Boolean = false,
-    onAccent: Boolean = false,
+    accentProgress: State<Float>? = null,
     onChromeHoverChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+    val totalDurationMs by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.totalDurationMs } }
+    val isPlaying by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isPlaying } }
+    val isBuffering by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isBuffering } }
+    val isShuffleEnabled by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isShuffleEnabled } }
+    val repeatMode by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.repeatMode } }
+    val isFavorite by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isFavorite } }
+    val isMuted by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isMuted } }
+    val volume by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.volume } }
     val hoverSource = remember { MutableInteractionSource() }
     val hovered by hoverSource.collectIsHoveredAsState()
     LaunchedEffect(hovered) { onChromeHoverChanged(hovered) }
@@ -2072,11 +2178,7 @@ private fun ImmersiveControls(
     val playScale = rememberPressScale(playInteraction, pressedScale = 0.90f)
     val muteInteraction = remember { MutableInteractionSource() }
     val muteScale = rememberPressScale(muteInteraction, pressedScale = 0.88f)
-    val accentAmount by animateFloatAsState(
-        targetValue = if (onAccent) 1f else 0f,
-        animationSpec = tween(STAGE_MODE_TRANSITION_MS, easing = FastOutSlowInEasing),
-        label = "controlsAccent"
-    )
+    val accentAmount = accentProgress?.value ?: 0f
     val controlContent = lerp(colors.onSurface, colors.onPrimaryContainer, accentAmount)
     val playContainer = lerp(colors.primary, colors.onPrimaryContainer, accentAmount)
     val playContent = lerp(colors.onPrimary, colors.primaryContainer, accentAmount)
@@ -2096,11 +2198,11 @@ private fun ImmersiveControls(
         ImmersiveProgress(
             song = song,
             positionFlow = currentPositionFlow,
-            totalDurationMs = playerInfo.totalDurationMs,
-            isPlaying = playerInfo.isPlaying,
+            totalDurationMs = totalDurationMs,
+            isPlaying = isPlaying,
             compact = compact,
             showPlayerFileInfo = showPlayerFileInfo,
-            onAccent = onAccent,
+            accentProgress = accentProgress,
             onSeek = actions.onSeekFraction
         )
 
@@ -2114,11 +2216,11 @@ private fun ImmersiveControls(
             TransportIconButton(
                 icon = Res.drawable.ic_rounded_shuffle,
                 description = stringResource(
-                    if (playerInfo.isShuffleEnabled) Res.string.player_shuffle_on else Res.string.player_shuffle_off
+                    if (isShuffleEnabled) Res.string.player_shuffle_on else Res.string.player_shuffle_off
                 ),
-                active = playerInfo.isShuffleEnabled,
+                active = isShuffleEnabled,
                 size = small,
-                onAccent = onAccent,
+                accentProgress = accentProgress,
                 onClick = actions.onToggleShuffle
             )
             Spacer(Modifier.width(spacing))
@@ -2126,13 +2228,13 @@ private fun ImmersiveControls(
                 icon = Res.drawable.ic_rounded_skip_previous,
                 description = stringResource(Res.string.stage_previous_tooltip),
                 size = side,
-                onAccent = onAccent,
+                accentProgress = accentProgress,
                 onClick = actions.onPrevious
             )
             Spacer(Modifier.width(spacing))
             AppTooltip(
                 stringResource(
-                    if (playerInfo.isPlaying) Res.string.stage_pause_tooltip else Res.string.stage_play_tooltip
+                    if (isPlaying) Res.string.stage_pause_tooltip else Res.string.stage_play_tooltip
                 )
             ) {
                 Box(
@@ -2152,8 +2254,8 @@ private fun ImmersiveControls(
                     contentAlignment = Alignment.Center
                 ) {
                     val playState = when {
-                        playerInfo.isBuffering -> 0
-                        playerInfo.isPlaying -> 1
+                        isBuffering -> 0
+                        isPlaying -> 1
                         else -> 2
                     }
                     AnimatedContent(
@@ -2196,22 +2298,22 @@ private fun ImmersiveControls(
                 icon = Res.drawable.ic_rounded_skip_next,
                 description = stringResource(Res.string.stage_next_tooltip),
                 size = side,
-                onAccent = onAccent,
+                accentProgress = accentProgress,
                 onClick = actions.onNext
             )
             Spacer(Modifier.width(spacing))
             TransportIconButton(
-                icon = if (playerInfo.repeatMode == 2) Res.drawable.ic_rounded_repeat_one else Res.drawable.ic_rounded_repeat,
+                icon = if (repeatMode == 2) Res.drawable.ic_rounded_repeat_one else Res.drawable.ic_rounded_repeat,
                 description = stringResource(
-                    when (playerInfo.repeatMode) {
+                    when (repeatMode) {
                         1 -> Res.string.player_repeat_all
                         2 -> Res.string.player_repeat_one
                         else -> Res.string.player_repeat_off
                     }
                 ),
-                active = playerInfo.repeatMode != 0,
+                active = repeatMode != 0,
                 size = small,
-                onAccent = onAccent,
+                accentProgress = accentProgress,
                 onClick = actions.onCycleRepeat
             )
         }
@@ -2225,13 +2327,13 @@ private fun ImmersiveControls(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TransportIconButton(
-                    icon = if (playerInfo.isFavorite) Res.drawable.ic_rounded_favorite else Res.drawable.ic_rounded_favorite_border,
+                    icon = if (isFavorite) Res.drawable.ic_rounded_favorite else Res.drawable.ic_rounded_favorite_border,
                     description = stringResource(
-                        if (playerInfo.isFavorite) Res.string.stage_favorite_remove_tooltip else Res.string.stage_favorite_add_tooltip
+                        if (isFavorite) Res.string.stage_favorite_remove_tooltip else Res.string.stage_favorite_add_tooltip
                     ),
-                    active = playerInfo.isFavorite,
+                    active = isFavorite,
                     size = if (compact) 38.dp else 42.dp,
-                    onAccent = onAccent,
+                    accentProgress = accentProgress,
                     onClick = actions.onToggleFavorite
                 )
                 Spacer(Modifier.width(if (compact) 10.dp else 16.dp))
@@ -2246,23 +2348,23 @@ private fun ImmersiveControls(
                         }
                 ) {
                     val volumeIcon = when {
-                        playerInfo.isMuted || playerInfo.volume <= 0f -> Res.drawable.ic_automirrored_rounded_volume_off
-                        playerInfo.volume < 0.5f -> Res.drawable.ic_automirrored_rounded_volume_down
+                        isMuted || volume <= 0f -> Res.drawable.ic_automirrored_rounded_volume_off
+                        volume < 0.5f -> Res.drawable.ic_automirrored_rounded_volume_down
                         else -> Res.drawable.ic_automirrored_rounded_volume_up
                     }
                     Icon(
                         painter = painterResource(volumeIcon),
                         contentDescription = stringResource(
-                            if (playerInfo.isMuted) Res.string.player_unmute else Res.string.player_mute
+                            if (isMuted) Res.string.player_unmute else Res.string.player_mute
                         ),
                         tint = controlContent.copy(alpha = 0.82f),
                         modifier = Modifier.size(20.dp)
                     )
                 }
                 Slider(
-                    value = if (playerInfo.isMuted) 0f else playerInfo.volume,
+                    value = if (isMuted) 0f else volume,
                     onValueChange = { value ->
-                        if (playerInfo.isMuted && value > 0.001f) actions.onToggleMute()
+                        if (isMuted && value > 0.001f) actions.onToggleMute()
                         actions.onSetVolume(value)
                     },
                     valueRange = 0f..1f,
@@ -2286,7 +2388,7 @@ private fun ImmersiveProgress(
     isPlaying: Boolean,
     compact: Boolean,
     showPlayerFileInfo: Boolean = false,
-    onAccent: Boolean = false,
+    accentProgress: State<Float>? = null,
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -2304,11 +2406,7 @@ private fun ImmersiveProgress(
         fontSize = if (compact) 11.sp else 12.sp,
         fontWeight = FontWeight.SemiBold
     )
-    val accentAmount by animateFloatAsState(
-        targetValue = if (onAccent) 1f else 0f,
-        animationSpec = tween(STAGE_MODE_TRANSITION_MS, easing = FastOutSlowInEasing),
-        label = "progressAccent"
-    )
+    val accentAmount = accentProgress?.value ?: 0f
     val activeColor = lerp(colors.primary, colors.onPrimaryContainer, accentAmount)
     val inactiveColor = lerp(
         colors.onSurface.copy(alpha = 0.20f),
@@ -2407,15 +2505,11 @@ private fun TransportIconButton(
     onClick: () -> Unit,
     size: Dp,
     active: Boolean = false,
-    onAccent: Boolean = false,
+    accentProgress: State<Float>? = null,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
-    val accentAmount by animateFloatAsState(
-        targetValue = if (onAccent) 1f else 0f,
-        animationSpec = tween(STAGE_MODE_TRANSITION_MS, easing = FastOutSlowInEasing),
-        label = "transportAccent"
-    )
+    val accentAmount = accentProgress?.value ?: 0f
     val container = if (active) {
         lerp(colors.primary, colors.onPrimaryContainer, accentAmount)
     } else {
@@ -2468,10 +2562,69 @@ private fun TransportIconButton(
 // ---------------------------------------------------------------------------------------------
 
 @Composable
+private fun StageLyricsPane(
+    playerInfoState: State<PlayerInfo>,
+    currentPositionFlow: StateFlow<Long>?,
+    playbackSpeed: Float,
+    showRomanization: Boolean,
+    textSize: String,
+    alignment: String,
+    controlsVisible: Boolean,
+    showLyricsMenu: Boolean,
+    onShowLyricsMenuChange: (Boolean) -> Unit,
+    showSyncControls: Boolean,
+    lyricsStatusMessage: String?,
+    onAlignmentChange: (String) -> Unit,
+    onTextSizeChange: (String) -> Unit,
+    onToggleRomanization: () -> Unit,
+    onSyncOffsetChange: (Int) -> Unit,
+    onCloseSyncControls: () -> Unit,
+    onSaveLyrics: () -> Unit,
+    onResetLyrics: () -> Unit,
+    onSeekToMs: (Long) -> Unit,
+    onSearchLyrics: () -> Unit,
+    onChromeHoverChanged: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val lyrics by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.lyrics } }
+    val isLoadingLyrics by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isLoadingLyrics } }
+    val isPlaying by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isPlaying } }
+    val lyricsSyncOffsetMs by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.lyricsSyncOffsetMs } }
+    LyricsPane(
+        lyrics = lyrics,
+        isLoading = isLoadingLyrics,
+        currentPositionFlow = currentPositionFlow,
+        playbackSpeed = playbackSpeed,
+        isPlaying = isPlaying,
+        syncOffsetMs = lyricsSyncOffsetMs,
+        showRomanization = showRomanization,
+        textSize = textSize,
+        alignment = alignment,
+        controlsVisible = controlsVisible,
+        showLyricsMenu = showLyricsMenu,
+        onShowLyricsMenuChange = onShowLyricsMenuChange,
+        showSyncControls = showSyncControls,
+        lyricsStatusMessage = lyricsStatusMessage,
+        onAlignmentChange = onAlignmentChange,
+        onTextSizeChange = onTextSizeChange,
+        onToggleRomanization = onToggleRomanization,
+        onSyncOffsetChange = onSyncOffsetChange,
+        onCloseSyncControls = onCloseSyncControls,
+        onSaveLyrics = onSaveLyrics,
+        onResetLyrics = onResetLyrics,
+        onSeekToMs = onSeekToMs,
+        onSearchLyrics = onSearchLyrics,
+        onChromeHoverChanged = onChromeHoverChanged,
+        modifier = modifier
+    )
+}
+
+@Composable
 private fun LyricsPane(
     lyrics: Lyrics?,
     isLoading: Boolean,
     currentPositionFlow: StateFlow<Long>?,
+    playbackSpeed: Float,
     isPlaying: Boolean,
     syncOffsetMs: Int,
     showRomanization: Boolean,
@@ -2519,6 +2672,7 @@ private fun LyricsPane(
             isLoading = isLoading,
             currentPositionFlow = currentPositionFlow,
             isPlaying = isPlaying,
+            playbackSpeed = playbackSpeed,
             alignment = alignment,
             textSize = textSize,
             syncOffsetMs = syncOffsetMs,
@@ -2655,13 +2809,46 @@ private fun LyricsPane(
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Identity-equality on purpose: Crossfade only needs to know a new frame object was produced,
- * and comparing [ImageBitmap] contents would be expensive.
+ * Equality compares the URI and bitmap identity so assigning the same cached image again
+ * doesn't restart the crossfade; comparing [ImageBitmap] contents would be expensive.
  */
 private class BackdropFrame(
     val uri: String?,
     val bitmap: ImageBitmap?
-)
+) {
+    override fun equals(other: Any?): Boolean =
+        this === other || other is BackdropFrame && uri == other.uri && bitmap === other.bitmap
+
+    override fun hashCode(): Int = 31 * (uri?.hashCode() ?: 0) + System.identityHashCode(bitmap)
+}
+
+@Composable
+private fun BackdropPrefetcher(
+    backdropMode: FullscreenBackdropMode,
+    currentArtworkUri: String?,
+    nextArtworkUri: String?,
+    playerInfoState: State<PlayerInfo>
+) {
+    val isWindowActive = LocalWindowActive.current
+    val isPlaying by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isPlaying } }
+    val repeatMode by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.repeatMode } }
+
+    // Warm the current cover while in Split/Plain so switching back to Ambient can crossfade
+    // straight into the image.
+    LaunchedEffect(backdropMode, currentArtworkUri, isWindowActive) {
+        if (!isWindowActive || backdropMode == FullscreenBackdropMode.AMBIENT) return@LaunchedEffect
+        val uri = currentArtworkUri?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        delay(700L)
+        loadBlurredBackdrop(uri)
+    }
+    LaunchedEffect(nextArtworkUri, currentArtworkUri, isPlaying, repeatMode, isWindowActive) {
+        if (!isPlaying || !isWindowActive || repeatMode == REPEAT_MODE_ONE) return@LaunchedEffect
+        val next = nextArtworkUri?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        if (next == currentArtworkUri) return@LaunchedEffect
+        delay(900L)
+        loadBlurredBackdrop(next)
+    }
+}
 
 /**
  * Small LRU of pre-blurred backdrop bitmaps (~320 px, a few hundred KB each) keyed by artwork
@@ -2674,9 +2861,8 @@ private object BackdropBlurCache {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ImageBitmap?>?): Boolean =
             size > MAX_ENTRIES
     }
-
-    @Synchronized
-    fun contains(uri: String): Boolean = entries.containsKey(uri)
+    private val blurScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val inFlight = mutableMapOf<String, CompletableDeferred<ImageBitmap?>>()
 
     @Synchronized
     fun get(uri: String): ImageBitmap? = entries[uri]
@@ -2685,38 +2871,57 @@ private object BackdropBlurCache {
     fun put(uri: String, bitmap: ImageBitmap?) {
         entries[uri] = bitmap
     }
+
+    @Synchronized
+    fun load(uri: String): CompletableDeferred<ImageBitmap?> {
+        entries[uri]?.let { return CompletableDeferred(it) }
+        inFlight[uri]?.let { return it }
+        val deferred = CompletableDeferred<ImageBitmap?>()
+        inFlight[uri] = deferred
+        // Run the blur in a cache-owned scope so cancelling a prefetch effect doesn't drop work
+        // that another caller is waiting on.
+        blurScope.launch {
+            val result = runCatching { decodeAndBlurBackdrop(uri) }.getOrNull()
+            // Don't cache failures: a transient remote-artwork error should be retried if the
+            // track comes around again.
+            if (result != null) put(uri, result)
+            synchronized(this@BackdropBlurCache) {
+                if (inFlight[uri] === deferred) inFlight.remove(uri)
+            }
+            deferred.complete(result)
+        }
+        return deferred
+    }
 }
 
 private suspend fun loadBlurredBackdrop(uri: String): ImageBitmap? {
-    if (BackdropBlurCache.contains(uri)) return BackdropBlurCache.get(uri)
+    BackdropBlurCache.get(uri)?.let { return it }
+    return BackdropBlurCache.load(uri).await()
+}
+
+private suspend fun decodeAndBlurBackdrop(uri: String): ImageBitmap? {
     val source = runCatching {
         ArtworkLoader.loadArtwork(ArtworkCacheKey(uri, ArtworkSize.LARGE), 512)
-    }.getOrNull()
-    val blurred = if (source == null) {
-        null
-    } else {
-        withContext(Dispatchers.Default) { blurBackdropBitmap(source) }
-    }
-    // Don't cache failures: a transient remote-artwork error should be retried if the track
-    // comes around again.
-    if (blurred != null) BackdropBlurCache.put(uri, blurred)
-    return blurred
+    }.getOrNull() ?: return null
+    return withContext(Dispatchers.Default) { blurBackdropBitmap(source) }
 }
 
 @Composable
 private fun ImmersiveBackdrop(
     artworkUri: String?,
     isDark: Boolean,
+    fromPalette: StagePalette,
+    toPalette: StagePalette,
+    paletteProgress: State<Float>,
     modifier: Modifier = Modifier
 ) {
-    val colors = MaterialTheme.colorScheme
     // When switching back from Split/Plain the cover has usually been warmed into the cache;
     // start with it already present so the mode crossfade blends Straight into the image instead
     // of fading through an empty layer first.
     var frame by remember {
         mutableStateOf(
             artworkUri?.takeIf { it.isNotBlank() }?.let { uri ->
-                if (BackdropBlurCache.contains(uri)) BackdropFrame(uri, BackdropBlurCache.get(uri)) else null
+                BackdropBlurCache.get(uri)?.let { BackdropFrame(uri, it) }
             }
         )
     }
@@ -2728,18 +2933,62 @@ private fun ImmersiveBackdrop(
     LaunchedEffect(artworkUri) {
         val uri = artworkUri?.takeIf { it.isNotBlank() }
         if (uri == null) {
-            frame = BackdropFrame(uri = null, bitmap = null)
+            frame = null
             return@LaunchedEffect
         }
         if (frame?.uri == uri && frame?.bitmap != null) return@LaunchedEffect
-        if (BackdropBlurCache.contains(uri)) {
-            frame = BackdropFrame(uri, BackdropBlurCache.get(uri))
-            return@LaunchedEffect
-        }
-        frame = BackdropFrame(uri, loadBlurredBackdrop(uri))
+        frame = BackdropFrame(uri, BackdropBlurCache.get(uri) ?: loadBlurredBackdrop(uri))
     }
 
-    Box(modifier.background(colors.surface)) {
+    Box(
+        modifier = modifier.drawWithContent {
+            val fraction = paletteProgress.value
+            val primary = lerp(fromPalette.primary, toPalette.primary, fraction)
+            val tertiary = lerp(fromPalette.tertiary, toPalette.tertiary, fraction)
+            val surface = lerp(fromPalette.surface, toPalette.surface, fraction)
+            val width = size.width
+            val height = size.height
+
+            drawRect(surface)
+            drawContent()
+            drawRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        primary.copy(alpha = if (isDark) 0.20f else 0.14f),
+                        Color.Transparent,
+                        tertiary.copy(alpha = if (isDark) 0.16f else 0.10f)
+                    )
+                )
+            )
+            drawRect(
+                brush = Brush.verticalGradient(
+                    0f to surface.copy(alpha = if (isDark) 0.50f else 0.46f),
+                    0.55f to surface.copy(alpha = if (isDark) 0.68f else 0.64f),
+                    1f to surface.copy(alpha = if (isDark) 0.88f else 0.86f)
+                )
+            )
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        primary.copy(alpha = if (isDark) 0.30f else 0.18f),
+                        Color.Transparent
+                    ),
+                    center = Offset(x = width * 0.80f, y = height * 0.16f),
+                    radius = size.minDimension * 0.85f
+                )
+            )
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        tertiary.copy(alpha = if (isDark) 0.24f else 0.14f),
+                        Color.Transparent
+                    ),
+                    center = Offset(x = width * 0.12f, y = height * 0.86f),
+                    radius = size.minDimension * 0.9f
+                )
+            )
+        }
+    ) {
         Crossfade(
             targetState = frame,
             animationSpec = tween(durationMillis = STAGE_PALETTE_TRANSITION_MS, easing = FastOutSlowInEasing),
@@ -2762,69 +3011,6 @@ private fun ImmersiveBackdrop(
                 )
             }
         }
-
-        // A Material You tint wash: the palette's primary/tertiary roles over the artwork.
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            colors.primary.copy(alpha = if (isDark) 0.20f else 0.14f),
-                            Color.Transparent,
-                            colors.tertiary.copy(alpha = if (isDark) 0.16f else 0.10f)
-                        )
-                    )
-                )
-        )
-
-        // Legibility scrim so the palette's onSurface/primary roles keep their contrast.
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to colors.surface.copy(alpha = if (isDark) 0.50f else 0.46f),
-                        0.55f to colors.surface.copy(alpha = if (isDark) 0.68f else 0.64f),
-                        1f to colors.surface.copy(alpha = if (isDark) 0.88f else 0.86f)
-                    )
-                )
-        )
-
-        // Two soft ambient blobs in palette colours. Painted once; the stage would otherwise
-        // repaint a full-window layer on every frame (very costly under software rendering).
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val width = size.width
-            val height = size.height
-            val primaryCenter = Offset(
-                x = width * 0.80f,
-                y = height * 0.16f
-            )
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        colors.primary.copy(alpha = if (isDark) 0.30f else 0.18f),
-                        Color.Transparent
-                    ),
-                    center = primaryCenter,
-                    radius = size.minDimension * 0.85f
-                )
-            )
-            val tertiaryCenter = Offset(
-                x = width * 0.12f,
-                y = height * 0.86f
-            )
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        colors.tertiary.copy(alpha = if (isDark) 0.24f else 0.14f),
-                        Color.Transparent
-                    ),
-                    center = tertiaryCenter,
-                    radius = size.minDimension * 0.9f
-                )
-            )
-        }
     }
 }
 
@@ -2839,9 +3025,10 @@ private fun blurBackdropBitmap(
     sigma: Float = 32f
 ): ImageBitmap? {
     var skiaImage: SkiaImage? = null
-    var surface: Surface? = null
+    var output: SkiaBitmap? = null
+    var canvas: SkiaCanvas? = null
     var blurPaint: Paint? = null
-    var snapshot: SkiaImage? = null
+    var completed = false
     return try {
         val skiaBitmap = source.asSkiaBitmap()
         val srcWidth = skiaBitmap.width
@@ -2852,12 +3039,18 @@ private fun blurBackdropBitmap(
         val dstHeight = (srcHeight * scale).roundToInt().coerceAtLeast(1)
 
         val image = SkiaImage.makeFromBitmap(skiaBitmap).also { skiaImage = it }
-        val raster = Surface.makeRasterN32Premul(dstWidth, dstHeight).also { surface = it }
+        val bitmap = SkiaBitmap()
+        if (!bitmap.allocN32Pixels(dstWidth, dstHeight, false)) {
+            bitmap.close()
+            return null
+        }
+        output = bitmap
+        val targetCanvas = SkiaCanvas(bitmap).also { canvas = it }
         val paint = Paint().apply {
             imageFilter = ImageFilter.makeBlur(sigma, sigma, FilterTileMode.CLAMP)
         }.also { blurPaint = it }
-        raster.canvas.saveLayer(null, paint)
-        raster.canvas.drawImageRect(
+        targetCanvas.saveLayer(null, paint)
+        targetCanvas.drawImageRect(
             image,
             SkiaRect.makeWH(srcWidth.toFloat(), srcHeight.toFloat()),
             SkiaRect.makeWH(dstWidth.toFloat(), dstHeight.toFloat()),
@@ -2865,16 +3058,19 @@ private fun blurBackdropBitmap(
             null,
             true
         )
-        raster.canvas.restore()
-        val snap = raster.makeImageSnapshot().also { snapshot = it }
-        snap.toComposeImageBitmap()
+        targetCanvas.restore()
+        bitmap.setImmutable()
+        // asComposeImageBitmap wraps the bitmap we own, so it stays alive with the cached result.
+        val result = bitmap.asComposeImageBitmap()
+        completed = true
+        result
     } catch (_: Throwable) {
         null
     } finally {
-        runCatching { snapshot?.close() }
+        runCatching { canvas?.close() }
         runCatching { blurPaint?.close() }
-        runCatching { surface?.close() }
         runCatching { skiaImage?.close() }
+        if (!completed) runCatching { output?.close() }
     }
 }
 

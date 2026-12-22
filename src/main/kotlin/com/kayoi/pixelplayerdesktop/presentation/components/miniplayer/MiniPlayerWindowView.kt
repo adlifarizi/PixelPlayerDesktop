@@ -323,6 +323,7 @@ private fun MiniPlayerLyricsPanel(
     val alignment by viewModel.lyricsAlignment.collectAsState()
     val lyricsTextSize by viewModel.lyricsTextSize.collectAsState()
     val showRomanization by viewModel.showLyricsRomanization.collectAsState()
+    val playbackSpeed by viewModel.playbackSpeed.collectAsState()
 
     Surface(color = colors.surfaceContainerLow, modifier = modifier) {
         PixelPlayerTheme(
@@ -342,6 +343,7 @@ private fun MiniPlayerLyricsPanel(
                     isLoading = playerInfo.isLoadingLyrics,
                     currentPositionFlow = viewModel.currentPositionMs,
                     isPlaying = playerInfo.isPlaying,
+                    playbackSpeed = playbackSpeed,
                     syncOffsetMs = playerInfo.lyricsSyncOffsetMs,
                     alignment = alignment,
                     textSize = lyricsTextSize,

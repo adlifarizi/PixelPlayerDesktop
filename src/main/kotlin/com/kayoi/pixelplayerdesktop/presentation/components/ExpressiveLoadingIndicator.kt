@@ -3,18 +3,12 @@
 
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
 
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -25,8 +19,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -42,18 +40,19 @@ fun ExpressiveLoadingIndicator(
     color: Color = MaterialTheme.colorScheme.primary,
     size: Dp = 38.dp
 ) {
-    val isMinimized = LocalWindowMinimized.current
+    val isWindowActive = LocalWindowActive.current
+    var phase by remember { mutableFloatStateOf(0f) }
 
-    val transition = rememberInfiniteTransition(label = "expressiveLoading")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = if (isMinimized) 0f else 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3600, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "phase"
-    )
+    LaunchedEffect(isWindowActive) {
+        if (!isWindowActive) return@LaunchedEffect
+        var lastFrameNanos = withFrameNanos { it }
+        while (true) {
+            val frameNanos = withFrameNanos { it }
+            val dtSeconds = (frameNanos - lastFrameNanos) / 1_000_000_000f
+            lastFrameNanos = frameNanos
+            phase = (phase + dtSeconds / 3.6f) % 1f
+        }
+    }
 
     val path = remember { Path() }
     val pointCount = 16

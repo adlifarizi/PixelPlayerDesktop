@@ -24,14 +24,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
 
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
 
 @Composable
 fun PlayingEqIcon(
     modifier: Modifier = Modifier,
     color: Color,
     isPlaying: Boolean = true,
-    isMinimized: Boolean = LocalWindowMinimized.current,
+    isWindowActive: Boolean = LocalWindowActive.current,
     bars: Int = 3,
     minHeightFraction: Float = 0.28f,
     maxHeightFraction: Float = 1.0f,
@@ -39,7 +39,7 @@ fun PlayingEqIcon(
     wanderDurationMillis: Int = 12000,
     gapFraction: Float = 0.30f
 ) {
-    val shouldAnimate = isPlaying && !isMinimized
+    val shouldAnimate = isPlaying && isWindowActive
     val fullRotation = (2f * PI).toFloat()
     var phase by remember { mutableFloatStateOf(0f) }
 

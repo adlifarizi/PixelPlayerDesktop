@@ -57,8 +57,10 @@ import com.kayoi.pixelplayerdesktop.generated.resources.Res
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray
 import com.kayoi.pixelplayerdesktop.presentation.components.InputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalInputFocusTracker
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowChrome
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.rememberWindowFocused
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.WindowChrome
 import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.ARTWORK_TIER_MAX_WIDTH_DP
 import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.MiniPlayerWindowFrame
@@ -860,9 +862,16 @@ fun main(args: Array<String> = emptyArray()) {
             drag = windowDrag
         )
 
+        val isWindowFocused = rememberWindowFocused(window)
+        val isWindowActive = isWindowFocused &&
+            !windowState.isMinimized &&
+            isWindowVisible &&
+            !isMiniPlayerMode
+
         CompositionLocalProvider(
             LocalDensity provides scaledDensity,
             LocalWindowMinimized provides windowState.isMinimized,
+            LocalWindowActive provides isWindowActive,
             LocalInputFocusTracker provides inputFocusTracker,
             LocalBackDispatcher provides backDispatcher,
             LocalWindowChrome provides windowChrome
@@ -890,6 +899,7 @@ fun main(args: Array<String> = emptyArray()) {
                             }
                         )
                     } else {
+                        val isImmersiveStageVisible = isImmersivePlayerOpen && currentSong != null
                         MainAppScaffold(
                             viewModel = playerViewModel,
                             searchFocusRequester = searchFocusRequester,
@@ -899,23 +909,20 @@ fun main(args: Array<String> = emptyArray()) {
                             onCloseQueueSidePanel = { isQueueSidePanelOpen = false },
                             navigator = navigator,
                             backDispatcher = backDispatcher,
-                            isImmersiveStageOpen = isImmersivePlayerOpen && initialSetupDone && currentSong != null
-                        )
-                    }
-
-                    // The fullscreen stage sits above the shell (and above the expanded player),
-                    // and owns the whole window until it is closed.
-                    if (isImmersivePlayerOpen && initialSetupDone && currentSong != null) {
-                        ImmersivePlayerScreen(
-                            viewModel = playerViewModel,
-                            onExit = { playerViewModel.exitImmersivePlayer() },
-                            onOpenPlayerLayoutSettings = {
-                                playerViewModel.exitImmersivePlayer()
-                                navigator.navigate(
-                                    DesktopNavTarget.Settings(
-                                        section = SettingsSection.APPEARANCE,
-                                        subDetail = LibrarySubDetail.PLAYER_STYLE
-                                    )
+                            isImmersiveStageOpen = isImmersiveStageVisible,
+                            immersiveStageContent = {
+                                ImmersivePlayerScreen(
+                                    viewModel = playerViewModel,
+                                    onExit = { playerViewModel.exitImmersivePlayer() },
+                                    onOpenPlayerLayoutSettings = {
+                                        playerViewModel.exitImmersivePlayer()
+                                        navigator.navigate(
+                                            DesktopNavTarget.Settings(
+                                                section = SettingsSection.APPEARANCE,
+                                                subDetail = LibrarySubDetail.PLAYER_STYLE
+                                            )
+                                        )
+                                    }
                                 )
                             }
                         )
@@ -1259,11 +1266,20 @@ fun main(args: Array<String> = emptyArray()) {
                 }
             )
 
+            val isMiniWindowFocused = rememberWindowFocused(window)
+            val isMiniWindowActive = isMiniWindowFocused &&
+                !miniWindowState.isMinimized &&
+                isWindowVisible
+
             PixelPlayerTheme(
                 darkTheme = isDarkTheme,
                 colorSchemeOverride = systemColorScheme
             ) {
-                CompositionLocalProvider(LocalWindowChrome provides miniChrome) {
+                CompositionLocalProvider(
+                    LocalWindowMinimized provides miniWindowState.isMinimized,
+                    LocalWindowActive provides isMiniWindowActive,
+                    LocalWindowChrome provides miniChrome
+                ) {
                     MiniPlayerWindowFrame(
                         modifier = Modifier.fillMaxSize(),
                         barHeight = barHeightDp.dp,

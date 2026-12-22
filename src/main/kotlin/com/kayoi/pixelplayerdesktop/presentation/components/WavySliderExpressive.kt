@@ -3,7 +3,7 @@
 
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
 
 import kotlin.math.PI
 import kotlin.math.sin
@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -34,7 +35,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 
 @Composable
 fun WavySliderExpressive(
@@ -43,7 +43,7 @@ fun WavySliderExpressive(
     modifier: Modifier = Modifier,
     onValueChangeFinished: ((Float) -> Unit)? = null,
     isPlaying: Boolean = true,
-    isMinimized: Boolean = LocalWindowMinimized.current,
+    isWindowActive: Boolean = LocalWindowActive.current,
     enabled: Boolean = true,
     activeTrackColor: Color = MaterialTheme.colorScheme.primary,
     inactiveTrackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
@@ -57,21 +57,11 @@ fun WavySliderExpressive(
     var dragFraction by remember { mutableStateOf<Float?>(null) }
 
     val targetAmplitude = if (enabled && isPlaying && !isDragging) 1f else 0f
-    var isPhaseRunning by remember { mutableStateOf(targetAmplitude > 0f) }
-
-    if (targetAmplitude > 0f && !isPhaseRunning) {
-        isPhaseRunning = true
-    }
 
     val animatedAmplitude by animateFloatAsState(
         targetValue = targetAmplitude,
         animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
-        label = "wavyAmplitude",
-        finishedListener = { finalValue ->
-            if (finalValue <= 0.001f && targetAmplitude == 0f) {
-                isPhaseRunning = false
-            }
-        }
+        label = "wavyAmplitude"
     )
 
     val thumbInteractionFraction by animateFloatAsState(
@@ -81,19 +71,18 @@ fun WavySliderExpressive(
     )
 
     var phase by remember { mutableFloatStateOf(0f) }
-    val shouldAnimatePhase = isPhaseRunning && !isMinimized
+    val shouldAnimatePhase = isWindowActive && targetAmplitude > 0f
     val fullRotation = (2f * PI).toFloat()
 
     LaunchedEffect(shouldAnimatePhase) {
         if (!shouldAnimatePhase) return@LaunchedEffect
-        var lastTime = System.nanoTime()
         val speed = fullRotation / 1.4f
+        var lastFrameNanos = withFrameNanos { it }
         while (true) {
-            delay(33L)
-            val now = System.nanoTime()
-            val dt = (now - lastTime) / 1_000_000_000f
+            val frameNanos = withFrameNanos { it }
+            val dt = (frameNanos - lastFrameNanos) / 1_000_000_000f
+            lastFrameNanos = frameNanos
             phase = (phase + dt * speed) % fullRotation
-            lastTime = now
         }
     }
 

@@ -5,6 +5,7 @@ package com.kayoi.pixelplayerdesktop.presentation.screens.player
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Density
@@ -132,7 +133,7 @@ class ImmersivePreviewRenderTest {
             ImmersivePlayerContent(
                 isDarkTheme = true,
                 song = song,
-                playerInfo = info,
+                playerInfoState = rememberUpdatedState(info),
                 currentPositionFlow = positionFlow,
                 showRomanization = true,
                 lyricsTextSize = "medium",
@@ -215,7 +216,7 @@ class ImmersivePreviewRenderTest {
             ImmersivePlayerContent(
                 isDarkTheme = true,
                 song = song,
-                playerInfo = info,
+                playerInfoState = rememberUpdatedState(info),
                 currentPositionFlow = positionFlow,
                 showRomanization = true,
                 lyricsTextSize = "medium",
@@ -317,7 +318,7 @@ class ImmersivePreviewRenderTest {
             ImmersivePlayerContent(
                 isDarkTheme = case.dark,
                 song = song,
-                playerInfo = info,
+                playerInfoState = rememberUpdatedState(info),
                 currentPositionFlow = positionFlow,
                 showRomanization = true,
                 lyricsTextSize = "medium",

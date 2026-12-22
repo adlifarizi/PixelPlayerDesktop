@@ -54,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -75,11 +76,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 import com.kayoi.pixelplayerdesktop.data.model.Album
 import com.kayoi.pixelplayerdesktop.data.model.Artist
+import com.kayoi.pixelplayerdesktop.data.model.PlayerInfo
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.AudioDeviceSelectorDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.LyricsSearchDialog
@@ -132,13 +135,10 @@ fun ExpandedPlayerScreen(
     onOpenPlayerLayoutSettings: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    val playerInfo by viewModel.playerInfo.collectAsState()
+    val playerInfoState = viewModel.playerInfo.collectAsState()
     val currentSong by viewModel.currentSong.collectAsState()
     val queue by viewModel.queue.collectAsState()
     val currentQueueIndex by viewModel.currentQueueIndex.collectAsState()
-    val allArtists by viewModel.artists.collectAsState()
-    val allAlbums by viewModel.albums.collectAsState()
-    val favoriteSongs by viewModel.favoriteSongs.collectAsState()
     val isDarkTheme by viewModel.isDarkMode.collectAsState()
     val isDynamicColor by viewModel.isDynamicColorEnabled.collectAsState()
     val paletteStyle by viewModel.albumArtPaletteStyle.collectAsState()
@@ -148,10 +148,7 @@ fun ExpandedPlayerScreen(
     val lyricsTextSize by viewModel.lyricsTextSize.collectAsState()
     val showLyricsRomanization by viewModel.showLyricsRomanization.collectAsState()
     val equalizerEnabled by viewModel.equalizerEnabled.collectAsState()
-    val selectedAudioDevice by viewModel.selectedAudioDevice.collectAsState()
-    val availableAudioDevices by viewModel.availableAudioDevices.collectAsState()
     val playbackSpeed by viewModel.playbackSpeed.collectAsState()
-    val isCurrentSongSpeedSaved by viewModel.isCurrentSongSpeedSaved.collectAsState()
     val isEndOfTrackActive by viewModel.isEndOfTrackTimerActive.collectAsState()
     val activeDurationMinutes by viewModel.activeTimerDurationMinutes.collectAsState()
     val sleepTimerPlayCount by viewModel.sleepTimerPlayCount.collectAsState()
@@ -575,56 +572,14 @@ fun ExpandedPlayerScreen(
                                     .fillMaxWidth()
                                     .wrapContentHeight()
                             ) {
-                                val unknownAlbum = stringResource(Res.string.common_unknown_album)
-                                DesktopLandscapeHeroPlayer(
+                                ExpandedHeroHost(
+                                    viewModel = viewModel,
+                                    playerInfoState = playerInfoState,
                                     song = currentSong!!,
-                                    isPlaying = playerInfo.isPlaying,
-                                    isBuffering = playerInfo.isBuffering,
-                                    totalDurationMs = playerInfo.totalDurationMs,
-                                    currentPositionFlow = viewModel.currentPositionMs,
-                                    controlActionFlow = viewModel.controlActionEvent,
-                                    isShuffle = playerInfo.isShuffleEnabled,
-                                    repeatMode = playerInfo.repeatMode,
-                                    isFavorite = playerInfo.isFavorite,
-                                    volume = playerInfo.volume,
-                                    isMuted = playerInfo.isMuted,
-                                    onPlayPause = { viewModel.togglePlayPause() },
-                                    onPrev = { viewModel.playPrevious() },
-                                    onNext = { viewModel.playNext() },
-                                    onSeek = { fraction ->
-                                        val targetMs = (fraction * playerInfo.totalDurationMs).toLong()
-                                        viewModel.seekTo(targetMs)
-                                    },
-                                    onToggleShuffle = { viewModel.toggleShuffle() },
-                                    onCycleRepeat = { viewModel.cycleRepeatMode() },
-                                    onToggleFavorite = { viewModel.toggleFavoriteCurrentSong() },
-                                    onVolumeChange = { viewModel.setVolume(it) },
-                                    onToggleMute = { viewModel.toggleMute() },
-                                    onArtistClick = if (onNavigateToArtist != null) {
-                                        { artistRef ->
-                                            val targetArtist = allArtists.firstOrNull { it.id == artistRef.id || it.name.equals(artistRef.name, ignoreCase = true) }
-                                                ?: Artist(id = artistRef.id, name = artistRef.name)
-                                            onClose()
-                                            onNavigateToArtist(targetArtist)
-                                        }
-                                    } else null,
-                                    onAlbumClick = if (onNavigateToAlbum != null) {
-                                        {
-                                            val song = currentSong
-                                            if (song != null) {
-                                                val targetAlbum = allAlbums.firstOrNull { it.id == song.albumId || it.title.equals(song.album, ignoreCase = true) }
-                                                    ?: Album(
-                                                        id = song.albumId,
-                                                        title = song.album.ifBlank { unknownAlbum },
-                                                        artist = song.artist,
-                                                        albumArtUriString = song.albumArtUriString
-                                                    )
-                                                onClose()
-                                                onNavigateToAlbum(targetAlbum)
-                                            }
-                                        }
-                                    } else null,
                                     showPlayerFileInfo = showPlayerFileInfo,
+                                    onClose = onClose,
+                                    onNavigateToArtist = onNavigateToArtist,
+                                    onNavigateToAlbum = onNavigateToAlbum,
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             }
@@ -718,39 +673,18 @@ fun ExpandedPlayerScreen(
                                                     }
                                                 }
 
-                                                val hasSyncedLyrics = !playerInfo.lyrics?.synced.isNullOrEmpty()
-                                                val hasLyrics = playerInfo.lyrics != null &&
-                                                    (hasSyncedLyrics || !playerInfo.lyrics!!.plain.isNullOrEmpty())
-                                                val hasRomanizedLyrics = remember(playerInfo.lyrics) {
-                                                    val synced = playerInfo.lyrics?.synced?.any { line ->
-                                                        !line.romanization.isNullOrBlank() || MultiLangRomanizer.isScriptThatNeedsRomanization(line.line)
-                                                    } == true
-                                                    val plain = playerInfo.lyrics?.plain?.any { line ->
-                                                        MultiLangRomanizer.isScriptThatNeedsRomanization(line.substringBefore("\n"))
-                                                    } == true
-                                                    synced || plain
-                                                }
-
-                                                LyricsOptionsMenu(
+                                                ExpandedLyricsOptionsMenu(
+                                                    viewModel = viewModel,
+                                                    playerInfoState = playerInfoState,
                                                     expanded = showLyricsMenu,
                                                     onDismissRequest = { showLyricsMenu = false },
                                                     currentAlignment = lyricsAlignment,
-                                                    onAlignmentChange = { viewModel.setLyricsAlignment(it) },
                                                     currentTextSize = lyricsTextSize,
-                                                    onTextSizeChange = { viewModel.setLyricsTextSize(it) },
-                                                    hasLyrics = hasLyrics,
-                                                    hasSyncedLyrics = hasSyncedLyrics,
-                                                    hasRomanizedLyrics = hasRomanizedLyrics,
                                                     showRomanization = showLyricsRomanization,
-                                                    onToggleRomanization = { viewModel.setShowLyricsRomanization(!showLyricsRomanization) },
                                                     showSyncControls = showLyricsSyncControls,
                                                     onToggleSyncControls = { showLyricsSyncControls = !showLyricsSyncControls },
-                                                    onSaveLyrics = {
-                                                        showSaveLyricsDialog = true
-                                                    },
-                                                    onResetLyrics = {
-                                                        showResetConfirmDialog = true
-                                                    }
+                                                    onSaveLyrics = { showSaveLyricsDialog = true },
+                                                    onResetLyrics = { showResetConfirmDialog = true }
                                                 )
                                             }
                                         }
@@ -761,37 +695,19 @@ fun ExpandedPlayerScreen(
                                         color = colors.outlineVariant.copy(alpha = 0.25f)
                                     )
 
-                                    val hasSyncedLyrics = !playerInfo.lyrics?.synced.isNullOrEmpty()
-                                    AnimatedVisibility(
-                                        visible = showLyricsSyncControls && hasSyncedLyrics,
-                                        enter = expandVertically() + fadeIn(),
-                                        exit = shrinkVertically() + fadeOut()
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 14.dp, vertical = 6.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            LyricsSyncControls(
-                                                offsetMillis = playerInfo.lyricsSyncOffsetMs,
-                                                onOffsetChange = { viewModel.setLyricsSyncOffset(it) },
-                                                onClose = { showLyricsSyncControls = false },
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .widthIn(max = 520.dp)
-                                            )
-                                        }
-                                    }
+                                    ExpandedLyricsSyncControls(
+                                        playerInfoState = playerInfoState,
+                                        showLyricsSyncControls = showLyricsSyncControls,
+                                        onOffsetChange = { viewModel.setLyricsSyncOffset(it) },
+                                        onClose = { showLyricsSyncControls = false }
+                                    )
 
-                                    LyricsView(
-                                        lyrics = playerInfo.lyrics,
-                                        isLoading = playerInfo.isLoadingLyrics,
+                                    ExpandedLyricsView(
+                                        playerInfoState = playerInfoState,
                                         currentPositionFlow = viewModel.currentPositionMs,
-                                        isPlaying = playerInfo.isPlaying,
+                                        playbackSpeed = playbackSpeed,
                                         alignment = lyricsAlignment,
                                         textSize = lyricsTextSize,
-                                        syncOffsetMs = playerInfo.lyricsSyncOffsetMs,
                                         showRomanization = showLyricsRomanization,
                                         onSeekToMs = { viewModel.seekTo(it) },
                                         onSearchLyrics = { showLyricsSearchDialog = true }
@@ -808,42 +724,15 @@ fun ExpandedPlayerScreen(
                                 color = colors.surfaceContainerLow,
                                 shape = RoundedCornerShape(24.dp)
                             ) {
-                                QueueSidePanel(
+                                ExpandedQueuePanel(
+                                    viewModel = viewModel,
+                                    playerInfoState = playerInfoState,
                                     queue = queue,
                                     currentSong = currentSong,
                                     currentQueueIndex = currentQueueIndex,
-                                    isPlaying = playerInfo.isPlaying,
-                                    isShuffleOn = playerInfo.isShuffleEnabled,
-                                    repeatMode = playerInfo.repeatMode,
-                                    onSongClick = { _, index ->
-                                        viewModel.playSongAtIndex(index)
-                                    },
-                                    onToggleShuffle = {
-                                        viewModel.toggleShuffle()
-                                    },
-                                    onCycleRepeat = {
-                                        viewModel.cycleRepeatMode()
-                                    },
-                                    onClearQueue = {
-                                        viewModel.clearQueue()
-                                    },
-                                    onMoveItem = { from, to ->
-                                        viewModel.moveQueueItem(from, to)
-                                    },
-                                    onRemoveItem = { index ->
-                                        viewModel.removeFromQueue(index)
-                                    },
-                                    onPlayNext = { song ->
-                                        viewModel.playSongNext(song)
-                                    },
                                     onAddToPlaylist = onAddToPlaylist,
                                     onDelete = onDelete,
                                     onEditMetadata = onEditMetadata,
-                                    onToggleFavorite = { song ->
-                                        viewModel.toggleFavorite(song)
-                                    },
-                                    favoriteSongIds = remember(favoriteSongs) { favoriteSongs.map { it.id }.toSet() },
-                                    itemContainerColor = colors.surfaceContainer,
                                     modifier = Modifier.fillMaxSize()
                                 )
                             }
@@ -863,43 +752,16 @@ fun ExpandedPlayerScreen(
                             color = colors.surfaceContainerLow,
                             shape = RoundedCornerShape(24.dp)
                         ) {
-                            QueueSidePanel(
+                            ExpandedQueuePanel(
+                                viewModel = viewModel,
+                                playerInfoState = playerInfoState,
                                 queue = queue,
                                 currentSong = currentSong,
                                 currentQueueIndex = currentQueueIndex,
-                                isPlaying = playerInfo.isPlaying,
-                                isShuffleOn = playerInfo.isShuffleEnabled,
-                                repeatMode = playerInfo.repeatMode,
-                                onSongClick = { _, index ->
-                                    viewModel.playSongAtIndex(index)
-                                },
-                                onToggleShuffle = {
-                                    viewModel.toggleShuffle()
-                                },
-                                onCycleRepeat = {
-                                    viewModel.cycleRepeatMode()
-                                },
-                                onClearQueue = {
-                                    viewModel.clearQueue()
-                                },
-                                onMoveItem = { from, to ->
-                                    viewModel.moveQueueItem(from, to)
-                                },
-                                onRemoveItem = { index ->
-                                    viewModel.removeFromQueue(index)
-                                },
-                                onPlayNext = { song ->
-                                    viewModel.playSongNext(song)
-                                },
                                 onAddToPlaylist = onAddToPlaylist,
                                 onDelete = onDelete,
                                 onEditMetadata = onEditMetadata,
-                                onToggleFavorite = { song ->
-                                    viewModel.toggleFavorite(song)
-                                },
-                                favoriteSongIds = remember(favoriteSongs) { favoriteSongs.map { it.id }.toSet() },
                                 isFullPanel = true,
-                                itemContainerColor = colors.surfaceContainer,
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
@@ -1021,6 +883,8 @@ fun ExpandedPlayerScreen(
         }
 
         if (showAudioDeviceDialog) {
+            val selectedAudioDevice by viewModel.selectedAudioDevice.collectAsState()
+            val availableAudioDevices by viewModel.availableAudioDevices.collectAsState()
             AudioDeviceSelectorDialog(
                 selectedDevice = selectedAudioDevice,
                 availableDevices = availableAudioDevices,
@@ -1031,6 +895,7 @@ fun ExpandedPlayerScreen(
         }
 
         if (showPlaybackSpeedDialog) {
+            val isCurrentSongSpeedSaved by viewModel.isCurrentSongSpeedSaved.collectAsState()
             PlaybackSpeedDialog(
                 currentSpeed = playbackSpeed,
                 isSpeedSavedForThisSong = isCurrentSongSpeedSaved,
@@ -1049,4 +914,228 @@ fun ExpandedPlayerScreen(
             )
         }
     }
+}
+
+@Composable
+private fun ExpandedHeroHost(
+    viewModel: PlayerViewModel,
+    playerInfoState: State<PlayerInfo>,
+    song: Song,
+    showPlayerFileInfo: Boolean,
+    onClose: () -> Unit,
+    onNavigateToArtist: ((Artist) -> Unit)?,
+    onNavigateToAlbum: ((Album) -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    val isPlaying by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isPlaying } }
+    val isBuffering by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isBuffering } }
+    val totalDurationMs by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.totalDurationMs } }
+    val isShuffle by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isShuffleEnabled } }
+    val repeatMode by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.repeatMode } }
+    val isFavorite by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isFavorite } }
+    val volume by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.volume } }
+    val isMuted by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isMuted } }
+    val unknownAlbum = stringResource(Res.string.common_unknown_album)
+
+    DesktopLandscapeHeroPlayer(
+        song = song,
+        isPlaying = isPlaying,
+        isBuffering = isBuffering,
+        totalDurationMs = totalDurationMs,
+        currentPositionFlow = viewModel.currentPositionMs,
+        controlActionFlow = viewModel.controlActionEvent,
+        isShuffle = isShuffle,
+        repeatMode = repeatMode,
+        isFavorite = isFavorite,
+        volume = volume,
+        isMuted = isMuted,
+        onPlayPause = { viewModel.togglePlayPause() },
+        onPrev = { viewModel.playPrevious() },
+        onNext = { viewModel.playNext() },
+        onSeek = { fraction ->
+            val targetMs = (fraction * totalDurationMs).toLong()
+            viewModel.seekTo(targetMs)
+        },
+        onToggleShuffle = { viewModel.toggleShuffle() },
+        onCycleRepeat = { viewModel.cycleRepeatMode() },
+        onToggleFavorite = { viewModel.toggleFavoriteCurrentSong() },
+        onVolumeChange = { viewModel.setVolume(it) },
+        onToggleMute = { viewModel.toggleMute() },
+        onArtistClick = if (onNavigateToArtist != null) {
+            { artistRef ->
+                val targetArtist = viewModel.artists.value.firstOrNull {
+                    it.id == artistRef.id || it.name.equals(artistRef.name, ignoreCase = true)
+                } ?: Artist(id = artistRef.id, name = artistRef.name)
+                onClose()
+                onNavigateToArtist(targetArtist)
+            }
+        } else null,
+        onAlbumClick = if (onNavigateToAlbum != null) {
+            {
+                val targetAlbum = viewModel.albums.value.firstOrNull {
+                    it.id == song.albumId || it.title.equals(song.album, ignoreCase = true)
+                } ?: Album(
+                    id = song.albumId,
+                    title = song.album.ifBlank { unknownAlbum },
+                    artist = song.artist,
+                    albumArtUriString = song.albumArtUriString
+                )
+                onClose()
+                onNavigateToAlbum(targetAlbum)
+            }
+        } else null,
+        showPlayerFileInfo = showPlayerFileInfo,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun ExpandedLyricsOptionsMenu(
+    viewModel: PlayerViewModel,
+    playerInfoState: State<PlayerInfo>,
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    currentAlignment: String,
+    currentTextSize: String,
+    showRomanization: Boolean,
+    showSyncControls: Boolean,
+    onToggleSyncControls: () -> Unit,
+    onSaveLyrics: () -> Unit,
+    onResetLyrics: () -> Unit
+) {
+    val lyrics by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.lyrics } }
+    val hasSyncedLyrics = !lyrics?.synced.isNullOrEmpty()
+    val hasLyrics = lyrics != null && (hasSyncedLyrics || !lyrics!!.plain.isNullOrEmpty())
+    val hasRomanizedLyrics = remember(lyrics) {
+        val synced = lyrics?.synced?.any { line ->
+            !line.romanization.isNullOrBlank() || MultiLangRomanizer.isScriptThatNeedsRomanization(line.line)
+        } == true
+        val plain = lyrics?.plain?.any { line ->
+            MultiLangRomanizer.isScriptThatNeedsRomanization(line.substringBefore("\n"))
+        } == true
+        synced || plain
+    }
+    LyricsOptionsMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        currentAlignment = currentAlignment,
+        onAlignmentChange = { viewModel.setLyricsAlignment(it) },
+        currentTextSize = currentTextSize,
+        onTextSizeChange = { viewModel.setLyricsTextSize(it) },
+        hasLyrics = hasLyrics,
+        hasSyncedLyrics = hasSyncedLyrics,
+        hasRomanizedLyrics = hasRomanizedLyrics,
+        showRomanization = showRomanization,
+        onToggleRomanization = { viewModel.setShowLyricsRomanization(!showRomanization) },
+        showSyncControls = showSyncControls,
+        onToggleSyncControls = onToggleSyncControls,
+        onSaveLyrics = onSaveLyrics,
+        onResetLyrics = onResetLyrics
+    )
+}
+
+@Composable
+private fun ExpandedLyricsSyncControls(
+    playerInfoState: State<PlayerInfo>,
+    showLyricsSyncControls: Boolean,
+    onOffsetChange: (Int) -> Unit,
+    onClose: () -> Unit
+) {
+    val lyrics by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.lyrics } }
+    val lyricsSyncOffsetMs by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.lyricsSyncOffsetMs } }
+    val hasSyncedLyrics = !lyrics?.synced.isNullOrEmpty()
+    AnimatedVisibility(
+        visible = showLyricsSyncControls && hasSyncedLyrics,
+        enter = expandVertically() + fadeIn(),
+        exit = shrinkVertically() + fadeOut()
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            LyricsSyncControls(
+                offsetMillis = lyricsSyncOffsetMs,
+                onOffsetChange = onOffsetChange,
+                onClose = onClose,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 520.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExpandedLyricsView(
+    playerInfoState: State<PlayerInfo>,
+    currentPositionFlow: StateFlow<Long>?,
+    playbackSpeed: Float,
+    alignment: String,
+    textSize: String,
+    showRomanization: Boolean,
+    onSeekToMs: (Long) -> Unit,
+    onSearchLyrics: () -> Unit
+) {
+    val lyrics by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.lyrics } }
+    val isLoadingLyrics by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isLoadingLyrics } }
+    val isPlaying by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isPlaying } }
+    val lyricsSyncOffsetMs by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.lyricsSyncOffsetMs } }
+    LyricsView(
+        lyrics = lyrics,
+        isLoading = isLoadingLyrics,
+        currentPositionFlow = currentPositionFlow,
+        isPlaying = isPlaying,
+        playbackSpeed = playbackSpeed,
+        alignment = alignment,
+        textSize = textSize,
+        syncOffsetMs = lyricsSyncOffsetMs,
+        showRomanization = showRomanization,
+        onSeekToMs = onSeekToMs,
+        onSearchLyrics = onSearchLyrics
+    )
+}
+
+@Composable
+private fun ExpandedQueuePanel(
+    viewModel: PlayerViewModel,
+    playerInfoState: State<PlayerInfo>,
+    queue: List<Song>,
+    currentSong: Song?,
+    currentQueueIndex: Int,
+    onAddToPlaylist: ((Song) -> Unit)?,
+    onDelete: ((Song) -> Unit)?,
+    onEditMetadata: ((Song) -> Unit)?,
+    isFullPanel: Boolean = false,
+    modifier: Modifier = Modifier
+) {
+    val isPlaying by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isPlaying } }
+    val isShuffleOn by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.isShuffleEnabled } }
+    val repeatMode by remember(playerInfoState) { playerInfoState.selectPlayerInfo { it.repeatMode } }
+    val favoriteSongs by viewModel.favoriteSongs.collectAsState()
+    val favoriteSongIds = remember(favoriteSongs) { favoriteSongs.map { it.id }.toSet() }
+    QueueSidePanel(
+        queue = queue,
+        currentSong = currentSong,
+        currentQueueIndex = currentQueueIndex,
+        isPlaying = isPlaying,
+        isShuffleOn = isShuffleOn,
+        repeatMode = repeatMode,
+        onSongClick = { _, index -> viewModel.playSongAtIndex(index) },
+        onToggleShuffle = { viewModel.toggleShuffle() },
+        onCycleRepeat = { viewModel.cycleRepeatMode() },
+        onClearQueue = { viewModel.clearQueue() },
+        onMoveItem = { from, to -> viewModel.moveQueueItem(from, to) },
+        onRemoveItem = { index -> viewModel.removeFromQueue(index) },
+        onPlayNext = { song -> viewModel.playSongNext(song) },
+        onAddToPlaylist = onAddToPlaylist,
+        onDelete = onDelete,
+        onEditMetadata = onEditMetadata,
+        onToggleFavorite = { song -> viewModel.toggleFavorite(song) },
+        favoriteSongIds = favoriteSongIds,
+        isFullPanel = isFullPanel,
+        itemContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier
+    )
 }
