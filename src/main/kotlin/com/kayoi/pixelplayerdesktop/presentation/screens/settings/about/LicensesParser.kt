@@ -196,8 +196,10 @@ internal fun getItemIcon(item: LicenseNotice): DrawableResource {
 }
 
 internal fun getLicenseText(item: LicenseNotice, fallbackOflText: String): String {
+    val name = item.name.lowercase()
     val license = item.licenseName.lowercase()
     val path = when {
+        "vulkan" in name -> "licenses/texts/VulkanRT-License.txt"
         item.category == LicenseCategory.CONTRIBUTORS && "mit" in license ->
             "licenses/PIXELPLAYER_CONTRIBUTORS.txt"
         "lgpl-3" in license -> "licenses/texts/LGPL-3.0.txt"
