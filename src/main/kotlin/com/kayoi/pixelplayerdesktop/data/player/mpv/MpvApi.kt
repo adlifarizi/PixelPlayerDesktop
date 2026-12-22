@@ -59,8 +59,24 @@ interface MpvApi : Library {
             fun setlocale(category: Int, locale: String): String?
         }
 
-        fun setupNativeDiscovery() {
-            runCatching {
+        private val libraryFileNames: List<String> by lazy {
+            when {
+                Platform.isWindows() -> listOf("mpv-2.dll", "libmpv-2.dll")
+                Platform.isMac() -> listOf("libmpv.2.dylib", "libmpv.dylib")
+                else -> listOf("libmpv.so.2", "libmpv.so")
+            }
+        }
+
+        private val libraryLoadCandidates: List<String> by lazy {
+            when {
+                Platform.isWindows() -> listOf("mpv-2", "libmpv-2")
+                Platform.isMac() -> listOf("libmpv.2.dylib", "libmpv.dylib")
+                else -> listOf("libmpv.so.2", "libmpv.so")
+            }
+        }
+
+        fun setupNativeDiscovery(): File? {
+            return runCatching {
                 val appResourceDir = System.getProperty("compose.application.resources.dir")?.let { File(it) }
                 val userDir = File(System.getProperty("user.dir", "."))
                 val codeSourceLocation = runCatching {
@@ -88,25 +104,17 @@ interface MpvApi : Library {
                 )
 
                 val mpvDir = candidates.firstOrNull { dir ->
-                    File(dir, "mpv-2.dll").exists() ||
-                    File(dir, "libmpv-2.dll").exists() ||
-                    File(dir, "libmpv.so.2").exists() ||
-                    File(dir, "libmpv.so").exists() ||
-                    File(dir, "libmpv.2.dylib").exists() ||
-                    File(dir, "libmpv.dylib").exists()
+                    libraryFileNames.any { fileName -> File(dir, fileName).isFile }
                 }
 
                 if (mpvDir != null) {
                     val path = mpvDir.absolutePath
-                    NativeLibrary.addSearchPath("mpv", path)
-                    NativeLibrary.addSearchPath("mpv-2", path)
-                    NativeLibrary.addSearchPath("libmpv-2", path)
-                    NativeLibrary.addSearchPath("libmpv", path)
-                    NativeLibrary.addSearchPath("libmpv.2", path)
-                    NativeLibrary.addSearchPath("libmpv.2.dylib", path)
-                    NativeLibrary.addSearchPath("libmpv.dylib", path)
+                    for (candidate in libraryLoadCandidates) {
+                        NativeLibrary.addSearchPath(candidate, path)
+                    }
                 }
-            }
+                mpvDir
+            }.getOrNull()
         }
 
         fun ensureLocaleNumeric() {
@@ -121,21 +129,46 @@ interface MpvApi : Library {
 
         val INSTANCE: MpvApi by lazy {
             System.setProperty("jna.encoding", "UTF-8")
-            setupNativeDiscovery()
+            val mpvDir = setupNativeDiscovery()
             ensureLocaleNumeric()
             val loadOptions = mapOf<String, Any>(
                 Library.OPTION_STRING_ENCODING to "UTF-8"
             )
-            val candidates = listOf("mpv", "mpv-2", "libmpv-2", "libmpv.so.2", "libmpv.so", "libmpv.2.dylib", "libmpv.dylib")
-            var lastError: Throwable? = null
-            for (candidate in candidates) {
+            val failures = mutableListOf<Pair<String, Throwable>>()
+            for (candidate in libraryLoadCandidates) {
                 try {
                     return@lazy Native.load(candidate, MpvApi::class.java, loadOptions)
                 } catch (t: Throwable) {
-                    lastError = t
+                    failures += candidate to t
                 }
             }
-            throw IllegalStateException("Failed to load libmpv native library from candidates: $candidates", lastError)
+            val message = buildString {
+                appendLine("Failed to load libmpv native library.")
+                appendLine("Platform: ${System.getProperty("os.name")} ${System.getProperty("os.arch")}")
+                appendLine("mpv directory: ${mpvDir?.absolutePath ?: "not found"}")
+                if (mpvDir != null) {
+                    val relevantFiles = runCatching {
+                        mpvDir.listFiles()
+                            ?.map { it.name }
+                            ?.filter {
+                                it.contains("mpv", ignoreCase = true) ||
+                                    it.contains("vulkan", ignoreCase = true)
+                            }
+                            ?.sorted()
+                            ?.joinToString(", ")
+                    }.getOrNull()
+                    if (!relevantFiles.isNullOrEmpty()) {
+                        appendLine("Relevant files: $relevantFiles")
+                    }
+                }
+                appendLine("Attempts:")
+                for ((candidate, error) in failures) {
+                    appendLine("  - $candidate: ${error.javaClass.name}: ${error.message ?: "(no message)"}")
+                }
+            }.trimEnd()
+            throw IllegalStateException(message).apply {
+                failures.forEach { addSuppressed(it.second) }
+            }
         }
     }
 }
