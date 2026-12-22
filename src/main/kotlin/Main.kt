@@ -458,49 +458,47 @@ fun main(args: Array<String> = emptyArray()) {
         }
     }
 
-    if (closeToTray) {
-        Tray(
-            icon = composePainterResource(Res.drawable.ic_tray),
-            tooltip = "PixelPlayer",
-            onAction = {
-                isWindowVisible = true
-                windowState.isMinimized = false
-            },
-            menu = {
-                Item(
-                    text = "Open PixelPlayer",
-                    onClick = {
-                        isWindowVisible = true
-                        windowState.isMinimized = false
-                    }
-                )
-                Item(
-                    text = if (isMiniPlayerMode) "Switch to Full Player" else "Switch to Mini Player",
-                    onClick = {
-                        isWindowVisible = true
-                        playerViewModel.toggleMiniPlayerMode()
-                    }
-                )
-                Item(
-                    text = if (playerInfo.isPlaying) "Pause" else "Play",
-                    onClick = { playerViewModel.togglePlayPause() }
-                )
-                Item(
-                    text = "Next",
-                    onClick = { playerViewModel.playNext() }
-                )
-                Item(
-                    text = "Previous",
-                    onClick = { playerViewModel.playPrevious() }
-                )
-                Separator()
-                Item(
-                    text = "Quit",
-                    onClick = exitApp
-                )
-            }
-        )
-    }
+    Tray(
+        icon = composePainterResource(Res.drawable.ic_tray),
+        tooltip = "PixelPlayer",
+        onAction = {
+            isWindowVisible = true
+            windowState.isMinimized = false
+        },
+        menu = {
+            Item(
+                text = "Open PixelPlayer",
+                onClick = {
+                    isWindowVisible = true
+                    windowState.isMinimized = false
+                }
+            )
+            Item(
+                text = if (isMiniPlayerMode) "Switch to Full Player" else "Switch to Mini Player",
+                onClick = {
+                    isWindowVisible = true
+                    playerViewModel.toggleMiniPlayerMode()
+                }
+            )
+            Item(
+                text = if (playerInfo.isPlaying) "Pause" else "Play",
+                onClick = { playerViewModel.togglePlayPause() }
+            )
+            Item(
+                text = "Next",
+                onClick = { playerViewModel.playNext() }
+            )
+            Item(
+                text = "Previous",
+                onClick = { playerViewModel.playPrevious() }
+            )
+            Separator()
+            Item(
+                text = "Quit",
+                onClick = exitApp
+            )
+        }
+    )
 
     // Closing the window hides it to the tray when that is enabled, and quits otherwise. The
     // custom frame's close button goes through the same door.
