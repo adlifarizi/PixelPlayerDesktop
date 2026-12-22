@@ -109,7 +109,9 @@ import com.kayoi.pixelplayerdesktop.utils.window.minimizeMacWindow
 import com.kayoi.pixelplayerdesktop.utils.window.moveMacWindowToLeftHalf
 import com.kayoi.pixelplayerdesktop.utils.window.moveMacWindowToRightHalf
 import com.kayoi.pixelplayerdesktop.utils.window.performMacNativeWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.promoteMacMiniToPanel
 import com.kayoi.pixelplayerdesktop.utils.window.registerMacWindowsMenu
+import com.kayoi.pixelplayerdesktop.utils.window.restoreMacMiniFromPanel
 import com.kayoi.pixelplayerdesktop.utils.window.setMacAlwaysOnTop
 import com.kayoi.pixelplayerdesktop.utils.window.toggleMacFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.enterWindowFullscreen
@@ -926,6 +928,7 @@ fun main(args: Array<String> = emptyArray()) {
                         windowPrefs.putInt("width", window.width)
                         windowPrefs.putInt("height", window.height)
                     }
+                    runCatching { windowPrefs.flush() }
                 }
                 override fun componentMoved(e: ComponentEvent?) {
                     updateMaximizedBounds()
@@ -1242,10 +1245,56 @@ fun main(args: Array<String> = emptyArray()) {
             // The window frame is taller than the bar it contains by the title bar / borders,
             // so the bar's own content height is measured off the insets.
             var decorationDp by remember(window) { mutableStateOf(0f) }
+            MenuBar {
+                Menu(stringResource(Res.string.menu_file), mnemonic = 'F') {
+                    Item(
+                        stringResource(Res.string.menu_close_window),
+                        shortcut = KeyShortcut(Key.W, meta = isMac, ctrl = !isMac),
+                        onClick = { playerViewModel.setMiniPlayerMode(false) }
+                    )
+                }
+                Menu(stringResource(Res.string.menu_view), mnemonic = 'V') {
+                    Item(
+                        stringResource(Res.string.menu_switch_to_full_player),
+                        shortcut = KeyShortcut(Key.M, meta = isMac, ctrl = !isMac, shift = true),
+                        onClick = { playerViewModel.setMiniPlayerMode(false) }
+                    )
+                }
+                Menu(stringResource(Res.string.menu_controls), mnemonic = 'C') {
+                    Item(
+                        if (playerInfo.isPlaying) {
+                            stringResource(Res.string.menu_pause)
+                        } else {
+                            stringResource(Res.string.menu_play)
+                        },
+                        shortcut = KeyShortcut(Key.Spacebar),
+                        onClick = { playerViewModel.togglePlayPause() }
+                    )
+                    Item(
+                        stringResource(Res.string.menu_next_track),
+                        shortcut = KeyShortcut(Key.DirectionRight, meta = isMac, ctrl = !isMac),
+                        onClick = { playerViewModel.playNext() }
+                    )
+                    Item(
+                        stringResource(Res.string.menu_previous_track),
+                        shortcut = KeyShortcut(Key.DirectionLeft, meta = isMac, ctrl = !isMac),
+                        onClick = { playerViewModel.playPrevious() }
+                    )
+                }
+            }
+
             LaunchedEffect(window, isMiniPlayerAlwaysOnTop) {
                 if (isMac) {
-                    delay(200L)
-                    setMacAlwaysOnTop(window, isMiniPlayerAlwaysOnTop)
+                    delay(150L)
+                    promoteMacMiniToPanel(window, isMiniPlayerAlwaysOnTop)
+                }
+            }
+
+            DisposableEffect(window) {
+                if (isMac) {
+                    onDispose { restoreMacMiniFromPanel() }
+                } else {
+                    onDispose {}
                 }
             }
 

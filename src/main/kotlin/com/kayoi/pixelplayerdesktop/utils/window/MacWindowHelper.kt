@@ -159,10 +159,14 @@ fun hideMacTrafficLights(window: Window) {
         if (title == "PixelPlayer") {
             val nsStringClass = rt.objc_getClass("NSString")
             val selWithUtf8 = rt.sel_registerName("stringWithUTF8String:")
+            val selSetUsing = rt.sel_registerName("setFrameUsingName:")
             val selSetAutosave = rt.sel_registerName("setFrameAutosaveName:")
             if (nsStringClass != null && selWithUtf8 != null && selSetAutosave != null) {
                 val nsName = rt.objc_msgSend(nsStringClass, selWithUtf8, com.sun.jna.Memory(24).apply { setString(0, "PixelPlayerMainWindow") })
                 if (nsName != null) {
+                    if (selSetUsing != null) {
+                        rt.objc_msgSend(nsWindow, selSetUsing, nsName)
+                    }
                     rt.objc_msgSend(nsWindow, selSetAutosave, nsName)
                 }
             }
