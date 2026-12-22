@@ -70,6 +70,10 @@ class MacOsMediaSessionController(
     private var keyDuration: Pointer? = null
     private var keyElapsedPlaybackTime: Pointer? = null
     private var keyPlaybackRate: Pointer? = null
+    private var keyArtwork: Pointer? = null
+
+    private var lastArtworkUri: String? = null
+    private var cachedArtwork: Pointer? = null
 
     private var lastMetadata = MediaMetadata()
     private var lastStatus = MediaPlaybackStatus.STOPPED
@@ -85,6 +89,7 @@ class MacOsMediaSessionController(
 
     private fun initNativeBridges() {
         NativeLibrary.getInstance("Foundation")
+        NativeLibrary.getInstance("AppKit")
         NativeLibrary.getInstance("/System/Library/Frameworks/MediaPlayer.framework/MediaPlayer")
 
         val objcLib = Native.load("objc", LibObjC::class.java, mapOf(Library.OPTION_STRING_ENCODING to StandardCharsets.UTF_8.name()))
@@ -127,6 +132,7 @@ class MacOsMediaSessionController(
         keyDuration = resolveKey("MPMediaItemPropertyPlaybackDuration")
         keyElapsedPlaybackTime = resolveKey("MPNowPlayingInfoPropertyElapsedPlaybackTime")
         keyPlaybackRate = resolveKey("MPNowPlayingInfoPropertyPlaybackRate")
+        keyArtwork = resolveKey("MPMediaItemPropertyArtwork")
 
         val className = "PixelPlayerMediaRemoteTarget"
         val nsObjectClass = objcLib.objc_getClass("NSObject") ?: return
@@ -227,13 +233,13 @@ class MacOsMediaSessionController(
     private fun attachCommand(command: Pointer?, actionSel: Pointer?) {
         if (command == null || actionSel == null || targetObject == null) return
         msgSendVoid(command, selAddTargetAction, targetObject, actionSel)
-        msgSendVoid(command, selSetEnabled, true)
+        msgSendVoid(command, selSetEnabled, 1.toByte())
     }
 
     private fun detachCommand(command: Pointer?) {
         if (command == null || targetObject == null) return
         msgSendVoid(command, selRemoveTarget, targetObject)
-        msgSendVoid(command, selSetEnabled, false)
+        msgSendVoid(command, selSetEnabled, 0.toByte())
     }
 
     override fun updateMetadata(metadata: MediaMetadata) {
@@ -273,12 +279,13 @@ class MacOsMediaSessionController(
         canSeek: Boolean
     ) {
         if (!isInitialized) return
-        msgSendVoid(playCommand, selSetEnabled, canPlay)
-        msgSendVoid(pauseCommand, selSetEnabled, canPause)
-        msgSendVoid(togglePlayPauseCommand, selSetEnabled, canPlay || canPause)
-        msgSendVoid(nextTrackCommand, selSetEnabled, canGoNext)
-        msgSendVoid(previousTrackCommand, selSetEnabled, canGoPrevious)
-        msgSendVoid(changePlaybackPositionCommand, selSetEnabled, canSeek)
+        fun boolByte(v: Boolean): Byte = if (v) 1.toByte() else 0.toByte()
+        msgSendVoid(playCommand, selSetEnabled, boolByte(canPlay))
+        msgSendVoid(pauseCommand, selSetEnabled, boolByte(canPause))
+        msgSendVoid(togglePlayPauseCommand, selSetEnabled, boolByte(canPlay || canPause))
+        msgSendVoid(nextTrackCommand, selSetEnabled, boolByte(canGoNext))
+        msgSendVoid(previousTrackCommand, selSetEnabled, boolByte(canGoPrevious))
+        msgSendVoid(changePlaybackPositionCommand, selSetEnabled, boolByte(canSeek))
     }
 
     override fun updateLoopAndShuffle(loopStatus: String, shuffle: Boolean) {}
@@ -318,6 +325,11 @@ class MacOsMediaSessionController(
             val rate = if (lastStatus == MediaPlaybackStatus.PLAYING) 1.0 else 0.0
             putEntry(keyPlaybackRate, createNSNumber(rate))
 
+            val artworkPtr = resolveArtwork(lastMetadata.artUri)
+            if (artworkPtr != null) {
+                putEntry(keyArtwork, artworkPtr)
+            }
+
             msgSendVoid(infoCenter, selSetNowPlayingInfo, dict)
         }
     }
@@ -346,6 +358,59 @@ class MacOsMediaSessionController(
         val nsNumberClass = objcLib.objc_getClass("NSNumber") ?: return null
         val sel = objcLib.sel_registerName("numberWithDouble:") ?: return null
         return msgSendPointer(nsNumberClass, sel, value)
+    }
+
+    private fun resolveArtwork(artUri: String?): Pointer? {
+        if (artUri.isNullOrBlank()) {
+            releaseCachedArtwork()
+            return null
+        }
+        if (artUri == lastArtworkUri) {
+            return cachedArtwork
+        }
+        releaseCachedArtwork()
+        lastArtworkUri = artUri
+
+        val filePath = when {
+            artUri.startsWith("file://") -> runCatching {
+                java.io.File(java.net.URI(artUri)).absolutePath
+            }.getOrNull()
+            artUri.startsWith("/") -> artUri
+            else -> null
+        } ?: return null
+
+        if (!java.io.File(filePath).isFile) return null
+
+        val objcLib = libObjC ?: return null
+        val nsImageClass = objcLib.objc_getClass("NSImage") ?: return null
+        val mpArtworkClass = objcLib.objc_getClass("MPMediaItemArtwork") ?: return null
+        val selAlloc = objcLib.sel_registerName("alloc") ?: return null
+        val selInitWithFile = objcLib.sel_registerName("initWithContentsOfFile:") ?: return null
+        val selInitWithImage = objcLib.sel_registerName("initWithImage:") ?: return null
+        val selRelease = objcLib.sel_registerName("release")
+
+        val nsPath = createNSString(filePath) ?: return null
+        val rawImage = msgSendPointer(nsImageClass, selAlloc) ?: return null
+        val nsImage = msgSendPointer(rawImage, selInitWithFile, nsPath) ?: return null
+        return try {
+            val rawArtwork = msgSendPointer(mpArtworkClass, selAlloc) ?: return null
+            val artwork = msgSendPointer(rawArtwork, selInitWithImage, nsImage)
+            cachedArtwork = artwork
+            artwork
+        } finally {
+            if (selRelease != null) {
+                msgSendVoid(nsImage, selRelease)
+            }
+        }
+    }
+
+    private fun releaseCachedArtwork() {
+        val selRelease = libObjC?.sel_registerName("release")
+        if (cachedArtwork != null && selRelease != null) {
+            msgSendVoid(cachedArtwork, selRelease)
+        }
+        cachedArtwork = null
+        lastArtworkUri = null
     }
 
     private fun msgSendPointer(receiver: Pointer?, selector: Pointer?, vararg args: Any?): Pointer? {
@@ -400,18 +465,21 @@ class MacOsMediaSessionController(
                     msgSendVoid(ptr, selRelease)
                 }
             }
+            releaseCachedArtwork()
             releasePointer(keyTitle)
             releasePointer(keyArtist)
             releasePointer(keyAlbum)
             releasePointer(keyDuration)
             releasePointer(keyElapsedPlaybackTime)
             releasePointer(keyPlaybackRate)
+            releasePointer(keyArtwork)
             keyTitle = null
             keyArtist = null
             keyAlbum = null
             keyDuration = null
             keyElapsedPlaybackTime = null
             keyPlaybackRate = null
+            keyArtwork = null
 
             retainedCallbacks.clear()
             targetObject = null
