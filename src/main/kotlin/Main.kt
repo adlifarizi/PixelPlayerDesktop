@@ -1093,9 +1093,6 @@ fun main(args: Array<String> = emptyArray()) {
             var decorationDp by remember(window) { mutableStateOf(0f) }
             LaunchedEffect(window, isMiniPlayerAlwaysOnTop) {
                 if (isMac) {
-                    setMacAlwaysOnTop(window, isMiniPlayerAlwaysOnTop)
-                    // Re-apply after AWT finishes showing the NSWindow so it doesn't overwrite
-                    // collectionBehavior back to FullScreenPrimary.
                     delay(200L)
                     setMacAlwaysOnTop(window, isMiniPlayerAlwaysOnTop)
                 }
@@ -1317,7 +1314,11 @@ fun main(args: Array<String> = emptyArray()) {
                 drag = remember(window, usesNativeFrame) {
                     // No edge snapping: the mini player is a size the user chose, so dragging
                     // it to a screen edge must move it there, not throw it into half the screen.
-                    AwtWindowDrag(window = window, snapping = false)
+                    AwtWindowDrag(
+                        window = window,
+                        snapping = false,
+                        nativeMove = if (isMac) ({ performMacNativeWindowDrag(window) }) else null
+                    )
                 }
             )
 
