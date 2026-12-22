@@ -103,6 +103,7 @@ import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowTransition
 import com.kayoi.pixelplayerdesktop.utils.window.AwtWindowDrag
 import com.kayoi.pixelplayerdesktop.utils.window.minimizeMacWindow
 import com.kayoi.pixelplayerdesktop.utils.window.performMacNativeWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.setMacAlwaysOnTop
 import com.kayoi.pixelplayerdesktop.utils.window.toggleMacFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.enterWindowFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.exitWindowFullscreen
@@ -994,7 +995,7 @@ fun main(args: Array<String> = emptyArray()) {
             icon = painterResource("icons/icon.png"),
             state = miniWindowState,
             alwaysOnTop = isMiniPlayerAlwaysOnTop,
-            resizable = true,
+            resizable = !isMac,
             // Same treatment as the main window: on Windows the caption is hidden while the
             // frame — and with it the native resize border and shadow — stays; elsewhere the
             // frame goes entirely and Compose keeps the edge resizers.
@@ -1092,6 +1093,16 @@ fun main(args: Array<String> = emptyArray()) {
             // The window frame is taller than the bar it contains by the title bar / borders,
             // so the bar's own content height is measured off the insets.
             var decorationDp by remember(window) { mutableStateOf(0f) }
+            LaunchedEffect(window, isMiniPlayerAlwaysOnTop) {
+                if (isMac) {
+                    setMacAlwaysOnTop(window, isMiniPlayerAlwaysOnTop)
+                    // Re-apply after AWT finishes showing the NSWindow so it doesn't overwrite
+                    // collectionBehavior back to FullScreenPrimary.
+                    delay(200L)
+                    setMacAlwaysOnTop(window, isMiniPlayerAlwaysOnTop)
+                }
+            }
+
             DisposableEffect(window) {
                 fun updateDecoration() {
                     val insets = window.insets ?: Insets(0, 0, 0, 0)

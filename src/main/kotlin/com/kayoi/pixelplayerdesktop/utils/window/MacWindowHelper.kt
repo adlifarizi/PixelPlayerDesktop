@@ -15,6 +15,12 @@ import java.util.concurrent.ConcurrentHashMap
 private const val NS_WINDOW_CLOSE_BUTTON = 0L
 private const val NS_WINDOW_MINIATURIZE_BUTTON = 1L
 private const val NS_WINDOW_ZOOM_BUTTON = 2L
+private const val NS_NORMAL_WINDOW_LEVEL = 0L
+private const val NS_STATUS_WINDOW_LEVEL = 25L
+private const val NS_COLLECTION_BEHAVIOR_DEFAULT = 0L
+private const val NS_COLLECTION_BEHAVIOR_CAN_JOIN_ALL_SPACES = 1L shl 0
+private const val NS_COLLECTION_BEHAVIOR_STATIONARY = 1L shl 4
+private const val NS_COLLECTION_BEHAVIOR_FULL_SCREEN_AUXILIARY = 1L shl 8
 
 private interface ObjCRuntime : Library {
     fun objc_getClass(name: String): Pointer?
@@ -198,5 +204,44 @@ fun toggleMacFullscreen(window: Window): Boolean {
         val nsWindow = findNSWindowByTitle(rt, title) ?: return@runOnMacMainThread
         val selToggleFs = rt.sel_registerName("toggleFullScreen:") ?: return@runOnMacMainThread
         rt.objc_msgSend(nsWindow, selToggleFs, Pointer.NULL)
+    }
+}
+
+/**
+ * Keeps a macOS window above fullscreen apps / Spaces (matching Firefox PiP):
+ * clears `FullScreenPrimary`, sets `CanJoinAllSpaces | Stationary | FullScreenAuxiliary`,
+ * disables `hidesOnDeactivate`, and raises the window level to `NSStatusWindowLevel`.
+ */
+fun setMacAlwaysOnTop(window: Window, alwaysOnTop: Boolean) {
+    if (!Platform.isMac()) return
+    val rt = objc ?: return
+    val title = windowTitle(window)
+    runOnMacMainThread {
+        val nsWindow = findNSWindowByTitle(rt, title)
+        if (nsWindow == null) {
+            System.err.println("MacWindowHelper.setMacAlwaysOnTop: no NSWindow found for title='$title'")
+            return@runOnMacMainThread
+        }
+        val behavior = if (alwaysOnTop) {
+            NS_COLLECTION_BEHAVIOR_CAN_JOIN_ALL_SPACES or
+                NS_COLLECTION_BEHAVIOR_FULL_SCREEN_AUXILIARY
+        } else {
+            NS_COLLECTION_BEHAVIOR_DEFAULT
+        }
+        val level = if (alwaysOnTop) NS_STATUS_WINDOW_LEVEL else NS_NORMAL_WINDOW_LEVEL
+        rt.sel_registerName("setCollectionBehavior:")?.let { sel ->
+            rt.objc_msgSend(nsWindow, sel, behavior)
+        }
+        rt.sel_registerName("setHidesOnDeactivate:")?.let { sel ->
+            rt.objc_msgSend(nsWindow, sel, 0.toByte())
+        }
+        rt.sel_registerName("setLevel:")?.let { sel ->
+            rt.objc_msgSend(nsWindow, sel, level)
+        }
+        if (alwaysOnTop) {
+            rt.sel_registerName("orderFrontRegardless")?.let { sel ->
+                rt.objc_msgSend(nsWindow, sel)
+            }
+        }
     }
 }
