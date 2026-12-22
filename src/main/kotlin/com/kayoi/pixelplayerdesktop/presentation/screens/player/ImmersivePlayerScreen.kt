@@ -109,6 +109,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kayoi.pixelplayerdesktop.data.model.Album
 import com.kayoi.pixelplayerdesktop.data.model.Artist
+import com.kayoi.pixelplayerdesktop.data.model.ArtistRef
 import com.kayoi.pixelplayerdesktop.data.model.Lyrics
 import com.kayoi.pixelplayerdesktop.data.model.PlayerInfo
 import com.kayoi.pixelplayerdesktop.data.model.Song
@@ -236,7 +237,7 @@ internal data class ImmersivePlayerActions(
     val onOpenPlaybackSpeed: () -> Unit = {},
     val onOpenSleepTimer: () -> Unit = {},
     val onToggleQueue: () -> Unit = {},
-    val onArtistClick: (() -> Unit)? = null,
+    val onArtistClick: ((ArtistRef) -> Unit)? = null,
     val onAlbumClick: (() -> Unit)? = null
 )
 
@@ -419,10 +420,10 @@ fun ImmersivePlayerScreen(
             onOpenSleepTimer = { showSleepTimerDialog = true },
             onToggleQueue = { isQueueExpanded = !isQueueExpanded },
             onArtistClick = if (onNavigateToArtist != null) {
-                {
+                { artistRef ->
                     val targetArtist = viewModel.artists.value.firstOrNull {
-                        it.id == song.artistId || it.name.equals(song.artist, ignoreCase = true)
-                    } ?: Artist(id = song.artistId, name = song.artist)
+                        it.id == artistRef.id || it.name.equals(artistRef.name, ignoreCase = true)
+                    } ?: Artist(id = artistRef.id, name = artistRef.name)
                     onExit()
                     onNavigateToArtist(targetArtist)
                 }
@@ -1483,7 +1484,8 @@ private fun CompactStage(
             artSize = artSize,
             cardBleedH = cardBleedH,
             cardBleedV = cardBleedV,
-            accentProgress = accentProgress
+            accentProgress = accentProgress,
+            onArtistClick = actions.onArtistClick
         )
 
         Spacer(Modifier.height(cardGap))
@@ -1562,7 +1564,8 @@ private fun CompactStageHeader(
     artSize: Dp,
     cardBleedH: Dp,
     cardBleedV: Dp,
-    accentProgress: State<Float>
+    accentProgress: State<Float>,
+    onArtistClick: ((ArtistRef) -> Unit)? = null
 ) {
     val colors = MaterialTheme.colorScheme
     val accentAmount by accentProgress
@@ -1630,15 +1633,14 @@ private fun CompactStageHeader(
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(2.dp))
-            Text(
-                text = song.artist,
+            InteractiveArtistNames(
+                song = song,
                 style = MaterialTheme.typography.titleSmall.copy(
                     fontSize = if (isTiny) 12.sp else 13.5.sp,
                     fontWeight = FontWeight.Medium
                 ),
                 color = headerContent.copy(alpha = 0.76f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                onArtistClick = onArtistClick
             )
             if (!isTiny && song.album.isNotBlank()) {
                 Text(
@@ -1742,27 +1744,16 @@ private fun NowPlayingPanel(
 
             Spacer(Modifier.height(4.dp))
 
-            Text(
-                text = song.artist,
+            InteractiveArtistNames(
+                song = song,
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 17.sp,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center
                 ),
                 color = contentColor.copy(alpha = 0.78f),
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .then(
-                        if (actions.onArtistClick != null) {
-                            Modifier
-                                .clickable(onClick = actions.onArtistClick)
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
-                        } else {
-                            Modifier
-                        }
-                    )
+                onArtistClick = actions.onArtistClick,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
             )
 
             if (song.album.isNotBlank()) {
