@@ -53,6 +53,8 @@ import androidx.compose.ui.window.rememberWindowState
 import androidx.navigationevent.NavigationEventHandler
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.painterResource as composePainterResource
 
 import com.kayoi.pixelplayerdesktop.di.appModules
@@ -104,6 +106,8 @@ import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowMinimize
 import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowTransition
 import com.kayoi.pixelplayerdesktop.utils.window.AwtWindowDrag
 import com.kayoi.pixelplayerdesktop.utils.window.minimizeMacWindow
+import com.kayoi.pixelplayerdesktop.utils.window.moveMacWindowToLeftHalf
+import com.kayoi.pixelplayerdesktop.utils.window.moveMacWindowToRightHalf
 import com.kayoi.pixelplayerdesktop.utils.window.performMacNativeWindowDrag
 import com.kayoi.pixelplayerdesktop.utils.window.setMacAlwaysOnTop
 import com.kayoi.pixelplayerdesktop.utils.window.toggleMacFullscreen
@@ -680,16 +684,16 @@ fun main(args: Array<String> = emptyArray()) {
          }
     ) {
         MenuBar {
-            Menu("File", mnemonic = 'F') {
+            Menu(stringResource(Res.string.menu_file), mnemonic = 'F') {
                 Item(
-                    "Close Window",
+                    stringResource(Res.string.menu_close_window),
                     shortcut = KeyShortcut(Key.W, meta = isMac, ctrl = !isMac),
                     onClick = requestClose
                 )
             }
-            Menu("Edit", mnemonic = 'E') {
+            Menu(stringResource(Res.string.menu_edit), mnemonic = 'E') {
                 Item(
-                    "Search",
+                    stringResource(Res.string.menu_search),
                     shortcut = KeyShortcut(Key.K, meta = isMac, ctrl = !isMac),
                     onClick = {
                         if (playerViewModel.isImmersivePlayerOpen.value) {
@@ -700,15 +704,19 @@ fun main(args: Array<String> = emptyArray()) {
                     }
                 )
             }
-            Menu("View", mnemonic = 'V') {
+            Menu(stringResource(Res.string.menu_view), mnemonic = 'V') {
                 Item(
-                    if (isMiniPlayerMode) "Switch to Full Player" else "Switch to Mini Player",
+                    if (isMiniPlayerMode) {
+                        stringResource(Res.string.menu_switch_to_full_player)
+                    } else {
+                        stringResource(Res.string.menu_switch_to_mini_player)
+                    },
                     shortcut = KeyShortcut(Key.M, meta = isMac, ctrl = !isMac, shift = true),
                     onClick = { playerViewModel.toggleMiniPlayerMode() }
                 )
                 Separator()
                 Item(
-                    "Toggle Full Screen",
+                    stringResource(Res.string.menu_toggle_full_screen),
                     shortcut = if (isMac) {
                         KeyShortcut(Key.F, ctrl = true, meta = true)
                     } else {
@@ -728,26 +736,30 @@ fun main(args: Array<String> = emptyArray()) {
                     }
                 )
             }
-            Menu("Controls", mnemonic = 'C') {
+            Menu(stringResource(Res.string.menu_controls), mnemonic = 'C') {
                 Item(
-                    if (playerInfo.isPlaying) "Pause" else "Play",
+                    if (playerInfo.isPlaying) {
+                        stringResource(Res.string.menu_pause)
+                    } else {
+                        stringResource(Res.string.menu_play)
+                    },
                     shortcut = KeyShortcut(Key.Spacebar),
                     onClick = { playerViewModel.togglePlayPause() }
                 )
                 Item(
-                    "Next Track",
+                    stringResource(Res.string.menu_next_track),
                     shortcut = KeyShortcut(Key.DirectionRight, meta = isMac, ctrl = !isMac),
                     onClick = { playerViewModel.playNext() }
                 )
                 Item(
-                    "Previous Track",
+                    stringResource(Res.string.menu_previous_track),
                     shortcut = KeyShortcut(Key.DirectionLeft, meta = isMac, ctrl = !isMac),
                     onClick = { playerViewModel.playPrevious() }
                 )
             }
-            Menu("Window", mnemonic = 'W') {
+            Menu(stringResource(Res.string.menu_window), mnemonic = 'W') {
                 Item(
-                    "Minimize",
+                    stringResource(Res.string.menu_minimize),
                     shortcut = KeyShortcut(Key.M, meta = isMac, ctrl = !isMac),
                     onClick = {
                         if (isMac) {
@@ -758,7 +770,7 @@ fun main(args: Array<String> = emptyArray()) {
                     }
                 )
                 Item(
-                    if (isMac) "Zoom" else "Maximize",
+                    if (isMac) stringResource(Res.string.menu_zoom) else stringResource(Res.string.menu_maximize),
                     onClick = {
                         if (isMac) {
                             toggleMacFullscreen(window)
@@ -769,16 +781,37 @@ fun main(args: Array<String> = emptyArray()) {
                         }
                     }
                 )
+                if (isMac) {
+                    Separator()
+                    Item(
+                        stringResource(Res.string.menu_move_window_left),
+                        shortcut = KeyShortcut(Key.DirectionLeft, ctrl = true, meta = true),
+                        onClick = { moveMacWindowToLeftHalf(window) }
+                    )
+                    Item(
+                        stringResource(Res.string.menu_move_window_right),
+                        shortcut = KeyShortcut(Key.DirectionRight, ctrl = true, meta = true),
+                        onClick = { moveMacWindowToRightHalf(window) }
+                    )
+                    Separator()
+                    Item(
+                        stringResource(Res.string.menu_bring_all_to_front),
+                        onClick = {
+                            window.toFront()
+                            window.requestFocus()
+                        }
+                    )
+                }
                 Separator()
                 Item(
-                    "Show Main Window",
+                    stringResource(Res.string.menu_show_main_window),
                     onClick = {
                         isWindowVisible = true
                         windowState.isMinimized = false
                     }
                 )
             }
-            Menu("Help", mnemonic = 'H') {
+            Menu(stringResource(Res.string.menu_help), mnemonic = 'H') {
                 Item(
                     "PixelPlayer Desktop",
                     enabled = false,

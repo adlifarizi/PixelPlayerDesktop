@@ -218,6 +218,29 @@ fun toggleMacFullscreen(window: Window): Boolean {
     }
 }
 
+/**
+ * Triggers macOS's native `_zoomLeft:` window tiling action when available.
+ */
+fun moveMacWindowToLeftHalf(window: Window): Boolean =
+    invokeMacWindowSelector(window, "_zoomLeft:")
+
+/**
+ * Triggers macOS's native `_zoomRight:` window tiling action when available.
+ */
+fun moveMacWindowToRightHalf(window: Window): Boolean =
+    invokeMacWindowSelector(window, "_zoomRight:")
+
+private fun invokeMacWindowSelector(window: Window, selectorName: String): Boolean {
+    if (!Platform.isMac()) return false
+    val rt = objc ?: return false
+    val title = windowTitle(window)
+    return runOnMacMainThread {
+        val nsWindow = findNSWindowByTitle(rt, title) ?: return@runOnMacMainThread
+        val sel = rt.sel_registerName(selectorName) ?: return@runOnMacMainThread
+        rt.objc_msgSend(nsWindow, sel, Pointer.NULL)
+    }
+}
+
 private interface PixelPlayerPanelLib : Library {
     fun pixelplayer_promote_mini_to_panel(utf8Title: String?, alwaysOnTop: Int)
     fun pixelplayer_restore_mini_from_panel()
