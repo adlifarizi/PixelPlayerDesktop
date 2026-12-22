@@ -41,6 +41,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.input.key.KeyShortcut
+import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowDecoration
@@ -677,6 +679,108 @@ fun main(args: Array<String> = emptyArray()) {
             }
          }
     ) {
+        MenuBar {
+            Menu("File", mnemonic = 'F') {
+                Item(
+                    "Close Window",
+                    shortcut = KeyShortcut(Key.W, meta = isMac, ctrl = !isMac),
+                    onClick = requestClose
+                )
+            }
+            Menu("Edit", mnemonic = 'E') {
+                Item(
+                    "Search",
+                    shortcut = KeyShortcut(Key.K, meta = isMac, ctrl = !isMac),
+                    onClick = { playerViewModel.openSearch() }
+                )
+            }
+            Menu("View", mnemonic = 'V') {
+                Item(
+                    if (isMiniPlayerMode) "Switch to Full Player" else "Switch to Mini Player",
+                    shortcut = KeyShortcut(Key.M, meta = isMac, ctrl = !isMac, shift = true),
+                    onClick = { playerViewModel.toggleMiniPlayerMode() }
+                )
+                Separator()
+                Item(
+                    "Toggle Full Screen",
+                    shortcut = if (isMac) {
+                        KeyShortcut(Key.F, ctrl = true, meta = true)
+                    } else {
+                        KeyShortcut(Key.F11)
+                    },
+                    onClick = {
+                        if (isMac) {
+                            toggleMacFullscreen(window)
+                        } else {
+                            windowState.placement =
+                                if (windowState.placement == WindowPlacement.Fullscreen) {
+                                    WindowPlacement.Floating
+                                } else {
+                                    WindowPlacement.Fullscreen
+                                }
+                        }
+                    }
+                )
+            }
+            Menu("Controls", mnemonic = 'C') {
+                Item(
+                    if (playerInfo.isPlaying) "Pause" else "Play",
+                    shortcut = KeyShortcut(Key.Spacebar),
+                    onClick = { playerViewModel.togglePlayPause() }
+                )
+                Item(
+                    "Next Track",
+                    shortcut = KeyShortcut(Key.DirectionRight, meta = isMac, ctrl = !isMac),
+                    onClick = { playerViewModel.playNext() }
+                )
+                Item(
+                    "Previous Track",
+                    shortcut = KeyShortcut(Key.DirectionLeft, meta = isMac, ctrl = !isMac),
+                    onClick = { playerViewModel.playPrevious() }
+                )
+            }
+            Menu("Window", mnemonic = 'W') {
+                Item(
+                    "Minimize",
+                    shortcut = KeyShortcut(Key.M, meta = isMac, ctrl = !isMac),
+                    onClick = {
+                        if (isMac) {
+                            minimizeMacWindow(window)
+                        } else if (!applyNativeWindowMinimize(window)) {
+                            windowState.isMinimized = true
+                        }
+                    }
+                )
+                Item(
+                    if (isMac) "Zoom" else "Maximize",
+                    onClick = {
+                        if (isMac) {
+                            toggleMacFullscreen(window)
+                        } else if (windowState.placement == WindowPlacement.Maximized) {
+                            windowState.placement = WindowPlacement.Floating
+                        } else {
+                            windowState.placement = WindowPlacement.Maximized
+                        }
+                    }
+                )
+                Separator()
+                Item(
+                    "Show Main Window",
+                    onClick = {
+                        isWindowVisible = true
+                        windowState.isMinimized = false
+                    }
+                )
+            }
+            Menu("Help", mnemonic = 'H') {
+                Item(
+                    "PixelPlayer Desktop",
+                    enabled = false,
+                    onClick = {}
+                )
+            }
+        }
+
         // Hide the caption of the real frame before the window is first shown, so the bar the
         // app paints is the only title bar there is.
         DisposableEffect(window, usesNativeFrame) {
