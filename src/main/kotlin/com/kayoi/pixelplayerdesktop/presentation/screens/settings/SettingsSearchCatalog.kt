@@ -166,6 +166,15 @@ object SettingsSearchCatalog {
             targetKey = "app_scale"
         ),
         SettingSearchItem(
+            title = Res.string.settings_player_layout_title,
+            description = Res.string.player_layout_subtitle,
+            section = SettingsSection.APPEARANCE,
+            subDetail = LibrarySubDetail.PLAYER_STYLE,
+            keywords = listOf("player", "layout", "style", "classic", "immersive", "now playing", "expanded", "backdrop"),
+            icon = Res.drawable.ic_rounded_view_quilt,
+            targetKey = "app_now_playing"
+        ),
+        SettingSearchItem(
             title = Res.string.settings_search_dynamic_color,
             description = Res.string.settings_search_desc_extract_ui_accents_and_theme_colors_from,
             section = SettingsSection.APPEARANCE,
