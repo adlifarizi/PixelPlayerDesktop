@@ -154,4 +154,26 @@
     <string name="setup_prefs_hint">Du kannst Theme, Audio-Einstellungen und Online-Dienste jederzeit in den Einstellungen anpassen.</string>
     <string name="setup_ready_title">Alles bereit!</string>
     <string name="setup_ready_desc">Klicke unten, um die Indizierung deiner Bibliothek zu starten und deine Sammlung zu genießen.</string>
+    <string name="menu_file">Ablage</string>
+    <string name="menu_close_window">Fenster schließen</string>
+    <string name="menu_edit">Bearbeiten</string>
+    <string name="menu_search">Suchen</string>
+    <string name="menu_view">Darstellung</string>
+    <string name="menu_switch_to_full_player">Zum Vollbild-Player wechseln</string>
+    <string name="menu_switch_to_mini_player">Zum Mini-Player wechseln</string>
+    <string name="menu_toggle_full_screen">Vollbild ein/aus</string>
+    <string name="menu_controls">Steuerung</string>
+    <string name="menu_play">Wiedergabe</string>
+    <string name="menu_pause">Pause</string>
+    <string name="menu_next_track">Nächster Titel</string>
+    <string name="menu_previous_track">Vorheriger Titel</string>
+    <string name="menu_window">Fenster</string>
+    <string name="menu_minimize">Minimieren</string>
+    <string name="menu_zoom">Zoomen</string>
+    <string name="menu_maximize">Maximieren</string>
+    <string name="menu_move_window_left">Fenster auf die linke Bildschirmseite bewegen</string>
+    <string name="menu_move_window_right">Fenster auf die rechte Bildschirmseite bewegen</string>
+    <string name="menu_bring_all_to_front">Alle nach vorne bringen</string>
+    <string name="menu_show_main_window">Hauptfenster anzeigen</string>
+    <string name="menu_help">Hilfe</string>
 </resources>
