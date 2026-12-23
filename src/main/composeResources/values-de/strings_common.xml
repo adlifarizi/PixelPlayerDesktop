@@ -117,6 +117,13 @@
     <string name="update_later">Später</string>
     <string name="update_error_github_unreachable">GitHub Releases ist nicht erreichbar.</string>
 
+    <string name="crash_recovery_title">PixelPlayer ist abgestürzt</string>
+    <string name="crash_recovery_subtitle">Die App wurde während deiner letzten Sitzung unerwartet geschlossen.</string>
+    <string name="crash_recovery_details_title">Fehlerdetails</string>
+    <string name="crash_action_close">Schließen</string>
+    <string name="crash_action_copy">Details kopieren</string>
+    <string name="crash_copied_to_clipboard">In die Zwischenablage kopiert</string>
+
     <string name="setup_wizard_subtitle">Einrichtungsassistent</string>
     <string name="setup_step_welcome">Willkommen</string>
     <string name="setup_step_preferences">Einstellungen</string>

@@ -118,6 +118,13 @@
     <string name="update_later">Más tarde</string>
     <string name="update_error_github_unreachable">No se pudo conectar con GitHub Releases.</string>
 
+    <string name="crash_recovery_title">PixelPlayer dejó de funcionar</string>
+    <string name="crash_recovery_subtitle">La aplicación se cerró inesperadamente durante tu última sesión.</string>
+    <string name="crash_recovery_details_title">Detalles del error</string>
+    <string name="crash_action_close">Cerrar</string>
+    <string name="crash_action_copy">Copiar detalles</string>
+    <string name="crash_copied_to_clipboard">Copiado al portapapeles</string>
+
     <string name="setup_wizard_subtitle">Asistente de configuración</string>
     <string name="setup_step_welcome">Bienvenida</string>
     <string name="setup_step_preferences">Preferencias</string>

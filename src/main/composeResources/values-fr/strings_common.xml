@@ -117,6 +117,13 @@
     <string name="update_later">Plus tard</string>
     <string name="update_error_github_unreachable">Impossible de joindre GitHub Releases.</string>
 
+    <string name="crash_recovery_title">PixelPlayer a planté</string>
+    <string name="crash_recovery_subtitle">L'application s'est fermée de façon inattendue lors de ta dernière session.</string>
+    <string name="crash_recovery_details_title">Détails de l'erreur</string>
+    <string name="crash_action_close">Fermer</string>
+    <string name="crash_action_copy">Copier les détails</string>
+    <string name="crash_copied_to_clipboard">Copié dans le presse-papiers</string>
+
     <string name="setup_wizard_subtitle">Assistant de configuration</string>
     <string name="setup_step_welcome">Bienvenue</string>
     <string name="setup_step_preferences">Préférences</string>

@@ -143,6 +143,7 @@ fun MainAppScaffold(
 
     LaunchedEffect(Unit) {
         viewModel.updateStateHolder?.runStartupCheckIfNeeded()
+        viewModel.crashStateHolder?.loadCrashReport()
     }
 
     if (isImmersiveStageOpen) {
@@ -158,6 +159,7 @@ fun MainAppScaffold(
     val showQuickAccessLimitDialog by viewModel.showQuickAccessLimitDialog.collectAsState()
     val showUpdateDialog = viewModel.updateStateHolder?.showUpdateDialog?.collectAsState()?.value ?: false
     val availableRelease = viewModel.updateStateHolder?.availableRelease?.collectAsState()?.value
+    val pendingCrash = viewModel.crashStateHolder?.crashReport?.collectAsState()?.value
     val currentSong by viewModel.currentSong.collectAsState()
 
     DesktopBackHandler(enabled = state.batchSongsToEdit != null, dispatcher = backDispatcher) {
@@ -296,6 +298,8 @@ fun MainAppScaffold(
             showQuickAccessLimitDialog = showQuickAccessLimitDialog,
             showUpdateDialog = showUpdateDialog,
             availableRelease = availableRelease,
+            pendingCrash = pendingCrash,
+            onDismissCrash = { viewModel.crashStateHolder?.dismissCrashReport() },
             showQuickAccessSettingsDialog = state.showQuickAccessSettingsDialog,
             onDismissQuickAccessSettings = { state.showQuickAccessSettingsDialog = false },
             onOpenQuickAccessSettings = { state.showQuickAccessSettingsDialog = true }

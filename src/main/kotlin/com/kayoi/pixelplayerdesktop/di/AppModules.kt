@@ -63,6 +63,7 @@ import com.kayoi.pixelplayerdesktop.domain.repository.LyricsRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.MusicRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
 import com.kayoi.pixelplayerdesktop.platform.mediasession.MediaSessionBridge
+import com.kayoi.pixelplayerdesktop.presentation.viewmodel.CrashStateHolder
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.DesktopListeningStatsTracker
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.LibraryStateHolder
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlaybackStateHolder
@@ -220,6 +221,9 @@ val stateModule: Module = module {
         )
     }
     single {
+        CrashStateHolder()
+    }
+    single {
         MediaSessionBridge(
             playbackStateHolder = get(),
             coroutineScope = get()
@@ -232,6 +236,7 @@ val stateModule: Module = module {
             themeStateHolder = get(),
             statsStateHolder = get(),
             updateStateHolder = get(),
+            crashStateHolder = get(),
             sleepTimerStateHolder = get(),
             mediaSessionBridge = get()
         )

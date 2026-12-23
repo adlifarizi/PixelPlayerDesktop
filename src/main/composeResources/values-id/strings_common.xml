@@ -116,6 +116,13 @@
     <string name="update_later">Nanti</string>
     <string name="update_error_github_unreachable">Tidak dapat menghubungi GitHub Releases.</string>
 
+    <string name="crash_recovery_title">PixelPlayer Mengalami Crash</string>
+    <string name="crash_recovery_subtitle">Aplikasi tiba-tiba tertutup pada sesi terakhirmu.</string>
+    <string name="crash_recovery_details_title">Detail crash</string>
+    <string name="crash_action_close">Tutup</string>
+    <string name="crash_action_copy">Salin detail</string>
+    <string name="crash_copied_to_clipboard">Berhasil disalin</string>
+
     <string name="setup_wizard_subtitle">Panduan Awal</string>
     <string name="setup_step_welcome">Selamat Datang</string>
     <string name="setup_step_preferences">Preferensi</string>

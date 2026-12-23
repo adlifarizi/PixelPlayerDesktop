@@ -118,14 +118,20 @@ import java.awt.event.ComponentEvent
 import java.awt.event.MouseEvent
 import java.awt.event.WindowStateListener
 import java.awt.image.BufferedImage
+import java.util.Date
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.imageio.ImageIO
+import javax.swing.JOptionPane
 import javax.swing.SwingUtilities
 import kotlin.math.roundToInt
 import kotlin.system.exitProcess
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
+import com.kayoi.pixelplayerdesktop.BuildConfig
 import com.kayoi.pixelplayerdesktop.domain.player.AudioEngine
+import com.kayoi.pixelplayerdesktop.domain.model.CrashReport
 import com.kayoi.pixelplayerdesktop.lifecycle.AppShutdownCoordinator
+import com.kayoi.pixelplayerdesktop.utils.system.CrashReportStore
 
 // 600 x 400 keeps the window inside a half-screen snap zone on a 1280-dp-wide display.
 private const val MIN_CONTENT_WIDTH_DP = 600
@@ -227,13 +233,41 @@ private fun isIgnorableSkikoDisposalException(throwable: Throwable?): Boolean {
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String> = emptyArray()) {
+    val isAppStarted = AtomicBoolean(false)
     val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
     Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
         if (isIgnorableSkikoDisposalException(throwable)) {
             return@setDefaultUncaughtExceptionHandler
         }
+        try {
+            CrashReportStore.save(
+                CrashReport(
+                    timestampMs = System.currentTimeMillis(),
+                    appVersion = BuildConfig.APP_VERSION_NAME,
+                    osName = System.getProperty("os.name", "Unknown"),
+                    osVersion = System.getProperty("os.version", "Unknown"),
+                    throwableClass = throwable.javaClass.name,
+                    message = throwable.message,
+                    stackTrace = throwable.stackTraceToString(),
+                    crashedAtStartup = !isAppStarted.get()
+                )
+            )
+        } catch (_: Exception) {
+            // Crash reporting must never throw.
+        }
         previousHandler?.uncaughtException(thread, throwable)
     }
+    // Surface any crash that happened before the app could open (e.g. during Koin or
+    // PlayerViewModel construction). The app cannot show an in-app dialog in that case,
+    // so a native alert is shown instead. Crashes during normal use are kept on disk so
+    // MainAppScaffold can surface them via an in-app dialog on the next launch.
+    CrashReportStore.load()?.let { report ->
+        if (report.crashedAtStartup) {
+            showNativeCrashAlert(report)
+            CrashReportStore.delete()
+        }
+    }
+
     val osName = System.getProperty("os.name", "").lowercase()
     if (osName.contains("mac") || osName.contains("darwin")) {
         System.setProperty("apple.awt.application.appearance", "system")
@@ -248,6 +282,12 @@ fun main(args: Array<String> = emptyArray()) {
             width = 1100.dp,
             height = 800.dp
         )
+
+        LaunchedEffect(Unit) {
+            // Only mark the app as "started" once the first composition completes. Any crash
+            // before this point (Koin, PlayerViewModel, initial shell) is a startup crash.
+            isAppStarted.set(true)
+        }
 
     val koin = remember {
         val existing = GlobalContext.getOrNull()
@@ -1308,4 +1348,27 @@ fun main(args: Array<String> = emptyArray()) {
 }
     AppShutdownCoordinator.performTeardown(timeoutMs = 1000L)
     exitProcess(0)
+}
+
+private fun showNativeCrashAlert(report: CrashReport) {
+    val details = buildString {
+        append("PixelPlayer closed unexpectedly during startup.\n\n")
+        append("Time: ${Date(report.timestampMs)}\n")
+        append("Version: ${report.appVersion}\n")
+        append("OS: ${report.osName} ${report.osVersion}\n")
+        append("Error: ${report.throwableClass}\n")
+        report.message?.let { append("Message: $it\n") }
+    }
+    try {
+        SwingUtilities.invokeLater {
+            JOptionPane.showMessageDialog(
+                null,
+                details,
+                "PixelPlayer Crashed",
+                JOptionPane.ERROR_MESSAGE
+            )
+        }
+    } catch (_: Exception) {
+        // Native alert may be unavailable in headless environments.
+    }
 }

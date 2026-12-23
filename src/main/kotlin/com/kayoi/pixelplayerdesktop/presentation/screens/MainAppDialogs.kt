@@ -43,11 +43,12 @@ import com.kayoi.pixelplayerdesktop.data.model.Album
 import com.kayoi.pixelplayerdesktop.data.model.Artist
 import com.kayoi.pixelplayerdesktop.data.model.MusicFolder
 import com.kayoi.pixelplayerdesktop.data.model.Song
-import com.kayoi.pixelplayerdesktop.data.model.StorageFilter
+import com.kayoi.pixelplayerdesktop.domain.model.CrashReport
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.AddToPlaylistDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.AppUpdateDialog
+import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.CrashRecoveryDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.AppSidebar
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.AppTopBar
-import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.AppUpdateDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.BatchEditMetadataDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.dialogs.DeleteSongConfirmationDialog
 import com.kayoi.pixelplayerdesktop.presentation.components.DismissUndoBar
@@ -111,10 +112,18 @@ internal fun MainAppDialogs(
     showQuickAccessLimitDialog: Boolean,
     showUpdateDialog: Boolean,
     availableRelease: com.kayoi.pixelplayerdesktop.domain.model.AppReleaseInfo?,
+    pendingCrash: CrashReport?,
+    onDismissCrash: () -> Unit,
     showQuickAccessSettingsDialog: Boolean,
     onDismissQuickAccessSettings: () -> Unit,
     onOpenQuickAccessSettings: () -> Unit
 ) {
+        if (pendingCrash != null) {
+            CrashRecoveryDialog(
+                crash = pendingCrash,
+                onDismiss = { onDismissCrash() }
+            )
+        }
         if (songToAddToPlaylist != null) {
             AddToPlaylistDialog(
                 song = songToAddToPlaylist!!,

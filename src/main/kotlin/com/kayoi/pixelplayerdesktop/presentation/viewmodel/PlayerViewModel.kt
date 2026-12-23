@@ -33,6 +33,7 @@ import com.kayoi.pixelplayerdesktop.data.playlist.M3uParseResult
 import com.kayoi.pixelplayerdesktop.data.preferences.AlbumArtPaletteStyle
 import com.kayoi.pixelplayerdesktop.data.preferences.LyricsSourcePreference
 import com.kayoi.pixelplayerdesktop.data.preferences.PlayerLayoutMode
+import com.kayoi.pixelplayerdesktop.presentation.viewmodel.CrashStateHolder
 import com.kayoi.pixelplayerdesktop.platform.mediasession.MediaSessionBridge
 
 class PlayerViewModel(
@@ -41,6 +42,7 @@ class PlayerViewModel(
     val themeStateHolder: ThemeStateHolder,
     val statsStateHolder: StatsStateHolder,
     val updateStateHolder: UpdateStateHolder? = null,
+    val crashStateHolder: CrashStateHolder? = null,
     val sleepTimerStateHolder: SleepTimerStateHolder? = null,
     private val mediaSessionBridge: MediaSessionBridge? = null
 ) {
