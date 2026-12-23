@@ -462,4 +462,6 @@
     <string name="settings_search_desc_application_version_developer_links_buil">Versi aplikasi, tautan pengembang, detail build, dan lisensi sumber terbuka</string>
     <string name="settings_search_desc_export_and_restore_playlists_favorites_l">Ekspor dan pulihkan playlist, favorit, lirik, dan pengaturan dengan file .pxpl</string>
     <string name="settings_search_desc_choose_app_language">Pilih bahasa tampilan aplikasi</string>
+    <string name="settings_show_menu_bar_title">Tampilkan bilah menu</string>
+    <string name="settings_show_menu_bar_subtitle">Tampilkan bilah menu atas dengan aksi pemutaran dan jendela</string>
 </resources>

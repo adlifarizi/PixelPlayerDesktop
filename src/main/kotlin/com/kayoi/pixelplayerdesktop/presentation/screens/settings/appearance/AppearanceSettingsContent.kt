@@ -363,6 +363,9 @@ fun LazyListScope.appearanceSettingsContent(
 
                 item {
                     val navBarCompactMode by viewModel.navBarCompactMode.collectAsState()
+                    val showMenuBar by viewModel.showMenuBar.collectAsState()
+                    val isMacOs = remember { System.getProperty("os.name").contains("mac", ignoreCase = true) }
+                    val navRowCount = if (isMacOs) 2 else 3
                     val defaultTabKey by viewModel.defaultTab.collectAsState()
                     var showDefaultTabDialog by remember { mutableStateOf(false) }
 
@@ -505,7 +508,7 @@ fun LazyListScope.appearanceSettingsContent(
                             leadingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_view_week), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
                             },
-                            shape = getGroupShape(0, 2)
+                            shape = getGroupShape(0, navRowCount)
                         )
 
                         ExpressiveSettingsRow(
@@ -517,9 +520,22 @@ fun LazyListScope.appearanceSettingsContent(
                             trailingIcon = {
                                 Icon(painterResource(Res.drawable.ic_rounded_chevron_right), null, tint = colors.onSurfaceVariant.copy(alpha = 0.6f), modifier = Modifier.size(22.dp))
                             },
-                            shape = getGroupShape(1, 2),
+                            shape = getGroupShape(1, navRowCount),
                             onClick = { showDefaultTabDialog = true }
                         )
+
+                        if (!isMacOs) {
+                            ExpressiveSwitchRow(
+                                title = stringResource(Res.string.settings_show_menu_bar_title),
+                                subtitle = stringResource(Res.string.settings_show_menu_bar_subtitle),
+                                checked = showMenuBar,
+                                onCheckedChange = { viewModel.setShowMenuBar(it) },
+                                leadingIcon = {
+                                    Icon(painterResource(Res.drawable.ic_rounded_view_quilt), null, tint = colors.secondary, modifier = Modifier.size(22.dp))
+                                },
+                                shape = getGroupShape(2, navRowCount)
+                            )
+                        }
                     }
                 }
 }

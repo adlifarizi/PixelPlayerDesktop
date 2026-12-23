@@ -73,6 +73,7 @@ interface SettingsRepository {
     suspend fun setAudioFadeOnPlayPause(enabled: Boolean)
     suspend fun setShowQueueHistory(show: Boolean)
     suspend fun setCloseToTray(enabled: Boolean)
+    suspend fun setShowMenuBar(enabled: Boolean)
     suspend fun setSelectedAudioDevice(device: String)
     suspend fun setEqualizerEnabled(enabled: Boolean)
     suspend fun setEqualizerPreset(preset: String)

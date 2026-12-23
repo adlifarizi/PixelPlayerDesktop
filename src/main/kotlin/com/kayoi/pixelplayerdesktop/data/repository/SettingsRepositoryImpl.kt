@@ -348,6 +348,10 @@ class SettingsRepositoryImpl(
         updateSettings { it.copy(closeToTray = enabled) }
     }
 
+    override suspend fun setShowMenuBar(enabled: Boolean) {
+        updateSettings { it.copy(showMenuBar = enabled) }
+    }
+
     override suspend fun setSelectedAudioDevice(device: String) {
         updateSettings { it.copy(selectedAudioDevice = device) }
     }

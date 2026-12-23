@@ -473,4 +473,6 @@
     <string name="settings_search_desc_application_version_developer_links_buil">App-Version, Entwickler-Links, Build-Details und Open-Source-Lizenzen</string>
     <string name="settings_search_desc_export_and_restore_playlists_favorites_l">Playlists, Favoriten, Songtexte und Einstellungen mit .pxpl-Dateien exportieren und wiederherstellen</string>
     <string name="settings_search_desc_choose_app_language">Anzeigesprache der App auswählen</string>
+    <string name="settings_show_menu_bar_title">Menüleiste anzeigen</string>
+    <string name="settings_show_menu_bar_subtitle">Die obere Menüleiste mit Wiedergabe- und Fensteraktionen anzeigen</string>
 </resources>

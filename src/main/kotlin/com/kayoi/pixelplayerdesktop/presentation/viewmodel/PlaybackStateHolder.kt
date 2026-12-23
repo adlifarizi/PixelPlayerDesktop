@@ -87,6 +87,10 @@ class PlaybackStateHolder(
         .map { it.closeToTray }
         .stateIn(coroutineScope, SharingStarted.Eagerly, false)
 
+    val showMenuBar: StateFlow<Boolean> = settingsRepository.settingsFlow
+        .map { it.showMenuBar }
+        .stateIn(coroutineScope, SharingStarted.Eagerly, false)
+
     fun setReplayGainEnabled(enabled: Boolean) {
         coroutineScope.launch { settingsRepository.setReplayGainEnabled(enabled) }
     }
@@ -113,6 +117,10 @@ class PlaybackStateHolder(
 
     fun setCloseToTray(enabled: Boolean) {
         coroutineScope.launch { settingsRepository.setCloseToTray(enabled) }
+    }
+
+    fun setShowMenuBar(enabled: Boolean) {
+        coroutineScope.launch { settingsRepository.setShowMenuBar(enabled) }
     }
 
     val selectedAudioDevice: StateFlow<String> = settingsRepository.settingsFlow

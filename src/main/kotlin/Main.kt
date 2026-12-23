@@ -299,6 +299,7 @@ fun main(args: Array<String> = emptyArray()) {
     val queue by playerViewModel.queue.collectAsState()
     val playerInfo by playerViewModel.playerInfo.collectAsState()
     val closeToTray by playerViewModel.closeToTray.collectAsState()
+    val showMenuBar by playerViewModel.showMenuBar.collectAsState()
     val isMiniPlayerMode by playerViewModel.isMiniPlayerMode.collectAsState()
     val isMiniPlayerAlwaysOnTop by playerViewModel.isMiniPlayerAlwaysOnTop.collectAsState()
     val isImmersivePlayerOpen by playerViewModel.isImmersivePlayerOpen.collectAsState()
@@ -696,6 +697,7 @@ fun main(args: Array<String> = emptyArray()) {
             }
         }
 
+        if (isMac || showMenuBar) {
         MenuBar {
             Menu(stringResource(Res.string.menu_file), mnemonic = 'F') {
                 Item(
@@ -829,6 +831,7 @@ fun main(args: Array<String> = emptyArray()) {
                     onClick = {}
                 )
             }
+        }
         }
 
         // Hide the caption of the real frame before the window is first shown, so the bar the
@@ -1254,7 +1257,8 @@ fun main(args: Array<String> = emptyArray()) {
                 }
             }
 
-            MenuBar {
+            if (isMac || showMenuBar) {
+        MenuBar {
                 Menu(stringResource(Res.string.menu_file), mnemonic = 'F') {
                     Item(
                         stringResource(Res.string.menu_close_window),
@@ -1312,6 +1316,7 @@ fun main(args: Array<String> = emptyArray()) {
                         }
                     )
                 }
+            }
             }
 
             LaunchedEffect(window, isMiniPlayerAlwaysOnTop) {
