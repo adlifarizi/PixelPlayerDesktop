@@ -711,6 +711,19 @@ fun main(args: Array<String> = emptyArray()) {
                         }
                     }
                 }
+                if (desktop.isSupported(java.awt.Desktop.Action.APP_ABOUT)) {
+                    desktop.setAboutHandler {
+                        SwingUtilities.invokeLater {
+                            if (playerViewModel.isImmersivePlayerOpen.value) {
+                                playerViewModel.exitImmersivePlayer()
+                            }
+                            playerViewModel.setMiniPlayerMode(false)
+                            isWindowVisible = true
+                            windowState.isMinimized = false
+                            navigator.navigate(DesktopNavTarget.Settings(section = SettingsSection.ABOUT))
+                        }
+                    }
+                }
             }
             onDispose {}
         }
@@ -867,8 +880,13 @@ fun main(args: Array<String> = emptyArray()) {
             Menu(stringResource(Res.string.menu_help), mnemonic = 'H') {
                 Item(
                     "PixelPlayer Desktop",
-                    enabled = false,
-                    onClick = {}
+                    enabled = isMac.not(),
+                    onClick = {
+                        if (playerViewModel.isImmersivePlayerOpen.value) {
+                            playerViewModel.exitImmersivePlayer()
+                        }
+                        navigator.navigate(DesktopNavTarget.Settings(section = SettingsSection.ABOUT))
+                    }
                 )
             }
         }
