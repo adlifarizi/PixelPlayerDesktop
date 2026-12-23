@@ -202,6 +202,15 @@ compose.desktop {
             "-XX:G1PeriodicGCInterval=3000",
             "-XX:+UseStringDeduplication"
         )
+        // LinuxWindowMove.kt releases AWT's X11 pointer grab to hand a title-bar drag to the
+        // window manager, which needs access to the desktop module's AWT internals.
+        if (System.getProperty("os.name").startsWith("Linux")) {
+            jvmArgs(
+                "--add-opens=java.desktop/java.awt=ALL-UNNAMED",
+                "--add-opens=java.desktop/sun.awt=ALL-UNNAMED",
+                "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED"
+            )
+        }
 
         buildTypes.release.proguard {
             configurationFiles.from(project.file("proguard-rules.pro"))

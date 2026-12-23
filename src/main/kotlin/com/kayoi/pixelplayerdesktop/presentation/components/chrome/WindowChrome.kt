@@ -9,7 +9,6 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -141,59 +140,61 @@ fun Modifier.windowDragArea(
     return this.pointerInput(drag) {
         var lastTapUptime = 0L
         var lastTapPosition = Offset.Zero
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = true)
-            var travelled = Offset.Zero
-            var isDragging = false
-            var isNativeDragging = false
-
+        awaitPointerEventScope {
             while (true) {
-                val event = awaitPointerEvent()
-                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                val down = awaitFirstDown(requireUnconsumed = true)
+                var travelled = Offset.Zero
+                var isDragging = false
 
-                if (change.pressed) {
-                    if (isNativeDragging) continue
-                    travelled += change.positionChange()
-                    if (!isDragging) {
-                        if (travelled.getDistance() <= viewConfiguration.touchSlop) continue
-                        when (drag.begin()) {
-                            // A fullscreen window stays pinned; the double-click below is how
-                            // it gets restored.
-                            DragStart.Refused -> break
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
 
-                            // The window manager ran the drag itself, snap previews included,
-                            // and returned once the button was released. Wait for that release
-                            // so the gesture ends the way every other one does.
-                            DragStart.Native -> {
-                                drag.end()
-                                isNativeDragging = true
-                                continue
+                    if (change.pressed) {
+                        travelled += change.positionChange()
+                        if (!isDragging) {
+                            if (travelled.getDistance() <= viewConfiguration.touchSlop) continue
+                            when (drag.begin()) {
+                                // A fullscreen window stays pinned; the double-click below is
+                                // how it gets restored.
+                                DragStart.Refused -> break
+
+                                // The window manager owns the pointer grab for the rest of the
+                                // gesture and consumes the release, so stop following this
+                                // pointer and wait for the next press instead of waiting for a
+                                // release that will never arrive.
+                                DragStart.Native -> {
+                                    drag.end()
+                                    lastTapUptime = 0L
+                                    change.consume()
+                                    break
+                                }
+
+                                DragStart.Managed -> isDragging = true
                             }
-
-                            DragStart.Managed -> isDragging = true
                         }
-                    }
-                    change.consume()
-                    drag.update()
-                } else {
-                    if (isDragging) {
                         change.consume()
-                        drag.end()
-                    } else if (!isNativeDragging) {
-                        val uptime = change.uptimeMillis
-                        val isDoubleTap =
-                            lastTapUptime != 0L &&
-                                uptime - lastTapUptime <= viewConfiguration.doubleTapTimeoutMillis &&
-                                (down.position - lastTapPosition).getDistance() <= viewConfiguration.touchSlop * 2f
-                        if (isDoubleTap) {
-                            lastTapUptime = 0L
-                            onDoubleClick()
+                        drag.update()
+                    } else {
+                        if (isDragging) {
+                            change.consume()
+                            drag.end()
                         } else {
-                            lastTapUptime = uptime
-                            lastTapPosition = down.position
+                            val uptime = change.uptimeMillis
+                            val isDoubleTap =
+                                lastTapUptime != 0L &&
+                                    uptime - lastTapUptime <= viewConfiguration.doubleTapTimeoutMillis &&
+                                    (down.position - lastTapPosition).getDistance() <= viewConfiguration.touchSlop * 2f
+                            if (isDoubleTap) {
+                                lastTapUptime = 0L
+                                onDoubleClick()
+                            } else {
+                                lastTapUptime = uptime
+                                lastTapPosition = down.position
+                            }
                         }
+                        break
                     }
-                    break
                 }
             }
         }
