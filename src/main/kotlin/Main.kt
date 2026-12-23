@@ -695,6 +695,26 @@ fun main(args: Array<String> = emptyArray()) {
             }
          }
     ) {
+        DisposableEffect(Unit) {
+            if (java.awt.Desktop.isDesktopSupported()) {
+                val desktop = java.awt.Desktop.getDesktop()
+                if (desktop.isSupported(java.awt.Desktop.Action.APP_PREFERENCES)) {
+                    desktop.setPreferencesHandler {
+                        SwingUtilities.invokeLater {
+                            if (playerViewModel.isImmersivePlayerOpen.value) {
+                                playerViewModel.exitImmersivePlayer()
+                            }
+                            playerViewModel.setMiniPlayerMode(false)
+                            isWindowVisible = true
+                            windowState.isMinimized = false
+                            navigator.navigate(DesktopNavTarget.Settings())
+                        }
+                    }
+                }
+            }
+            onDispose {}
+        }
+
         val windowMenuTitle = stringResource(Res.string.menu_window)
         LaunchedEffect(windowMenuTitle) {
             if (isMac) {
@@ -725,6 +745,19 @@ fun main(args: Array<String> = emptyArray()) {
                         }
                     }
                 )
+                if (!isMac) {
+                    Separator()
+                    Item(
+                        stringResource(Res.string.settings_title),
+                        shortcut = KeyShortcut(Key.Comma, ctrl = true),
+                        onClick = {
+                            if (playerViewModel.isImmersivePlayerOpen.value) {
+                                playerViewModel.exitImmersivePlayer()
+                            }
+                            navigator.navigate(DesktopNavTarget.Settings())
+                        }
+                    )
+                }
             }
             Menu(stringResource(Res.string.menu_view), mnemonic = 'V') {
                 Item(
