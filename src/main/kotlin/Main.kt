@@ -546,6 +546,13 @@ fun main(args: Array<String> = emptyArray()) {
             val isModifier = keyEvent.isCtrlPressed || keyEvent.isMetaPressed
             if (keyEvent.type == KeyEventType.KeyDown) {
                 when {
+                    isModifier && keyEvent.key == Key.Comma -> {
+                        if (playerViewModel.isImmersivePlayerOpen.value) {
+                            playerViewModel.exitImmersivePlayer()
+                        }
+                        navigator.navigate(DesktopNavTarget.Settings())
+                        true
+                    }
                     isModifier && keyEvent.key == Key.K -> {
                         if (playerViewModel.isImmersivePlayerOpen.value) {
                             // The search bar lives in the shell behind the stage; in the stage
