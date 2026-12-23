@@ -1246,6 +1246,14 @@ fun main(args: Array<String> = emptyArray()) {
             // The window frame is taller than the bar it contains by the title bar / borders,
             // so the bar's own content height is measured off the insets.
             var decorationDp by remember(window) { mutableStateOf(0f) }
+            val miniWindowMenuTitle = stringResource(Res.string.menu_window)
+            LaunchedEffect(miniWindowMenuTitle) {
+                if (isMac) {
+                    delay(250L)
+                    registerMacWindowsMenu(miniWindowMenuTitle)
+                }
+            }
+
             MenuBar {
                 Menu(stringResource(Res.string.menu_file), mnemonic = 'F') {
                     Item(
@@ -1280,6 +1288,28 @@ fun main(args: Array<String> = emptyArray()) {
                         stringResource(Res.string.menu_previous_track),
                         shortcut = KeyShortcut(Key.DirectionLeft, meta = isMac, ctrl = !isMac),
                         onClick = { playerViewModel.playPrevious() }
+                    )
+                }
+                Menu(miniWindowMenuTitle, mnemonic = 'W') {
+                    Item(
+                        stringResource(Res.string.menu_minimize),
+                        shortcut = KeyShortcut(Key.M, meta = isMac, ctrl = !isMac),
+                        onClick = {
+                            if (isMac) {
+                                minimizeMacWindow(window)
+                            } else if (!applyNativeWindowMinimize(window)) {
+                                miniWindowState.isMinimized = true
+                            }
+                        }
+                    )
+                    Separator()
+                    Item(
+                        stringResource(Res.string.menu_show_main_window),
+                        onClick = {
+                            playerViewModel.setMiniPlayerMode(false)
+                            isWindowVisible = true
+                            windowState.isMinimized = false
+                        }
                     )
                 }
             }
