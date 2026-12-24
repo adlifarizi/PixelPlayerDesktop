@@ -16,9 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -88,8 +86,12 @@ fun AlbumsTab(
         val pinnedAlbumIds = remember(quickAccessItems) {
             quickAccessItems.filter { it.type == QuickAccessType.ALBUM }.mapNotNull { it.targetKey.toLongOrNull() }.toSet()
         }
-        val albumsGridState = rememberLazyGridState()
-        val albumsListState = rememberLazyListState()
+        val albumsGridState = rememberLibraryTabGridScrollState(
+            key = "albums:grid:$searchQuery"
+        )
+        val albumsListState = rememberLibraryTabListScrollState(
+            key = "albums:list:$searchQuery"
+        )
         var lastHandledAlbumSortKey by remember { mutableStateOf(currentAlbumSortOption.storageKey) }
         var pendingAlbumSortScrollReset by remember { mutableStateOf(false) }
 

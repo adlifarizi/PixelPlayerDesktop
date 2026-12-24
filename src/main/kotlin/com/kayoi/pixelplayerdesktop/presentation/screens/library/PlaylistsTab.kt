@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -85,7 +84,6 @@ fun PlaylistsTab(
         val pinnedPlaylistIds = remember(quickAccessItems) {
             quickAccessItems.filter { it.type == QuickAccessType.PLAYLIST }.map { it.targetKey }.toSet()
         }
-        val playlistsListState = rememberLazyListState()
         var lastHandledPlaylistSortKey by remember { mutableStateOf(currentPlaylistSortOption.storageKey) }
         var pendingPlaylistSortScrollReset by remember { mutableStateOf(false) }
 
@@ -97,6 +95,10 @@ fun PlaylistsTab(
             if (searchQuery.isBlank()) playlists
             else playlists.filter { it.name.contains(searchQuery, ignoreCase = true) }
         }
+
+        val playlistsListState = rememberLibraryTabListScrollState(
+            key = "playlists:$searchQuery"
+        )
 
         val playlistFastScrollLabelProvider = remember(filteredPlaylists, currentPlaylistSortOption) {
             { index: Int ->

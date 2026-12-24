@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -87,7 +86,6 @@ fun FoldersTab(
     } else {
         val colors = MaterialTheme.colorScheme
         val currentFolderSortOption by viewModel.folderSortOption.collectAsState()
-        val foldersListState = rememberLazyListState()
         var lastHandledFolderSortKey by remember { mutableStateOf(currentFolderSortOption.storageKey) }
         var pendingFolderSortScrollReset by remember { mutableStateOf(false) }
 
@@ -133,6 +131,10 @@ fun FoldersTab(
             }
             FolderTreeBuilder.sortSongsForFolder(filtered, currentFolderSortOption)
         }
+
+        val foldersListState = rememberLibraryTabListScrollState(
+            key = "folders:${currentFolderTreePath ?: "root"}:$searchQuery"
+        )
 
         val folderFastScrollLabelProvider = remember(isFoldersPlaylistView, sortedFlattenedFolders, currentTreeSubFolders, currentFolderSortOption) {
             { index: Int ->
