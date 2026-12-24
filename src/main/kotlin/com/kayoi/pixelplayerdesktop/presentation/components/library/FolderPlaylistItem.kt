@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kayoi.pixelplayerdesktop.data.model.MusicFolder
+import com.kayoi.pixelplayerdesktop.presentation.components.ArtworkSize
 import com.kayoi.pixelplayerdesktop.presentation.components.PlaylistArtCollage
 
 @Composable
@@ -67,7 +68,7 @@ fun FolderPlaylistItem(
     )
 
     val cardShape = customShape ?: RoundedCornerShape(20.dp)
-    val previewSongs = remember(folder) { folder.collectAllSongs().take(9) }
+    val previewSongs = remember(folder) { folder.collectAllSongs(limit = 4) }
 
     Card(
         modifier = modifier
@@ -92,7 +93,8 @@ fun FolderPlaylistItem(
             ) {
                 PlaylistArtCollage(
                     songs = previewSongs,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    targetSize = ArtworkSize.THUMBNAIL
                 )
             }
 

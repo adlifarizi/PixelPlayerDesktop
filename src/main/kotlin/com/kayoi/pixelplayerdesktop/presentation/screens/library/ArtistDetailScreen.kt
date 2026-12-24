@@ -179,10 +179,10 @@ fun ArtistDetailScreen(
             viewModel.clearCustomArtistImage(artist.id)
             currentCustomImageUri = null
             val fallbackUrl = artist.imageUrl?.takeIf { it.isNotBlank() }
-                ?: if (artist.name.isNotBlank()) {
+                ?: if (fetchDeezerImages && artist.name.isNotBlank()) {
                     DeezerClient.getArtistImageUrl(
                         artistName = artist.name,
-                        fetchEnabled = fetchDeezerImages
+                        fetchEnabled = true
                     )
                 } else null
             resolvedImageUrl = fallbackUrl
@@ -191,10 +191,10 @@ fun ArtistDetailScreen(
     }
 
     LaunchedEffect(artist.name, fetchDeezerImages) {
-        if (resolvedImageUrl.isNullOrBlank() && artist.name.isNotBlank()) {
+        if (fetchDeezerImages && resolvedImageUrl.isNullOrBlank() && artist.name.isNotBlank()) {
             val fetched = DeezerClient.getArtistImageUrl(
                 artistName = artist.name,
-                fetchEnabled = fetchDeezerImages
+                fetchEnabled = true
             )
             if (!fetched.isNullOrBlank()) {
                 resolvedImageUrl = fetched

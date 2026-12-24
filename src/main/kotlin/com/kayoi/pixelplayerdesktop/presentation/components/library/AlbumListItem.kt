@@ -56,10 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kayoi.pixelplayerdesktop.data.model.Album
 import com.kayoi.pixelplayerdesktop.presentation.components.AsyncArtworkImage
-import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.ColorSchemePair
 import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -68,6 +65,7 @@ fun AlbumListItem(
     isDarkTheme: Boolean,
     modifier: Modifier = Modifier,
     customShape: Shape? = null,
+    isDynamicColorEnabled: Boolean = true,
     onClick: () -> Unit,
     onPlay: (() -> Unit)? = null,
     onPlayNext: (() -> Unit)? = null,
@@ -80,24 +78,26 @@ fun AlbumListItem(
     val currentMaterialColorScheme = MaterialTheme.colorScheme
     var isMenuExpanded by remember { mutableStateOf(false) }
 
-    var colorSchemePair by remember(
-        album.albumArtUriString,
-        DynamicColorProcessor.defaultPaletteStyle,
-        DynamicColorProcessor.defaultColorAccuracyLevel
-    ) {
-        mutableStateOf<ColorSchemePair?>(DynamicColorProcessor.getCachedColorScheme(album.albumArtUriString))
+    var colorSchemePair by remember(album.albumArtUriString, isDynamicColorEnabled) {
+        mutableStateOf(
+            if (isDynamicColorEnabled) {
+                DynamicColorProcessor.getMemoryCachedColorScheme(album.albumArtUriString)
+            } else {
+                null
+            }
+        )
     }
 
     LaunchedEffect(
         album.albumArtUriString,
+        isDynamicColorEnabled,
         DynamicColorProcessor.defaultPaletteStyle,
         DynamicColorProcessor.defaultColorAccuracyLevel
     ) {
-        if (colorSchemePair == null && !album.albumArtUriString.isNullOrBlank()) {
-            val extracted = DynamicColorProcessor.extractColorSchemeAsync(album.albumArtUriString)
-            if (extracted != null) {
-                colorSchemePair = extracted
-            }
+        colorSchemePair = if (isDynamicColorEnabled && !album.albumArtUriString.isNullOrBlank()) {
+            DynamicColorProcessor.extractColorSchemeAsync(album.albumArtUriString)
+        } else {
+            null
         }
     }
 

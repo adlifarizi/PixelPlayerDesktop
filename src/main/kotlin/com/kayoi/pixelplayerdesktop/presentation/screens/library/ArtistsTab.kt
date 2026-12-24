@@ -160,31 +160,35 @@ fun ArtistsTab(
                     }
 
                     val unknownAlbum = stringResource(Res.string.common_unknown_album)
-                    val songsForArtist: (Artist) -> List<Song> = remember(songs, unknownAlbum) {
-                        { artist ->
-                            val filtered = songs.filter { song ->
-                                (song.artistId != 0L && song.artistId == artist.id) ||
-                                song.artists.any { it.id == artist.id || it.name.equals(artist.name, ignoreCase = true) } ||
-                                song.artist.contains(artist.name, ignoreCase = true)
-                            }
-                            filtered.groupBy { it.album.ifBlank { unknownAlbum } }
-                                .map { (_, songsInAlbum) ->
-                                    val maxYear = songsInAlbum.map { it.year }.filter { it > 0 }.maxOrNull()
-                                    Pair(
-                                        maxYear ?: 0,
-                                        songsInAlbum.sortedWith(
-                                            compareBy<Song> { it.discNumber ?: 1 }
-                                                .thenBy { if (it.trackNumber > 0) it.trackNumber else Int.MAX_VALUE }
-                                                .thenBy { it.title.lowercase() }
-                                        )
-                                    )
+                    val resolveArtistSongs: (Artist) -> List<Song> = remember(songs, unknownAlbum) {
+                        val cache = mutableMapOf<Artist, List<Song>>()
+                        val resolve: (Artist) -> List<Song> = { artist ->
+                            cache.getOrPut(artist) {
+                                val filtered = songs.filter { song ->
+                                    (song.artistId != 0L && song.artistId == artist.id) ||
+                                    song.artists.any { it.id == artist.id || it.name.equals(artist.name, ignoreCase = true) } ||
+                                    song.artist.contains(artist.name, ignoreCase = true)
                                 }
-                                .sortedWith(
-                                    compareByDescending<Pair<Int, List<Song>>> { it.first }
-                                        .thenBy { it.second.firstOrNull()?.album?.lowercase().orEmpty() }
-                                )
-                                .flatMap { it.second }
+                                filtered.groupBy { it.album.ifBlank { unknownAlbum } }
+                                    .map { (_, songsInAlbum) ->
+                                        val maxYear = songsInAlbum.map { it.year }.filter { it > 0 }.maxOrNull()
+                                        Pair(
+                                            maxYear ?: 0,
+                                            songsInAlbum.sortedWith(
+                                                compareBy<Song> { it.discNumber ?: 1 }
+                                                    .thenBy { if (it.trackNumber > 0) it.trackNumber else Int.MAX_VALUE }
+                                                    .thenBy { it.title.lowercase() }
+                                            )
+                                        )
+                                    }
+                                    .sortedWith(
+                                        compareByDescending<Pair<Int, List<Song>>> { it.first }
+                                            .thenBy { it.second.firstOrNull()?.album?.lowercase().orEmpty() }
+                                    )
+                                    .flatMap { it.second }
+                            }
                         }
+                        resolve
                     }
 
                     if (isArtistsListView) {
@@ -199,7 +203,6 @@ fun ArtistsTab(
                                 key = { _, it -> it.name },
                                 contentType = { _, _ -> "artist_list_item" }
                             ) { index, artist ->
-                                val artistSongs = remember(artist, songs) { songsForArtist(artist) }
                                 val isPinned = artist.id in pinnedArtistIds
                                 val onTogglePin = remember(isPinned, artist) {
                                     { viewModel.togglePin("artist_${artist.id}", artist.name, QuickAccessType.ARTIST, artist.id.toString(), isPinned) }
@@ -209,14 +212,17 @@ fun ArtistsTab(
                                     fetchDeezerImages = fetchDeezerImages,
                                     customShape = ShapeCache.ConnectedGroup.getShape(index, filteredArtists.size),
                                     onClick = { onSelectArtist(artist) },
-                                    onPlay = { viewModel.playSongs(artistSongs, 0) },
-                                    onPlayNext = { viewModel.playSongsNext(artistSongs) },
-                                    onAddToQueue = { viewModel.addSongsToQueue(artistSongs) },
+                                    onPlay = { viewModel.playSongs(resolveArtistSongs(artist), 0) },
+                                    onPlayNext = { viewModel.playSongsNext(resolveArtistSongs(artist)) },
+                                    onAddToQueue = { viewModel.addSongsToQueue(resolveArtistSongs(artist)) },
                                     onAddToPlaylist = {
-                                        if (onAddSongsToPlaylist != null) {
-                                            onAddSongsToPlaylist(artistSongs)
-                                        } else if (onAddToPlaylist != null && artistSongs.isNotEmpty()) {
-                                            onAddToPlaylist(artistSongs.first())
+                                        if (onAddSongsToPlaylist != null || onAddToPlaylist != null) {
+                                            val artistSongs = resolveArtistSongs(artist)
+                                            if (onAddSongsToPlaylist != null) {
+                                                onAddSongsToPlaylist(artistSongs)
+                                            } else if (onAddToPlaylist != null && artistSongs.isNotEmpty()) {
+                                                onAddToPlaylist(artistSongs.first())
+                                            }
                                         }
                                     },
                                     isPinned = isPinned,
@@ -238,7 +244,6 @@ fun ArtistsTab(
                                 key = { _, it -> it.name },
                                 contentType = { _, _ -> "artist_grid_item" }
                             ) { index, artist ->
-                                val artistSongs = remember(artist, songs) { songsForArtist(artist) }
                                 val isPinned = artist.id in pinnedArtistIds
                                 val onTogglePin = remember(isPinned, artist) {
                                     { viewModel.togglePin("artist_${artist.id}", artist.name, QuickAccessType.ARTIST, artist.id.toString(), isPinned) }
@@ -248,14 +253,17 @@ fun ArtistsTab(
                                     fetchDeezerImages = fetchDeezerImages,
                                     customShape = ShapeCache.ConnectedGrid.getShape(index, filteredArtists.size, gridColumnCount),
                                     onClick = { onSelectArtist(artist) },
-                                    onPlay = { viewModel.playSongs(artistSongs, 0) },
-                                    onPlayNext = { viewModel.playSongsNext(artistSongs) },
-                                    onAddToQueue = { viewModel.addSongsToQueue(artistSongs) },
+                                    onPlay = { viewModel.playSongs(resolveArtistSongs(artist), 0) },
+                                    onPlayNext = { viewModel.playSongsNext(resolveArtistSongs(artist)) },
+                                    onAddToQueue = { viewModel.addSongsToQueue(resolveArtistSongs(artist)) },
                                     onAddToPlaylist = {
-                                        if (onAddSongsToPlaylist != null) {
-                                            onAddSongsToPlaylist(artistSongs)
-                                        } else if (onAddToPlaylist != null && artistSongs.isNotEmpty()) {
-                                            onAddToPlaylist(artistSongs.first())
+                                        if (onAddSongsToPlaylist != null || onAddToPlaylist != null) {
+                                            val artistSongs = resolveArtistSongs(artist)
+                                            if (onAddSongsToPlaylist != null) {
+                                                onAddSongsToPlaylist(artistSongs)
+                                            } else if (onAddToPlaylist != null && artistSongs.isNotEmpty()) {
+                                                onAddToPlaylist(artistSongs.first())
+                                            }
                                         }
                                     },
                                     isPinned = isPinned,

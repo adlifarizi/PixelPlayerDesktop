@@ -12,9 +12,7 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -62,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.lerp as lerpDp
 import com.kayoi.pixelplayerdesktop.data.model.Song
+import com.kayoi.pixelplayerdesktop.presentation.components.ArtworkSize
 import com.kayoi.pixelplayerdesktop.presentation.components.AsyncArtworkImage
 
 @Immutable
@@ -78,7 +77,7 @@ private fun formatDuration(millis: Long): String {
     val totalSeconds = (millis / 1000).coerceAtLeast(0)
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
-    return String.format("%d:%02d", minutes, seconds)
+    return "$minutes:${seconds.toString().padStart(2, '0')}"
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -160,11 +159,7 @@ fun EnhancedSongListItem(
     val mvContainerColor = lerpColor(colors.surfaceContainerHighest.copy(alpha = 0.6f), colors.onPrimaryContainer.copy(alpha = 0.15f), highlightProgress)
     val mvContentColor = lerpColor(colors.onSurfaceVariant, colors.onPrimaryContainer, highlightProgress)
 
-    val elevation by androidx.compose.animation.core.animateDpAsState(
-        targetValue = if (isDragging) 10.dp else 0.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "elevationAnimation"
-    )
+    val elevation = if (isDragging) 10.dp else 0.dp
 
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
@@ -193,14 +188,16 @@ fun EnhancedSongListItem(
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AnimatedVisibility(
-                visible = isDragHandleVisible && dragHandle != null,
-                enter = expandHorizontally() + fadeIn(),
-                exit = shrinkHorizontally() + fadeOut()
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    dragHandle?.invoke()
-                    Spacer(modifier = Modifier.width(6.dp))
+            if (dragHandle != null) {
+                AnimatedVisibility(
+                    visible = isDragHandleVisible,
+                    enter = expandHorizontally() + fadeIn(),
+                    exit = shrinkHorizontally() + fadeOut()
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        dragHandle.invoke()
+                        Spacer(modifier = Modifier.width(6.dp))
+                    }
                 }
             }
 
@@ -234,6 +231,7 @@ fun EnhancedSongListItem(
                 if (showAlbumArt) {
                     AsyncArtworkImage(
                         artworkUri = song.albumArtUriString,
+                        targetSize = ArtworkSize.THUMBNAIL,
                         modifier = Modifier.size(albumArtSize),
                         shape = albumShape,
                         placeholderIcon = Res.drawable.ic_rounded_music_note,
@@ -329,9 +327,9 @@ fun EnhancedSongListItem(
 
                 if (moreOptionsMenu != null) {
                     moreOptionsMenu()
-                } else if (hasDropdownActions) {
+                } else if (hasDropdownActions && showInternalDropdown) {
                     SongOptionsDropdownMenu(
-                        expanded = showInternalDropdown,
+                        expanded = true,
                         onDismissRequest = { showInternalDropdown = false },
                         song = song,
                         onPlayNext = onPlayNext,
@@ -348,26 +346,28 @@ fun EnhancedSongListItem(
                 }
             }
 
-            AnimatedVisibility(
-                visible = isRemoveButtonVisible && onRemoveClick != null,
-                enter = expandHorizontally() + fadeIn(),
-                exit = shrinkHorizontally() + fadeOut()
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(modifier = Modifier.width(6.dp))
-                    FilledIconButton(
-                        onClick = { onRemoveClick?.invoke() },
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = colors.surfaceContainerHighest.copy(alpha = 0.7f),
-                            contentColor = colors.onSurface
-                        ),
-                        modifier = Modifier.size(34.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_rounded_close),
-                            contentDescription = stringResource(Res.string.action_remove_from_playlist),
-                            modifier = Modifier.size(18.dp)
-                        )
+            if (onRemoveClick != null) {
+                AnimatedVisibility(
+                    visible = isRemoveButtonVisible,
+                    enter = expandHorizontally() + fadeIn(),
+                    exit = shrinkHorizontally() + fadeOut()
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        FilledIconButton(
+                            onClick = { onRemoveClick() },
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = colors.surfaceContainerHighest.copy(alpha = 0.7f),
+                                contentColor = colors.onSurface
+                            ),
+                            modifier = Modifier.size(34.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_rounded_close),
+                                contentDescription = stringResource(Res.string.action_remove_from_playlist),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
             }

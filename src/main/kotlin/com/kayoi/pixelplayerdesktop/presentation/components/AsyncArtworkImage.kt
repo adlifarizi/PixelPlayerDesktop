@@ -40,6 +40,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Codec
@@ -55,13 +57,15 @@ import kotlin.coroutines.coroutineContext
 import kotlin.math.roundToInt
 
 enum class ArtworkSize {
+    THUMBNAIL,
     SMALL,
     LARGE
 }
 
 data class ArtworkCacheKey(
     val uri: String,
-    val size: ArtworkSize
+    val size: ArtworkSize,
+    val targetDimensionPx: Int = 0
 )
 
 internal class ArtworkMemoryCache(
@@ -122,6 +126,7 @@ internal object ArtworkLoader {
     )
 
     private val inFlight = HashMap<ArtworkCacheKey, InFlightState>()
+    private val decodeSemaphore = Semaphore(4)
 
     fun getCached(key: ArtworkCacheKey): ImageBitmap? = memoryCache.get(key)
 
@@ -136,25 +141,29 @@ internal object ArtworkLoader {
                 existing
             } else {
                 val deferred = scope.async(Dispatchers.IO) {
-                    try {
-                        coroutineContext.ensureActive()
-                        val bytes = resolveBytes(key.uri)
-                        coroutineContext.ensureActive()
-                        val bitmap = if (bytes != null) {
+                    coroutineContext.ensureActive()
+                    val bytes = resolveBytes(key.uri)
+                    coroutineContext.ensureActive()
+                    val bitmap = if (bytes != null) {
+                        decodeSemaphore.withPermit {
+                            coroutineContext.ensureActive()
                             decodeAndScaleArtwork(bytes, targetDimension)
-                        } else null
-                        if (bitmap != null) {
-                            memoryCache.put(key, bitmap)
                         }
-                        bitmap
-                    } finally {
-                        synchronized(inFlightLock) {
+                    } else null
+                    if (bitmap != null) {
+                        memoryCache.put(key, bitmap)
+                    }
+                    bitmap
+                }
+                val newState = InFlightState(deferred, refCount = 1)
+                inFlight[key] = newState
+                deferred.invokeOnCompletion {
+                    synchronized(inFlightLock) {
+                        if (inFlight[key] === newState) {
                             inFlight.remove(key)
                         }
                     }
                 }
-                val newState = InFlightState(deferred, refCount = 1)
-                inFlight[key] = newState
                 newState
             }
         }
@@ -166,7 +175,9 @@ internal object ArtworkLoader {
                 state.refCount--
                 if (state.refCount <= 0) {
                     state.deferred.cancel()
-                    inFlight.remove(key)
+                    if (inFlight[key] === state) {
+                        inFlight.remove(key)
+                    }
                 }
             }
             throw e
@@ -307,14 +318,15 @@ fun AsyncArtworkImage(
     val density = LocalDensity.current.density
     val targetDimensionPx = remember(targetSize, density) {
         when (targetSize) {
+            ArtworkSize.THUMBNAIL -> (64 * density).roundToInt().coerceIn(64, 192)
             ArtworkSize.SMALL -> (128 * density).roundToInt().coerceAtLeast(128)
             ArtworkSize.LARGE -> 512
         }
     }
 
-    val cacheKey = remember(artworkUri, targetSize) {
+    val cacheKey = remember(artworkUri, targetSize, targetDimensionPx) {
         artworkUri?.takeIf { it.isNotBlank() }?.let {
-            ArtworkCacheKey(it, targetSize)
+            ArtworkCacheKey(it, targetSize, targetDimensionPx)
         }
     }
 

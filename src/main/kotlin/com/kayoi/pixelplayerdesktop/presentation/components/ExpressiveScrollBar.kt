@@ -171,7 +171,11 @@ fun ExpressiveScrollBar(
             }
         }
 
-        val totalItemsCount = listState?.layoutInfo?.totalItemsCount ?: gridState?.layoutInfo?.totalItemsCount ?: 0
+        val totalItemsCount by remember(listState, gridState) {
+            derivedStateOf {
+                listState?.layoutInfo?.totalItemsCount ?: gridState?.layoutInfo?.totalItemsCount ?: 0
+            }
+        }
 
         val isScrollBarVisible by remember(adapter, maxScrollOffset, totalItemsCount) {
             derivedStateOf {
@@ -185,7 +189,7 @@ fun ExpressiveScrollBar(
             label = "ScrollBarAlpha"
         )
 
-        val activeDragLabelTargetIndex by remember(isDragging, dragThumbY, currentThumbY, scrollableTrackPx, totalItemsCount) {
+        val activeDragLabelTargetIndex by remember(isDragging, scrollableTrackPx, totalItemsCount) {
             derivedStateOf {
                 if (!isDragging || totalItemsCount <= 0) return@derivedStateOf -1
                 val y = dragThumbY ?: currentThumbY

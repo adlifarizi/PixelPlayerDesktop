@@ -70,6 +70,7 @@ fun PlaylistCover(
         }
     }
 
+    val coverArtworkSize = if (size <= 64.dp) ArtworkSize.THUMBNAIL else ArtworkSize.SMALL
     val isRotatedPill = playlist.coverShapeType == PlaylistShapeType.RotatedPill.name || playlist.coverShapeType == "RotatedPill"
     val isStar = playlist.coverShapeType == PlaylistShapeType.Star.name || playlist.coverShapeType == "Star"
     val shapeMod = if (isRotatedPill) Modifier.graphicsLayer(rotationZ = 45f) else Modifier
@@ -89,6 +90,7 @@ fun PlaylistCover(
         if (playlist.coverImageUri != null) {
             AsyncArtworkImage(
                 artworkUri = playlist.coverImageUri,
+                targetSize = coverArtworkSize,
                 modifier = Modifier.fillMaxSize(),
                 contentDescription = playlist.name
             )
@@ -111,7 +113,8 @@ fun PlaylistCover(
         } else {
             PlaylistArtCollage(
                 songs = playlistSongs,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                targetSize = coverArtworkSize
             )
         }
     }

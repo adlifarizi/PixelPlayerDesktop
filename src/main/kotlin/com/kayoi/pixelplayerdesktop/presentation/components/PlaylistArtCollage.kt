@@ -33,7 +33,8 @@ import kotlin.math.sqrt
 @Composable
 fun PlaylistArtCollage(
     songs: List<Song>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    targetSize: ArtworkSize = ArtworkSize.SMALL
 ) {
     if (songs.isEmpty()) {
         Box(
@@ -62,6 +63,7 @@ fun PlaylistArtCollage(
                 1 -> {
                     AsyncArtworkImage(
                         artworkUri = songs[0].albumArtUriString,
+                        targetSize = targetSize,
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(CircleShape),
@@ -76,6 +78,7 @@ fun PlaylistArtCollage(
                     ) {
                         AsyncArtworkImage(
                             artworkUri = songs[0].albumArtUriString,
+                            targetSize = targetSize,
                             modifier = Modifier
                                 .weight(1f)
                                 .aspectRatio(1f)
@@ -84,6 +87,7 @@ fun PlaylistArtCollage(
                         )
                         AsyncArtworkImage(
                             artworkUri = songs[1].albumArtUriString,
+                            targetSize = targetSize,
                             modifier = Modifier
                                 .weight(1f)
                                 .aspectRatio(1f)
@@ -98,6 +102,7 @@ fun PlaylistArtCollage(
                             songs.take(3).forEach { song ->
                                 AsyncArtworkImage(
                                     artworkUri = song.albumArtUriString,
+                                    targetSize = targetSize,
                                     modifier = Modifier.clip(CircleShape),
                                     contentDescription = song.title
                                 )
@@ -153,6 +158,7 @@ fun PlaylistArtCollage(
                         ) {
                             AsyncArtworkImage(
                                 artworkUri = songs[0].albumArtUriString,
+                                targetSize = targetSize,
                                 modifier = Modifier
                                     .weight(1f)
                                     .aspectRatio(1f)
@@ -161,6 +167,7 @@ fun PlaylistArtCollage(
                             )
                             AsyncArtworkImage(
                                 artworkUri = songs[1].albumArtUriString,
+                                targetSize = targetSize,
                                 modifier = Modifier
                                     .weight(1f)
                                     .aspectRatio(1f)
@@ -174,6 +181,7 @@ fun PlaylistArtCollage(
                         ) {
                             AsyncArtworkImage(
                                 artworkUri = songs[2].albumArtUriString,
+                                targetSize = targetSize,
                                 modifier = Modifier
                                     .weight(1f)
                                     .aspectRatio(1f)
@@ -182,6 +190,7 @@ fun PlaylistArtCollage(
                             )
                             AsyncArtworkImage(
                                 artworkUri = songs[3].albumArtUriString,
+                                targetSize = targetSize,
                                 modifier = Modifier
                                     .weight(1f)
                                     .aspectRatio(1f)

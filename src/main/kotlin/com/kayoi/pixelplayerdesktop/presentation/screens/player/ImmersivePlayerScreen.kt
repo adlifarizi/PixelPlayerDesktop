@@ -2892,7 +2892,7 @@ private suspend fun loadBlurredBackdrop(uri: String): ImageBitmap? {
 
 private suspend fun decodeAndBlurBackdrop(uri: String): ImageBitmap? {
     val source = runCatching {
-        ArtworkLoader.loadArtwork(ArtworkCacheKey(uri, ArtworkSize.LARGE), 512)
+        ArtworkLoader.loadArtwork(ArtworkCacheKey(uri, ArtworkSize.LARGE, 512), 512)
     }.getOrNull() ?: return null
     return withContext(Dispatchers.Default) { blurBackdropBitmap(source) }
 }

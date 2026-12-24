@@ -18,4 +18,21 @@ data class MusicFolder(
     }
 
     fun collectAllSongs(): List<Song> = songs + subFolders.flatMap { it.collectAllSongs() }
+
+    fun collectAllSongs(limit: Int): List<Song> {
+        if (limit <= 0) return emptyList()
+        val result = ArrayList<Song>(limit)
+        fun traverse(folder: MusicFolder) {
+            for (song in folder.songs) {
+                if (result.size == limit) return
+                result.add(song)
+            }
+            for (subFolder in folder.subFolders) {
+                if (result.size == limit) return
+                traverse(subFolder)
+            }
+        }
+        traverse(this)
+        return result
+    }
 }

@@ -96,6 +96,8 @@ fun PlaylistsTab(
             else playlists.filter { it.name.contains(searchQuery, ignoreCase = true) }
         }
 
+        val songById = remember(songs) { songs.associateBy { it.id } }
+
         val playlistsListState = rememberLibraryTabListScrollState(
             key = "playlists:$searchQuery"
         )
@@ -239,8 +241,11 @@ fun PlaylistsTab(
                             key = { _, it -> it.id },
                             contentType = { _, _ -> "playlist_list_item" }
                         ) { index, pl ->
-                            val plSongs = remember(pl.songIds, songs) {
-                                songs.filter { pl.songIds.contains(it.id) }
+                            val previewSongs = remember(pl.songIds, songById) {
+                                pl.songIds.asSequence()
+                                    .mapNotNull { songById[it] }
+                                    .take(4)
+                                    .toList()
                             }
                             val isPinned = pl.id in pinnedPlaylistIds
                             val onTogglePin = remember(isPinned, pl) {
@@ -248,10 +253,11 @@ fun PlaylistsTab(
                             }
                             PlaylistListItem(
                                 playlist = pl,
-                                playlistSongs = plSongs,
+                                playlistSongs = previewSongs,
                                 customShape = ShapeCache.ConnectedGroup.getShape(index, filteredPlaylists.size),
                                 onClick = { onSelectPlaylist(pl.id) },
                                 onPlayClick = {
+                                    val plSongs = pl.songIds.mapNotNull { songById[it] }
                                     if (plSongs.isNotEmpty()) {
                                         viewModel.playSongs(plSongs, 0)
                                     }

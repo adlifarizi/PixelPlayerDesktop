@@ -10,14 +10,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 
 internal class LibraryTabScrollRegistry {
-    private val listStates = mutableMapOf<String, LazyListState>()
-    private val gridStates = mutableMapOf<String, LazyGridState>()
+    private val listStates = object : LinkedHashMap<String, LazyListState>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, LazyListState>?): Boolean {
+            return size > MAX_RETAINED_STATES_PER_KIND
+        }
+    }
+
+    private val gridStates = object : LinkedHashMap<String, LazyGridState>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, LazyGridState>?): Boolean {
+            return size > MAX_RETAINED_STATES_PER_KIND
+        }
+    }
 
     fun getListState(key: String): LazyListState =
         listStates.getOrPut(key) { LazyListState() }
 
     fun getGridState(key: String): LazyGridState =
         gridStates.getOrPut(key) { LazyGridState() }
+
+    private companion object {
+        const val MAX_RETAINED_STATES_PER_KIND = 16
+    }
 }
 
 internal val LocalLibraryTabScrollRegistry = staticCompositionLocalOf<LibraryTabScrollRegistry> {

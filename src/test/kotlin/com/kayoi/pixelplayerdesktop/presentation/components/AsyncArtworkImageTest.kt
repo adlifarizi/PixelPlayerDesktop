@@ -62,6 +62,23 @@ class AsyncArtworkImageTest {
     }
 
     @Test
+    fun testThumbnailCacheKeyIncludesTargetDimension() {
+        val cache = ArtworkMemoryCache(maxSizeBytes = 10 * 1024 * 1024L)
+        val lowDensityKey = ArtworkCacheKey("uri://track1", ArtworkSize.THUMBNAIL, 64)
+        val highDensityKey = ArtworkCacheKey("uri://track1", ArtworkSize.THUMBNAIL, 128)
+
+        val lowDensityBitmap = createFakeBitmap(64, 64)
+        val highDensityBitmap = createFakeBitmap(128, 128)
+
+        cache.put(lowDensityKey, lowDensityBitmap)
+        cache.put(highDensityKey, highDensityBitmap)
+
+        assertEquals(lowDensityBitmap, cache.get(lowDensityKey))
+        assertEquals(highDensityBitmap, cache.get(highDensityKey))
+        assertEquals(2, cache.entryCount())
+    }
+
+    @Test
     fun testByteWeightedEviction() {
         // 1 entry of 500x500 is 500 * 500 * 4 = 1,000,000 bytes.
         // Cache limit: 2,500,000 bytes (fits 2 entries, 3rd will evict first).

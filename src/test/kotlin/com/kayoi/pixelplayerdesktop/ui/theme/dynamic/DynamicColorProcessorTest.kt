@@ -11,6 +11,7 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 import kotlinx.coroutines.runBlocking
@@ -95,6 +96,26 @@ class DynamicColorProcessorTest {
             assertTrue(DynamicColorProcessor.memoryCacheSize() <= 256)
         } finally {
             tempFiles.forEach { it.delete() }
+            DynamicColorProcessor.clearCache()
+        }
+    }
+
+    @Test
+    fun testUriMemoryCacheRetainsExtractedScheme() = runBlocking {
+        DynamicColorProcessor.clearCache()
+        val image = BufferedImage(32, 32, BufferedImage.TYPE_INT_RGB)
+        val tempFile = File.createTempFile("memory_cache_art", ".png")
+        tempFile.deleteOnExit()
+        try {
+            ImageIO.write(image, "png", tempFile)
+            val extracted = DynamicColorProcessor.extractColorScheme(tempFile.absolutePath)
+            assertNotNull(extracted)
+            assertEquals(extracted, DynamicColorProcessor.getMemoryCachedColorScheme(tempFile.absolutePath))
+
+            DynamicColorProcessor.clearCache()
+            assertNull(DynamicColorProcessor.getMemoryCachedColorScheme(tempFile.absolutePath))
+        } finally {
+            tempFile.delete()
             DynamicColorProcessor.clearCache()
         }
     }

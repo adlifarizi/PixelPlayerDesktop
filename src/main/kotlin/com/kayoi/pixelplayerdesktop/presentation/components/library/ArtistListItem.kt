@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kayoi.pixelplayerdesktop.data.model.Artist
 import com.kayoi.pixelplayerdesktop.data.network.deezer.DeezerClient
+import com.kayoi.pixelplayerdesktop.presentation.components.ArtworkSize
 import com.kayoi.pixelplayerdesktop.presentation.components.AsyncArtworkImage
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
 
@@ -77,10 +78,10 @@ fun ArtistListItem(
     }
 
     LaunchedEffect(artist.name, fetchDeezerImages) {
-        if (resolvedImageUrl.isNullOrBlank() && artist.name.isNotBlank()) {
+        if (fetchDeezerImages && resolvedImageUrl.isNullOrBlank() && artist.name.isNotBlank()) {
             val fetched = DeezerClient.getArtistImageUrl(
                 artistName = artist.name,
-                fetchEnabled = fetchDeezerImages
+                fetchEnabled = true
             )
             if (!fetched.isNullOrBlank()) {
                 resolvedImageUrl = fetched
@@ -121,6 +122,7 @@ fun ArtistListItem(
                 if (!imageUri.isNullOrBlank()) {
                     AsyncArtworkImage(
                         artworkUri = imageUri,
+                        targetSize = ArtworkSize.THUMBNAIL,
                         shape = ShapeCache.ExpressiveAvatar,
                         placeholderIcon = Res.drawable.ic_artist,
                         placeholderIconSize = 24.dp,

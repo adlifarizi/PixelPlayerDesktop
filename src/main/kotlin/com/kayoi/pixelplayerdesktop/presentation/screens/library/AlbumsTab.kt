@@ -81,6 +81,7 @@ fun AlbumsTab(
         val allArtists by viewModel.artists.collectAsState()
         val currentAlbumSortOption by viewModel.libraryStateHolder.albumSortOption.collectAsState()
         val isAlbumsListView by viewModel.isAlbumsListView.collectAsState()
+        val isDynamicColorEnabled by viewModel.isDynamicColorEnabled.collectAsState()
         val storageFilter by viewModel.storageFilter.collectAsState()
         val quickAccessItems by viewModel.quickAccessItems.collectAsState()
         val pinnedAlbumIds = remember(quickAccessItems) {
@@ -92,6 +93,29 @@ fun AlbumsTab(
         val albumsListState = rememberLibraryTabListScrollState(
             key = "albums:list:$searchQuery"
         )
+        val artistsByName = remember(allArtists) {
+            buildMap<String, Artist> {
+                allArtists.forEach { artist ->
+                    putIfAbsent(artist.name.lowercase(), artist)
+                }
+            }
+        }
+        val resolveAlbumSongs: (Album) -> List<Song> = remember(songs) {
+            val cache = mutableMapOf<Album, List<Song>>()
+            val resolve: (Album) -> List<Song> = { album ->
+                cache.getOrPut(album) {
+                    songs.filter {
+                        (it.albumId != 0L && it.albumId == album.id) ||
+                        (it.album.equals(album.title, ignoreCase = true) && (album.artist.isBlank() || it.artist.equals(album.artist, ignoreCase = true)))
+                    }.sortedWith(
+                        compareBy<Song> { it.discNumber ?: 1 }
+                            .thenBy { if (it.trackNumber > 0) it.trackNumber else Int.MAX_VALUE }
+                            .thenBy { it.title.lowercase() }
+                    )
+                }
+            }
+            resolve
+        }
         var lastHandledAlbumSortKey by remember { mutableStateOf(currentAlbumSortOption.storageKey) }
         var pendingAlbumSortScrollReset by remember { mutableStateOf(false) }
 
@@ -161,19 +185,6 @@ fun AlbumsTab(
                     ((gridAvailableWidth + spacing) / (minSize + spacing)).toInt().coerceAtLeast(1)
                 }
 
-                val songsForAlbum: (Album) -> List<Song> = remember(songs) {
-                    { album ->
-                        songs.filter {
-                            (it.albumId != 0L && it.albumId == album.id) ||
-                            (it.album.equals(album.title, ignoreCase = true) && (album.artist.isBlank() || it.artist.equals(album.artist, ignoreCase = true)))
-                        }.sortedWith(
-                            compareBy<Song> { it.discNumber ?: 1 }
-                                .thenBy { if (it.trackNumber > 0) it.trackNumber else Int.MAX_VALUE }
-                                .thenBy { it.title.lowercase() }
-                        )
-                    }
-                }
-
                 if (isAlbumsListView) {
                     LazyColumn(
                         state = albumsListState,
@@ -186,10 +197,7 @@ fun AlbumsTab(
                             key = { _, it -> it.title + it.artist },
                             contentType = { _, _ -> "album_list_item" }
                         ) { index, album ->
-                            val albumSongs = remember(album, songs) { songsForAlbum(album) }
-                            val artist = remember(album.artist, allArtists) {
-                                allArtists.find { it.name.equals(album.artist, ignoreCase = true) }
-                            }
+                            val artist = artistsByName[album.artist.lowercase()]
                             val isPinned = album.id in pinnedAlbumIds
                             val onTogglePin = remember(isPinned, album) {
                                 { viewModel.togglePin("album_${album.id}", album.title, QuickAccessType.ALBUM, album.id.toString(), isPinned) }
@@ -197,16 +205,20 @@ fun AlbumsTab(
                             AlbumListItem(
                                 album = album,
                                 isDarkTheme = isDarkTheme,
+                                isDynamicColorEnabled = isDynamicColorEnabled,
                                 customShape = ShapeCache.ConnectedGroup.getShape(index, filteredAlbums.size),
                                 onClick = { onSelectAlbum(album) },
-                                onPlay = { viewModel.playSongs(albumSongs, 0) },
-                                onPlayNext = { viewModel.playSongsNext(albumSongs) },
-                                onAddToQueue = { viewModel.addSongsToQueue(albumSongs) },
+                                onPlay = { viewModel.playSongs(resolveAlbumSongs(album), 0) },
+                                onPlayNext = { viewModel.playSongsNext(resolveAlbumSongs(album)) },
+                                onAddToQueue = { viewModel.addSongsToQueue(resolveAlbumSongs(album)) },
                                 onAddToPlaylist = {
-                                    if (onAddSongsToPlaylist != null) {
-                                        onAddSongsToPlaylist(albumSongs)
-                                    } else if (onAddToPlaylist != null && albumSongs.isNotEmpty()) {
-                                        onAddToPlaylist(albumSongs.first())
+                                    if (onAddSongsToPlaylist != null || onAddToPlaylist != null) {
+                                        val albumSongs = resolveAlbumSongs(album)
+                                        if (onAddSongsToPlaylist != null) {
+                                            onAddSongsToPlaylist(albumSongs)
+                                        } else if (onAddToPlaylist != null && albumSongs.isNotEmpty()) {
+                                            onAddToPlaylist(albumSongs.first())
+                                        }
                                     }
                                 },
                                 onNavigateToArtist = if (artist != null && onNavigateToArtist != null) {
@@ -231,10 +243,7 @@ fun AlbumsTab(
                             key = { _, it -> it.title + it.artist },
                             contentType = { _, _ -> "album_grid_item" }
                         ) { index, album ->
-                            val albumSongs = remember(album, songs) { songsForAlbum(album) }
-                            val artist = remember(album.artist, allArtists) {
-                                allArtists.find { it.name.equals(album.artist, ignoreCase = true) }
-                            }
+                            val artist = artistsByName[album.artist.lowercase()]
                             val isPinned = album.id in pinnedAlbumIds
                             val onTogglePin = remember(isPinned, album) {
                                 { viewModel.togglePin("album_${album.id}", album.title, QuickAccessType.ALBUM, album.id.toString(), isPinned) }
@@ -242,16 +251,20 @@ fun AlbumsTab(
                             AlbumGridItem(
                                 album = album,
                                 isDarkTheme = isDarkTheme,
+                                isDynamicColorEnabled = isDynamicColorEnabled,
                                 customShape = ShapeCache.ConnectedGrid.getShape(index, filteredAlbums.size, gridColumnCount),
                                 onClick = { onSelectAlbum(album) },
-                                onPlay = { viewModel.playSongs(albumSongs, 0) },
-                                onPlayNext = { viewModel.playSongsNext(albumSongs) },
-                                onAddToQueue = { viewModel.addSongsToQueue(albumSongs) },
+                                onPlay = { viewModel.playSongs(resolveAlbumSongs(album), 0) },
+                                onPlayNext = { viewModel.playSongsNext(resolveAlbumSongs(album)) },
+                                onAddToQueue = { viewModel.addSongsToQueue(resolveAlbumSongs(album)) },
                                 onAddToPlaylist = {
-                                    if (onAddSongsToPlaylist != null) {
-                                        onAddSongsToPlaylist(albumSongs)
-                                    } else if (onAddToPlaylist != null && albumSongs.isNotEmpty()) {
-                                        onAddToPlaylist(albumSongs.first())
+                                    if (onAddSongsToPlaylist != null || onAddToPlaylist != null) {
+                                        val albumSongs = resolveAlbumSongs(album)
+                                        if (onAddSongsToPlaylist != null) {
+                                            onAddSongsToPlaylist(albumSongs)
+                                        } else if (onAddToPlaylist != null && albumSongs.isNotEmpty()) {
+                                            onAddToPlaylist(albumSongs.first())
+                                        }
                                     }
                                 },
                                 onNavigateToArtist = if (artist != null && onNavigateToArtist != null) {
