@@ -60,6 +60,7 @@ import org.jetbrains.compose.resources.painterResource as composePainterResource
 import com.kayoi.pixelplayerdesktop.di.appModules
 import com.kayoi.pixelplayerdesktop.generated.resources.Res
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray_macos
 import com.kayoi.pixelplayerdesktop.presentation.components.InputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalInputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
@@ -470,7 +471,7 @@ fun main(args: Array<String> = emptyArray()) {
     }
 
     Tray(
-        icon = composePainterResource(Res.drawable.ic_tray),
+        icon = composePainterResource(if (isMac) Res.drawable.ic_tray_macos else Res.drawable.ic_tray),
         tooltip = "PixelPlayer",
         onAction = {
             isWindowVisible = true
