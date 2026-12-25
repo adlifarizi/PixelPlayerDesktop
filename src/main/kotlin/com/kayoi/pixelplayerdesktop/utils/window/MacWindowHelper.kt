@@ -193,8 +193,9 @@ fun performMacNativeWindowDrag(window: Window): Boolean {
 }
 
 /**
- * Triggers native macOS minimize (`[NSWindow miniaturize:nil]`) so the Dock shows
- * a live window thumbnail instead of just the app icon.
+ * Triggers native macOS minimize (`[NSWindow performMiniaturize:nil]`, falling back
+ * to `miniaturize:`) so the Dock captures a live window thumbnail instead of only
+ * showing the app icon.
  */
 fun minimizeMacWindow(window: Window): Boolean {
     if (!Platform.isMac()) return false
@@ -202,8 +203,16 @@ fun minimizeMacWindow(window: Window): Boolean {
     val title = windowTitle(window)
     return runOnMacMainThread {
         val nsWindow = findNSWindowByTitle(rt, title) ?: return@runOnMacMainThread
-        val selMiniaturize = rt.sel_registerName("miniaturize:") ?: return@runOnMacMainThread
-        rt.objc_msgSend(nsWindow, selMiniaturize, Pointer.NULL)
+        // Clear any AWT-assigned miniwindowImage so macOS renders a live window thumbnail
+        // in the Dock (with the small app badge) instead of only the app icon.
+        rt.sel_registerName("setMiniwindowImage:")?.let { rt.objc_msgSend(nsWindow, it, Pointer.NULL) }
+        rt.sel_registerName("displayIfNeeded")?.let { rt.objc_msgSend(nsWindow, it) }
+        val selPerform = rt.sel_registerName("performMiniaturize:")
+        val selMiniaturize = rt.sel_registerName("miniaturize:")
+        val sel = if (selPerform != null) selPerform else selMiniaturize
+        if (sel != null) {
+            rt.objc_msgSend(nsWindow, sel, Pointer.NULL)
+        }
     }
 }
 
