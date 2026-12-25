@@ -739,13 +739,6 @@ fun main(args: Array<String> = emptyArray()) {
 
         if (isMac || showMenuBar) {
         MenuBar {
-            Menu(stringResource(Res.string.menu_file), mnemonic = 'F') {
-                Item(
-                    stringResource(Res.string.menu_close_window),
-                    shortcut = KeyShortcut(Key.W, meta = isMac, ctrl = !isMac),
-                    onClick = requestClose
-                )
-            }
             Menu(stringResource(Res.string.menu_edit), mnemonic = 'E') {
                 Item(
                     stringResource(Res.string.menu_search),
@@ -1317,13 +1310,6 @@ fun main(args: Array<String> = emptyArray()) {
 
             if (isMac || showMenuBar) {
         MenuBar {
-                Menu(stringResource(Res.string.menu_file), mnemonic = 'F') {
-                    Item(
-                        stringResource(Res.string.menu_close_window),
-                        shortcut = KeyShortcut(Key.W, meta = isMac, ctrl = !isMac),
-                        onClick = { playerViewModel.setMiniPlayerMode(false) }
-                    )
-                }
                 Menu(stringResource(Res.string.menu_view), mnemonic = 'V') {
                     Item(
                         stringResource(Res.string.menu_switch_to_full_player),
