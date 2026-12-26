@@ -3,8 +3,6 @@
 
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
-
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -23,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -35,6 +34,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
 
 @Composable
 fun WavySliderExpressive(
@@ -55,6 +56,10 @@ fun WavySliderExpressive(
 ) {
     var isDragging by remember { mutableStateOf(false) }
     var dragFraction by remember { mutableStateOf<Float?>(null) }
+    val currentValue by rememberUpdatedState(value)
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+    val currentOnValueChangeFinished by rememberUpdatedState(onValueChangeFinished)
+    val currentTrackEdgePadding by rememberUpdatedState(trackEdgePadding)
 
     val targetAmplitude = if (enabled && isPlaying && !isDragging) 1f else 0f
 
@@ -96,11 +101,11 @@ fun WavySliderExpressive(
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 detectTapGestures { offset ->
-                    val edgePadPx = trackEdgePadding.toPx()
+                    val edgePadPx = currentTrackEdgePadding.toPx()
                     val trackWidth = (size.width - 2f * edgePadPx).coerceAtLeast(1f)
                     val progress = ((offset.x - edgePadPx) / trackWidth).coerceIn(0f, 1f)
-                    onValueChange(progress)
-                    onValueChangeFinished?.invoke(progress)
+                    currentOnValueChange(progress)
+                    currentOnValueChangeFinished?.invoke(progress)
                 }
             }
             .pointerInput(enabled) {
@@ -108,17 +113,17 @@ fun WavySliderExpressive(
                 detectDragGestures(
                     onDragStart = { offset ->
                         isDragging = true
-                        val edgePadPx = trackEdgePadding.toPx()
+                        val edgePadPx = currentTrackEdgePadding.toPx()
                         val trackWidth = (size.width - 2f * edgePadPx).coerceAtLeast(1f)
                         val progress = ((offset.x - edgePadPx) / trackWidth).coerceIn(0f, 1f)
                         dragFraction = progress
-                        onValueChange(progress)
+                        currentOnValueChange(progress)
                     },
                     onDragEnd = {
                         isDragging = false
                         val finishedFraction = dragFraction
                         dragFraction = null
-                        onValueChangeFinished?.invoke(finishedFraction ?: value)
+                        currentOnValueChangeFinished?.invoke(finishedFraction ?: currentValue)
                     },
                     onDragCancel = {
                         isDragging = false
@@ -126,11 +131,11 @@ fun WavySliderExpressive(
                     },
                     onDrag = { change, _ ->
                         change.consume()
-                        val edgePadPx = trackEdgePadding.toPx()
+                        val edgePadPx = currentTrackEdgePadding.toPx()
                         val trackWidth = (size.width - 2f * edgePadPx).coerceAtLeast(1f)
                         val progress = ((change.position.x - edgePadPx) / trackWidth).coerceIn(0f, 1f)
                         dragFraction = progress
-                        onValueChange(progress)
+                        currentOnValueChange(progress)
                     }
                 )
             }

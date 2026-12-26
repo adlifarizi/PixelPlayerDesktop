@@ -22,6 +22,7 @@ interface MpvApi : Library {
     fun mpv_terminate_destroy(handle: Pointer)
     fun mpv_command(handle: Pointer, args: Array<String?>): Int
     fun mpv_command_string(handle: Pointer, args: String): Int
+    fun mpv_get_property(handle: Pointer, name: String, format: Int, data: Pointer): Int
     fun mpv_set_property(handle: Pointer, name: String, format: Int, data: Pointer): Int
     fun mpv_set_property_string(handle: Pointer, name: String, data: String): Int
     fun mpv_get_property_string(handle: Pointer, name: String): Pointer?

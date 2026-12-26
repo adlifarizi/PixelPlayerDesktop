@@ -3,10 +3,13 @@
 
 package com.kayoi.pixelplayerdesktop.data.player.mpv
 
-import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+
+import com.sun.jna.Memory
+import org.junit.jupiter.api.Test
 
 import com.kayoi.pixelplayerdesktop.domain.player.PlaybackState
 
@@ -25,8 +28,13 @@ class MpvAudioEngineTest {
             assertEquals(1.0f, engine.volume.value)
             assertFalse(engine.isMuted.value)
 
-            engine.setVolume(0.75f)
-            assertEquals(0.75f, engine.volume.value)
+            engine.setVolume(0.753f)
+            assertEquals(0.753f, engine.volume.value)
+            val player = assertNotNull(engine.getActivePlayerForTest())
+            Memory(Double.SIZE_BYTES.toLong()).use { volume ->
+                assertEquals(0, MpvApi.INSTANCE.mpv_get_property(player, "volume", MpvApi.MPV_FORMAT_DOUBLE, volume))
+                assertEquals(75.3, volume.getDouble(0), 0.001)
+            }
 
             engine.setMute(true)
             assertTrue(engine.isMuted.value)
@@ -37,6 +45,12 @@ class MpvAudioEngineTest {
             assertEquals(1.0f, engine.playbackSpeed.value)
             engine.setPlaybackSpeed(1.25f)
             assertEquals(1.25f, engine.playbackSpeed.value)
+            Memory(Double.SIZE_BYTES.toLong()).use { speed ->
+                for (handle in listOfNotNull(engine.getActivePlayerForTest(), engine.getStandbyPlayerForTest())) {
+                    assertEquals(0, MpvApi.INSTANCE.mpv_get_property(handle, "speed", MpvApi.MPV_FORMAT_DOUBLE, speed))
+                    assertEquals(1.25, speed.getDouble(0), 0.0001)
+                }
+            }
             engine.setPlaybackSpeed(1.0f)
             assertEquals(1.0f, engine.playbackSpeed.value)
 
@@ -61,6 +75,14 @@ class MpvAudioEngineTest {
             engine.release()
             assertTrue(engine.isClosed())
         }
+    }
+
+    @Test
+    fun testFilterNumberExpressions() {
+        assertEquals("15/10", filterNumberExpression(1.5f))
+        assertEquals("-05/10", filterNumberExpression(-0.5f))
+        assertEquals("000001/100000", filterNumberExpression(0.00001f))
+        assertEquals("10", filterNumberExpression(10f))
     }
 
     @Test
@@ -157,6 +179,111 @@ class MpvAudioEngineTest {
             wav.delete()
             engine.release()
             assertTrue(engine.isClosed())
+        }
+    }
+
+    @Test
+    fun testMutePauseAndResumePreserveVolume() {
+        val engine = runCatching { MpvAudioEngine() }.getOrNull() ?: return
+        val wav = createTinyWavFile(durationSec = 12.0)
+        try {
+            engine.setVolume(0.65f)
+            engine.play(wav.absolutePath)
+            var attempts = 0
+            while (engine.playbackState.value != PlaybackState.PLAYING && attempts < 20) {
+                Thread.sleep(50)
+                attempts++
+            }
+            assertEquals(PlaybackState.PLAYING, engine.playbackState.value)
+            val player = assertNotNull(engine.getActivePlayerForTest())
+            val api = MpvApi.INSTANCE
+
+            for (fadeEnabled in listOf(true, false)) {
+                engine.setAudioFadeOnPlayPause(fadeEnabled)
+                for (unmuteBeforeResume in listOf(true, false)) {
+                    engine.setMute(true)
+                    engine.pause()
+                    Thread.sleep(450)
+                    assertEquals("yes", api.getPropertyString(player, "pause"))
+                    if (unmuteBeforeResume) engine.setMute(false)
+                    engine.play()
+                    if (!unmuteBeforeResume) engine.setMute(false)
+                    Thread.sleep(450)
+                    assertEquals("no", api.getPropertyString(player, "pause"))
+                    assertEquals("no", api.getPropertyString(player, "mute"))
+                    Memory(Double.SIZE_BYTES.toLong()).use { volume ->
+                        assertEquals(0, api.mpv_get_property(player, "volume", MpvApi.MPV_FORMAT_DOUBLE, volume))
+                        assertEquals(65.0, volume.getDouble(0), 0.001)
+                    }
+                }
+            }
+
+            engine.setAudioFadeOnPlayPause(true)
+            engine.pause()
+            engine.setMute(true)
+            Thread.sleep(450)
+            assertEquals("yes", api.getPropertyString(player, "pause"))
+        } finally {
+            wav.delete()
+            engine.release()
+        }
+    }
+
+    @Test
+    fun testPlaybackChangesDuringFades() {
+        val engine = runCatching { MpvAudioEngine() }.getOrNull() ?: return
+        val wav = createTinyWavFile(durationSec = 12.0)
+        try {
+            engine.play(wav.absolutePath)
+            var attempts = 0
+            while (engine.playbackState.value != PlaybackState.PLAYING && attempts < 20) {
+                Thread.sleep(50)
+                attempts++
+            }
+            assertEquals(PlaybackState.PLAYING, engine.playbackState.value)
+            val player = assertNotNull(engine.getActivePlayerForTest())
+            val api = MpvApi.INSTANCE
+
+            engine.pause()
+            engine.setVolume(0.4f)
+            engine.seekTo(1500L)
+            Thread.sleep(450)
+            assertEquals("yes", api.getPropertyString(player, "pause"))
+            Memory(Double.SIZE_BYTES.toLong()).use { volume ->
+                assertEquals(0, api.mpv_get_property(player, "volume", MpvApi.MPV_FORMAT_DOUBLE, volume))
+                assertEquals(40.0, volume.getDouble(0), 0.001)
+            }
+
+            engine.play()
+            engine.setVolume(0.7f)
+            Thread.sleep(450)
+            assertEquals("no", api.getPropertyString(player, "pause"))
+            Memory(Double.SIZE_BYTES.toLong()).use { volume ->
+                assertEquals(0, api.mpv_get_property(player, "volume", MpvApi.MPV_FORMAT_DOUBLE, volume))
+                assertEquals(70.0, volume.getDouble(0), 0.001)
+            }
+
+            engine.pause()
+            engine.setAudioFadeOnPlayPause(false)
+            assertEquals("yes", api.getPropertyString(player, "pause"))
+            Thread.sleep(400)
+            assertEquals("yes", api.getPropertyString(player, "pause"))
+
+            engine.setAudioFadeOnPlayPause(true)
+            repeat(5) {
+                engine.play()
+                engine.pause()
+            }
+            engine.play()
+            Thread.sleep(450)
+            assertEquals("no", api.getPropertyString(player, "pause"))
+            Memory(Double.SIZE_BYTES.toLong()).use { volume ->
+                assertEquals(0, api.mpv_get_property(player, "volume", MpvApi.MPV_FORMAT_DOUBLE, volume))
+                assertEquals(70.0, volume.getDouble(0), 0.001)
+            }
+        } finally {
+            wav.delete()
+            engine.release()
         }
     }
 

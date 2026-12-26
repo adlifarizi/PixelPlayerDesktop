@@ -4,11 +4,13 @@
 package com.kayoi.pixelplayerdesktop.data.player.mpv
 
 import java.io.File
+import java.math.BigDecimal
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 import kotlin.math.abs
 
+import com.sun.jna.Memory
 import com.sun.jna.Platform
 import com.sun.jna.Pointer
 import com.sun.jna.Structure
@@ -31,6 +33,13 @@ import com.kayoi.pixelplayerdesktop.data.player.ReplayGainManager
 import com.kayoi.pixelplayerdesktop.domain.player.AudioDevice
 import com.kayoi.pixelplayerdesktop.domain.player.AudioEngine
 import com.kayoi.pixelplayerdesktop.domain.player.PlaybackState
+
+// FFmpeg parses decimal points according to the native locale, so use integer ratios.
+internal fun filterNumberExpression(value: Float): String {
+    val parts = BigDecimal(value.toString()).stripTrailingZeros().toPlainString().split('.')
+    if (parts.size == 1) return parts[0]
+    return "${parts[0]}${parts[1]}/1${"0".repeat(parts[1].length)}"
+}
 
 class MpvAudioEngine(
     private val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -162,8 +171,7 @@ class MpvAudioEngine(
         api.mpv_set_property_string(handle, "audio-client-name", "PixelPlayer")
         api.mpv_set_property_string(handle, "audio-pitch-correction", "yes")
         api.mpv_set_property_string(handle, "audio-fallback-to-null", "no")
-        val speedStr = String.format(java.util.Locale.US, "%.2f", _playbackSpeed.value)
-        api.mpv_set_property_string(handle, "speed", speedStr)
+        setDoubleProperty(handle, "speed", _playbackSpeed.value.toDouble())
 
         val aoDriver = when {
             Platform.isWindows() -> "wasapi"
@@ -346,20 +354,30 @@ class MpvAudioEngine(
     }
 
     private fun getEffectiveVolume(multiplier: Float = currentReplayGainMultiplier): Float {
-        if (_isMuted.value) return 0f
         val rawVol = _volume.value * multiplier
         return (rawVol * 100f).coerceIn(0f, 100f)
     }
 
+    private fun setDoubleProperty(handle: Pointer, name: String, value: Double): Int =
+        Memory(Double.SIZE_BYTES.toLong()).use { data ->
+            data.setDouble(0, value)
+            api.mpv_set_property(handle, name, MpvApi.MPV_FORMAT_DOUBLE, data)
+        }
+
     private fun setVolumeOnHandle(handle: Pointer?, volumePercent: Float) {
         if (handle == null || isClosed()) return
-        api.mpv_set_property_string(handle, "volume", volumePercent.coerceIn(0f, 100f).toString())
+        setDoubleProperty(handle, "volume", volumePercent.coerceIn(0f, 100f).toDouble())
     }
 
     private fun getVolumeOnHandle(handle: Pointer?): Float {
         if (handle == null || isClosed()) return 0f
-        val str = api.getPropertyString(handle, "volume") ?: return 0f
-        return str.toFloatOrNull() ?: 0f
+        return Memory(Double.SIZE_BYTES.toLong()).use { volume ->
+            if (api.mpv_get_property(handle, "volume", MpvApi.MPV_FORMAT_DOUBLE, volume) < 0) {
+                0f
+            } else {
+                volume.getDouble(0).toFloat()
+            }
+        }
     }
 
     private fun cancelCrossfade() {
@@ -485,14 +503,15 @@ class MpvAudioEngine(
                 val steps = 15
                 val stepDelay = durationMs / steps
                 for (i in 1..steps) {
-                    if (!isActive || isClosed()) break
-                    val progress = i.toFloat() / steps
-                    val currentStepVol = progress * targetVol
-                    setVolumeOnHandle(player, currentStepVol)
+                    synchronized(commandLock) {
+                        if (!isActive || isClosed()) return@launch
+                        val progress = i.toFloat() / steps
+                        setVolumeOnHandle(player, progress * getEffectiveVolume())
+                    }
                     delay(stepDelay)
                 }
-                if (!isClosed()) {
-                    setVolumeOnHandle(player, targetVol)
+                synchronized(commandLock) {
+                    if (isActive && !isClosed()) setVolumeOnHandle(player, getEffectiveVolume())
                 }
             }
         } catch (e: Exception) {
@@ -532,15 +551,18 @@ class MpvAudioEngine(
                 val steps = 15
                 val stepDelay = durationMs / steps
                 for (i in 1..steps) {
-                    if (!isActive || isClosed()) break
-                    val progress = i.toFloat() / steps
-                    val currentStepVol = startVol - progress * startVol
-                    setVolumeOnHandle(player, currentStepVol)
+                    synchronized(commandLock) {
+                        if (!isActive || isClosed()) return@launch
+                        val progress = i.toFloat() / steps
+                        setVolumeOnHandle(player, startVol * (1f - progress))
+                    }
                     delay(stepDelay)
                 }
-                if (!isClosed()) {
-                    api.mpv_set_property_string(player, "pause", "yes")
-                    setVolumeOnHandle(player, targetVol)
+                synchronized(commandLock) {
+                    if (isActive && !isClosed()) {
+                        api.mpv_set_property_string(player, "pause", "yes")
+                        setVolumeOnHandle(player, getEffectiveVolume())
+                    }
                 }
             }
         } catch (e: Exception) {
@@ -571,7 +593,6 @@ class MpvAudioEngine(
 
     override fun seekTo(positionMs: Long): Unit = synchronized(commandLock) {
         if (isClosed()) return
-        playPauseFadeJob?.cancel()
         if (_isCrossfading.value || activeCrossfadeSession != null) {
             cancelCrossfade()
         }
@@ -583,11 +604,14 @@ class MpvAudioEngine(
         } else {
             positionMs.coerceAtLeast(0L)
         }
+        val status = setDoubleProperty(player, "time-pos", clampedMs / 1000.0)
+        if (status < 0) {
+            _errorEvents.tryEmit("Failed to seek: ${api.mpv_error_string(status)}")
+            return
+        }
         if (pendingSeekPositionMs != null) {
             pendingSeekPositionMs = clampedMs
         }
-        val seconds = (clampedMs / 1000.0).toString()
-        api.mpv_command(player, arrayOf("seek", seconds, "absolute"))
         _currentPositionMs.value = clampedMs
         seekTargetMs = clampedMs
         seekSettleDeadlineMs = System.currentTimeMillis() + seekSettleWindowMs
@@ -596,14 +620,12 @@ class MpvAudioEngine(
     override fun setVolume(volume: Float): Unit = synchronized(commandLock) {
         if (isClosed()) return
         _volume.value = volume.coerceIn(0.0f, 1.0f)
-        playPauseFadeJob?.cancel()
         applyEffectiveVolume()
     }
 
     override fun setMute(muted: Boolean): Unit = synchronized(commandLock) {
         if (isClosed()) return
         _isMuted.value = muted
-        playPauseFadeJob?.cancel()
         val (player, standby) = playerPair.get()
         val muteStr = if (muted) "yes" else "no"
         player?.let { api.mpv_set_property_string(it, "mute", muteStr) }
@@ -615,11 +637,10 @@ class MpvAudioEngine(
         val clamped = speed.coerceIn(0.25f, 3.0f)
         if (_playbackSpeed.value == clamped) return
         _playbackSpeed.value = clamped
-        val speedStr = String.format(java.util.Locale.US, "%.2f", clamped)
         val (player, standby) = playerPair.get()
-        player?.let { api.mpv_set_property_string(it, "speed", speedStr) }
+        player?.let { setDoubleProperty(it, "speed", clamped.toDouble()) }
         if (!_isCrossfading.value) {
-            standby?.let { api.mpv_set_property_string(it, "speed", speedStr) }
+            standby?.let { setDoubleProperty(it, "speed", clamped.toDouble()) }
         }
     }
 
@@ -654,10 +675,13 @@ class MpvAudioEngine(
 
     override fun setAudioFadeOnPlayPause(enabled: Boolean): Unit = synchronized(commandLock) {
         isAudioFadeOnPlayPauseEnabled = enabled
-        if (!enabled) {
+        if (!enabled && playPauseFadeJob?.isActive == true) {
             playPauseFadeJob?.cancel()
             val (player, _) = playerPair.get()
             if (player != null && !isClosed()) {
+                if (_playbackState.value == PlaybackState.PAUSED) {
+                    api.mpv_set_property_string(player, "pause", "yes")
+                }
                 setVolumeOnHandle(player, getEffectiveVolume())
             }
         }
@@ -674,13 +698,14 @@ class MpvAudioEngine(
             val filterList = mutableListOf<String>()
 
             if (equalizerPreamp != 0f) {
-                filterList.add("volume=volume=${equalizerPreamp}dB")
+                val preamp = filterNumberExpression(equalizerPreamp)
+                filterList.add("volume=volume=exp(($preamp)*log(10)/20)")
             }
 
             frequencies.forEachIndexed { index, freq ->
                 val gain = equalizerBands.getOrElse(index) { 0f }
                 if (gain != 0f) {
-                    filterList.add("equalizer=f=$freq:width_type=o:w=1:g=$gain")
+                    filterList.add("equalizer=f=$freq:width_type=o:w=1:g=${filterNumberExpression(gain)}")
                 }
             }
             if (filterList.isEmpty()) "" else filterList.joinToString(",")
@@ -834,8 +859,7 @@ class MpvAudioEngine(
 
             val effectiveSpeed = (targetSpeed ?: _playbackSpeed.value).coerceIn(0.25f, 3.0f)
             _playbackSpeed.value = effectiveSpeed
-            val speedStr = String.format(java.util.Locale.US, "%.2f", effectiveSpeed)
-            api.mpv_set_property_string(incomingPlayer, "speed", speedStr)
+            setDoubleProperty(incomingPlayer, "speed", effectiveSpeed.toDouble())
 
             setVolumeOnHandle(incomingPlayer, 0f)
             val cmdStatus = api.mpv_command(incomingPlayer, arrayOf("loadfile", validPath, "replace"))
