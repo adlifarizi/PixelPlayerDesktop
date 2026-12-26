@@ -607,10 +607,12 @@ private fun QuickAccessSidebarNavItem(
     var resolvedArtworkUri by remember(artworkUri) { mutableStateOf(artworkUri) }
 
     LaunchedEffect(item.targetKey, item.type, displayTitle, fetchDeezerImages) {
-        if (item.type == QuickAccessType.ARTIST && displayTitle.isNotBlank()) {
+        if (fetchDeezerImages && item.type == QuickAccessType.ARTIST &&
+            resolvedArtworkUri.isNullOrBlank() && displayTitle.isNotBlank()
+        ) {
             val fetched = DeezerClient.getArtistImageUrl(
                 artistName = displayTitle,
-                fetchEnabled = fetchDeezerImages
+                fetchEnabled = true
             )
             if (!fetched.isNullOrBlank()) {
                 resolvedArtworkUri = fetched
@@ -705,7 +707,7 @@ private fun QuickAccessSidebarNavItem(
                         val shape = if (item.type == QuickAccessType.ARTIST) CircleShape else RoundedCornerShape(6.dp)
                         AsyncArtworkImage(
                             artworkUri = currentArtworkUri,
-                            targetSize = ArtworkSize.SMALL,
+                            targetSize = ArtworkSize.THUMBNAIL,
                             shape = shape,
                             placeholderIcon = iconResource,
                             placeholderIconSize = 14.dp,

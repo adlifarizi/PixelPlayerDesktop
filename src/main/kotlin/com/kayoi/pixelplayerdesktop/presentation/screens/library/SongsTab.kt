@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,7 +57,9 @@ fun SongsTab(
     val colors = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val currentSongSortOption by viewModel.libraryStateHolder.songSortOption.collectAsState()
-    val songsListState = rememberLazyListState()
+    val songsListState = rememberLibraryTabListScrollState(
+        key = "${if (isLikedTab) "liked" else "songs"}:$searchQuery"
+    )
     var lastHandledSongSortKey by remember { mutableStateOf(currentSongSortOption.storageKey) }
     var pendingSongSortScrollReset by remember { mutableStateOf(false) }
 

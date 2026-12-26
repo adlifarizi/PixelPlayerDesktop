@@ -57,6 +57,11 @@ object DynamicColorProcessor {
             return size > MAX_MEMORY_CACHE_ENTRIES
         }
     }
+    private val uriMemoryCache = object : LinkedHashMap<String, ColorSchemePair>(MAX_MEMORY_CACHE_ENTRIES, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, ColorSchemePair>?): Boolean {
+            return size > MAX_MEMORY_CACHE_ENTRIES
+        }
+    }
     private val seedDiskCache = ConcurrentHashMap<String, Int>()
     private val extractionSemaphore = Semaphore(4)
     private val inFlightJobs = ConcurrentHashMap<String, Deferred<ColorSchemePair?>>()
@@ -110,6 +115,34 @@ object DynamicColorProcessor {
         return "${file.absolutePath}@${file.lastModified()}|${paletteStyle.storageKey}|acc_$colorAccuracyLevel"
     }
 
+    private fun buildUriKey(pathOrUri: String, paletteStyle: AlbumArtPaletteStyle, colorAccuracyLevel: Int): String {
+        return "$pathOrUri|${paletteStyle.storageKey}|acc_$colorAccuracyLevel"
+    }
+
+    fun getMemoryCachedColorScheme(
+        pathOrUri: String?,
+        paletteStyle: AlbumArtPaletteStyle = defaultPaletteStyle,
+        colorAccuracyLevel: Int = defaultColorAccuracyLevel
+    ): ColorSchemePair? {
+        if (pathOrUri.isNullOrBlank()) return null
+        val key = buildUriKey(pathOrUri, paletteStyle, colorAccuracyLevel)
+        synchronized(memoryCacheLock) {
+            return uriMemoryCache[key]
+        }
+    }
+
+    private fun putUriMemoryCache(
+        pathOrUri: String,
+        paletteStyle: AlbumArtPaletteStyle,
+        colorAccuracyLevel: Int,
+        scheme: ColorSchemePair
+    ) {
+        val key = buildUriKey(pathOrUri, paletteStyle, colorAccuracyLevel)
+        synchronized(memoryCacheLock) {
+            uriMemoryCache[key] = scheme
+        }
+    }
+
     private fun md5(input: String): String {
         val md = MessageDigest.getInstance("MD5")
         return md.digest(input.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
@@ -147,10 +180,14 @@ object DynamicColorProcessor {
         paletteStyle: AlbumArtPaletteStyle = defaultPaletteStyle,
         colorAccuracyLevel: Int = defaultColorAccuracyLevel
     ): ColorSchemePair? {
-        val file = resolveFile(pathOrUri) ?: return null
+        val source = pathOrUri?.takeIf { it.isNotBlank() } ?: return null
+        val file = resolveFile(source) ?: return null
         val fullKey = buildFullKey(file, paletteStyle, colorAccuracyLevel)
         synchronized(memoryCacheLock) {
-            memoryCache[fullKey]?.let { return it }
+            memoryCache[fullKey]?.let {
+                uriMemoryCache[buildUriKey(source, paletteStyle, colorAccuracyLevel)] = it
+                return it
+            }
         }
 
         val seedKey = buildSeedKey(file, colorAccuracyLevel)
@@ -158,6 +195,7 @@ object DynamicColorProcessor {
         val scheme = generateColorSchemeFromSeed(Color(cachedArgb), paletteStyle)
         synchronized(memoryCacheLock) {
             memoryCache[fullKey] = scheme
+            uriMemoryCache[buildUriKey(source, paletteStyle, colorAccuracyLevel)] = scheme
         }
         return scheme
     }
@@ -198,7 +236,11 @@ object DynamicColorProcessor {
     ): ColorSchemePair? {
         val file = resolveFile(pathOrUri)
         if (file != null) {
-            return extractColorScheme(file, paletteStyle, colorAccuracyLevel)
+            val scheme = extractColorScheme(file, paletteStyle, colorAccuracyLevel)
+            if (scheme != null) {
+                putUriMemoryCache(pathOrUri, paletteStyle, colorAccuracyLevel, scheme)
+            }
+            return scheme
         }
 
         if (pathOrUri.startsWith("navidrome_cover://") ||
@@ -213,11 +255,15 @@ object DynamicColorProcessor {
 
                 if (bytes != null && bytes.isNotEmpty()) {
                     val resolvedFile = resolveFile(pathOrUri)
-                    if (resolvedFile != null) {
+                    val scheme = if (resolvedFile != null) {
                         extractColorScheme(resolvedFile, paletteStyle, colorAccuracyLevel)
                     } else {
                         extractColorScheme(bytes, paletteStyle, colorAccuracyLevel)
                     }
+                    if (scheme != null) {
+                        putUriMemoryCache(pathOrUri, paletteStyle, colorAccuracyLevel, scheme)
+                    }
+                    scheme
                 } else null
             } catch (_: Exception) {
                 null
@@ -301,8 +347,10 @@ object DynamicColorProcessor {
 
             val result = generateColorSchemeFromSeed(seedColor, paletteStyle)
             val fullKey = buildFullKey(file, paletteStyle, colorAccuracyLevel)
+            val uriKey = buildUriKey(file.absolutePath, paletteStyle, colorAccuracyLevel)
             synchronized(memoryCacheLock) {
                 memoryCache[fullKey] = result
+                uriMemoryCache[uriKey] = result
             }
             result
         } catch (e: Exception) {
@@ -344,6 +392,7 @@ object DynamicColorProcessor {
     fun clearCache() {
         synchronized(memoryCacheLock) {
             memoryCache.clear()
+            uriMemoryCache.clear()
         }
         seedDiskCache.clear()
         runCatching {

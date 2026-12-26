@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -79,6 +80,8 @@ import com.kayoi.pixelplayerdesktop.presentation.screens.library.ArtistDetailScr
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.ArtistsTab
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.FolderDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.FoldersTab
+import com.kayoi.pixelplayerdesktop.presentation.screens.library.LibraryTabScrollRegistry
+import com.kayoi.pixelplayerdesktop.presentation.screens.library.LocalLibraryTabScrollRegistry
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.PlaylistDetailScreen
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.PlaylistsTab
 import com.kayoi.pixelplayerdesktop.presentation.screens.library.SongsTab
@@ -140,6 +143,7 @@ fun MainAppScaffold(
         }
     }
     val saveableStateHolder = rememberSaveableStateHolder()
+    val libraryTabScrollRegistry = remember { LibraryTabScrollRegistry() }
 
     LaunchedEffect(Unit) {
         viewModel.updateStateHolder?.runStartupCheckIfNeeded()
@@ -212,24 +216,26 @@ fun MainAppScaffold(
             .background(MaterialTheme.colorScheme.background)
     ) {
         if (keepShellBehindPlayerTransition) {
-            saveableStateHolder.SaveableStateProvider("main-shell") {
-                MainAppShell(
-                    viewModel = viewModel,
-                    nav = nav,
-                    backDispatcher = backDispatcher,
-                    state = state,
-                    playlists = playlists,
-                    albums = albums,
-                    artists = artists,
-                    quickAccessItems = quickAccessItems,
-                    showShortcutsDialog = showShortcutsDialog,
-                    showQuickAccessLimitDialog = showQuickAccessLimitDialog,
-                    searchFocusRequester = searchFocusRequester,
-                    onSearchFocusChange = onSearchFocusChange,
-                    isQueueSidePanelOpen = isQueueSidePanelOpen,
-                    onToggleQueueSidePanel = onToggleQueueSidePanel,
-                    onCloseQueueSidePanel = onCloseQueueSidePanel
-                )
+            CompositionLocalProvider(LocalLibraryTabScrollRegistry provides libraryTabScrollRegistry) {
+                saveableStateHolder.SaveableStateProvider("main-shell") {
+                    MainAppShell(
+                        viewModel = viewModel,
+                        nav = nav,
+                        backDispatcher = backDispatcher,
+                        state = state,
+                        playlists = playlists,
+                        albums = albums,
+                        artists = artists,
+                        quickAccessItems = quickAccessItems,
+                        showShortcutsDialog = showShortcutsDialog,
+                        showQuickAccessLimitDialog = showQuickAccessLimitDialog,
+                        searchFocusRequester = searchFocusRequester,
+                        onSearchFocusChange = onSearchFocusChange,
+                        isQueueSidePanelOpen = isQueueSidePanelOpen,
+                        onToggleQueueSidePanel = onToggleQueueSidePanel,
+                        onCloseQueueSidePanel = onCloseQueueSidePanel
+                    )
+                }
             }
         }
 
