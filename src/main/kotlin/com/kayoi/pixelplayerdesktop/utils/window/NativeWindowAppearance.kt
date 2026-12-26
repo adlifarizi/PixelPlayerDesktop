@@ -75,7 +75,11 @@ private fun applyMacOsAppearance(window: Window, darkTheme: Boolean) {
     if (window is RootPaneContainer) {
         val appearance = if (darkTheme) "NSAppearanceNameDarkAqua" else "NSAppearanceNameAqua"
         window.rootPane.putClientProperty("apple.awt.windowAppearance", appearance)
+        window.rootPane.putClientProperty("apple.awt.fullWindowContent", true)
+        window.rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
+        window.rootPane.putClientProperty("apple.awt.windowTitleVisible", false)
     }
+    hideMacTrafficLights(window)
 }
 
 private fun applyWindowsAppearance(window: Window, darkTheme: Boolean) {

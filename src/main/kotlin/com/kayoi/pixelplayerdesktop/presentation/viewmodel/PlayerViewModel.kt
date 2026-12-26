@@ -193,6 +193,7 @@ class PlayerViewModel(
     val audioFadeOnPlayPause = playbackStateHolder.audioFadeOnPlayPause
     val showQueueHistory = playbackStateHolder.showQueueHistory
     val closeToTray = playbackStateHolder.closeToTray
+    val showMenuBar = playbackStateHolder.showMenuBar
     val selectedAudioDevice = playbackStateHolder.selectedAudioDevice
     val availableAudioDevices = playbackStateHolder.availableAudioDevices
     val equalizerEnabled = playbackStateHolder.equalizerEnabled
@@ -210,6 +211,7 @@ class PlayerViewModel(
     fun setAudioFadeOnPlayPause(enabled: Boolean) = playbackStateHolder.setAudioFadeOnPlayPause(enabled)
     fun setShowQueueHistory(show: Boolean) = playbackStateHolder.setShowQueueHistory(show)
     fun setCloseToTray(enabled: Boolean) = playbackStateHolder.setCloseToTray(enabled)
+    fun setShowMenuBar(enabled: Boolean) = playbackStateHolder.setShowMenuBar(enabled)
     fun setSelectedAudioDevice(device: String) = playbackStateHolder.setSelectedAudioDevice(device)
     fun refreshAudioDevices() = playbackStateHolder.refreshAudioDevices()
     fun setEqualizerEnabled(enabled: Boolean) = playbackStateHolder.setEqualizerEnabled(enabled)

@@ -161,4 +161,26 @@
     <string name="setup_prefs_hint">Tu peux personnaliser ton thème, tes réglages audio et tes services en ligne à tout moment dans les Paramètres.</string>
     <string name="setup_ready_title">Tout est prêt !</string>
     <string name="setup_ready_desc">Clique ci-dessous pour lancer l'indexation de ta bibliothèque et profiter de ta collection.</string>
+    <string name="menu_file">Fichier</string>
+    <string name="menu_close_window">Fermer la fenêtre</string>
+    <string name="menu_edit">Édition</string>
+    <string name="menu_search">Rechercher</string>
+    <string name="menu_view">Présentation</string>
+    <string name="menu_switch_to_full_player">Passer au lecteur complet</string>
+    <string name="menu_switch_to_mini_player">Passer au mini-lecteur</string>
+    <string name="menu_toggle_full_screen">Activer/désactiver le plein écran</string>
+    <string name="menu_controls">Commandes</string>
+    <string name="menu_play">Lecture</string>
+    <string name="menu_pause">Pause</string>
+    <string name="menu_next_track">Morceau suivant</string>
+    <string name="menu_previous_track">Morceau précédent</string>
+    <string name="menu_window">Fenêtre</string>
+    <string name="menu_minimize">Réduire</string>
+    <string name="menu_zoom">Réduire/agrandir</string>
+    <string name="menu_maximize">Agrandir</string>
+    <string name="menu_move_window_left">Placer la fenêtre à gauche de l’écran</string>
+    <string name="menu_move_window_right">Placer la fenêtre à droite de l’écran</string>
+    <string name="menu_bring_all_to_front">Tout ramener au premier plan</string>
+    <string name="menu_show_main_window">Afficher la fenêtre principale</string>
+    <string name="menu_help">Aide</string>
 </resources>

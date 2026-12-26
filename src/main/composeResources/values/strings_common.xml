@@ -161,4 +161,26 @@
     <string name="setup_prefs_hint">You can customize your theme, audio settings, and online services anytime in Settings.</string>
     <string name="setup_ready_title">Everything is Ready!</string>
     <string name="setup_ready_desc">Click below to begin indexing your library and enjoy your collection.</string>
+    <string name="menu_file">File</string>
+    <string name="menu_close_window">Close Window</string>
+    <string name="menu_edit">Edit</string>
+    <string name="menu_search">Search</string>
+    <string name="menu_view">View</string>
+    <string name="menu_switch_to_full_player">Switch to Full Player</string>
+    <string name="menu_switch_to_mini_player">Switch to Mini Player</string>
+    <string name="menu_toggle_full_screen">Toggle Full Screen</string>
+    <string name="menu_controls">Controls</string>
+    <string name="menu_play">Play</string>
+    <string name="menu_pause">Pause</string>
+    <string name="menu_next_track">Next Track</string>
+    <string name="menu_previous_track">Previous Track</string>
+    <string name="menu_window">Window</string>
+    <string name="menu_minimize">Minimize</string>
+    <string name="menu_zoom">Zoom</string>
+    <string name="menu_maximize">Maximize</string>
+    <string name="menu_move_window_left">Move Window to Left Side of Screen</string>
+    <string name="menu_move_window_right">Move Window to Right Side of Screen</string>
+    <string name="menu_bring_all_to_front">Bring All to Front</string>
+    <string name="menu_show_main_window">Show Main Window</string>
+    <string name="menu_help">Help</string>
 </resources>

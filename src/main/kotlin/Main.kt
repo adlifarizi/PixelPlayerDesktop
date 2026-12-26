@@ -41,20 +41,26 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.input.key.KeyShortcut
+import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowDecoration
 import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import androidx.navigationevent.NavigationEventHandler
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.painterResource as composePainterResource
 
 import com.kayoi.pixelplayerdesktop.di.appModules
 import com.kayoi.pixelplayerdesktop.generated.resources.Res
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray_macos
 import com.kayoi.pixelplayerdesktop.presentation.components.InputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.LocalInputFocusTracker
 import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
@@ -100,6 +106,16 @@ import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowAppearance
 import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowMinimize
 import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowTransition
 import com.kayoi.pixelplayerdesktop.utils.window.AwtWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.minimizeMacWindow
+import com.kayoi.pixelplayerdesktop.utils.window.moveMacWindowToLeftHalf
+import com.kayoi.pixelplayerdesktop.utils.window.moveMacWindowToRightHalf
+import com.kayoi.pixelplayerdesktop.utils.window.performMacNativeWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.promoteMacMiniToPanel
+import com.kayoi.pixelplayerdesktop.utils.window.registerMacWindowsMenu
+import com.kayoi.pixelplayerdesktop.utils.window.restoreMacMiniFromPanel
+import com.kayoi.pixelplayerdesktop.utils.window.setMacAlwaysOnTop
+import com.kayoi.pixelplayerdesktop.utils.window.setMacMiniPanelSize
+import com.kayoi.pixelplayerdesktop.utils.window.toggleMacFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.enterWindowFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.exitWindowFullscreen
 import com.kayoi.pixelplayerdesktop.utils.window.installWindowsWindowFrame
@@ -277,10 +293,25 @@ fun main(args: Array<String> = emptyArray()) {
     AppShutdownCoordinator.registerShutdownHook()
     FileKit.init("com.kayoi.pixelplayerdesktop")
     application {
+        val windowPrefs = remember { java.util.prefs.Preferences.userNodeForPackage(WindowPlacement::class.java).node("pixelplayer-main-window") }
         val windowState = rememberWindowState(
-            placement = WindowPlacement.Maximized,
-            width = 1100.dp,
-            height = 800.dp
+            placement = if (windowPrefs.getBoolean("maximized", true)) {
+                WindowPlacement.Maximized
+            } else {
+                WindowPlacement.Floating
+            },
+            position = if (windowPrefs.getInt("x", Int.MIN_VALUE) != Int.MIN_VALUE &&
+                windowPrefs.getInt("y", Int.MIN_VALUE) != Int.MIN_VALUE
+            ) {
+                WindowPosition.Absolute(
+                    windowPrefs.getInt("x", 0).dp,
+                    windowPrefs.getInt("y", 0).dp
+                )
+            } else {
+                WindowPosition.PlatformDefault
+            },
+            width = windowPrefs.getInt("width", 1100).coerceAtLeast(600).dp,
+            height = windowPrefs.getInt("height", 800).coerceAtLeast(400).dp
         )
 
         LaunchedEffect(Unit) {
@@ -309,6 +340,7 @@ fun main(args: Array<String> = emptyArray()) {
     val queue by playerViewModel.queue.collectAsState()
     val playerInfo by playerViewModel.playerInfo.collectAsState()
     val closeToTray by playerViewModel.closeToTray.collectAsState()
+    val showMenuBar by playerViewModel.showMenuBar.collectAsState()
     val isMiniPlayerMode by playerViewModel.isMiniPlayerMode.collectAsState()
     val isMiniPlayerAlwaysOnTop by playerViewModel.isMiniPlayerAlwaysOnTop.collectAsState()
     val isImmersivePlayerOpen by playerViewModel.isImmersivePlayerOpen.collectAsState()
@@ -395,6 +427,7 @@ fun main(args: Array<String> = emptyArray()) {
     }
 
     val isWindows = remember { System.getProperty("os.name").startsWith("Windows", ignoreCase = true) }
+    val isMac = remember { System.getProperty("os.name").contains("mac", ignoreCase = true) }
 
     // Windows keeps a real frame and only hides its caption (see WindowsWindowFrame.kt), which
     // is what gives the drag the native snap previews and layouts flyout. Everywhere else the
@@ -477,49 +510,47 @@ fun main(args: Array<String> = emptyArray()) {
         }
     }
 
-    if (closeToTray) {
-        Tray(
-            icon = composePainterResource(Res.drawable.ic_tray),
-            tooltip = "PixelPlayer",
-            onAction = {
-                isWindowVisible = true
-                windowState.isMinimized = false
-            },
-            menu = {
-                Item(
-                    text = "Open PixelPlayer",
-                    onClick = {
-                        isWindowVisible = true
-                        windowState.isMinimized = false
-                    }
-                )
-                Item(
-                    text = if (isMiniPlayerMode) "Switch to Full Player" else "Switch to Mini Player",
-                    onClick = {
-                        isWindowVisible = true
-                        playerViewModel.toggleMiniPlayerMode()
-                    }
-                )
-                Item(
-                    text = if (playerInfo.isPlaying) "Pause" else "Play",
-                    onClick = { playerViewModel.togglePlayPause() }
-                )
-                Item(
-                    text = "Next",
-                    onClick = { playerViewModel.playNext() }
-                )
-                Item(
-                    text = "Previous",
-                    onClick = { playerViewModel.playPrevious() }
-                )
-                Separator()
-                Item(
-                    text = "Quit",
-                    onClick = exitApp
-                )
-            }
-        )
-    }
+    Tray(
+        icon = composePainterResource(if (isMac) Res.drawable.ic_tray_macos else Res.drawable.ic_tray),
+        tooltip = "PixelPlayer",
+        onAction = {
+            isWindowVisible = true
+            windowState.isMinimized = false
+        },
+        menu = {
+            Item(
+                text = "Open PixelPlayer",
+                onClick = {
+                    isWindowVisible = true
+                    windowState.isMinimized = false
+                }
+            )
+            Item(
+                text = if (isMiniPlayerMode) "Switch to Full Player" else "Switch to Mini Player",
+                onClick = {
+                    isWindowVisible = true
+                    playerViewModel.toggleMiniPlayerMode()
+                }
+            )
+            Item(
+                text = if (playerInfo.isPlaying) "Pause" else "Play",
+                onClick = { playerViewModel.togglePlayPause() }
+            )
+            Item(
+                text = "Next",
+                onClick = { playerViewModel.playNext() }
+            )
+            Item(
+                text = "Previous",
+                onClick = { playerViewModel.playPrevious() }
+            )
+            Separator()
+            Item(
+                text = "Quit",
+                onClick = exitApp
+            )
+        }
+    )
 
     // Closing the window hides it to the tray when that is enabled, and quits otherwise. The
     // custom frame's close button goes through the same door.
@@ -542,7 +573,7 @@ fun main(args: Array<String> = emptyArray()) {
         // what keeps snapping, the maximize animation and the resize border native. Elsewhere
         // the frame goes and Compose's edge resizers take over, which is why the thickness is
         // only about the grab band.
-        decoration = if (usesNativeFrame) {
+        decoration = if (usesNativeFrame || isMac) {
             WindowDecoration.SystemDefault
         } else {
             WindowDecoration.Undecorated(resizerThickness = 6.dp)
@@ -556,6 +587,13 @@ fun main(args: Array<String> = emptyArray()) {
             val isModifier = keyEvent.isCtrlPressed || keyEvent.isMetaPressed
             if (keyEvent.type == KeyEventType.KeyDown) {
                 when {
+                    isModifier && keyEvent.key == Key.Comma -> {
+                        if (playerViewModel.isImmersivePlayerOpen.value) {
+                            playerViewModel.exitImmersivePlayer()
+                        }
+                        navigator.navigate(DesktopNavTarget.Settings())
+                        true
+                    }
                     isModifier && keyEvent.key == Key.K -> {
                         if (playerViewModel.isImmersivePlayerOpen.value) {
                             // The search bar lives in the shell behind the stage; in the stage
@@ -698,6 +736,196 @@ fun main(args: Array<String> = emptyArray()) {
             }
          }
     ) {
+        DisposableEffect(Unit) {
+            if (java.awt.Desktop.isDesktopSupported()) {
+                val desktop = java.awt.Desktop.getDesktop()
+                if (desktop.isSupported(java.awt.Desktop.Action.APP_PREFERENCES)) {
+                    desktop.setPreferencesHandler {
+                        SwingUtilities.invokeLater {
+                            if (playerViewModel.isImmersivePlayerOpen.value) {
+                                playerViewModel.exitImmersivePlayer()
+                            }
+                            playerViewModel.setMiniPlayerMode(false)
+                            isWindowVisible = true
+                            windowState.isMinimized = false
+                            navigator.navigate(DesktopNavTarget.Settings())
+                        }
+                    }
+                }
+                if (desktop.isSupported(java.awt.Desktop.Action.APP_ABOUT)) {
+                    desktop.setAboutHandler {
+                        SwingUtilities.invokeLater {
+                            if (playerViewModel.isImmersivePlayerOpen.value) {
+                                playerViewModel.exitImmersivePlayer()
+                            }
+                            playerViewModel.setMiniPlayerMode(false)
+                            isWindowVisible = true
+                            windowState.isMinimized = false
+                            navigator.navigate(DesktopNavTarget.Settings(section = SettingsSection.ABOUT))
+                        }
+                    }
+                }
+            }
+            onDispose {}
+        }
+
+        val windowMenuTitle = stringResource(Res.string.menu_window)
+        LaunchedEffect(windowMenuTitle) {
+            if (isMac) {
+                // Allow Compose Desktop's AWT MenuBar to populate [NSApp mainMenu] first.
+                delay(250L)
+                registerMacWindowsMenu(windowMenuTitle)
+            }
+        }
+
+        if (isMac || showMenuBar) {
+        MenuBar {
+            Menu(stringResource(Res.string.menu_edit), mnemonic = 'E') {
+                Item(
+                    stringResource(Res.string.menu_search),
+                    shortcut = KeyShortcut(Key.K, meta = isMac, ctrl = !isMac),
+                    onClick = {
+                        if (playerViewModel.isImmersivePlayerOpen.value) {
+                            playerViewModel.requestImmersiveLyricsSearch()
+                        } else {
+                            searchFocusRequester.requestFocus()
+                        }
+                    }
+                )
+                if (!isMac) {
+                    Separator()
+                    Item(
+                        stringResource(Res.string.settings_title),
+                        shortcut = KeyShortcut(Key.Comma, ctrl = true),
+                        onClick = {
+                            if (playerViewModel.isImmersivePlayerOpen.value) {
+                                playerViewModel.exitImmersivePlayer()
+                            }
+                            navigator.navigate(DesktopNavTarget.Settings())
+                        }
+                    )
+                }
+            }
+            Menu(stringResource(Res.string.menu_view), mnemonic = 'V') {
+                Item(
+                    if (isMiniPlayerMode) {
+                        stringResource(Res.string.menu_switch_to_full_player)
+                    } else {
+                        stringResource(Res.string.menu_switch_to_mini_player)
+                    },
+                    shortcut = KeyShortcut(Key.M, meta = isMac, ctrl = !isMac, shift = true),
+                    onClick = { playerViewModel.toggleMiniPlayerMode() }
+                )
+                Separator()
+                Item(
+                    stringResource(Res.string.menu_toggle_full_screen),
+                    shortcut = if (isMac) {
+                        KeyShortcut(Key.F, ctrl = true, meta = true)
+                    } else {
+                        KeyShortcut(Key.F11)
+                    },
+                    onClick = {
+                        if (isMac) {
+                            toggleMacFullscreen(window)
+                        } else {
+                            windowState.placement =
+                                if (windowState.placement == WindowPlacement.Fullscreen) {
+                                    WindowPlacement.Floating
+                                } else {
+                                    WindowPlacement.Fullscreen
+                                }
+                        }
+                    }
+                )
+            }
+            Menu(stringResource(Res.string.menu_controls), mnemonic = 'C') {
+                Item(
+                    if (playerInfo.isPlaying) {
+                        stringResource(Res.string.menu_pause)
+                    } else {
+                        stringResource(Res.string.menu_play)
+                    },
+                    shortcut = KeyShortcut(Key.Spacebar),
+                    onClick = { playerViewModel.togglePlayPause() }
+                )
+                Item(
+                    stringResource(Res.string.menu_next_track),
+                    shortcut = KeyShortcut(Key.DirectionRight, meta = isMac, ctrl = !isMac),
+                    onClick = { playerViewModel.playNext() }
+                )
+                Item(
+                    stringResource(Res.string.menu_previous_track),
+                    shortcut = KeyShortcut(Key.DirectionLeft, meta = isMac, ctrl = !isMac),
+                    onClick = { playerViewModel.playPrevious() }
+                )
+            }
+            Menu(stringResource(Res.string.menu_window), mnemonic = 'W') {
+                Item(
+                    stringResource(Res.string.menu_minimize),
+                    shortcut = KeyShortcut(Key.M, meta = isMac, ctrl = !isMac),
+                    onClick = {
+                        if (isMac) {
+                            minimizeMacWindow(window)
+                        } else if (!applyNativeWindowMinimize(window)) {
+                            windowState.isMinimized = true
+                        }
+                    }
+                )
+                Item(
+                    if (isMac) stringResource(Res.string.menu_zoom) else stringResource(Res.string.menu_maximize),
+                    onClick = {
+                        if (isMac) {
+                            toggleMacFullscreen(window)
+                        } else if (windowState.placement == WindowPlacement.Maximized) {
+                            windowState.placement = WindowPlacement.Floating
+                        } else {
+                            windowState.placement = WindowPlacement.Maximized
+                        }
+                    }
+                )
+                if (isMac) {
+                    Separator()
+                    Item(
+                        stringResource(Res.string.menu_move_window_left),
+                        onClick = { moveMacWindowToLeftHalf(window) }
+                    )
+                    Item(
+                        stringResource(Res.string.menu_move_window_right),
+                        onClick = { moveMacWindowToRightHalf(window) }
+                    )
+                    Separator()
+                    Item(
+                        stringResource(Res.string.menu_bring_all_to_front),
+                        onClick = {
+                            window.toFront()
+                            window.requestFocus()
+                        }
+                    )
+                }
+                Separator()
+                Item(
+                    stringResource(Res.string.menu_show_main_window),
+                    onClick = {
+                        isWindowVisible = true
+                        windowState.isMinimized = false
+                    }
+                )
+            }
+            Menu(stringResource(Res.string.menu_help), mnemonic = 'H') {
+                Item(
+                    "PixelPlayer Desktop",
+                    enabled = isMac.not(),
+                    onClick = {
+                        if (playerViewModel.isImmersivePlayerOpen.value) {
+                            playerViewModel.exitImmersivePlayer()
+                        }
+                        navigator.navigate(DesktopNavTarget.Settings(section = SettingsSection.ABOUT))
+                    }
+                )
+            }
+        }
+        }
+
         // Hide the caption of the real frame before the window is first shown, so the bar the
         // app paints is the only title bar there is.
         DisposableEffect(window, usesNativeFrame) {
@@ -787,13 +1015,26 @@ fun main(args: Array<String> = emptyArray()) {
             window.addWindowStateListener(windowStateListener)
 
             val componentListener = object : ComponentAdapter() {
+                private fun saveWindowBounds() {
+                    val isMax = windowState.placement == WindowPlacement.Maximized
+                    windowPrefs.putBoolean("maximized", isMax)
+                    if (!isMax && windowState.placement == WindowPlacement.Floating) {
+                        windowPrefs.putInt("x", window.x)
+                        windowPrefs.putInt("y", window.y)
+                        windowPrefs.putInt("width", window.width)
+                        windowPrefs.putInt("height", window.height)
+                    }
+                    runCatching { windowPrefs.flush() }
+                }
                 override fun componentMoved(e: ComponentEvent?) {
                     updateMaximizedBounds()
                     // Keep the minimum size in sync with the monitor's DPI.
                     applyMinimumContentSize()
+                    saveWindowBounds()
                 }
                 override fun componentResized(e: ComponentEvent?) {
                     updateMaximizedBounds()
+                    saveWindowBounds()
                 }
             }
             window.addComponentListener(componentListener)
@@ -860,6 +1101,8 @@ fun main(args: Array<String> = emptyArray()) {
             AwtWindowDrag(
                 window = window,
                 canStart = { windowState.placement != WindowPlacement.Fullscreen },
+                snapping = false,
+                nativeMove = if (isMac) ({ performMacNativeWindowDrag(window) }) else null,
                 restoreFromMaximized = {
                     if (windowState.placement == WindowPlacement.Maximized) {
                         windowState.placement = WindowPlacement.Floating
@@ -887,12 +1130,24 @@ fun main(args: Array<String> = emptyArray()) {
             // asynchronous fullscreen exit is still settling.
             isFullscreen = isImmersivePlayerOpen && windowState.placement == WindowPlacement.Fullscreen,
             onMinimize = {
-                if (!applyNativeWindowMinimize(window)) {
+                if (isMac) {
+                    if (!minimizeMacWindow(window)) {
+                        windowState.isMinimized = true
+                    }
+                } else if (!applyNativeWindowMinimize(window)) {
                     windowState.isMinimized = true
                 }
             },
             onToggleMaximize = {
-                if (windowState.placement == WindowPlacement.Maximized) {
+                if (isMac) {
+                    if (!toggleMacFullscreen(window)) {
+                        if (windowState.placement == WindowPlacement.Maximized) {
+                            restoreWindow()
+                        } else {
+                            maximizeWindow()
+                        }
+                    }
+                } else if (windowState.placement == WindowPlacement.Maximized) {
                     restoreWindow()
                 } else {
                     maximizeWindow()
@@ -988,11 +1243,11 @@ fun main(args: Array<String> = emptyArray()) {
             icon = painterResource("icons/icon.png"),
             state = miniWindowState,
             alwaysOnTop = isMiniPlayerAlwaysOnTop,
-            resizable = true,
+            resizable = !isMac,
             // Same treatment as the main window: on Windows the caption is hidden while the
             // frame — and with it the native resize border and shadow — stays; elsewhere the
             // frame goes entirely and Compose keeps the edge resizers.
-            decoration = if (usesNativeFrame) {
+            decoration = if (usesNativeFrame || isMac) {
                 WindowDecoration.SystemDefault
             } else {
                 WindowDecoration.Undecorated(resizerThickness = 4.dp)
@@ -1086,6 +1341,84 @@ fun main(args: Array<String> = emptyArray()) {
             // The window frame is taller than the bar it contains by the title bar / borders,
             // so the bar's own content height is measured off the insets.
             var decorationDp by remember(window) { mutableStateOf(0f) }
+            val miniWindowMenuTitle = stringResource(Res.string.menu_window)
+            LaunchedEffect(miniWindowMenuTitle) {
+                if (isMac) {
+                    delay(250L)
+                    registerMacWindowsMenu(miniWindowMenuTitle)
+                }
+            }
+
+            if (isMac || showMenuBar) {
+        MenuBar {
+                Menu(stringResource(Res.string.menu_view), mnemonic = 'V') {
+                    Item(
+                        stringResource(Res.string.menu_switch_to_full_player),
+                        shortcut = KeyShortcut(Key.M, meta = isMac, ctrl = !isMac, shift = true),
+                        onClick = { playerViewModel.setMiniPlayerMode(false) }
+                    )
+                }
+                Menu(stringResource(Res.string.menu_controls), mnemonic = 'C') {
+                    Item(
+                        if (playerInfo.isPlaying) {
+                            stringResource(Res.string.menu_pause)
+                        } else {
+                            stringResource(Res.string.menu_play)
+                        },
+                        shortcut = KeyShortcut(Key.Spacebar),
+                        onClick = { playerViewModel.togglePlayPause() }
+                    )
+                    Item(
+                        stringResource(Res.string.menu_next_track),
+                        shortcut = KeyShortcut(Key.DirectionRight, meta = isMac, ctrl = !isMac),
+                        onClick = { playerViewModel.playNext() }
+                    )
+                    Item(
+                        stringResource(Res.string.menu_previous_track),
+                        shortcut = KeyShortcut(Key.DirectionLeft, meta = isMac, ctrl = !isMac),
+                        onClick = { playerViewModel.playPrevious() }
+                    )
+                }
+                Menu(miniWindowMenuTitle, mnemonic = 'W') {
+                    Item(
+                        stringResource(Res.string.menu_minimize),
+                        shortcut = KeyShortcut(Key.M, meta = isMac, ctrl = !isMac),
+                        onClick = {
+                            if (isMac) {
+                                minimizeMacWindow(window)
+                            } else if (!applyNativeWindowMinimize(window)) {
+                                miniWindowState.isMinimized = true
+                            }
+                        }
+                    )
+                    Separator()
+                    Item(
+                        stringResource(Res.string.menu_show_main_window),
+                        onClick = {
+                            playerViewModel.setMiniPlayerMode(false)
+                            isWindowVisible = true
+                            windowState.isMinimized = false
+                        }
+                    )
+                }
+            }
+            }
+
+            LaunchedEffect(window, isMiniPlayerAlwaysOnTop) {
+                if (isMac) {
+                    delay(150L)
+                    promoteMacMiniToPanel(window, isMiniPlayerAlwaysOnTop)
+                }
+            }
+
+            DisposableEffect(window) {
+                if (isMac) {
+                    onDispose { restoreMacMiniFromPanel() }
+                } else {
+                    onDispose {}
+                }
+            }
+
             DisposableEffect(window) {
                 fun updateDecoration() {
                     val insets = window.insets ?: Insets(0, 0, 0, 0)
@@ -1207,7 +1540,11 @@ fun main(args: Array<String> = emptyArray()) {
                     targetValue = targetDp,
                     animationSpec = tween(durationMs, easing = FastOutSlowInEasing)
                 ) {
-                    miniWindowState.size = DpSize(width, value.roundToInt().dp)
+                    val h = value.roundToInt()
+                    miniWindowState.size = DpSize(width, h.dp)
+                    if (isMac) {
+                        setMacMiniPanelSize(width.value.toDouble(), h.toDouble())
+                    }
                 }
             }
 
@@ -1234,10 +1571,11 @@ fun main(args: Array<String> = emptyArray()) {
                             // exposes no new area, so there is no strip to cover here.
                             val width = miniWindowState.size.width
                             lyricsReveal.animateTo(0f, tween(DRAWER_CONCEAL_MS)) {
-                                miniWindowState.size = DpSize(
-                                    width,
-                                    drawerWindowHeightDp(value, panelFullDp).dp
-                                )
+                                val h = drawerWindowHeightDp(value, panelFullDp)
+                                miniWindowState.size = DpSize(width, h.dp)
+                                if (isMac) {
+                                    setMacMiniPanelSize(width.value.toDouble(), h.toDouble())
+                                }
                             }
                         }
                     } finally {
@@ -1302,7 +1640,11 @@ fun main(args: Array<String> = emptyArray()) {
                 drag = remember(window, usesNativeFrame) {
                     // No edge snapping: the mini player is a size the user chose, so dragging
                     // it to a screen edge must move it there, not throw it into half the screen.
-                    AwtWindowDrag(window = window, snapping = false)
+                    AwtWindowDrag(
+                        window = window,
+                        snapping = false,
+                        nativeMove = if (isMac) ({ performMacNativeWindowDrag(window) }) else null
+                    )
                 }
             )
 

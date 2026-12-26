@@ -58,6 +58,7 @@ data class UserSettings(
     val audioFadeOnPlayPause: Boolean = true,
     val showQueueHistory: Boolean = true,
     val closeToTray: Boolean = false,
+    val showMenuBar: Boolean = false,
     val selectedAudioDevice: String = "auto",
     val equalizerEnabled: Boolean = false,
     val equalizerPreset: String = "flat",

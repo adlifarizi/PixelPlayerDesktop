@@ -485,12 +485,41 @@ tasks.register("setupMpvMacos") {
     }
 }
 
+tasks.register("buildMacPanelDylib") {
+    val srcFile = project.file("native/macos/PixelPlayerPanel.m")
+    val outFile = project.file("src/main/resources-packaged/macos/libPixelPlayerPanel.dylib")
+    inputs.file(srcFile)
+    outputs.file(outFile)
+    onlyIf {
+        org.gradle.internal.os.OperatingSystem.current().isMacOsX && srcFile.exists()
+    }
+    doLast {
+        outFile.parentFile.mkdirs()
+        val process = ProcessBuilder(
+            "clang",
+            "-framework", "Cocoa",
+            "-framework", "QuartzCore",
+            "-shared",
+            "-fPIC",
+            "-arch", "arm64",
+            "-arch", "x86_64",
+            "-o", outFile.absolutePath,
+            srcFile.absolutePath
+        ).inheritIO().start()
+        val exitCode = process.waitFor()
+        if (exitCode != 0) {
+            throw GradleException("clang failed to build libPixelPlayerPanel.dylib (exit code $exitCode)")
+        }
+        println("Built universal libPixelPlayerPanel.dylib -> ${outFile.absolutePath}")
+    }
+}
+
 tasks.matching {
     it.name.contains("Resource", ignoreCase = true) ||
     it.name.startsWith("package") ||
     it.name == "createDistributable"
 }.configureEach {
-    if (name != "setupMpvWindows" && name != "setupMpvLinux" && name != "setupMpvMacos") {
+    if (name != "setupMpvWindows" && name != "setupMpvLinux" && name != "setupMpvMacos" && name != "buildMacPanelDylib") {
         val os = org.gradle.internal.os.OperatingSystem.current()
         if (os.isWindows) {
             dependsOn("setupMpvWindows")
@@ -498,6 +527,7 @@ tasks.matching {
             dependsOn("setupMpvLinux")
         } else if (os.isMacOsX) {
             dependsOn("setupMpvMacos")
+            dependsOn("buildMacPanelDylib")
         }
     }
 }

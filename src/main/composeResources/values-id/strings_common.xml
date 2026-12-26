@@ -159,4 +159,26 @@
     <string name="setup_prefs_hint">Kamu dapat menyesuaikan tema, pengaturan audio, dan layanan online kapan saja di Pengaturan.</string>
     <string name="setup_ready_title">Semuanya Siap!</string>
     <string name="setup_ready_desc">Klik di bawah untuk mulai mengindeks library dan menikmati koleksimu.</string>
+    <string name="menu_file">Berkas</string>
+    <string name="menu_close_window">Tutup Jendela</string>
+    <string name="menu_edit">Sunting</string>
+    <string name="menu_search">Cari</string>
+    <string name="menu_view">Tampilan</string>
+    <string name="menu_switch_to_full_player">Beralih ke Pemutar Penuh</string>
+    <string name="menu_switch_to_mini_player">Beralih ke Pemutar Mini</string>
+    <string name="menu_toggle_full_screen">Alihkan Layar Penuh</string>
+    <string name="menu_controls">Kontrol</string>
+    <string name="menu_play">Putar</string>
+    <string name="menu_pause">Jeda</string>
+    <string name="menu_next_track">Trek Berikutnya</string>
+    <string name="menu_previous_track">Trek Sebelumnya</string>
+    <string name="menu_window">Jendela</string>
+    <string name="menu_minimize">Perkecil</string>
+    <string name="menu_zoom">Perbesar</string>
+    <string name="menu_maximize">Maksimalkan</string>
+    <string name="menu_move_window_left">Pindahkan Jendela ke Sisi Kiri Layar</string>
+    <string name="menu_move_window_right">Pindahkan Jendela ke Sisi Kanan Layar</string>
+    <string name="menu_bring_all_to_front">Bawa Semua ke Depan</string>
+    <string name="menu_show_main_window">Tampilkan Jendela Utama</string>
+    <string name="menu_help">Bantuan</string>
 </resources>

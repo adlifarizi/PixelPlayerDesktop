@@ -162,4 +162,26 @@
     <string name="setup_prefs_hint">Puedes personalizar el tema, los ajustes de audio y los servicios en línea en cualquier momento en Ajustes.</string>
     <string name="setup_ready_title">¡Todo listo!</string>
     <string name="setup_ready_desc">Haz clic abajo para empezar a indexar tu biblioteca y disfrutar de tu colección.</string>
+    <string name="menu_file">Archivo</string>
+    <string name="menu_close_window">Cerrar ventana</string>
+    <string name="menu_edit">Edición</string>
+    <string name="menu_search">Buscar</string>
+    <string name="menu_view">Visualización</string>
+    <string name="menu_switch_to_full_player">Cambiar al reproductor completo</string>
+    <string name="menu_switch_to_mini_player">Cambiar al minireproductor</string>
+    <string name="menu_toggle_full_screen">Usar pantalla completa</string>
+    <string name="menu_controls">Controles</string>
+    <string name="menu_play">Reproducir</string>
+    <string name="menu_pause">Pausa</string>
+    <string name="menu_next_track">Pista siguiente</string>
+    <string name="menu_previous_track">Pista anterior</string>
+    <string name="menu_window">Ventana</string>
+    <string name="menu_minimize">Minimizar</string>
+    <string name="menu_zoom">Zoom</string>
+    <string name="menu_maximize">Maximizar</string>
+    <string name="menu_move_window_left">Mover ventana a la izquierda de la pantalla</string>
+    <string name="menu_move_window_right">Mover ventana a la derecha de la pantalla</string>
+    <string name="menu_bring_all_to_front">Traer todo al frente</string>
+    <string name="menu_show_main_window">Mostrar ventana principal</string>
+    <string name="menu_help">Ayuda</string>
 </resources>

@@ -473,4 +473,6 @@
     <string name="settings_search_desc_application_version_developer_links_buil">Version de l'application, liens des développeurs, détails de build et licences open source</string>
     <string name="settings_search_desc_export_and_restore_playlists_favorites_l">Exporte et restaure tes playlists, favoris, paroles et paramètres avec des fichiers .pxpl</string>
     <string name="settings_search_desc_choose_app_language">Choisis la langue d'affichage de l'application</string>
+    <string name="settings_show_menu_bar_title">Afficher la barre de menus</string>
+    <string name="settings_show_menu_bar_subtitle">Afficher la barre de menus supérieure avec les actions de lecture et de fenêtre</string>
 </resources>

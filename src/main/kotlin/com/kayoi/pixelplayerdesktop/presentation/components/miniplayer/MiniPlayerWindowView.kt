@@ -191,22 +191,7 @@ fun MiniPlayerWindowView(
             val panelFullPx = with(LocalDensity.current) { lyricsPanelHeight.roundToPx() }
             val effectiveBarHeight = if (showLyricsPanel) barHeight.coerceAtMost(maxHeight) else maxHeight
 
-            Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
-                if (showLyricsPanel) {
-                    // Measured at full height once; only the revealed part is reported.
-                    MiniPlayerLyricsPanel(
-                        viewModel = viewModel,
-                        playerInfo = playerInfo,
-                        colors = colors,
-                        fullHeightPx = panelFullPx,
-                        revealFraction = revealFraction,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .offset(y = effectiveBarHeight)
-                            .reveal(panelFullPx, revealFraction)
-                    )
-                }
-
+            Column(modifier = Modifier.fillMaxSize().clipToBounds()) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -283,6 +268,20 @@ fun MiniPlayerWindowView(
                             )
                         }
                     }
+                }
+
+                if (showLyricsPanel) {
+                    // Measured at full height once; only the revealed part is reported.
+                    MiniPlayerLyricsPanel(
+                        viewModel = viewModel,
+                        playerInfo = playerInfo,
+                        colors = colors,
+                        fullHeightPx = panelFullPx,
+                        revealFraction = revealFraction,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .reveal(panelFullPx, revealFraction)
+                    )
                 }
             }
         }
