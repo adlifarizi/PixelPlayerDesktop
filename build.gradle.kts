@@ -288,7 +288,8 @@ compose.desktop {
                 "jdk.security.auth",
                 "jdk.crypto.ec",
                 "jdk.net",
-                "java.instrument"
+                "java.instrument",
+                "jdk.httpserver"
             )
             appResourcesRootDir.set(project.layout.projectDirectory.dir("src/main/resources-packaged"))
 

@@ -205,6 +205,7 @@ internal fun getLicenseText(item: LicenseNotice, fallbackOflText: String): Strin
         "gpl" in license -> "licenses/texts/GPL-3.0.txt"
         "apache" in license -> "licenses/texts/Apache-2.0.txt"
         "mit" in license -> "licenses/texts/MIT.txt"
+        "boost" in license -> "licenses/texts/BSL-1.0.txt"
         "bsd" in license -> "licenses/texts/BSD-3-Clause.txt"
         "icu" in license || "unicode" in license -> "licenses/texts/ICU.txt"
         "ofl" in license || "font" in license || item.category == LicenseCategory.FONTS ->

@@ -52,6 +52,7 @@ class LinuxMprisMediaSessionController(
 
     init {
         connection = DBusConnectionBuilder.forSessionBus().build()
+        connection.exportObject(OBJECT_PATH, mprisAdapter)
         claimedBusName = try {
             connection.requestBusName(preferredBusName)
             preferredBusName
@@ -60,8 +61,6 @@ class LinuxMprisMediaSessionController(
             connection.requestBusName(fallback)
             fallback
         }
-
-        connection.exportObject(OBJECT_PATH, mprisAdapter)
     }
 
     override fun updateMetadata(metadata: MediaMetadata) {
