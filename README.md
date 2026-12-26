@@ -120,7 +120,7 @@ On Windows, if fullscreen triggers a Skiko Direct3D error (`skiko-windows-x64.dl
 | --- | --- |
 | **Operating System** | macOS 12+ (Apple Silicon & Intel), Linux (Ubuntu, Fedora, Arch, etc.), or Windows 10/11 (64-bit) |
 | **macOS Runtime** | `libmpv` is bundled into release packages or resolved via Homebrew (`brew install mpv`) |
-| **Windows Runtime** | `libmpv` is automatically bundled in release installers and portable archives. No separate installation required. |
+| **Windows Runtime** | `libmpv` and the Vulkan loader (`vulkan-1.dll`) are automatically bundled in release installers and portable archives. No separate installation required. |
 | **Linux Runtime** | `libmpv` runtime libraries (`sudo apt install libmpv2 mpv` on Debian/Ubuntu, `sudo dnf install mpv-libs` on Fedora, or distro equivalent) |
 | **Build Toolchain** | JDK 21 (for building from source) |
 

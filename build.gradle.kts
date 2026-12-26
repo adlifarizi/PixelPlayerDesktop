@@ -1,4 +1,5 @@
 import java.net.URI
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -341,32 +342,60 @@ compose.desktop {
 
 tasks.register("setupMpvWindows") {
     group = "mpv"
-    description = "Downloads and bundles libmpv for Windows x64"
+    description = "Downloads and bundles libmpv and Vulkan loader for Windows x64"
     val targetDir = layout.projectDirectory.dir("src/main/resources-packaged/windows/mpv").asFile
-    val mpvUrl = "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261021/mpv-dev-x86_64-20261021-git-e471496c56.7z"
+    val mpvRelease = "20261210"
+    val mpvUrl = "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/$mpvRelease/mpv-dev-x86_64-$mpvRelease-git-afd386480c.7z"
+    val mpvSha256 = "9F7CB0C52E4E1297AA5AB2E33FE59273B81646A8D93B9361042D8D4C875D3AF5"
+    val vulkanVersion = "1.4.363.0"
+    val vulkanUrl = "https://sdk.lunarg.com/sdk/download/$vulkanVersion/windows/VulkanRT-X64-$vulkanVersion-Components.zip"
+    val vulkanSha256 = "A25A927AA8B9F0371048F1861CF88AC3B9BC9B1FB332C42D897C8AB32695769A"
     val downloadDir = layout.buildDirectory.dir("downloads").get().asFile
-    val archiveFile = downloadDir.resolve("mpv-dev-x86_64.7z")
+    val mpvArchiveFile = downloadDir.resolve("mpv-dev-x86_64-$mpvRelease.7z")
+    val vulkanArchiveFile = downloadDir.resolve("VulkanRT-X64-$vulkanVersion-Components.zip")
+    val expectedBundleVersion = "$mpvRelease+$vulkanVersion"
+    val bundleMarker = targetDir.resolve("bundle-version.txt")
 
     outputs.dir(targetDir)
     onlyIf {
-        !targetDir.resolve("libmpv-2.dll").exists()
+        !targetDir.resolve("libmpv-2.dll").exists() ||
+            !targetDir.resolve("vulkan-1.dll").exists() ||
+            !bundleMarker.exists() ||
+            bundleMarker.readText().trim() != expectedBundleVersion
     }
 
     doLast {
         downloadDir.mkdirs()
         targetDir.mkdirs()
-        if (!archiveFile.exists()) {
-            println("Downloading libmpv Windows x64 from $mpvUrl...")
-            val tempFile = downloadDir.resolve("mpv-dev-x86_64.7z.part")
+
+        fun sha256(file: File): String =
+            MessageDigest.getInstance("SHA-256")
+                .digest(file.readBytes())
+                .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+
+        fun downloadIfMissing(url: String, file: File, expectedSha256: String) {
+            if (file.exists()) {
+                if (sha256(file).equals(expectedSha256, ignoreCase = true)) return
+                file.delete()
+            }
+            println("Downloading ${file.name} from $url...")
+            val tempFile = file.resolveSibling("${file.name}.part")
             tempFile.delete()
-            URI(mpvUrl).toURL().openStream().use { input ->
+            URI(url).toURL().openStream().use { input ->
                 tempFile.outputStream().use { output -> input.copyTo(output) }
             }
-            if (!tempFile.renameTo(archiveFile)) {
-                tempFile.copyTo(archiveFile, overwrite = true)
+            if (!sha256(tempFile).equals(expectedSha256, ignoreCase = true)) {
+                tempFile.delete()
+                throw GradleException("SHA-256 mismatch for ${file.name}")
+            }
+            if (!tempFile.renameTo(file)) {
+                tempFile.copyTo(file, overwrite = true)
                 tempFile.delete()
             }
         }
+
+        downloadIfMissing(mpvUrl, mpvArchiveFile, mpvSha256)
+        downloadIfMissing(vulkanUrl, vulkanArchiveFile, vulkanSha256)
 
         val candidates = listOf(
             "7z",
@@ -382,17 +411,22 @@ tasks.register("setupMpvWindows") {
             }
         } ?: throw GradleException("7-Zip (7z) not found. Please install 7-Zip (e.g. 'winget install 7zip.7zip' or https://www.7-zip.org/)")
 
-        println("Extracting libmpv to $targetDir...")
-        val cmd = listOf(sevenZip, "e", "-y", archiveFile.absolutePath, "-o${targetDir.absolutePath}", "libmpv-2.dll")
-        val process = ProcessBuilder(cmd).redirectErrorStream(true).start()
-        val output = process.inputStream.bufferedReader().readText()
-        val exitCode = process.waitFor()
-        if (exitCode != 0) {
-            archiveFile.delete()
-            throw GradleException("Failed to extract libmpv archive with 7z (exit code $exitCode):\n$output")
+        fun extract(archive: File, vararg entries: String) {
+            println("Extracting ${entries.joinToString()} from ${archive.name} to $targetDir...")
+            val cmd = listOf(sevenZip, "e", "-y", archive.absolutePath, "-o${targetDir.absolutePath}", *entries)
+            val process = ProcessBuilder(cmd).redirectErrorStream(true).start()
+            val output = process.inputStream.bufferedReader().readText()
+            val exitCode = process.waitFor()
+            if (exitCode != 0) {
+                archive.delete()
+                throw GradleException("Failed to extract ${archive.name} with 7z (exit code $exitCode):\n$output")
+            }
         }
 
-        println("libmpv Windows bundled successfully.")
+        extract(mpvArchiveFile, "libmpv-2.dll")
+        extract(vulkanArchiveFile, "VulkanRT-X64-$vulkanVersion-Components/x64/vulkan-1.dll")
+        bundleMarker.writeText("$expectedBundleVersion\n")
+        println("libmpv and Vulkan loader Windows bundled successfully.")
     }
 }
 

@@ -23,7 +23,8 @@ Native runtime audio engine:
 
 | Component | Source / Repository | License |
 | --- | --- | --- |
-| libmpv (`libmpv.so.2`, `mpv-2.dll`) | `https://github.com/mpv-player/mpv` | LGPL-2.1-or-later / GPL-2.0-or-later |
+| libmpv (`libmpv.so.2`, `libmpv-2.dll`) | `https://github.com/mpv-player/mpv` | LGPL-2.1-or-later / GPL-2.0-or-later |
+| Vulkan Loader (`vulkan-1.dll`, Windows) | `https://github.com/KhronosGroup/Vulkan-Loader` (LunarG Vulkan Runtime 1.4.363.0) | Apache-2.0 / MIT |
 
 User interface and Compose Multiplatform:
 
