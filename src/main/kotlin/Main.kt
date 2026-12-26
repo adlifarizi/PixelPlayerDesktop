@@ -1,127 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Adli Farizi and contributors
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.awt.ComposeWindow
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.input.key.KeyShortcut
-import androidx.compose.ui.window.MenuBar
-import androidx.compose.ui.window.Tray
-import androidx.compose.ui.window.Window
-import androidx.compose.ui.window.WindowDecoration
-import androidx.compose.ui.window.WindowPlacement
-import androidx.compose.ui.window.WindowPosition
-import androidx.compose.ui.window.application
-import androidx.compose.ui.window.rememberWindowState
-import androidx.navigationevent.NavigationEventHandler
-import androidx.navigationevent.NavigationEventInfo
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import com.kayoi.pixelplayerdesktop.generated.resources.*
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.painterResource as composePainterResource
-
-import com.kayoi.pixelplayerdesktop.di.appModules
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray_macos
-import com.kayoi.pixelplayerdesktop.presentation.components.InputFocusTracker
-import com.kayoi.pixelplayerdesktop.presentation.components.LocalInputFocusTracker
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowChrome
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.rememberWindowFocused
-import com.kayoi.pixelplayerdesktop.presentation.components.chrome.WindowChrome
-import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.ARTWORK_TIER_MAX_WIDTH_DP
-import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.MiniPlayerWindowFrame
-import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.MiniPlayerWindowView
-import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_MIN_HEIGHT_DP
-import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_MIN_WIDTH_DP
-import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_CLOSED_HEIGHT_DP
-import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_MAX_WIDTH_DP
-import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP
-import com.kayoi.pixelplayerdesktop.utils.window.CaptionHitAreas
-import com.kayoi.pixelplayerdesktop.utils.window.NativeTrackingLimit
-import com.kayoi.pixelplayerdesktop.utils.window.miniPlayerHeightCap
-import com.kayoi.pixelplayerdesktop.utils.window.miniPlayerBarContentHeightDp
-import com.kayoi.pixelplayerdesktop.utils.window.drawerWindowHeightDp
-import com.kayoi.pixelplayerdesktop.utils.window.lyricsCapEligible
-import com.kayoi.pixelplayerdesktop.utils.window.DrawerAction
-import com.kayoi.pixelplayerdesktop.utils.window.resolveDrawerAction
-import com.kayoi.pixelplayerdesktop.utils.window.limitNativeMaxTrackingSize
-import com.kayoi.pixelplayerdesktop.utils.window.applyWindowBackground
-import com.kayoi.pixelplayerdesktop.utils.window.restoreNativeMaxTrackingSize
-import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopBackDispatcher
-import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavDestination
-import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavTarget
-import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavigator
-import com.kayoi.pixelplayerdesktop.presentation.navigation.LocalBackDispatcher
-import com.kayoi.pixelplayerdesktop.presentation.navigation.toDefaultTarget
-import com.kayoi.pixelplayerdesktop.presentation.screens.MainAppScaffold
-import com.kayoi.pixelplayerdesktop.presentation.screens.player.ImmersivePlayerScreen
-import com.kayoi.pixelplayerdesktop.presentation.screens.settings.LibrarySubDetail
-import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsSection
-import com.kayoi.pixelplayerdesktop.presentation.screens.setup.SetupScreen
-import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
-import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
-import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
-import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.SystemAccentColorProvider
-import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowAppearance
-import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowMinimize
-import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowTransition
-import com.kayoi.pixelplayerdesktop.utils.window.AwtWindowDrag
-import com.kayoi.pixelplayerdesktop.utils.window.minimizeMacWindow
-import com.kayoi.pixelplayerdesktop.utils.window.moveMacWindowToLeftHalf
-import com.kayoi.pixelplayerdesktop.utils.window.moveMacWindowToRightHalf
-import com.kayoi.pixelplayerdesktop.utils.window.performMacNativeWindowDrag
-import com.kayoi.pixelplayerdesktop.utils.window.promoteMacMiniToPanel
-import com.kayoi.pixelplayerdesktop.utils.window.registerMacWindowsMenu
-import com.kayoi.pixelplayerdesktop.utils.window.restoreMacMiniFromPanel
-import com.kayoi.pixelplayerdesktop.utils.window.setMacAlwaysOnTop
-import com.kayoi.pixelplayerdesktop.utils.window.setMacMiniPanelSize
-import com.kayoi.pixelplayerdesktop.utils.window.toggleMacFullscreen
-import com.kayoi.pixelplayerdesktop.utils.window.enterWindowFullscreen
-import com.kayoi.pixelplayerdesktop.utils.window.exitWindowFullscreen
-import com.kayoi.pixelplayerdesktop.utils.window.installWindowsWindowFrame
-import com.kayoi.pixelplayerdesktop.utils.window.isWindowsNativeFrameSupported
-import com.kayoi.pixelplayerdesktop.utils.window.releaseWindowsWindowFrame
-import io.github.vinceglb.filekit.FileKit
 import java.awt.AWTEvent
 import java.awt.Dimension
 import java.awt.Frame
@@ -141,13 +20,135 @@ import javax.swing.JOptionPane
 import javax.swing.SwingUtilities
 import kotlin.math.roundToInt
 import kotlin.system.exitProcess
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.KeyShortcut
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.MenuBar
+import androidx.compose.ui.window.Tray
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowDecoration
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import androidx.navigationevent.NavigationEventHandler
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import io.github.vinceglb.filekit.FileKit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.painterResource as composePainterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
+
 import com.kayoi.pixelplayerdesktop.BuildConfig
-import com.kayoi.pixelplayerdesktop.domain.player.AudioEngine
+import com.kayoi.pixelplayerdesktop.di.appModules
 import com.kayoi.pixelplayerdesktop.domain.model.CrashReport
+import com.kayoi.pixelplayerdesktop.domain.player.AudioEngine
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import com.kayoi.pixelplayerdesktop.generated.resources.Res
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_tray_macos
 import com.kayoi.pixelplayerdesktop.lifecycle.AppShutdownCoordinator
+import com.kayoi.pixelplayerdesktop.presentation.components.InputFocusTracker
+import com.kayoi.pixelplayerdesktop.presentation.components.LocalInputFocusTracker
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowActive
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowChrome
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.LocalWindowMinimized
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.WindowChrome
+import com.kayoi.pixelplayerdesktop.presentation.components.chrome.rememberWindowFocused
+import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.ARTWORK_TIER_MAX_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.MiniPlayerWindowFrame
+import com.kayoi.pixelplayerdesktop.presentation.components.miniplayer.MiniPlayerWindowView
+import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopBackDispatcher
+import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavDestination
+import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavTarget
+import com.kayoi.pixelplayerdesktop.presentation.navigation.DesktopNavigator
+import com.kayoi.pixelplayerdesktop.presentation.navigation.LocalBackDispatcher
+import com.kayoi.pixelplayerdesktop.presentation.navigation.toDefaultTarget
+import com.kayoi.pixelplayerdesktop.presentation.screens.MainAppScaffold
+import com.kayoi.pixelplayerdesktop.presentation.screens.player.ImmersivePlayerScreen
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.LibrarySubDetail
+import com.kayoi.pixelplayerdesktop.presentation.screens.settings.SettingsSection
+import com.kayoi.pixelplayerdesktop.presentation.screens.setup.SetupScreen
+import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
+import com.kayoi.pixelplayerdesktop.ui.theme.PixelPlayerTheme
+import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.DynamicColorProcessor
+import com.kayoi.pixelplayerdesktop.ui.theme.dynamic.SystemAccentColorProvider
 import com.kayoi.pixelplayerdesktop.utils.system.CrashReportStore
+import com.kayoi.pixelplayerdesktop.utils.window.AwtWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.CaptionHitAreas
+import com.kayoi.pixelplayerdesktop.utils.window.DrawerAction
+import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_CLOSED_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_MAX_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_MIN_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_MIN_WIDTH_DP
+import com.kayoi.pixelplayerdesktop.utils.window.MINI_PLAYER_PREFERRED_MAX_HEIGHT_DP
+import com.kayoi.pixelplayerdesktop.utils.window.NativeTrackingLimit
+import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowAppearance
+import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowMinimize
+import com.kayoi.pixelplayerdesktop.utils.window.applyNativeWindowTransition
+import com.kayoi.pixelplayerdesktop.utils.window.applyWindowBackground
+import com.kayoi.pixelplayerdesktop.utils.window.createLinuxWindowManagerMove
+import com.kayoi.pixelplayerdesktop.utils.window.drawerWindowHeightDp
+import com.kayoi.pixelplayerdesktop.utils.window.enterWindowFullscreen
+import com.kayoi.pixelplayerdesktop.utils.window.exitWindowFullscreen
+import com.kayoi.pixelplayerdesktop.utils.window.installWindowsWindowFrame
+import com.kayoi.pixelplayerdesktop.utils.window.isWindowsNativeFrameSupported
+import com.kayoi.pixelplayerdesktop.utils.window.limitNativeMaxTrackingSize
+import com.kayoi.pixelplayerdesktop.utils.window.lyricsCapEligible
+import com.kayoi.pixelplayerdesktop.utils.window.miniPlayerBarContentHeightDp
+import com.kayoi.pixelplayerdesktop.utils.window.miniPlayerHeightCap
+import com.kayoi.pixelplayerdesktop.utils.window.minimizeMacWindow
+import com.kayoi.pixelplayerdesktop.utils.window.moveMacWindowToLeftHalf
+import com.kayoi.pixelplayerdesktop.utils.window.moveMacWindowToRightHalf
+import com.kayoi.pixelplayerdesktop.utils.window.performMacNativeWindowDrag
+import com.kayoi.pixelplayerdesktop.utils.window.promoteMacMiniToPanel
+import com.kayoi.pixelplayerdesktop.utils.window.registerMacWindowsMenu
+import com.kayoi.pixelplayerdesktop.utils.window.releaseWindowsWindowFrame
+import com.kayoi.pixelplayerdesktop.utils.window.resolveDrawerAction
+import com.kayoi.pixelplayerdesktop.utils.window.restoreMacMiniFromPanel
+import com.kayoi.pixelplayerdesktop.utils.window.restoreNativeMaxTrackingSize
+import com.kayoi.pixelplayerdesktop.utils.window.setMacMiniPanelSize
+import com.kayoi.pixelplayerdesktop.utils.window.toggleMacFullscreen
 
 // 600 x 400 keeps the window inside a half-screen snap zone on a 1280-dp-wide display.
 private const val MIN_CONTENT_WIDTH_DP = 600
@@ -429,9 +430,6 @@ fun main(args: Array<String> = emptyArray()) {
     val isWindows = remember { System.getProperty("os.name").startsWith("Windows", ignoreCase = true) }
     val isMac = remember { System.getProperty("os.name").contains("mac", ignoreCase = true) }
 
-    // Windows keeps a real frame and only hides its caption (see WindowsWindowFrame.kt), which
-    // is what gives the drag the native snap previews and layouts flyout. Everywhere else the
-    // frame is removed outright and the Compose drag stands in for it.
     val usesNativeFrame = remember { isWindowsNativeFrameSupported }
 
     // Where Compose draws the window controls, published to the window procedure so Windows can
@@ -568,11 +566,7 @@ fun main(args: Array<String> = emptyArray()) {
         title = "PixelPlayer",
         icon = painterResource("icons/icon.png"),
         state = windowState,
-        // The app draws its own title bar (see AppTopBar), so the OS caption is removed. On
-        // Windows the frame itself stays — hidden by the window procedure — because that is
-        // what keeps snapping, the maximize animation and the resize border native. Elsewhere
-        // the frame goes and Compose's edge resizers take over, which is why the thickness is
-        // only about the grab band.
+        // Keep the native frame for Windows snapping and macOS traffic lights.
         decoration = if (usesNativeFrame || isMac) {
             WindowDecoration.SystemDefault
         } else {
@@ -1101,8 +1095,12 @@ fun main(args: Array<String> = emptyArray()) {
             AwtWindowDrag(
                 window = window,
                 canStart = { windowState.placement != WindowPlacement.Fullscreen },
-                snapping = false,
-                nativeMove = if (isMac) ({ performMacNativeWindowDrag(window) }) else null,
+                snapping = isLinux,
+                nativeMove = when {
+                    isMac -> ({ performMacNativeWindowDrag(window) })
+                    isLinux -> createLinuxWindowManagerMove(window)
+                    else -> null
+                },
                 restoreFromMaximized = {
                     if (windowState.placement == WindowPlacement.Maximized) {
                         windowState.placement = WindowPlacement.Floating
@@ -1114,10 +1112,7 @@ fun main(args: Array<String> = emptyArray()) {
                     if (windowState.placement != WindowPlacement.Maximized) {
                         maximizeWindow()
                     }
-                },
-                // No message-driven move loop here: the title bar's own drag regions answer
-                // HTCAPTION to the shell, which is what runs the real move loop. Everything
-                // else (the mini player, the setup wizard) keeps the Compose drag.
+                }
             )
         }
         val windowChrome = WindowChrome(

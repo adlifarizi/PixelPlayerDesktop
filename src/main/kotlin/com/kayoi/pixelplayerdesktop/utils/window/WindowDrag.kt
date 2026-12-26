@@ -86,10 +86,9 @@ fun restoredDragLocation(
 /**
  * [WindowDrag] for an AWT window.
  *
- * When [nativeMove] is supplied — the Windows frame that keeps the real frame and only hides
- * the caption — the drag is handed to the window manager, which brings the native snap
- * previews, the snap layouts flyout, the restore-then-move gesture for a maximized window and
- * the remembered restore position with it.
+ * When [nativeMove] is supplied — the Linux EWMH move request — the drag is handed to the
+ * window manager, which brings the platform's native snap previews, tiling, restore-then-move
+ * gesture and remembered restore position with it.
  *
  * Otherwise the drag is driven from here: it follows the cursor and implements the edge
  * gestures a native title bar has. When the pointer reaches the top of the work area the
@@ -142,25 +141,10 @@ class AwtWindowDrag(
         restoreGrabOffset = null
         restoreSourceSize = null
 
-        // The window manager handles a maximized window's restore-then-move itself, but only
-        // from a real caption press; a move command cannot move a window that is pinned to the
-        // work area. So a maximized window is restored here first, and the drag continues from
-        // the restored bounds with the bar still under the pointer.
-        if (isMaximized(window)) {
-            restoreGrabOffset = Point(pointer.x - window.x, pointer.y - window.y)
-            restoreSourceSize = window.size
-            restoreDeadline = System.currentTimeMillis() + RESTORE_TIMEOUT_MS
-            windowOrigin = null
-            runCatching(restoreFromMaximized)
-            frameTrace { "drag starts by restoring a maximized window" }
-            return DragStart.Managed
-        }
-
-        // A floating window's drag is handed to the window manager: that is what brings the
-        // snap previews, the snap layouts flyout and the platform's own move loop. The request
-        // is queued, so it starts as soon as this handler returns and the window pump dispatches
-        // it; there is nothing to observe yet, which is why the handover is taken on the call
-        // having been accepted rather than on the window having moved.
+        // The window manager handles a maximized window's restore-then-move itself when it
+        // owns the move loop, so try the handover before restoring here. If the native path
+        // refuses, a maximized window is restored here first and the drag continues from the
+        // restored bounds with the bar still under the pointer.
         val move = nativeMove
         if (move != null) {
             if (runCatching(move).getOrDefault(false)) {
@@ -170,6 +154,16 @@ class AwtWindowDrag(
             frameTrace { "window manager refused the drag; driving it from Compose" }
         } else {
             frameTrace { "drag driven from Compose (no native move hook)" }
+        }
+
+        if (isMaximized(window)) {
+            restoreGrabOffset = Point(pointer.x - window.x, pointer.y - window.y)
+            restoreSourceSize = window.size
+            restoreDeadline = System.currentTimeMillis() + RESTORE_TIMEOUT_MS
+            windowOrigin = null
+            runCatching(restoreFromMaximized)
+            frameTrace { "drag starts by restoring a maximized window" }
+            return DragStart.Managed
         }
 
         pointerOrigin = Point(MouseInfo.getPointerInfo()?.location ?: pointer)
