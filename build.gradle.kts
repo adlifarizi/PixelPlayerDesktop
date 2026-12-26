@@ -185,6 +185,69 @@ tasks.register<JavaExec>("runCli") {
     standardInput = System.`in`
 }
 
+// --- MALLOC_ARENA_MAX=2 (glibc per-thread arena capping) ---
+// Caps glibc malloc arenas to 2 to prevent per-thread 64 MB arena retention
+// that causes RSS to climb to ~1 GB on Linux. See MEMORY_LEAK_FINDINGS.md.
+// Applied to ./gradlew run (dev) and to all Linux packaging tasks (prod):
+// createDistributable, packageDeb, packageRpm (see .github/workflows/release.yml).
+tasks.withType<JavaExec>().matching { it.name == "run" }.configureEach {
+    environment("MALLOC_ARENA_MAX", "2")
+}
+
+val mallocArenaMaxPackagingTasks = listOf("createDistributable", "packageDeb", "packageRpm")
+
+// Wrap the jpackage ELF launcher so MALLOC_ARENA_MAX=2 is set in the launcher
+// environment for every packaged distributable. afterEvaluate is needed because
+// these tasks are registered lazily by the Compose Desktop plugin.
+afterEvaluate {
+    for (taskName in mallocArenaMaxPackagingTasks) {
+        tasks.named(taskName) {
+            doLast {
+                val appDir = File(projectDir, "build/compose/binaries/main/app/PixelPlayer")
+                val binDir = File(appDir, "bin")
+                val launcher = File(binDir, "PixelPlayer")
+                val realLauncher = File(binDir, "PixelPlayer.real")
+
+                if (!launcher.exists()) {
+                    println("WARNING: PixelPlayer launcher not found at ${launcher.absolutePath}; skipping MALLOC_ARENA_MAX wrapper for $taskName")
+                    return@doLast
+                }
+
+                // If already wrapped (PixelPlayer is a shell script with MALLOC_ARENA_MAX), skip
+                if (realLauncher.exists()) {
+                    try {
+                        if (launcher.readText().contains("MALLOC_ARENA_MAX")) {
+                            println("MALLOC_ARENA_MAX wrapper already in place for $taskName; skipping")
+                            return@doLast
+                        }
+                    } catch (_: Exception) {
+                        // Binary file, not yet wrapped — proceed below
+                    }
+                }
+
+                realLauncher.delete()
+                // Rename the real jpackage ELF launcher aside
+                launcher.renameTo(realLauncher)
+                // Copy the .cfg file so the renamed launcher finds its config
+                val cfgFile = File(appDir, "lib/app/PixelPlayer.cfg")
+                val realCfgFile = File(appDir, "lib/app/PixelPlayer.real.cfg")
+                if (cfgFile.exists() && !realCfgFile.exists()) {
+                    cfgFile.copyTo(realCfgFile, overwrite = true)
+                }
+                // Create wrapper script that exports MALLOC_ARENA_MAX=2 before exec'ing the real binary
+                File(binDir, "PixelPlayer").writeText(
+                    """#!/bin/sh
+                    export MALLOC_ARENA_MAX=2
+                    exec "$(dirname "$0")/PixelPlayer.real" "$@"
+                    """.trimIndent()
+                )
+                File(binDir, "PixelPlayer").setExecutable(true)
+                println("Created MALLOC_ARENA_MAX=2 wrapper for $taskName at ${File(binDir, "PixelPlayer").absolutePath}")
+            }
+        }
+    }
+}
+
 compose.desktop {
     application {
         mainClass = "MainKt"

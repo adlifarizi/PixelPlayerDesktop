@@ -342,6 +342,13 @@ fun ImmersivePlayerScreen(
         return
     }
 
+    // Release per-song native caches on track change so old artwork and blurred backdrops
+    // don't accumulate across hundreds of songs.
+    LaunchedEffect(song.id) {
+        ArtworkLoader.memoryCache.clear()
+        BackdropBlurCache.clear()
+    }
+
     val displayedSongScheme = rememberDisplayedSongScheme(viewModel, song, isDarkTheme)
 
     // Warm the next track's blurred artwork so the crossfade can start immediately.
@@ -2882,6 +2889,11 @@ private object BackdropBlurCache {
             deferred.complete(result)
         }
         return deferred
+    }
+
+    @Synchronized
+    fun clear() {
+        entries.clear()
     }
 }
 

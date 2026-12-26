@@ -279,21 +279,30 @@ internal object ArtworkLoader {
                 val targetW = (bm.width * scale).roundToInt().coerceAtLeast(1)
                 val targetH = (bm.height * scale).roundToInt().coerceAtLeast(1)
 
-                val surface = Surface.makeRasterN32Premul(targetW, targetH)
-                val downsampledImage = Image.makeFromBitmap(bm)
-                surface.canvas.drawImageRect(
-                    downsampledImage,
-                    Rect.makeWH(bm.width.toFloat(), bm.height.toFloat()),
-                    Rect.makeWH(targetW.toFloat(), targetH.toFloat()),
-                    SamplingMode.MITCHELL,
-                    null,
-                    true
-                )
-                val snapshot = surface.makeImageSnapshot()
-                surface.close()
-                downsampledImage.close()
-                bm.close()
-                snapshot.toComposeImageBitmap()
+                val out = Bitmap()
+                val outInfo = ImageInfo.makeN32Premul(targetW, targetH)
+                if (!out.allocPixels(outInfo)) {
+                    out.close()
+                    bm.close()
+                    return null
+                }
+                try {
+                    val canvas = org.jetbrains.skia.Canvas(out)
+                    canvas.drawImageRect(
+                        Image.makeFromBitmap(bm),
+                        Rect.makeWH(bm.width.toFloat(), bm.height.toFloat()),
+                        Rect.makeWH(targetW.toFloat(), targetH.toFloat()),
+                        SamplingMode.MITCHELL,
+                        null,
+                        true
+                    )
+                    bm.close()
+                    return out.asComposeImageBitmap()
+                } catch (t: Throwable) {
+                    out.close()
+                    bm.close()
+                    null
+                }
             }
         } catch (_: Throwable) {
             bm.close()
