@@ -3,7 +3,7 @@
 
 package com.kayoi.pixelplayerdesktop.utils.audio
 
-val DEFAULT_ARTIST_DELIMITERS = listOf("/", ";", ",", "+", "&")
+val DEFAULT_ARTIST_DELIMITERS = listOf(";", ",", "&")
 
 val DEFAULT_WORD_DELIMITERS = listOf("featuring", "feat.", "feat", "ft.", "ft", "vs.", "vs", "versus", "with", "prod.", "prod")
 

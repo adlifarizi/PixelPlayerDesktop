@@ -10,7 +10,7 @@ class ArtistParsingUtilsTest {
 
     @Test
     fun `DEFAULT_ARTIST_DELIMITERS contains default delimiters`() {
-        assertEquals(listOf("/", ";", ",", "+", "&"), DEFAULT_ARTIST_DELIMITERS)
+        assertEquals(listOf(";", ",", "&"), DEFAULT_ARTIST_DELIMITERS)
     }
 
     @Test
