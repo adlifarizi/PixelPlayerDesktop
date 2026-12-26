@@ -53,7 +53,6 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -564,7 +563,7 @@ fun main(args: Array<String> = emptyArray()) {
         visible = isWindowVisible && !isMiniPlayerMode,
         onCloseRequest = requestClose,
         title = "PixelPlayer",
-        icon = painterResource("icons/icon.png"),
+        icon = composePainterResource(Res.drawable.icon),
         state = windowState,
         // Keep the native frame for Windows snapping and macOS traffic lights.
         decoration = if (usesNativeFrame || isMac) {
@@ -1235,7 +1234,7 @@ fun main(args: Array<String> = emptyArray()) {
                 playerViewModel.setMiniPlayerMode(false)
             },
             title = currentSong?.let { "${it.title} • ${it.artist}" } ?: "PixelPlayer Mini",
-            icon = painterResource("icons/icon.png"),
+            icon = composePainterResource(Res.drawable.icon),
             state = miniWindowState,
             alwaysOnTop = isMiniPlayerAlwaysOnTop,
             resizable = !isMac,

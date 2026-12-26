@@ -292,7 +292,7 @@ private fun invokeMacWindowTile(window: Window, selectorName: String, left: Bool
         val rtLong = objcLong
         val canCall = sel != null && selResponds != null && rtLong != null &&
             rt.objc_msgSend(nsWindow, selResponds, sel) != null
-        if (canCall && sel != null) {
+        if (canCall) {
             rt.objc_msgSend(nsWindow, sel, Pointer.NULL)
         } else {
             val gc = window.graphicsConfiguration ?: return@runOnMacMainThread
