@@ -3,9 +3,8 @@
 
 package com.kayoi.pixelplayerdesktop.data.database
 
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlin.concurrent.withLock
+
 import java.io.File
 import java.sql.Connection
 import java.sql.DriverManager
@@ -14,7 +13,10 @@ import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantLock
-import kotlin.concurrent.withLock
+
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 class PixelPlayerDatabase(
     private val dbFile: File,
@@ -29,7 +31,6 @@ class PixelPlayerDatabase(
     private val writeLock = ReentrantLock()
     private val writeConnection: Connection
     private val readPool = ArrayBlockingQueue<Connection>(readPoolSize)
-    private val allReadConnections = mutableListOf<Connection>()
 
     private class ConnectionHolder(
         val connection: Connection,
@@ -52,7 +53,6 @@ class PixelPlayerDatabase(
             initDatabase()
             for (i in 0 until readPoolSize) {
                 val readConn = createConnection(isWrite = false)
-                allReadConnections.add(readConn)
                 readPool.offer(readConn)
             }
         } catch (e: Throwable) {
@@ -181,15 +181,22 @@ class PixelPlayerDatabase(
 
     private fun borrowReadConnection(): Connection {
         checkClosed()
-        return readPool.poll(5000, TimeUnit.MILLISECONDS)
+        val connection = readPool.poll(5000, TimeUnit.MILLISECONDS)
             ?: throw SQLException("Timed out waiting for available read connection")
+        if (isClosed.get()) {
+            connection.close()
+            checkClosed()
+        }
+        return connection
     }
 
     private fun returnReadConnection(conn: Connection) {
-        if (!isClosed.get()) {
-            readPool.offer(conn)
-        } else {
-            runCatching { conn.close() }
+        synchronized(readPool) {
+            if (!isClosed.get()) {
+                readPool.offer(conn)
+            } else {
+                runCatching { conn.close() }
+            }
         }
     }
 
@@ -237,15 +244,12 @@ class PixelPlayerDatabase(
                     writeConnection.close()
                 }
             }
-            for (readConn in allReadConnections) {
-                runCatching {
-                    if (!readConn.isClosed) {
-                        readConn.close()
-                    }
+            synchronized(readPool) {
+                while (true) {
+                    val readConn = readPool.poll() ?: break
+                    runCatching { readConn.close() }
                 }
             }
-            readPool.clear()
-            allReadConnections.clear()
         }
     }
 

@@ -3,17 +3,6 @@
 
 package com.kayoi.pixelplayerdesktop.data.database
 
-import com.kayoi.pixelplayerdesktop.data.model.Song
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.test.runTest
-import java.io.File
-import java.sql.SQLException
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,6 +11,21 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+
+import java.io.File
+import java.sql.SQLException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.test.runTest
+
+import com.kayoi.pixelplayerdesktop.data.model.Song
 
 class DatabaseConcurrencyAndTransactionTest {
 
@@ -260,6 +264,48 @@ class DatabaseConcurrencyAndTransactionTest {
         }
 
         db.close()
+    }
+
+    @Test
+    fun testDatabaseCloseLetsActiveReadFinish() {
+        val tempDb = File.createTempFile("test_close_active_read", ".db")
+        tempDb.deleteOnExit()
+        val db = PixelPlayerDatabase(tempDb, readPoolSize = 1)
+        val readStarted = CountDownLatch(1)
+        val continueRead = CountDownLatch(1)
+        val failure = AtomicReference<Throwable?>()
+
+        val reader = thread {
+            try {
+                db.withConnection(readOnly = true) { conn ->
+                    conn.createStatement().use { stmt ->
+                        stmt.executeQuery("SELECT 42").use { result ->
+                            assertTrue(result.next())
+                            readStarted.countDown()
+                            assertTrue(continueRead.await(5, TimeUnit.SECONDS))
+                            assertEquals(42, result.getInt(1))
+                        }
+                    }
+                }
+            } catch (error: Throwable) {
+                failure.set(error)
+                readStarted.countDown()
+            }
+        }
+
+        try {
+            assertTrue(readStarted.await(5, TimeUnit.SECONDS))
+            assertNull(failure.get())
+            db.close()
+        } finally {
+            continueRead.countDown()
+            reader.join(5000)
+            db.close()
+        }
+
+        assertFalse(reader.isAlive)
+        assertNull(failure.get())
+        assertFailsWith<IllegalStateException> { db.getConnection(readOnly = true) }
     }
 
     @Test

@@ -3,23 +3,28 @@
 
 package com.kayoi.pixelplayerdesktop.presentation.viewmodel
 
-import com.kayoi.pixelplayerdesktop.data.model.PlaybackStatsSummary
-import com.kayoi.pixelplayerdesktop.data.model.Song
-import com.kayoi.pixelplayerdesktop.data.model.StatsTimeRange
-import com.kayoi.pixelplayerdesktop.domain.PlaybackStatsCalculator
-import com.kayoi.pixelplayerdesktop.domain.repository.MusicRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+import com.kayoi.pixelplayerdesktop.data.model.PlaybackStatsSummary
+import com.kayoi.pixelplayerdesktop.data.model.Song
+import com.kayoi.pixelplayerdesktop.data.model.StatsTimeRange
+import com.kayoi.pixelplayerdesktop.domain.PlaybackStatsCalculator
+import com.kayoi.pixelplayerdesktop.domain.repository.MusicRepository
+
 class StatsStateHolder(
     private val musicRepository: MusicRepository,
-    private val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 ) {
+    private val statsJob = SupervisorJob(coroutineScope.coroutineContext[Job])
+    private val statsScope = CoroutineScope(coroutineScope.coroutineContext + statsJob)
     private val calculator = PlaybackStatsCalculator()
 
     private val _selectedRange = MutableStateFlow(StatsTimeRange.WEEK)
@@ -40,7 +45,7 @@ class StatsStateHolder(
     )
 
     init {
-        coroutineScope.launch {
+        statsScope.launch {
             musicRepository.getPlaybackEventsFlow().collect {
                 val songs = musicRepository.getAllSongs()
                 refreshStats(songs)
@@ -51,11 +56,15 @@ class StatsStateHolder(
     fun selectRange(range: StatsTimeRange) {
         if (_selectedRange.value == range) return
         _selectedRange.value = range
-        coroutineScope.launch {
+        statsScope.launch {
             val songs = musicRepository.getAllSongs()
             val events = musicRepository.getPlaybackEvents()
             _currentSummary.value = calculator.calculateSummary(range, events, songs)
         }
+    }
+
+    suspend fun stop() {
+        statsJob.cancelAndJoin()
     }
 
     suspend fun refreshStats(songs: List<Song>? = null) {

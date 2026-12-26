@@ -9,6 +9,8 @@ import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.stopKoin
@@ -18,6 +20,7 @@ import com.kayoi.pixelplayerdesktop.data.watcher.LibraryWatcherService
 import com.kayoi.pixelplayerdesktop.domain.player.AudioEngine
 import com.kayoi.pixelplayerdesktop.platform.mediasession.MediaSessionBridge
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.DesktopListeningStatsTracker
+import com.kayoi.pixelplayerdesktop.presentation.viewmodel.StatsStateHolder
 
 object AppShutdownCoordinator {
     private val isTeardownExecuted = AtomicBoolean(false)
@@ -50,6 +53,17 @@ object AppShutdownCoordinator {
             runCatching {
                 val mediaSessionBridge = GlobalContext.getOrNull()?.getOrNull<MediaSessionBridge>()
                 mediaSessionBridge?.release()
+            }
+
+            runCatching {
+                val statsStateHolder = GlobalContext.getOrNull()?.getOrNull<StatsStateHolder>()
+                if (statsStateHolder != null) {
+                    runBlocking {
+                        withTimeoutOrNull(1000L) {
+                            statsStateHolder.stop()
+                        }
+                    }
+                }
             }
 
             runCatching {
