@@ -3,11 +3,9 @@
 
 package com.kayoi.pixelplayerdesktop.presentation.components.dialogs
 
-import com.kayoi.pixelplayerdesktop.presentation.components.*
+import java.io.File
+import java.util.Locale
 
-import com.kayoi.pixelplayerdesktop.generated.resources.*
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
@@ -15,7 +13,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.defaultScrollbarStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -26,8 +28,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BasicAlertDialog
@@ -58,26 +61,33 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.skia.Image as SkiaImage
+
 import com.kayoi.pixelplayerdesktop.data.metadata.AudioMetadataDetails
 import com.kayoi.pixelplayerdesktop.data.metadata.CoverArtUpdate
 import com.kayoi.pixelplayerdesktop.data.metadata.EditableSongMetadata
 import com.kayoi.pixelplayerdesktop.data.model.Song
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import com.kayoi.pixelplayerdesktop.presentation.components.AsyncArtworkImage
+import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveCircularProgressIndicator
+import com.kayoi.pixelplayerdesktop.presentation.components.TrackDialogInput
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
+import com.kayoi.pixelplayerdesktop.utils.audio.AudioMetaUtils
 import com.kayoi.pixelplayerdesktop.utils.image.ArtworkFormatNormalizer
 import com.kayoi.pixelplayerdesktop.utils.image.ArtworkPreviewBitmap
-import com.kayoi.pixelplayerdesktop.utils.audio.AudioMetaUtils
-import com.kayoi.pixelplayerdesktop.utils.system.DirectoryPicker
 import com.kayoi.pixelplayerdesktop.utils.image.SkiaArtworkEncoder
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.jetbrains.skia.Image as SkiaImage
-import java.io.File
-import java.util.Locale
+import com.kayoi.pixelplayerdesktop.utils.system.DirectoryPicker
 
 private fun formatDuration(millis: Long): String {
     val totalSeconds = (millis / 1000).coerceAtLeast(0)
@@ -107,7 +117,7 @@ private class PreparedEditCoverArt(
     val preview: ImageBitmap?
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun EditSongMetadataDialog(
     song: Song,
@@ -171,443 +181,460 @@ fun EditSongMetadataDialog(
         isLoadingDetails = false
     }
 
+    val windowSize = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val maxDialogWidth = with(density) { windowSize.width.toDp() }.minus(32.dp).coerceAtLeast(0.dp)
+    val maxDialogHeight = with(density) { windowSize.height.toDp() }.minus(32.dp).coerceAtLeast(0.dp)
+
     BasicAlertDialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = colors.surfaceContainerHigh,
             tonalElevation = 6.dp,
             modifier = Modifier
-                .width(750.dp)
-                .heightIn(max = 680.dp)
-                .padding(vertical = 16.dp)
+                .width(minOf(880.dp, maxDialogWidth))
+                .heightIn(max = minOf(740.dp, maxDialogHeight))
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(24.dp)
             ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_rounded_edit),
-                        contentDescription = null,
-                        tint = colors.primary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(Res.string.metadata_edit_song_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.onSurface
-                        )
-                        Text(
-                            text = File(song.path).name,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val compactHeader = maxWidth < 500.dp
+                    val searchButton: @Composable () -> Unit = {
+                        OutlinedButton(
+                            onClick = { showOnlineSearchDialog = true },
+                            enabled = !isSaving,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.padding(end = if (compactHeader) 0.dp else 8.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_rounded_cloud_download),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(Res.string.metadata_search_online), fontSize = 13.sp)
+                        }
                     }
-                    OutlinedButton(
-                        onClick = { showOnlineSearchDialog = true },
-                        enabled = !isSaving,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.padding(end = 8.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_rounded_cloud_download),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(stringResource(Res.string.metadata_search_online), fontSize = 13.sp)
-                    }
-                    IconButton(onClick = onDismiss, enabled = !isSaving) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_rounded_close),
-                            contentDescription = stringResource(Res.string.action_close),
-                            tint = colors.onSurfaceVariant
-                        )
+                    Column {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_rounded_edit),
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(Res.string.metadata_edit_song_title),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.onSurface
+                                )
+                                Text(
+                                    text = File(song.path).name,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            if (!compactHeader) {
+                                Spacer(modifier = Modifier.width(16.dp))
+                                searchButton()
+                            }
+                            IconButton(onClick = onDismiss, enabled = !isSaving) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.ic_rounded_close),
+                                    contentDescription = stringResource(Res.string.action_close),
+                                    tint = colors.onSurfaceVariant
+                                )
+                            }
+                        }
+                        if (compactHeader) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            searchButton()
+                        }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Content: Left = Artwork & Audio Specs, Right = Form Fields
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                ) {
-                    // Left Column (Artwork & File Info)
-                    Column(
-                        modifier = Modifier
-                            .width(220.dp)
-                            .padding(end = 20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(190.dp)
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(colors.surfaceContainerHighest)
-                                .border(
-                                    1.dp,
-                                    colors.outlineVariant.copy(alpha = 0.4f),
-                                    RoundedCornerShape(18.dp)
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            when {
-                                previewBitmap != null -> {
-                                    Image(
-                                        bitmap = previewBitmap!!,
-                                        contentDescription = stringResource(Res.string.metadata_artwork_preview_cd),
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentScale = ContentScale.Crop
-                                    )
-                                }
-                                !isCoverArtDeleted && song.albumArtUriString != null -> {
-                                    AsyncArtworkImage(
-                                        artworkUri = song.albumArtUriString,
-                                        modifier = Modifier.fillMaxSize(),
-                                        shape = RoundedCornerShape(18.dp),
-                                        placeholderIcon = Res.drawable.ic_rounded_music_note,
-                                        placeholderIconSize = 48.dp
-                                    )
-                                }
-                                else -> {
-                                    Icon(
-                                        painter = painterResource(Res.drawable.ic_rounded_music_note),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(56.dp),
-                                        tint = colors.onSurfaceVariant.copy(alpha = 0.4f)
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            FilledTonalButton(
-                                onClick = {
-                                    DirectoryPicker.chooseImageFile { selectedFile ->
-                                        scope.launch {
-                                            // Normalising, decoding and rasterising a large
-                                            // cover is far too slow for the main thread; the
-                                            // picker callback runs on Dispatchers.Main. The
-                                            // preview bitmap is built here as well, at a
-                                            // sampled size, so Compose never has to decode
-                                            // the full-resolution image while drawing.
-                                            val prepared = withContext(Dispatchers.Default) {
-                                                runCatching {
-                                                    val normalized = ArtworkFormatNormalizer.normalize(
-                                                        bytes = selectedFile.readBytes(),
-                                                        encode = SkiaArtworkEncoder::encode
-                                                    )
-                                                    PreparedEditCoverArt(
-                                                        normalized = normalized,
-                                                        preview = normalized?.let {
-                                                            ArtworkPreviewBitmap.decode(it.bytes)
-                                                        }
-                                                    )
-                                                }.getOrNull()
-                                            }
-                                            val normalized = prepared?.normalized
-                                            if (normalized == null) {
-                                                errorMessage = "Unsupported or unreadable image: ${selectedFile.name}"
-                                                return@launch
-                                            }
-                                            // A decode failure here means the bytes are not a valid
-                                            // image, which catches truncated files that passed the
-                                            // magic-byte check unchanged.
-                                            val bmp = prepared.preview
-                                            if (bmp == null) {
-                                                errorMessage = "Could not decode image: ${selectedFile.name}"
-                                                return@launch
-                                            }
-
-                                            previewBitmap = bmp
-                                            newCoverArtUpdate = CoverArtUpdate(
-                                                bytes = normalized.bytes,
-                                                mimeType = normalized.mimeType,
-                                                isDeletion = false
-                                            )
-                                            isCoverArtDeleted = false
-                                            errorMessage = null
-                                        }
-                                    }
-                                },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text(stringResource(Res.string.metadata_change), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            }
-
-                            OutlinedButton(
-                                onClick = {
-                                    isCoverArtDeleted = true
-                                    newCoverArtUpdate = CoverArtUpdate(isDeletion = true)
-                                    previewBitmap = null
-                                },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text(stringResource(Res.string.action_remove), fontSize = 12.sp, color = colors.error)
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        // Audio specs summary card
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = colors.surfaceContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                val details = audioDetails
-                                val ext = File(song.path).extension.uppercase()
-                                val formatLabel = details?.format?.ifBlank { null }
-                                    ?: AudioMetaUtils.mimeTypeToFormat(song.mimeType).takeIf { it != "-" }?.uppercase(Locale.getDefault())
-                                    ?: ext.ifBlank { "AUDIO" }
-                                Text(
-                                    text = stringResource(Res.string.metadata_format, formatLabel),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = colors.onSurfaceVariant
-                                )
-                                val bitrateText = AudioMetaUtils.formatBitrate(details?.bitrate ?: song.bitrate)
-                                if (bitrateText != null) {
-                                    Text(
-                                        text = stringResource(Res.string.metadata_bitrate, bitrateText),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = colors.onSurfaceVariant
-                                    )
-                                }
-                                val sampleRateText = AudioMetaUtils.formatSampleRate(details?.sampleRate ?: song.sampleRate)
-                                if (sampleRateText != null) {
-                                    Text(
-                                        text = stringResource(Res.string.metadata_sample_rate, sampleRateText),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = colors.onSurfaceVariant
-                                    )
-                                }
-                                val durationText = formatDuration(details?.durationMs ?: song.duration)
-                                Text(
-                                    text = stringResource(Res.string.metadata_duration, durationText),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = colors.onSurfaceVariant
-                                )
-                                val sizeText = formatFileSize(details?.fileSize ?: File(song.path).length())
-                                Text(
-                                    text = stringResource(Res.string.metadata_size, sizeText),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = colors.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-
-                    // Right Column (Metadata Form Fields)
-                    val scrollState = rememberScrollState()
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                    ) {
+                MetadataDialogLayout(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    sidebar = {
                         Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .verticalScroll(scrollState)
-                                .padding(end = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            OutlinedTextField(
-                                value = title,
-                                onValueChange = { title = it },
-                                label = { Text(stringResource(Res.string.metadata_field_title)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = colors.surfaceContainer,
-                                    unfocusedContainerColor = colors.surfaceContainer
-                                )
-                            )
-
-                            OutlinedTextField(
-                                value = artist,
-                                onValueChange = { artist = it },
-                                label = { Text(stringResource(Res.string.metadata_field_artist)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = colors.surfaceContainer,
-                                    unfocusedContainerColor = colors.surfaceContainer
-                                )
-                            )
-
-                            OutlinedTextField(
-                                value = album,
-                                onValueChange = { album = it },
-                                label = { Text(stringResource(Res.string.metadata_field_album)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = colors.surfaceContainer,
-                                    unfocusedContainerColor = colors.surfaceContainer
-                                )
-                            )
-
-                            OutlinedTextField(
-                                value = albumArtist,
-                                onValueChange = { albumArtist = it },
-                                label = { Text(stringResource(Res.string.metadata_field_album_artist)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = colors.surfaceContainer,
-                                    unfocusedContainerColor = colors.surfaceContainer
-                                )
-                            )
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                OutlinedTextField(
-                                    value = genre,
-                                    onValueChange = { genre = it },
-                                    label = { Text(stringResource(Res.string.metadata_field_genre)) },
-                                    modifier = Modifier.weight(1f),
-                                    singleLine = true,
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedContainerColor = colors.surfaceContainer,
-                                        unfocusedContainerColor = colors.surfaceContainer
-                                    )
-                                )
-
-                                OutlinedTextField(
-                                    value = year,
-                                    onValueChange = { input ->
-                                        if (input.all { it.isDigit() } && input.length <= 4) {
-                                            year = input
-                                        }
-                                    },
-                                    label = { Text(stringResource(Res.string.metadata_field_year)) },
-                                    modifier = Modifier.width(110.dp),
-                                    singleLine = true,
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedContainerColor = colors.surfaceContainer,
-                                        unfocusedContainerColor = colors.surfaceContainer
-                                    )
-                                )
-                            }
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                OutlinedTextField(
-                                    value = trackNumber,
-                                    onValueChange = { input -> if (input.all { it.isDigit() }) trackNumber = input },
-                                    label = { Text(stringResource(Res.string.metadata_field_track_number)) },
-                                    modifier = Modifier.weight(1f),
-                                    singleLine = true,
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedContainerColor = colors.surfaceContainer,
-                                        unfocusedContainerColor = colors.surfaceContainer
-                                    )
-                                )
-
-                                OutlinedTextField(
-                                    value = discNumber,
-                                    onValueChange = { input -> if (input.all { it.isDigit() }) discNumber = input },
-                                    label = { Text(stringResource(Res.string.metadata_field_disc_number)) },
-                                    modifier = Modifier.weight(1f),
-                                    singleLine = true,
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedContainerColor = colors.surfaceContainer,
-                                        unfocusedContainerColor = colors.surfaceContainer
-                                    )
-                                )
-                            }
-
-                            OutlinedTextField(
-                                value = composer,
-                                onValueChange = { composer = it },
-                                label = { Text(stringResource(Res.string.metadata_field_composer)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = colors.surfaceContainer,
-                                    unfocusedContainerColor = colors.surfaceContainer
-                                )
-                            )
-
-                            OutlinedTextField(
-                                value = lyrics,
-                                onValueChange = { lyrics = it },
-                                label = { Text(stringResource(Res.string.metadata_field_embedded_lyrics)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                minLines = 3,
-                                maxLines = 6,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = colors.surfaceContainer,
-                                    unfocusedContainerColor = colors.surfaceContainer
-                                )
-                            )
-                        }
-
-                        VerticalScrollbar(
-                            adapter = rememberScrollbarAdapter(scrollState),
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .fillMaxHeight()
-                                .padding(vertical = 4.dp),
-                            style = defaultScrollbarStyle().copy(
-                                unhoverColor = colors.onSurfaceVariant.copy(alpha = 0.35f),
-                                hoverColor = colors.primary.copy(alpha = 0.85f)
-                            )
-                        )
-
-                        if (scrollState.canScrollForward) {
                             Box(
                                 modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .fillMaxWidth()
-                                    .height(28.dp)
-                                    .padding(end = 14.dp)
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(
-                                                Color.Transparent,
-                                                colors.surfaceContainerHigh.copy(alpha = 0.85f)
-                                            )
+                                    .size(190.dp)
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(colors.surfaceContainerHighest)
+                                    .border(
+                                        1.dp,
+                                        colors.outlineVariant.copy(alpha = 0.4f),
+                                        RoundedCornerShape(18.dp)
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                when {
+                                    previewBitmap != null -> {
+                                        Image(
+                                            bitmap = previewBitmap!!,
+                                            contentDescription = stringResource(Res.string.metadata_artwork_preview_cd),
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    }
+                                    !isCoverArtDeleted && song.albumArtUriString != null -> {
+                                        AsyncArtworkImage(
+                                            artworkUri = song.albumArtUriString,
+                                            modifier = Modifier.fillMaxSize(),
+                                            shape = RoundedCornerShape(18.dp),
+                                            placeholderIcon = Res.drawable.ic_rounded_music_note,
+                                            placeholderIconSize = 48.dp
+                                        )
+                                    }
+                                    else -> {
+                                        Icon(
+                                            painter = painterResource(Res.drawable.ic_rounded_music_note),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(56.dp),
+                                            tint = colors.onSurfaceVariant.copy(alpha = 0.4f)
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                FilledTonalButton(
+                                    onClick = {
+                                        DirectoryPicker.chooseImageFile { selectedFile ->
+                                            scope.launch {
+                                                // Normalising, decoding and rasterising a large
+                                                // cover is far too slow for the main thread; the
+                                                // picker callback runs on Dispatchers.Main. The
+                                                // preview bitmap is built here as well, at a
+                                                // sampled size, so Compose never has to decode
+                                                // the full-resolution image while drawing.
+                                                val prepared = withContext(Dispatchers.Default) {
+                                                    runCatching {
+                                                        val normalized = ArtworkFormatNormalizer.normalize(
+                                                            bytes = selectedFile.readBytes(),
+                                                            encode = SkiaArtworkEncoder::encode
+                                                        )
+                                                        PreparedEditCoverArt(
+                                                            normalized = normalized,
+                                                            preview = normalized?.let {
+                                                                ArtworkPreviewBitmap.decode(it.bytes)
+                                                            }
+                                                        )
+                                                    }.getOrNull()
+                                                }
+                                                val normalized = prepared?.normalized
+                                                if (normalized == null) {
+                                                    errorMessage = "Unsupported or unreadable image: ${selectedFile.name}"
+                                                    return@launch
+                                                }
+                                                // A decode failure here means the bytes are not a valid
+                                                // image, which catches truncated files that passed the
+                                                // magic-byte check unchanged.
+                                                val bmp = prepared.preview
+                                                if (bmp == null) {
+                                                    errorMessage = "Could not decode image: ${selectedFile.name}"
+                                                    return@launch
+                                                }
+
+                                                previewBitmap = bmp
+                                                newCoverArtUpdate = CoverArtUpdate(
+                                                    bytes = normalized.bytes,
+                                                    mimeType = normalized.mimeType,
+                                                    isDeletion = false
+                                                )
+                                                isCoverArtDeleted = false
+                                                errorMessage = null
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                                ) {
+                                    Text(stringResource(Res.string.metadata_change), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                }
+
+                                OutlinedButton(
+                                    onClick = {
+                                        isCoverArtDeleted = true
+                                        newCoverArtUpdate = CoverArtUpdate(isDeletion = true)
+                                        previewBitmap = null
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                                ) {
+                                    Text(stringResource(Res.string.action_remove), fontSize = 12.sp, color = colors.error)
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            // Audio specs summary card
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = colors.surfaceContainer,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    val details = audioDetails
+                                    val ext = File(song.path).extension.uppercase()
+                                    val formatLabel = details?.format?.ifBlank { null }
+                                        ?: AudioMetaUtils.mimeTypeToFormat(song.mimeType).takeIf { it != "-" }?.uppercase(Locale.getDefault())
+                                        ?: ext.ifBlank { "AUDIO" }
+                                    Text(
+                                        text = stringResource(Res.string.metadata_format, formatLabel),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.onSurfaceVariant
+                                    )
+                                    val bitrateText = AudioMetaUtils.formatBitrate(details?.bitrate ?: song.bitrate)
+                                    if (bitrateText != null) {
+                                        Text(
+                                            text = stringResource(Res.string.metadata_bitrate, bitrateText),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = colors.onSurfaceVariant
+                                        )
+                                    }
+                                    val sampleRateText = AudioMetaUtils.formatSampleRate(details?.sampleRate ?: song.sampleRate)
+                                    if (sampleRateText != null) {
+                                        Text(
+                                            text = stringResource(Res.string.metadata_sample_rate, sampleRateText),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = colors.onSurfaceVariant
+                                        )
+                                    }
+                                    val durationText = formatDuration(details?.durationMs ?: song.duration)
+                                    Text(
+                                        text = stringResource(Res.string.metadata_duration, durationText),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.onSurfaceVariant
+                                    )
+                                    val sizeText = formatFileSize(details?.fileSize ?: File(song.path).length())
+                                    Text(
+                                        text = stringResource(Res.string.metadata_size, sizeText),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = colors.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+
+                    },
+                    form = {
+                        val scrollState = rememberScrollState()
+                        Box(
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(scrollState)
+                                    .padding(end = 14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                OutlinedTextField(
+                                    value = title,
+                                    onValueChange = { title = it },
+                                    label = { Text(stringResource(Res.string.metadata_field_title)) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = colors.surfaceContainer,
+                                        unfocusedContainerColor = colors.surfaceContainer
+                                    )
+                                )
+
+                                OutlinedTextField(
+                                    value = artist,
+                                    onValueChange = { artist = it },
+                                    label = { Text(stringResource(Res.string.metadata_field_artist)) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = colors.surfaceContainer,
+                                        unfocusedContainerColor = colors.surfaceContainer
+                                    )
+                                )
+
+                                OutlinedTextField(
+                                    value = album,
+                                    onValueChange = { album = it },
+                                    label = { Text(stringResource(Res.string.metadata_field_album)) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = colors.surfaceContainer,
+                                        unfocusedContainerColor = colors.surfaceContainer
+                                    )
+                                )
+
+                                OutlinedTextField(
+                                    value = albumArtist,
+                                    onValueChange = { albumArtist = it },
+                                    label = { Text(stringResource(Res.string.metadata_field_album_artist)) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = colors.surfaceContainer,
+                                        unfocusedContainerColor = colors.surfaceContainer
+                                    )
+                                )
+
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    OutlinedTextField(
+                                        value = genre,
+                                        onValueChange = { genre = it },
+                                        label = { Text(stringResource(Res.string.metadata_field_genre)) },
+                                        modifier = Modifier.widthIn(min = 140.dp).weight(1f),
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedContainerColor = colors.surfaceContainer,
+                                            unfocusedContainerColor = colors.surfaceContainer
                                         )
                                     )
+
+                                    OutlinedTextField(
+                                        value = year,
+                                        onValueChange = { input ->
+                                            if (input.all { it.isDigit() } && input.length <= 4) {
+                                                year = input
+                                            }
+                                        },
+                                        label = { Text(stringResource(Res.string.metadata_field_year)) },
+                                        modifier = Modifier.widthIn(min = 140.dp).weight(1f),
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedContainerColor = colors.surfaceContainer,
+                                            unfocusedContainerColor = colors.surfaceContainer
+                                        )
+                                    )
+                                }
+
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    OutlinedTextField(
+                                        value = trackNumber,
+                                        onValueChange = { input -> if (input.all { it.isDigit() }) trackNumber = input },
+                                        label = { Text(stringResource(Res.string.metadata_field_track_number)) },
+                                        modifier = Modifier.widthIn(min = 140.dp).weight(1f),
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedContainerColor = colors.surfaceContainer,
+                                            unfocusedContainerColor = colors.surfaceContainer
+                                        )
+                                    )
+
+                                    OutlinedTextField(
+                                        value = discNumber,
+                                        onValueChange = { input -> if (input.all { it.isDigit() }) discNumber = input },
+                                        label = { Text(stringResource(Res.string.metadata_field_disc_number)) },
+                                        modifier = Modifier.widthIn(min = 140.dp).weight(1f),
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedContainerColor = colors.surfaceContainer,
+                                            unfocusedContainerColor = colors.surfaceContainer
+                                        )
+                                    )
+                                }
+
+                                OutlinedTextField(
+                                    value = composer,
+                                    onValueChange = { composer = it },
+                                    label = { Text(stringResource(Res.string.metadata_field_composer)) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = colors.surfaceContainer,
+                                        unfocusedContainerColor = colors.surfaceContainer
+                                    )
+                                )
+
+                                OutlinedTextField(
+                                    value = lyrics,
+                                    onValueChange = { lyrics = it },
+                                    label = { Text(stringResource(Res.string.metadata_field_embedded_lyrics)) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    minLines = 3,
+                                    maxLines = 6,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = colors.surfaceContainer,
+                                        unfocusedContainerColor = colors.surfaceContainer
+                                    )
+                                )
+                            }
+
+                            VerticalScrollbar(
+                                adapter = rememberScrollbarAdapter(scrollState),
+                                modifier = Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .fillMaxHeight()
+                                    .padding(vertical = 4.dp),
+                                style = defaultScrollbarStyle().copy(
+                                    unhoverColor = colors.onSurfaceVariant.copy(alpha = 0.35f),
+                                    hoverColor = colors.primary.copy(alpha = 0.85f)
+                                )
                             )
+
+                            if (scrollState.canScrollForward) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .fillMaxWidth()
+                                        .height(28.dp)
+                                        .padding(end = 14.dp)
+                                        .background(
+                                            Brush.verticalGradient(
+                                                colors = listOf(
+                                                    Color.Transparent,
+                                                    colors.surfaceContainerHigh.copy(alpha = 0.85f)
+                                                )
+                                            )
+                                        )
+                                )
+                            }
                         }
+
                     }
-                }
+                )
 
                 if (errorMessage != null) {
                     Spacer(modifier = Modifier.height(10.dp))
@@ -684,6 +711,12 @@ fun EditSongMetadataDialog(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(stringResource(Res.string.metadata_saving))
                         } else {
+                            Icon(
+                                painter = painterResource(Res.drawable.ic_rounded_save),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(stringResource(Res.string.metadata_save_metadata), fontWeight = FontWeight.Bold)
                         }
                     }
