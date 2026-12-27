@@ -59,6 +59,7 @@ data class PlaybackStatsSummary(
     val totalSessions: Int = 0,
     val averageSessionDurationMs: Long = 0L,
     val longestSessionDurationMs: Long = 0L,
+    val averageSessionsPerDay: Double = 0.0,
     val peakDayLabel: String? = null,
     val peakDayDurationMs: Long = 0L
 ) {

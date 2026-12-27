@@ -46,7 +46,7 @@ class StatsStateHolder(
 
     init {
         statsScope.launch {
-            musicRepository.getPlaybackEventsFlow().collect {
+            musicRepository.getPlaybackEventsFlow(limit = 1).collect {
                 val songs = musicRepository.getAllSongs()
                 refreshStats(songs)
             }
@@ -58,10 +58,15 @@ class StatsStateHolder(
         _selectedRange.value = range
         statsScope.launch {
             val songs = musicRepository.getAllSongs()
-            val events = musicRepository.getPlaybackEvents()
-            _currentSummary.value = calculator.calculateSummary(range, events, songs)
+            val now = System.currentTimeMillis()
+            val events = loadEvents(range, now)
+            val summary = calculator.calculateSummary(range, events, songs, now)
+            if (_selectedRange.value == range) _currentSummary.value = summary
         }
     }
+
+    private suspend fun loadEvents(range: StatsTimeRange, now: Long) =
+        musicRepository.getPlaybackEventsBetween(range.resolveBounds(now).first ?: 0L, now)
 
     suspend fun stop() {
         statsJob.cancelAndJoin()
@@ -69,11 +74,17 @@ class StatsStateHolder(
 
     suspend fun refreshStats(songs: List<Song>? = null) {
         val targetSongs = songs ?: musicRepository.getAllSongs()
-        val events = musicRepository.getPlaybackEvents()
+        val now = System.currentTimeMillis()
+        val selectedRange = _selectedRange.value
+        val start = if (selectedRange == StatsTimeRange.ALL) 0L else
+            homeOverviewRanges.filter { it != StatsTimeRange.ALL }
+                .minOf { it.resolveBounds(now).first ?: 0L }
+        val events = musicRepository.getPlaybackEventsBetween(start, now)
 
         var foundHomeSummary: PlaybackStatsSummary? = null
         for (range in homeOverviewRanges) {
-            val summary = calculator.calculateSummary(range, events, targetSongs)
+            val rangeEvents = if (range == StatsTimeRange.ALL && selectedRange != StatsTimeRange.ALL) loadEvents(range, now) else events
+            val summary = calculator.calculateSummary(range, rangeEvents, targetSongs, now)
             if (summary.hasListeningActivity()) {
                 foundHomeSummary = summary
                 break
@@ -81,6 +92,7 @@ class StatsStateHolder(
         }
         _homeOverview.value = foundHomeSummary
 
-        _currentSummary.value = calculator.calculateSummary(_selectedRange.value, events, targetSongs)
+        val selectedSummary = calculator.calculateSummary(selectedRange, events, targetSongs, now)
+        if (_selectedRange.value == selectedRange) _currentSummary.value = selectedSummary
     }
 }

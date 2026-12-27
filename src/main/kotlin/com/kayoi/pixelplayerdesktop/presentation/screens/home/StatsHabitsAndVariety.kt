@@ -10,9 +10,6 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 import androidx.compose.animation.AnimatedVisibility
-import com.kayoi.pixelplayerdesktop.generated.resources.*
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -84,33 +81,45 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 import com.kayoi.pixelplayerdesktop.data.model.PlaybackStatsSummary
 import com.kayoi.pixelplayerdesktop.data.model.Song
 import com.kayoi.pixelplayerdesktop.data.model.StatsTimeRange
 import com.kayoi.pixelplayerdesktop.data.model.TimelineEntry
 import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_artist
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_album
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_auto_graph
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_bolt
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_calendar_month
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_category
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_hearing
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_music_note
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_person
 import com.kayoi.pixelplayerdesktop.generated.resources.ic_outlined_play_circle_outline
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_check
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_close
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_headphones
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_info
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_refresh
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_active_day_count
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_day_count
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_habit_avg_session
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_habit_longest_session
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_habit_longest_streak
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_habit_most_active_day
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_habit_sessions_per_day
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_listening_habits
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_listening_variety_subtitle
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_listening_variety_title
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_no_activity_subtitle
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_no_activity_title
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_no_concentration_subtitle
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_no_concentration_title
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_no_playback_yet
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_session_count
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_variety_avg_plays_per_track
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_variety_others
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_variety_top1
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_variety_top23
+import com.kayoi.pixelplayerdesktop.generated.resources.stats_variety_top3_share
 import com.kayoi.pixelplayerdesktop.presentation.components.AsyncArtworkImage
 import com.kayoi.pixelplayerdesktop.presentation.viewmodel.PlayerViewModel
+import com.kayoi.pixelplayerdesktop.ui.theme.RoundedStarShape
 import com.kayoi.pixelplayerdesktop.ui.theme.ShapeCache
 import com.kayoi.pixelplayerdesktop.utils.formatListeningDurationCompact
-import com.kayoi.pixelplayerdesktop.ui.theme.RoundedStarShape
 
 
 @Composable
@@ -202,7 +211,7 @@ internal fun ListeningHabitsGrid(
                     modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 val activeDaysText = pluralStringResource(Res.plurals.stats_active_day_count, summary.activeDays, summary.activeDays)
-                val avgSessionsPerDay = if (summary.activeDays > 0) summary.totalSessions.toDouble() / summary.activeDays.toDouble() else 0.0
+                val avgSessionsPerDay = summary.averageSessionsPerDay
                 HabitTile(
                     icon = Res.drawable.ic_outlined_auto_graph,
                     iconShape = RoundedCornerShape(12.dp),

@@ -6,12 +6,14 @@ package com.kayoi.pixelplayerdesktop.data.database
 import java.io.File
 import java.sql.ResultSet
 import java.sql.Types
+
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+
 import com.kayoi.pixelplayerdesktop.data.model.Album
 import com.kayoi.pixelplayerdesktop.data.model.Artist
 import com.kayoi.pixelplayerdesktop.data.model.ArtistRef
@@ -991,8 +993,8 @@ class MusicDao(
         }
     }
 
-    suspend fun recordSongPlayed(songId: String, durationMs: Long = 0L) = withContext(ioDispatcher) {
-        val now = System.currentTimeMillis()
+    suspend fun recordSongPlayed(songId: String, durationMs: Long = 0L, timestamp: Long = System.currentTimeMillis()) = withContext(ioDispatcher) {
+        val now = timestamp
         database.withConnection { conn ->
             val sql = "UPDATE songs SET play_count = play_count + 1, last_played_timestamp = ? WHERE id = ?"
             conn.prepareStatement(sql).use { stmt ->
@@ -1038,7 +1040,7 @@ class MusicDao(
 
     suspend fun getPlaybackEventsBetween(start: Long, end: Long): List<PlaybackEvent> = withContext(ioDispatcher) {
         database.withConnection(readOnly = true) { conn ->
-            val sql = "SELECT id, song_id, timestamp, duration_ms FROM playback_events WHERE timestamp >= ? AND timestamp <= ? ORDER BY timestamp DESC"
+            val sql = "SELECT id, song_id, timestamp, duration_ms FROM playback_events WHERE timestamp >= ? AND timestamp - MAX(duration_ms, 0) <= ? ORDER BY timestamp DESC"
             conn.prepareStatement(sql).use { stmt ->
                 stmt.setLong(1, start)
                 stmt.setLong(2, end)

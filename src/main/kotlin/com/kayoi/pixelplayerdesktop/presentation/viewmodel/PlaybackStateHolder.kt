@@ -4,8 +4,6 @@
 package com.kayoi.pixelplayerdesktop.presentation.viewmodel
 
 import java.io.File
-import com.kayoi.pixelplayerdesktop.generated.resources.*
-import org.jetbrains.compose.resources.getString
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +23,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 import com.kayoi.pixelplayerdesktop.data.model.EqualizerPreset
 import com.kayoi.pixelplayerdesktop.data.model.Lyrics
@@ -40,6 +39,8 @@ import com.kayoi.pixelplayerdesktop.domain.player.SleepTimerSession
 import com.kayoi.pixelplayerdesktop.domain.repository.LyricsRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.MusicRepository
 import com.kayoi.pixelplayerdesktop.domain.repository.SettingsRepository
+import com.kayoi.pixelplayerdesktop.generated.resources.Res
+import com.kayoi.pixelplayerdesktop.generated.resources.lyrics_search_failed
 import com.kayoi.pixelplayerdesktop.utils.lyrics.LrcParser
 import com.kayoi.pixelplayerdesktop.utils.lyrics.MultiLangRomanizer
 
@@ -627,6 +628,7 @@ class PlaybackStateHolder(
                         val updated = countedPlay.copy(currentCount = countedPlay.currentCount + 1)
                         sleepTimerSession.setCountedPlay(updated)
                         if (current != null) {
+                            listeningStatsTracker.onSongChanged(current, isPlaying = true)
                             audioEngine.play(resolvePath(current))
                         }
                         return@collect

@@ -8,12 +8,14 @@ import java.awt.image.BufferedImage
 import java.io.File
 import java.util.UUID
 import javax.imageio.ImageIO
+
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+
 import com.kayoi.pixelplayerdesktop.data.database.FavoritesDao
 import com.kayoi.pixelplayerdesktop.data.database.LocalPlaylistDao
 import com.kayoi.pixelplayerdesktop.data.database.MusicDao
@@ -373,8 +375,8 @@ class MusicRepositoryImpl(
         }
     }.flowOn(ioDispatcher)
 
-    override suspend fun recordSongPlayed(songId: String, durationMs: Long) {
-        musicDao.recordSongPlayed(songId, durationMs)
+    override suspend fun recordSongPlayed(songId: String, durationMs: Long, timestamp: Long) {
+        musicDao.recordSongPlayed(songId, durationMs, timestamp)
     }
 
     override fun getPlaybackEventsFlow(limit: Int): Flow<List<PlaybackEvent>> = flow {

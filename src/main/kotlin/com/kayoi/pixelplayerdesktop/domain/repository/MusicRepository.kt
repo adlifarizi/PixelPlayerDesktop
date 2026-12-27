@@ -4,7 +4,9 @@
 package com.kayoi.pixelplayerdesktop.domain.repository
 
 import java.io.File
+
 import kotlinx.coroutines.flow.Flow
+
 import com.kayoi.pixelplayerdesktop.data.metadata.AudioMetadataDetails
 import com.kayoi.pixelplayerdesktop.data.metadata.BatchMetadataResult
 import com.kayoi.pixelplayerdesktop.data.metadata.BatchSongMetadataUpdate
@@ -77,7 +79,7 @@ interface MusicRepository {
     suspend fun setFavorite(songId: String, isFavorite: Boolean)
 
     fun getRecentlyPlayedSongsFlow(limit: Int = 500): Flow<List<Song>>
-    suspend fun recordSongPlayed(songId: String, durationMs: Long = 0L)
+    suspend fun recordSongPlayed(songId: String, durationMs: Long = 0L, timestamp: Long = System.currentTimeMillis())
     fun getPlaybackEventsFlow(limit: Int = 500): Flow<List<PlaybackEvent>>
     suspend fun getPlaybackEvents(limit: Int = 500): List<PlaybackEvent>
     suspend fun getPlaybackEventsBetween(start: Long, end: Long): List<PlaybackEvent>

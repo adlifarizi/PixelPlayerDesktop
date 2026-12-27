@@ -3,12 +3,13 @@
 
 package com.kayoi.pixelplayerdesktop.presentation.viewmodel
 
-import com.kayoi.pixelplayerdesktop.data.database.FavoritesDao
-import com.kayoi.pixelplayerdesktop.data.database.LocalPlaylistDao
-import com.kayoi.pixelplayerdesktop.data.database.MusicDao
-import com.kayoi.pixelplayerdesktop.data.database.PixelPlayerDatabase
-import com.kayoi.pixelplayerdesktop.data.model.Song
-import com.kayoi.pixelplayerdesktop.data.repository.MusicRepositoryImpl
+import java.io.File
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -17,12 +18,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import java.io.File
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+
+import com.kayoi.pixelplayerdesktop.data.database.FavoritesDao
+import com.kayoi.pixelplayerdesktop.data.database.LocalPlaylistDao
+import com.kayoi.pixelplayerdesktop.data.database.MusicDao
+import com.kayoi.pixelplayerdesktop.data.database.PixelPlayerDatabase
+import com.kayoi.pixelplayerdesktop.data.model.Song
+import com.kayoi.pixelplayerdesktop.data.model.StatsTimeRange
+import com.kayoi.pixelplayerdesktop.data.repository.MusicRepositoryImpl
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DesktopListeningStatsTrackerTest {
@@ -147,5 +150,70 @@ class DesktopListeningStatsTrackerTest {
 
         val updatedSong = repository.getSongById(song.id)
         assertEquals(1, updatedSong?.playCount)
+    }
+    @Test
+    fun pausedSessionUsesLastPlaybackTimeAndMonotonicDuration() = runTest {
+        var elapsed = 1_000L
+        var epoch = 1_000_000L
+        val tracker = DesktopListeningStatsTracker(
+            musicRepository = repository,
+            coroutineScope = backgroundScope,
+            timeProvider = { elapsed },
+            epochTimeProvider = { epoch }
+        )
+        val song = Song(id = "paused", title = "Paused", artist = "Artist")
+        musicDao.upsertSongs(listOf(song))
+        tracker.onSongChanged(song, true)
+        elapsed += 10_000L
+        epoch += 10_000L
+        tracker.onPlaybackStateChanged(false)
+        elapsed += 60_000L
+        epoch += 60_000L
+        tracker.finalizeCurrentSession(forceSynchronous = true)
+
+        val event = repository.getPlaybackEvents().single()
+        assertEquals(10_000L, event.durationMs)
+        assertEquals(1_010_000L, event.timestamp)
+    }
+
+    @Test
+    fun statsIncludeMoreThanFiveHundredRecordedPlays() = runTest {
+        musicDao.upsertSongs(listOf(Song(id = "song", title = "Song", artist = "Artist")))
+        val now = System.currentTimeMillis()
+        database.withConnection { connection ->
+            connection.prepareStatement(
+                "INSERT INTO playback_events (song_id, timestamp, duration_ms) VALUES (?, ?, ?)"
+            ).use { statement ->
+                repeat(501) { index ->
+                    statement.setString(1, "song")
+                    statement.setLong(2, now - (501 - index) * 10_000L)
+                    statement.setLong(3, 5_000L)
+                    statement.addBatch()
+                }
+                statement.executeBatch()
+            }
+        }
+        val stats = StatsStateHolder(repository, backgroundScope)
+        stats.selectRange(StatsTimeRange.ALL)
+        stats.refreshStats(emptyList())
+
+        assertEquals(501, stats.currentSummary.value?.totalPlayCount)
+        stats.stop()
+    }
+
+    @Test
+    fun rangeQueryIncludesEventCrossingItsUpperBoundary() = runTest {
+        musicDao.upsertSongs(listOf(Song(id = "song", title = "Song", artist = "Artist")))
+        database.withConnection { connection ->
+            connection.prepareStatement(
+                "INSERT INTO playback_events (song_id, timestamp, duration_ms) VALUES (?, ?, ?)"
+            ).use { statement ->
+                statement.setString(1, "song")
+                statement.setLong(2, 20_000L)
+                statement.setLong(3, 10_000L)
+                statement.executeUpdate()
+            }
+        }
+        assertEquals(1, repository.getPlaybackEventsBetween(12_000L, 15_000L).size)
     }
 }
