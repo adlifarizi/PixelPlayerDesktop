@@ -112,6 +112,8 @@ jobs:
     name: Build Windows Packages
     runs-on: windows-latest
     needs: build-linux
+    env:
+      VERSION: ${{ needs.build-linux.outputs.version }}
 
     steps:
       - name: Checkout repository
@@ -129,23 +131,16 @@ jobs:
           validate-wrappers: false
 
       - name: Build Windows Distribution
-        run: .\gradlew.bat packageExe createDistributable "-PAPP_VERSION_NAME=${{ needs.build-linux.outputs.version }}" --no-daemon
-
-      - name: Archive Portable Windows Binary
-        shell: pwsh
-        run: |
-          $version = "${{ needs.build-linux.outputs.version }}"
-          $appDir = (Get-ChildItem -Directory "build\compose\binaries\main\app" | Select-Object -First 1).FullName
-          Compress-Archive -Path "$appDir\*" -DestinationPath "build\compose\binaries\main\PixelPlayer-v$version-windows-x64-portable.zip"
+        run: .\gradlew.bat packageInnoSetup "-PAPP_VERSION_NAME=$env:VERSION" --no-daemon
 
       - name: Stage Windows Artifacts
         shell: pwsh
         run: |
-          $version = "${{ needs.build-linux.outputs.version }}"
+          $binaries = "build\compose\binaries\main"
+          $prefix = "PixelPlayer-v$env:VERSION-windows-x64"
           New-Item -ItemType Directory -Force -Path "dist-windows"
-          $exeFile = (Get-ChildItem -File "build\compose\binaries\main\exe\*.exe" | Select-Object -First 1).FullName
-          Copy-Item $exeFile "dist-windows\PixelPlayer-v$version-windows-x64-setup.exe"
-          Copy-Item "build\compose\binaries\main\PixelPlayer-v$version-windows-x64-portable.zip" "dist-windows\"
+          Copy-Item "$binaries\exe\$prefix-setup.exe" "dist-windows\"
+          Compress-Archive -Path "$binaries\app\PixelPlayer\*" -DestinationPath "dist-windows\$prefix-portable.zip"
 
       - name: Upload Windows Artifacts
         uses: actions/upload-artifact@v4

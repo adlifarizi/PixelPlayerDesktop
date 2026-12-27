@@ -11,6 +11,7 @@ plugins {
 
 val appVersionName: String = providers.gradleProperty("APP_VERSION_NAME").getOrElse("0.1.0")
 val appVersionCode: Int = providers.gradleProperty("APP_VERSION_CODE").map { it.toIntOrNull() ?: 1 }.getOrElse(1)
+val windowsUpgradeUuid = "d7bfb9d0-6243-4f9e-a81d-e4b5efc4e723"
 
 // Compose Desktop strictly enforces "MAJOR.MINOR.BUILD" numeric format (max 3 parts)
 val windowsVersion: String = run {
@@ -201,6 +202,7 @@ val mallocArenaMaxPackagingTasks = listOf("createDistributable", "packageDeb", "
 // environment for every packaged distributable. afterEvaluate is needed because
 // these tasks are registered lazily by the Compose Desktop plugin.
 afterEvaluate {
+    if (!System.getProperty("os.name").startsWith("Linux")) return@afterEvaluate
     for (taskName in mallocArenaMaxPackagingTasks) {
         tasks.named(taskName) {
             doLast {
@@ -324,7 +326,7 @@ compose.desktop {
                 packageVersion = windowsVersion
                 exePackageVersion = windowsVersion
                 menuGroup = "PixelPlayer"
-                upgradeUuid = "d7bfb9d0-6243-4f9e-a81d-e4b5efc4e723"
+                upgradeUuid = windowsUpgradeUuid
             }
 
             macOS {
@@ -338,6 +340,70 @@ compose.desktop {
             }
         }
     }
+}
+
+fun sha256(file: File): String =
+    MessageDigest.getInstance("SHA-256")
+        .digest(file.readBytes())
+        .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+
+fun downloadIfMissing(url: String, file: File, expectedSha256: String) {
+    if (file.exists()) {
+        if (sha256(file).equals(expectedSha256, ignoreCase = true)) return
+        file.delete()
+    }
+    println("Downloading ${file.name} from $url...")
+    val tempFile = file.resolveSibling("${file.name}.part")
+    tempFile.delete()
+    URI(url).toURL().openStream().use { input ->
+        tempFile.outputStream().use { output -> input.copyTo(output) }
+    }
+    if (!sha256(tempFile).equals(expectedSha256, ignoreCase = true)) {
+        tempFile.delete()
+        throw GradleException("SHA-256 mismatch for ${file.name}")
+    }
+    if (!tempFile.renameTo(file)) {
+        tempFile.copyTo(file, overwrite = true)
+        tempFile.delete()
+    }
+}
+
+val innoVersion = "6.7.3"
+val innoArchive = layout.projectDirectory.file(".gradle/downloads/tools.innosetup.$innoVersion.nupkg").asFile
+val innoDirectory = layout.buildDirectory.dir("tools/innosetup")
+val isccOverride = providers.environmentVariable("ISCC").orNull?.takeIf { it.isNotBlank() }
+
+val downloadInnoSetup by tasks.registering {
+    val url = "https://api.nuget.org/v3-flatcontainer/tools.innosetup/$innoVersion/${innoArchive.name}"
+    val checksum = "F780898E402FF80612CC8D9FCB8C6E02932BD1CB4C900FFDAA31F9341CFB49F4"
+    inputs.property("sha256", checksum)
+    outputs.file(innoArchive)
+    doLast {
+        innoArchive.parentFile.mkdirs()
+        downloadIfMissing(url, innoArchive, checksum)
+    }
+}
+
+val setupInnoSetup by tasks.registering(Sync::class) {
+    dependsOn(downloadInnoSetup)
+    from(zipTree(innoArchive)) {
+        include("tools/**")
+    }
+    into(innoDirectory)
+}
+
+tasks.register<Exec>("packageInnoSetup") {
+    group = "distribution"
+    description = "Builds the Windows x64 installer with Inno Setup"
+    dependsOn("createDistributable")
+    if (isccOverride == null) dependsOn(setupInnoSetup)
+    commandLine(
+        isccOverride ?: innoDirectory.get().file("tools/ISCC.exe").asFile.absolutePath,
+        "/DAppVersion=$appVersionName",
+        "/DNumericVersion=$windowsVersion",
+        "/DLegacyUpgradeCode={$windowsUpgradeUuid}",
+        "packaging/windows/PixelPlayer.iss"
+    )
 }
 
 tasks.register("setupMpvWindows") {
@@ -367,32 +433,6 @@ tasks.register("setupMpvWindows") {
     doLast {
         downloadDir.mkdirs()
         targetDir.mkdirs()
-
-        fun sha256(file: File): String =
-            MessageDigest.getInstance("SHA-256")
-                .digest(file.readBytes())
-                .joinToString("") { "%02x".format(it.toInt() and 0xff) }
-
-        fun downloadIfMissing(url: String, file: File, expectedSha256: String) {
-            if (file.exists()) {
-                if (sha256(file).equals(expectedSha256, ignoreCase = true)) return
-                file.delete()
-            }
-            println("Downloading ${file.name} from $url...")
-            val tempFile = file.resolveSibling("${file.name}.part")
-            tempFile.delete()
-            URI(url).toURL().openStream().use { input ->
-                tempFile.outputStream().use { output -> input.copyTo(output) }
-            }
-            if (!sha256(tempFile).equals(expectedSha256, ignoreCase = true)) {
-                tempFile.delete()
-                throw GradleException("SHA-256 mismatch for ${file.name}")
-            }
-            if (!tempFile.renameTo(file)) {
-                tempFile.copyTo(file, overwrite = true)
-                tempFile.delete()
-            }
-        }
 
         downloadIfMissing(mpvUrl, mpvArchiveFile, mpvSha256)
         downloadIfMissing(vulkanUrl, vulkanArchiveFile, vulkanSha256)

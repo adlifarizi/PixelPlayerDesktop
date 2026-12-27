@@ -155,8 +155,11 @@ cd PixelPlayerDesktop
 # Run tests
 ./gradlew test
 
-# Build portable binary or OS installer (createDistributable, packageDeb, packageRpm, packageDmg, packageExe)
+# Build the portable app image (Linux and macOS installers use packageDeb, packageRpm or packageDmg)
 ./gradlew createDistributable
+
+# Windows x64 installer (Gradle downloads and caches Inno Setup on first use)
+.\gradlew.bat packageInnoSetup
 ```
 
 ---
