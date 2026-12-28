@@ -22,22 +22,31 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
-  TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
-
 jobs:
   build-linux:
     name: Build Linux Packages
     runs-on: ubuntu-24.04
+    environment: TELEGRAM_API_ID
     outputs:
       version: ${{ steps.meta.outputs.version }}
       tag: ${{ steps.meta.outputs.tag }}
       is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
 
+    env:
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Validate Telegram credentials
+        shell: bash
+        run: |
+          if [[ ! "$TELEGRAM_API_ID" =~ ^[1-9][0-9]*$ || -z "$TELEGRAM_API_HASH" ]]; then
+            echo "::error::Set TELEGRAM_API_ID and TELEGRAM_API_HASH in the TELEGRAM_API_ID environment."
+            exit 1
+          fi
 
       - name: Compute version and metadata
         id: meta
@@ -111,13 +120,24 @@ jobs:
   build-windows:
     name: Build Windows Packages
     runs-on: windows-latest
+    environment: TELEGRAM_API_ID
     needs: build-linux
     env:
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
       VERSION: ${{ needs.build-linux.outputs.version }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Validate Telegram credentials
+        shell: bash
+        run: |
+          if [[ ! "$TELEGRAM_API_ID" =~ ^[1-9][0-9]*$ || -z "$TELEGRAM_API_HASH" ]]; then
+            echo "::error::Set TELEGRAM_API_ID and TELEGRAM_API_HASH in the TELEGRAM_API_ID environment."
+            exit 1
+          fi
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -152,11 +172,24 @@ jobs:
   build-macos:
     name: Build macOS Packages
     runs-on: macos-latest
+    environment: TELEGRAM_API_ID
     needs: build-linux
+
+    env:
+      TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Validate Telegram credentials
+        shell: bash
+        run: |
+          if [[ ! "$TELEGRAM_API_ID" =~ ^[1-9][0-9]*$ || -z "$TELEGRAM_API_HASH" ]]; then
+            echo "::error::Set TELEGRAM_API_ID and TELEGRAM_API_HASH in the TELEGRAM_API_ID environment."
+            exit 1
+          fi
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -237,82 +270,8 @@ jobs:
       - name: Generate Release Notes
         env:
           RELEASE_TAG: ${{ needs.build-linux.outputs.tag }}
-        run: |
-          python3 - << 'EOF'
-          import subprocess, os
-
-          prev_tag = ""
-          try:
-              tags = subprocess.check_output(["git", "tag", "--sort=-creatordate"]).decode("utf-8").strip().splitlines()
-              current_tag = os.environ.get("RELEASE_TAG", "")
-              for t in tags:
-                  if t != current_tag:
-                      prev_tag = t
-                      break
-          except Exception:
-              pass
-
-          cmd = ["git", "log"]
-          if prev_tag:
-              cmd.append(f"{prev_tag}..HEAD")
-          cmd.append("--pretty=format:%h|%s")
-
-          try:
-              out = subprocess.check_output(cmd).decode("utf-8")
-          except Exception:
-              out = ""
-
-          features, fixes, all_commits = [], [], []
-          repo_url = os.environ.get("GITHUB_SERVER_URL", "https://github.com") + "/" + os.environ.get("GITHUB_REPOSITORY", "adlifarizi/PixelPlayerDesktop")
-
-          def clean_title(text):
-              if ":" in text:
-                  text = text.split(":", 1)[1].strip()
-              return text[0].upper() + text[1:] if text else text
-
-          for line in out.strip().split("\n"):
-              if not line: continue
-              parts = line.split("|", 1)
-              if len(parts) != 2: continue
-              h, s = parts[0].strip(), parts[1].strip()
-              link = f"[{h}]({repo_url}/commit/{h})"
-              all_commits.append(f"- {s} ({link})")
-
-              lower = s.lower()
-              if lower.startswith("feat"):
-                  features.append(f"- {clean_title(s)}")
-              elif lower.startswith("fix") or lower.startswith("perf"):
-                  fixes.append(f"- {clean_title(s)}")
-
-          body_parts = []
-          user_notes = []
-          if features:
-              user_notes.append("### What's New\n" + "\n".join(features))
-          if fixes:
-              user_notes.append("### Fixes\n" + "\n".join(fixes))
-          if not user_notes:
-              user_notes.append("### What's New\n- Performance improvements and bug fixes")
-
-          body_parts.append("\n\n".join(user_notes))
-          body_parts.append("---")
-
-          tech_section = [
-              "### Detailed Changelog",
-              "<details>",
-              "<summary>Click to view all commits</summary>\n",
-              "\n".join(all_commits) if all_commits else "- No commit history",
-              "\n</details>"
-          ]
-          current_tag = os.environ.get("RELEASE_TAG", "")
-          if prev_tag and current_tag:
-              tech_section.append(f"\n**Full Changelog**: {repo_url}/compare/{prev_tag}...{current_tag}")
-
-          body_parts.append("\n".join(tech_section))
-
-          full_body = "\n\n".join(body_parts) + "\n"
-          with open("release-notes.md", "w") as f:
-              f.write(full_body)
-          EOF
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/generate_release_notes.py
 
       - name: Download Linux Artifacts
         uses: actions/download-artifact@v4
