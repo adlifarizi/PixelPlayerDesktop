@@ -464,7 +464,7 @@ val setupInnoSetup by tasks.registering(Sync::class) {
 tasks.register<Exec>("packageInnoSetup") {
     group = "distribution"
     description = "Builds the Windows x64 installer with Inno Setup"
-    dependsOn("createDistributable")
+    dependsOn("createReleaseDistributable")
     if (isccOverride == null) dependsOn(setupInnoSetup)
     commandLine(
         isccOverride ?: innoDirectory.get().file("tools/ISCC.exe").asFile.absolutePath,

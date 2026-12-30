@@ -91,21 +91,21 @@ jobs:
           sudo apt-get install -y libmpv-dev mpv rpm
 
       - name: Build Linux Distribution
-        run: ./gradlew packageDeb packageRpm createDistributable "-PAPP_VERSION_NAME=${{ steps.meta.outputs.version }}" --no-daemon
+        run: ./gradlew packageReleaseDeb packageReleaseRpm createReleaseDistributable "-PAPP_VERSION_NAME=${{ steps.meta.outputs.version }}" --no-daemon
 
       - name: Archive Portable Linux Binary
         run: |
           VERSION="${{ steps.meta.outputs.version }}"
-          APP_DIR=$(ls build/compose/binaries/main/app | head -n 1)
-          tar -czf "build/compose/binaries/main/PixelPlayer-v${VERSION}-linux-x64-portable.tar.gz" -C build/compose/binaries/main/app "$APP_DIR"
+          APP_DIR=$(ls build/compose/binaries/main-release/app | head -n 1)
+          tar -czf "build/compose/binaries/main-release/PixelPlayer-v${VERSION}-linux-x64-portable.tar.gz" -C build/compose/binaries/main-release/app "$APP_DIR"
 
       - name: Stage Linux Artifacts
         run: |
           VERSION="${{ steps.meta.outputs.version }}"
           mkdir -p dist-linux
-          DEB_FILE=$(find build/compose/binaries/main/deb -type f -name "*.deb" | head -n 1)
-          RPM_FILE=$(find build/compose/binaries/main/rpm -type f -name "*.rpm" | head -n 1)
-          PORTABLE_FILE="build/compose/binaries/main/PixelPlayer-v${VERSION}-linux-x64-portable.tar.gz"
+          DEB_FILE=$(find build/compose/binaries/main-release/deb -type f -name "*.deb" | head -n 1)
+          RPM_FILE=$(find build/compose/binaries/main-release/rpm -type f -name "*.rpm" | head -n 1)
+          PORTABLE_FILE="build/compose/binaries/main-release/PixelPlayer-v${VERSION}-linux-x64-portable.tar.gz"
           cp "$DEB_FILE" "dist-linux/PixelPlayer-v${VERSION}-linux-amd64.deb"
           cp "$RPM_FILE" "dist-linux/PixelPlayer-v${VERSION}-linux-x86_64.rpm"
           cp "$PORTABLE_FILE" "dist-linux/"
@@ -156,7 +156,7 @@ jobs:
       - name: Stage Windows Artifacts
         shell: pwsh
         run: |
-          $binaries = "build\compose\binaries\main"
+          $binaries = "build\compose\binaries\main-release"
           $prefix = "PixelPlayer-v$env:VERSION-windows-x64"
           New-Item -ItemType Directory -Force -Path "dist-windows"
           Copy-Item "$binaries\exe\$prefix-setup.exe" "dist-windows\"
@@ -206,7 +206,7 @@ jobs:
         run: brew install mpv dylibbundler
 
       - name: Build macOS Distribution
-        run: ./gradlew packageDmg createDistributable "-PAPP_VERSION_NAME=${{ needs.build-linux.outputs.version }}" --no-daemon --stacktrace
+        run: ./gradlew packageReleaseDmg "-PAPP_VERSION_NAME=${{ needs.build-linux.outputs.version }}" --no-daemon --stacktrace
 
       - name: Dump jpackage logs on failure
         if: failure()
@@ -219,7 +219,7 @@ jobs:
       - name: Stamp DMG Volume Icon
         run: |
           ICON_SRC="src/main/resources/icons/icon.icns"
-          for dmg in $(find build/compose/binaries/main -name "*.dmg"); do
+          for dmg in $(find build/compose/binaries/main-release -name "*.dmg"); do
             echo "Stamping volume icon on $dmg..."
             rw_dmg="${dmg%.dmg}-rw.dmg"
             hdiutil convert "$dmg" -format UDRW -o "$rw_dmg"
@@ -235,19 +235,12 @@ jobs:
             echo "Successfully stamped volume icon on $dmg"
           done
 
-      - name: Archive Portable macOS Binary
-        run: |
-          VERSION="${{ needs.build-linux.outputs.version }}"
-          APP_NAME=$(ls build/compose/binaries/main/app | grep '\.app$' | head -n 1)
-          tar -czf "build/compose/binaries/main/PixelPlayer-v${VERSION}-macos-arm64-portable.tar.gz" -C build/compose/binaries/main/app "$APP_NAME"
-
       - name: Stage macOS Artifacts
         run: |
           VERSION="${{ needs.build-linux.outputs.version }}"
           mkdir -p dist-macos
-          DMG_FILE=$(find build/compose/binaries/main -type f -name "*.dmg" | head -n 1)
+          DMG_FILE=$(find build/compose/binaries/main-release -type f -name "*.dmg" | head -n 1)
           cp "$DMG_FILE" "dist-macos/PixelPlayer-v${VERSION}-macos-arm64.dmg"
-          cp "build/compose/binaries/main/PixelPlayer-v${VERSION}-macos-arm64-portable.tar.gz" dist-macos/
 
       - name: Upload macOS Artifacts
         uses: actions/upload-artifact@v4

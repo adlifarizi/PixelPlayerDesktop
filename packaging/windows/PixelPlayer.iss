@@ -1,4 +1,4 @@
-#define AppDir "..\..\build\compose\binaries\main\app\PixelPlayer"
+#define AppDir "..\..\build\compose\binaries\main-release\app\PixelPlayer"
 #define InstallId "PixelPlayer.Desktop"
 
 [Setup]
@@ -22,7 +22,7 @@ WizardImageFile=corners.png
 WizardSmallImageFile=..\..\src\main\resources\icons\icon.png
 SetupIconFile=..\..\src\main\resources\icons\icon.ico
 UninstallDisplayIcon={app}\PixelPlayer.exe
-OutputDir=..\..\build\compose\binaries\main\exe
+OutputDir=..\..\build\compose\binaries\main-release\exe
 OutputBaseFilename=PixelPlayer-v{#AppVersion}-windows-x64-setup
 Compression=lzma2/fast
 SolidCompression=yes
