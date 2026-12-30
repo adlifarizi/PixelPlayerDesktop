@@ -3,33 +3,31 @@
 
 package com.kayoi.pixelplayerdesktop.presentation.screens.settings.accounts
 
-import com.kayoi.pixelplayerdesktop.presentation.screens.settings.*
-
-import com.kayoi.pixelplayerdesktop.generated.resources.*
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,27 +36,43 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.kayoi.pixelplayerdesktop.BuildConfig
-import com.kayoi.pixelplayerdesktop.domain.repository.TelegramAuthState
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_telegram
-import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveCircularProgressIndicator
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+import com.kayoi.pixelplayerdesktop.BuildConfig
+import com.kayoi.pixelplayerdesktop.domain.repository.TelegramAuthState
+import com.kayoi.pixelplayerdesktop.generated.resources.*
+import com.kayoi.pixelplayerdesktop.presentation.components.ExpressiveCircularProgressIndicator
 
 @Composable
 internal fun TelegramLoginDialog(
@@ -253,40 +267,110 @@ internal fun TelegramLoginDialog(
                                         ) {
                                             Text(countryCode)
                                         }
-                                        DropdownMenu(
-                                            expanded = countryPickerExpanded,
-                                            onDismissRequest = { countryPickerExpanded = false }
-                                        ) {
-                                            OutlinedTextField(
-                                                value = countrySearch,
-                                                onValueChange = { countrySearch = it },
-                                                label = { Text(stringResource(Res.string.telegram_search_country)) },
-                                                singleLine = true,
-                                                shape = fieldShape,
-                                                modifier = Modifier
-                                                    .width(220.dp)
-                                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                                            )
-                                            val filtered = TELEGRAM_COUNTRIES.filter { (name, dial) ->
-                                                countrySearch.isBlank() ||
-                                                    name.contains(countrySearch, ignoreCase = true) ||
-                                                    dial.contains(countrySearch)
-                                            }
-                                            Column(
-                                                modifier = Modifier
-                                                    .width(220.dp)
-                                                    .heightIn(max = 200.dp)
-                                                    .verticalScroll(rememberScrollState())
-                                            ) {
-                                                filtered.forEach { (name, dial) ->
-                                                    DropdownMenuItem(
-                                                        text = { Text("$name ($dial)") },
-                                                        onClick = {
-                                                            countryCode = dial
-                                                            countryPickerExpanded = false
-                                                            countrySearch = ""
+                                        if (countryPickerExpanded) Popup(
+                                            popupPositionProvider = remember {
+                                                object : PopupPositionProvider {
+                                                    override fun calculatePosition(
+                                                        anchorBounds: IntRect,
+                                                        windowSize: IntSize,
+                                                        layoutDirection: LayoutDirection,
+                                                        popupContentSize: IntSize
+                                                    ): IntOffset {
+                                                        val x = anchorBounds.left.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
+                                                        val below = anchorBounds.bottom
+                                                        val y = if (below + popupContentSize.height <= windowSize.height) {
+                                                            below
+                                                        } else {
+                                                            (anchorBounds.top - popupContentSize.height).coerceAtLeast(0)
                                                         }
+                                                        return IntOffset(x, y)
+                                                    }
+                                                }
+                                            },
+                                            onDismissRequest = { countryPickerExpanded = false },
+                                            properties = PopupProperties(focusable = true)
+                                        ) {
+                                            Surface(
+                                                shape = RoundedCornerShape(4.dp),
+                                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                                tonalElevation = 3.dp,
+                                                shadowElevation = 3.dp
+                                            ) {
+                                                Column {
+                                                    val searchFocusRequester = remember { FocusRequester() }
+                                                    val filtered = TELEGRAM_COUNTRIES.filter { (name, dial) ->
+                                                        countrySearch.isBlank() ||
+                                                            name.contains(countrySearch, ignoreCase = true) ||
+                                                            dial.contains(countrySearch)
+                                                    }
+                                                    var selectedIndex by remember(countrySearch) { mutableStateOf(-1) }
+                                                    val listState = rememberLazyListState()
+                                                    LaunchedEffect(Unit) { searchFocusRequester.requestFocus() }
+                                                    LaunchedEffect(selectedIndex, filtered) {
+                                                        if (selectedIndex >= 0 && listState.layoutInfo.visibleItemsInfo.none { it.index == selectedIndex }) {
+                                                            listState.scrollToItem(selectedIndex)
+                                                        }
+                                                    }
+                                                    OutlinedTextField(
+                                                        value = countrySearch,
+                                                        onValueChange = { countrySearch = it },
+                                                        label = { Text(stringResource(Res.string.telegram_search_country)) },
+                                                        singleLine = true,
+                                                        shape = fieldShape,
+                                                        modifier = Modifier
+                                                            .width(220.dp)
+                                                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                                                            .focusRequester(searchFocusRequester)
+                                                            .onPreviewKeyEvent { event ->
+                                                                if (event.type != KeyEventType.KeyDown) {
+                                                                    false
+                                                                } else when (event.key) {
+                                                                    Key.DirectionDown -> {
+                                                                        if (filtered.isNotEmpty()) {
+                                                                            selectedIndex = (selectedIndex + 1).coerceAtMost(filtered.lastIndex)
+                                                                        }
+                                                                        true
+                                                                    }
+                                                                    Key.DirectionUp -> {
+                                                                        if (filtered.isNotEmpty()) {
+                                                                            selectedIndex = if (selectedIndex < 0) filtered.lastIndex else (selectedIndex - 1).coerceAtLeast(0)
+                                                                        }
+                                                                        true
+                                                                    }
+                                                                    Key.Enter, Key.NumPadEnter -> {
+                                                                        filtered.getOrNull(selectedIndex)?.let { (_, dial) ->
+                                                                            countryCode = dial
+                                                                            countryPickerExpanded = false
+                                                                            countrySearch = ""
+                                                                        }
+                                                                        true
+                                                                    }
+                                                                    else -> false
+                                                                }
+                                                            }
                                                     )
+                                                    LazyColumn(
+                                                        state = listState,
+                                                        modifier = Modifier
+                                                            .width(220.dp)
+                                                            .height(minOf(filtered.size * 48, 200).dp)
+                                                    ) {
+                                                        itemsIndexed(filtered) { index, (name, dial) ->
+                                                            DropdownMenuItem(
+                                                                text = { Text("$name ($dial)") },
+                                                                onClick = {
+                                                                    countryCode = dial
+                                                                    countryPickerExpanded = false
+                                                                    countrySearch = ""
+                                                                },
+                                                                modifier = Modifier
+                                                                    .background(
+                                                                        if (index == selectedIndex) MaterialTheme.colorScheme.secondaryContainer
+                                                                        else Color.Transparent
+                                                                    )
+                                                            )
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
