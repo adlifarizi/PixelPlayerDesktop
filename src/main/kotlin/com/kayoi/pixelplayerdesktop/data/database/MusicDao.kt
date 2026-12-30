@@ -995,13 +995,14 @@ class MusicDao(
 
     suspend fun recordSongPlayed(songId: String, durationMs: Long = 0L, timestamp: Long = System.currentTimeMillis()) = withContext(ioDispatcher) {
         val now = timestamp
-        database.withConnection { conn ->
+        val recorded = database.withTransaction { conn ->
             val sql = "UPDATE songs SET play_count = play_count + 1, last_played_timestamp = ? WHERE id = ?"
-            conn.prepareStatement(sql).use { stmt ->
+            val updated = conn.prepareStatement(sql).use { stmt ->
                 stmt.setLong(1, now)
                 stmt.setString(2, songId)
-                stmt.executeUpdate()
+                stmt.executeUpdate() > 0
             }
+            if (!updated) return@withTransaction false
 
             val eventSql = "INSERT INTO playback_events (song_id, timestamp, duration_ms) VALUES (?, ?, ?)"
             conn.prepareStatement(eventSql).use { stmt ->
@@ -1010,6 +1011,9 @@ class MusicDao(
                 stmt.setLong(3, durationMs)
                 stmt.executeUpdate()
             }
+            true
+        }
+        if (recorded) {
             database.notifyTableChanged("recently_played")
             database.notifyTableChanged("playback_events")
         }
