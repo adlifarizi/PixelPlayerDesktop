@@ -3,15 +3,6 @@
 
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asComposeImageBitmap
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.test.runTest
-import org.jetbrains.skia.Bitmap
-import org.jetbrains.skia.ImageInfo
-import org.junit.jupiter.api.Test
 import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
@@ -22,6 +13,17 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asComposeImageBitmap
+import androidx.compose.ui.graphics.toPixelMap
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.runTest
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.ImageInfo
+import org.junit.jupiter.api.Test
 
 class AsyncArtworkImageTest {
 
@@ -148,6 +150,19 @@ class AsyncArtworkImageTest {
         assertNotNull(large)
         assertEquals(512, large.width)
         assertEquals(512, large.height)
+    }
+
+    @Test
+    fun scaledArtworkRemainsReadableAfterTemporaryResourcesClose() {
+        val image = assertNotNull(ArtworkLoader.decodeAndScaleArtwork(createTestJpegBytes(400, 200), 128))
+        val pixel = image.toPixelMap()[image.width / 2, image.height / 2]
+
+        assertEquals(128, image.width)
+        assertEquals(64, image.height)
+        assertTrue(pixel.red > 0.9f)
+        assertTrue(pixel.green < 0.1f)
+        assertTrue(pixel.blue > 0.9f)
+        assertTrue(pixel.alpha > 0.9f)
     }
 
     @Test

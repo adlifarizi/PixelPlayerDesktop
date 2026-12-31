@@ -3,10 +3,10 @@
 
 package com.kayoi.pixelplayerdesktop.presentation.components
 
-import com.kayoi.pixelplayerdesktop.generated.resources.Res
-import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
+import java.io.File
+import kotlin.coroutines.coroutineContext
+import kotlin.math.roundToInt
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -32,7 +32,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.kayoi.pixelplayerdesktop.data.network.RemoteArtworkResolver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -43,7 +42,10 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.Codec
 import org.jetbrains.skia.Data
 import org.jetbrains.skia.Image
@@ -52,9 +54,10 @@ import org.jetbrains.skia.Rect
 import org.jetbrains.skia.SamplingMode
 import org.jetbrains.skia.Surface
 import org.koin.core.context.GlobalContext
-import java.io.File
-import kotlin.coroutines.coroutineContext
-import kotlin.math.roundToInt
+
+import com.kayoi.pixelplayerdesktop.data.network.RemoteArtworkResolver
+import com.kayoi.pixelplayerdesktop.generated.resources.Res
+import com.kayoi.pixelplayerdesktop.generated.resources.ic_rounded_music_note
 
 enum class ArtworkSize {
     THUMBNAIL,
@@ -287,15 +290,18 @@ internal object ArtworkLoader {
                     return null
                 }
                 try {
-                    val canvas = org.jetbrains.skia.Canvas(out)
-                    canvas.drawImageRect(
-                        Image.makeFromBitmap(bm),
-                        Rect.makeWH(bm.width.toFloat(), bm.height.toFloat()),
-                        Rect.makeWH(targetW.toFloat(), targetH.toFloat()),
-                        SamplingMode.MITCHELL,
-                        null,
-                        true
-                    )
+                    Canvas(out).use { canvas ->
+                        Image.makeFromBitmap(bm).use { image ->
+                            canvas.drawImageRect(
+                                image,
+                                Rect.makeWH(bm.width.toFloat(), bm.height.toFloat()),
+                                Rect.makeWH(targetW.toFloat(), targetH.toFloat()),
+                                SamplingMode.MITCHELL,
+                                null,
+                                true
+                            )
+                        }
+                    }
                     bm.close()
                     return out.asComposeImageBitmap()
                 } catch (t: Throwable) {
