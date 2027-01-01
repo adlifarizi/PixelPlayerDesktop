@@ -44,7 +44,6 @@
 -keep class com.atilika.kuromoji.** { *; }
 -keep class com.belerweb.pinyin4j.** { *; }
 -keep class net.sourceforge.pinyin4j.** { *; }
--keep class com.ibm.icu.** { *; }
 
 # Dynamic Theming & File Picker
 -keep class com.materialkolor.** { *; }

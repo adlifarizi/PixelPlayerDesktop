@@ -89,7 +89,6 @@ dependencies {
     // Lyrics Romanization
     implementation("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     implementation("com.belerweb:pinyin4j:2.5.1")
-    implementation("com.ibm.icu:icu4j:76.1")
 
     // FileKit (Native File & Directory Picker)
     implementation("io.github.vinceglb:filekit-dialogs:0.16.0")

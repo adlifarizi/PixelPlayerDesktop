@@ -4,7 +4,6 @@
 package com.kayoi.pixelplayerdesktop.utils.lyrics
 
 import com.atilika.kuromoji.ipadic.Tokenizer
-import com.ibm.icu.text.Transliterator
 import net.sourceforge.pinyin4j.PinyinHelper
 import net.sourceforge.pinyin4j.format.HanyuPinyinCaseType
 import net.sourceforge.pinyin4j.format.HanyuPinyinOutputFormat
@@ -208,9 +207,7 @@ object MultiLangRomanizer {
 
             val katakanaText = kataBuf.toString().replace(MULTI_SPACE_REGEX, " ").trim()
 
-            val latin = Transliterator
-                .getInstance("Katakana-Latin; Lower")
-                .transliterate(katakanaText)
+            val latin = KatakanaLatinTransliterator.transliterate(katakanaText)
 
             latin
                 .replace(JAPANESE_N_ASSIMILATION_REGEX, "m")

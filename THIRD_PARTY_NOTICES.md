@@ -69,4 +69,3 @@ Text parsing and romanization:
 | --- | --- | --- |
 | Kuromoji IPADIC (Japanese) | `com.atilika.kuromoji:kuromoji-ipadic:0.9.0` | Apache-2.0 |
 | Pinyin4j (Chinese) | `com.belerweb:pinyin4j:2.5.1` | BSD |
-| ICU4J (Unicode / Text) | `com.ibm.icu:icu4j:76.1` | Unicode-3.0 / ICU License |
