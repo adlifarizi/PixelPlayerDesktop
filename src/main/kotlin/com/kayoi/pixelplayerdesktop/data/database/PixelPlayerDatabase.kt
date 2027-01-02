@@ -305,6 +305,26 @@ class PixelPlayerDatabase(
         }
     }
 
+    private fun ensureColumn(conn: Connection, table: String, column: String, definition: String) {
+        val exists = conn.createStatement().use { stmt ->
+            stmt.executeQuery("PRAGMA table_info($table)").use { rs ->
+                var found = false
+                while (rs.next()) {
+                    if (rs.getString("name") == column) {
+                        found = true
+                        break
+                    }
+                }
+                found
+            }
+        }
+        if (!exists) {
+            conn.createStatement().use { stmt ->
+                stmt.execute("ALTER TABLE $table ADD COLUMN $column $definition")
+            }
+        }
+    }
+
     private fun initDatabase() {
         getConnection().use { conn ->
             conn.autoCommit = false
@@ -452,6 +472,9 @@ class PixelPlayerDatabase(
                     stmt.execute("CREATE INDEX IF NOT EXISTS idx_playback_events_song_id ON playback_events(song_id);")
                     stmt.execute("CREATE INDEX IF NOT EXISTS idx_lb_pending_created ON listenbrainz_pending_listens(created_at_ms);")
                 }
+                // Cached lyrics remember which parser version produced them; older rows are
+                // treated as a cache miss and re-resolved from their source.
+                ensureColumn(conn, "lyrics_cache", "parser_version", "INTEGER NOT NULL DEFAULT 0")
                 conn.commit()
             } catch (e: SQLException) {
                 conn.rollback()
