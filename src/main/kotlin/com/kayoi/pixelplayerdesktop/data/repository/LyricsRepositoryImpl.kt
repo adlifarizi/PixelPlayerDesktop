@@ -67,13 +67,22 @@ class LyricsRepositoryImpl(
             )
         }
 
+        // Prefer the first source that yields synced lyrics; a plain-only result is kept as a
+        // fallback so an unsynced embedded tag never shadows a synced local .lrc file.
+        var plainFallback: Lyrics? = null
         for (fetcher in fetchers) {
-            val lyrics = fetcher()
-            if (lyrics != null && (!lyrics.synced.isNullOrEmpty() || !lyrics.plain.isNullOrEmpty())) {
-                val enriched = MultiLangRomanizer.enrichLyrics(lyrics)
+            val lyrics = fetcher() ?: continue
+            if (lyrics.synced.isNullOrEmpty() && lyrics.plain.isNullOrEmpty()) continue
+            val enriched = MultiLangRomanizer.enrichLyrics(lyrics)
+            if (!enriched.synced.isNullOrEmpty()) {
                 lyricsDao.insertOrUpdateLyrics(songId, enriched)
                 return@withContext enriched
             }
+            if (plainFallback == null) plainFallback = enriched
+        }
+        plainFallback?.let { fallback ->
+            lyricsDao.insertOrUpdateLyrics(songId, fallback)
+            return@withContext fallback
         }
 
         null

@@ -515,6 +515,19 @@ fun LyricsView(
                             )
                         }
 
+                        if (showRomanization && !romanization.isNullOrBlank()) {
+                            Text(
+                                text = romanization,
+                                fontSize = romanizationFontSize,
+                                fontWeight = FontWeight.Normal,
+                                color = textColor.copy(alpha = if (isActive) 0.85f else 0.75f),
+                                textAlign = lyricTextAlign,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = if (isCompact) 2.dp else 3.dp)
+                            )
+                        }
+
                         if (!line.background?.text.isNullOrBlank()) {
                             Text(
                                 text = line.background.text,
@@ -529,9 +542,11 @@ fun LyricsView(
                             )
                         }
 
-                        if (showRomanization && !romanization.isNullOrBlank()) {
+                        // Translations sit under the line they translate, in the same smaller
+                        // secondary style the mobile app uses (0.75x, normal weight).
+                        if (!line.translation.isNullOrBlank()) {
                             Text(
-                                text = romanization,
+                                text = line.translation,
                                 fontSize = romanizationFontSize,
                                 fontWeight = FontWeight.Normal,
                                 color = textColor.copy(alpha = if (isActive) 0.85f else 0.75f),
