@@ -9,7 +9,8 @@ enum class AppLanguage(val tag: String, val displayName: String) {
     GERMAN("de", "Deutsch"),
     SPANISH("es", "Español"),
     FRENCH("fr", "Français"),
-    INDONESIAN("id", "Bahasa Indonesia");
+    INDONESIAN("id", "Bahasa Indonesia"),
+    CHINESE_SIMPLIFIED("zh-CN", "简体中文");
 
     companion object {
         fun getLanguageOptions(systemLabel: String): List<Pair<String, String>> {

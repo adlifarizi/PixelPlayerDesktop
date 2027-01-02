@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <plurals name="home_stats_top_track_plays">
+        <item quantity="other">%1$s · %2$d 次播放</item>
+    </plurals>
+    <plurals name="most_listened_album_count">
+        <item quantity="other">%1$d 张专辑</item>
+    </plurals>
+    <plurals name="most_listened_song_count">
+        <item quantity="other">%1$d 首歌曲</item>
+    </plurals>
+    <plurals name="recently_added_date_days_ago">
+        <item quantity="other">%d 天前</item>
+    </plurals>
+    <plurals name="recently_added_date_months_ago">
+        <item quantity="other">%1$d 个月前</item>
+    </plurals>
+    <plurals name="recently_added_date_weeks_ago">
+        <item quantity="other">%1$d 周前</item>
+    </plurals>
+    <plurals name="recently_added_date_years_ago">
+        <item quantity="other">%1$d 年前</item>
+    </plurals>
+    <plurals name="recently_played_count">
+        <item quantity="other">已播放 %1$d 次</item>
+    </plurals>
+    <plurals name="stats_active_day_count">
+        <item quantity="other">%1$d 个活跃日</item>
+    </plurals>
+    <plurals name="stats_artist_count">
+        <item quantity="other">%1$d 位艺术家</item>
+    </plurals>
+    <plurals name="stats_day_count">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <plurals name="stats_play_count">
+        <item quantity="other">%1$d 次播放</item>
+    </plurals>
+    <plurals name="stats_session_count">
+        <item quantity="other">%1$d 个会话</item>
+    </plurals>
+    <plurals name="stats_track_count">
+        <item quantity="other">%1$d 首曲目</item>
+    </plurals>
+    <string name="daily_mix_play_it">立即播放</string>
+    <string name="daily_mix_title">每日推荐</string>
+    <string name="home_daily_mix_eyebrow">每日推荐</string>
+    <string name="home_daily_mix_see_all">查看全部每日精选</string>
+    <string name="home_daily_mix_subtitle">基于收听历史</string>
+    <string name="home_empty_library_desc_compact">你的曲库目前是空的。添加音乐文件夹或触发扫描，即可开始用个性化推荐、动态主题和歌词聆听。</string>
+    <string name="home_empty_library_desc_expanded">你的曲库目前是空的。添加音乐文件夹或触发扫描，即可开始用个性化推荐、动态取色和同步歌词聆听。</string>
+    <string name="home_feature_dynamic_theming_desc">界面颜色随当前歌曲封面动态适配。</string>
+    <string name="home_feature_dynamic_theming_title">动态主题</string>
+    <string name="home_feature_local_library_desc">播放 MP3、FLAC、AAC、WAV、OGG 和 OPUS，索引迅速。</string>
+    <string name="home_feature_local_library_title">本地音乐曲库</string>
+    <string name="home_feature_personalized_mixes_desc">在聆听中生成每日推荐和智能队列。</string>
+    <string name="home_feature_personalized_mixes_title">个性化推荐</string>
+    <string name="home_getting_started_eyebrow">开始使用</string>
+    <string name="home_recently_played_see_all">查看全部最近播放</string>
+    <string name="home_recently_played_title">最近播放</string>
+    <string name="home_stats_avg_per_day">日均播放</string>
+    <string name="home_stats_title">收听统计</string>
+    <string name="home_stats_top_track">最热曲目</string>
+    <string name="home_stats_total_plays">总播放次数</string>
+    <string name="home_stats_view_all">查看收听统计</string>
+    <string name="home_todays_mix_subtitle">为你准备的今日精选</string>
+    <string name="home_welcome_title">欢迎来到 PixelPlayer</string>
+    <string name="home_your_mix_title">为你推荐</string>
+    <string name="most_listened_empty_albums">还没有播放过专辑</string>
+    <string name="most_listened_empty_artists">还没有播放过艺术家</string>
+    <string name="most_listened_empty_songs">暂无歌曲</string>
+    <string name="most_listened_tab_albums">专辑</string>
+    <string name="most_listened_tab_artists">艺术家</string>
+    <string name="most_listened_tab_songs">歌曲</string>
+    <string name="most_listened_title">收听最多</string>
+    <string name="quick_access_type_album">专辑</string>
+    <string name="quick_access_type_artist">艺术家</string>
+    <string name="quick_access_type_playlist">播放列表</string>
+    <string name="quick_access_type_smart_playlist">智能歌单</string>
+    <string name="recently_added_date_recently">最近</string>
+    <string name="recently_added_date_today">今天</string>
+    <string name="recently_added_date_yesterday">昨天</string>
+    <string name="recently_added_no_songs">未找到本地歌曲</string>
+    <string name="recently_added_play_all">全部播放</string>
+    <string name="recently_added_title">最近添加</string>
+    <string name="recently_played_empty_subtitle">你听过的歌曲会出现在这里。</string>
+    <string name="recently_played_empty_title">%1$s内没有播放记录</string>
+    <string name="recently_played_play_latest">播放最新</string>
+    <string name="stats_dim_albums_empty_subtitle">你经常回放的专辑会出现在此处。</string>
+    <string name="stats_dim_albums_empty_title">暂无热门专辑</string>
+    <string name="stats_dim_albums">专辑</string>
+    <string name="stats_dim_artists_empty_subtitle">多听音乐，你喜爱的艺术家就会展示在这里。</string>
+    <string name="stats_dim_artists_empty_title">暂无热门艺术家</string>
+    <string name="stats_dim_artists">艺术家</string>
+    <string name="stats_dim_genres_empty_subtitle">播放音乐，即可展示你的收听亮点</string>
+    <string name="stats_dim_genres_empty_title">暂无分类数据</string>
+    <string name="stats_dim_genres">流派</string>
+    <string name="stats_dim_tracks_empty_subtitle">多播放喜爱歌曲，它们将会展示在此。</string>
+    <string name="stats_dim_tracks_empty_title">暂无热门曲目</string>
+    <string name="stats_dim_tracks">歌曲</string>
+    <string name="stats_grouping_all">按年份分组</string>
+    <string name="stats_grouping_day">按 4 小时区间划分</string>
+    <string name="stats_grouping_month">按每月周次分组</string>
+    <string name="stats_grouping_week">按一周内各天显示柱状图</string>
+    <string name="stats_grouping_year">按月份分组</string>
+    <string name="stats_habit_avg_session">平均会话时长</string>
+    <string name="stats_habit_longest_session">最长会话时长</string>
+    <string name="stats_habit_longest_streak">最长连续天数</string>
+    <string name="stats_habit_most_active_day">活跃度最高日期</string>
+    <string name="stats_habit_sessions_per_day">每天会话数</string>
+    <string name="stats_heavy_rotation_subtitle">这段时间里你反复收听的内容。</string>
+    <string name="stats_heavy_rotation_title">高频播放</string>
+    <string name="stats_hero_listening">收听时长</string>
+    <string name="stats_hero_per_day">每天 %1$s</string>
+    <string name="stats_hero_plays">播放次数</string>
+    <string name="stats_listening_habits">收听习惯</string>
+    <string name="stats_listening_variety_subtitle">你的收听时长在热门曲目之间的分布情况。</string>
+    <string name="stats_listening_variety_title">收听多样性</string>
+    <string name="stats_metric_plays_desc">曲目播放次数</string>
+    <string name="stats_metric_plays">播放次数</string>
+    <string name="stats_metric_time_desc">曲目播放分钟数</string>
+    <string name="stats_metric_time">收听时长</string>
+    <string name="stats_no_activity_subtitle">在 PixelPlayer 中播放歌曲，即可开始记录你的收听统计与习惯。</string>
+    <string name="stats_no_activity_title">%1$s内没有活动</string>
+    <string name="stats_no_concentration_subtitle">播放更多曲目，查看你的收听集中程度。</string>
+    <string name="stats_no_concentration_title">暂无集中度数据</string>
+    <string name="stats_no_playback_yet">暂无播放记录</string>
+    <string name="stats_percent_of_total">占总数的 %1$d%</string>
+    <string name="stats_range_all">全部时间</string>
+    <string name="stats_range_day">今天</string>
+    <string name="stats_range_month">本月至今</string>
+    <string name="stats_range_week">本周至今</string>
+    <string name="stats_range_year">本年至今</string>
+    <string name="stats_refresh_cd">刷新统计</string>
+    <string name="stats_rhythm_all_time">全时段节律</string>
+    <string name="stats_rhythm_daily">每日节律</string>
+    <string name="stats_rhythm_desc_all">按年柱状图，汇总全部收听历史。</string>
+    <string name="stats_rhythm_desc_day">划分为4小时区间，展现你的每日收听节律。</string>
+    <string name="stats_rhythm_desc_month">按周柱状图，查看本月收听变化趋势。</string>
+    <string name="stats_rhythm_desc_week">按日柱状图，方便对比每周收听习惯。</string>
+    <string name="stats_rhythm_desc_year">按月柱状图，展现全年收听季节性变化。</string>
+    <string name="stats_rhythm_info_cd">节律说明</string>
+    <string name="stats_rhythm_monthly">每月节律</string>
+    <string name="stats_rhythm_weekly">每周节律</string>
+    <string name="stats_rhythm_yearly">年度节律</string>
+    <string name="stats_top_pick">最爱</string>
+    <string name="stats_variety_avg_plays_per_track">单曲平均播放次数</string>
+    <string name="stats_variety_others">其他</string>
+    <string name="stats_variety_top1">Top 1</string>
+    <string name="stats_variety_top23">Top 2‑3</string>
+    <string name="stats_variety_top3_share">前三曲目占比</string>
+    <string name="stats_week_label">第 %1$d 周</string>
+</resources>
