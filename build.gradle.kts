@@ -1,6 +1,11 @@
 import java.net.URI
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.Properties
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 
 plugins {
@@ -8,6 +13,57 @@ plugins {
     kotlin("plugin.serialization") version "2.4.20"
     id("org.jetbrains.compose") version "1.12.1"
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.20"
+}
+
+fun sqliteNativePrefixes(osName: String, architecture: String): Set<String>? {
+    val os = osName.lowercase()
+    val arch = architecture.lowercase()
+    return when {
+        os.startsWith("windows") -> setOf("org/sqlite/native/Windows/")
+        os.startsWith("mac") || os.startsWith("darwin") -> setOf("org/sqlite/native/Mac/")
+        os.startsWith("linux") -> {
+            val nativeArch = when (arch) {
+                "amd64", "x86_64" -> "x86_64"
+                "aarch64", "arm64" -> "aarch64"
+                else -> null
+            }
+            nativeArch?.let {
+                setOf("org/sqlite/native/Linux/$it/", "org/sqlite/native/Linux-Musl/$it/")
+            }
+        }
+        else -> null
+    }
+}
+
+fun filterSqliteNativeJar(jar: File, prefixes: Set<String>?) {
+    if (prefixes == null) return
+    val temporaryJar = File(jar.parentFile, "${jar.name}.filtered")
+    try {
+        ZipFile(jar).use { source ->
+            val entries = source.entries().asSequence().toList()
+            check(entries.any { entry -> !entry.isDirectory && prefixes.any(entry.name::startsWith) }) {
+                "No SQLite native library found for $prefixes in $jar"
+            }
+            check(entries.none { it.name.matches(Regex("META-INF/[^/]+\\.(SF|RSA|DSA|EC)", RegexOption.IGNORE_CASE)) }) {
+                "Cannot filter signed SQLite JAR: $jar"
+            }
+            ZipOutputStream(temporaryJar.outputStream().buffered()).use { target ->
+                for (entry in entries) {
+                    if (!entry.isDirectory && entry.name.startsWith("org/sqlite/native/") &&
+                        prefixes.none(entry.name::startsWith)
+                    ) continue
+                    val copy = ZipEntry(entry.name)
+                    copy.time = entry.time
+                    target.putNextEntry(copy)
+                    if (!entry.isDirectory) source.getInputStream(entry).use { it.copyTo(target) }
+                    target.closeEntry()
+                }
+            }
+        }
+        Files.move(temporaryJar.toPath(), jar.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        temporaryJar.delete()
+    }
 }
 
 val appVersionName: String = providers.gradleProperty("APP_VERSION_NAME").getOrElse("0.1.0")
@@ -201,63 +257,66 @@ tasks.withType<JavaExec>().matching { it.name == "run" }.configureEach {
 afterEvaluate {
     if (!System.getProperty("os.name").startsWith("Linux")) return@afterEvaluate
 
-    val createDistributable = tasks.named<AbstractJPackageTask>("createDistributable")
-    val appImageDir = createDistributable.flatMap { it.destinationDir.dir("PixelPlayer") }
+    for (release in listOf(false, true)) {
+        val createDistributable = tasks.named<AbstractJPackageTask>(if (release) "createReleaseDistributable" else "createDistributable")
+        val appImageDir = createDistributable.flatMap { it.destinationDir.dir("PixelPlayer") }
 
-    for (taskName in listOf("packageDeb", "packageRpm")) {
-        tasks.named<AbstractJPackageTask>(taskName) {
-            dependsOn(createDistributable)
-            appImage.set(appImageDir)
-            freeArgs.addAll("--icon", project.file("src/main/resources/icons/icon.png").absolutePath)
+        for (taskName in if (release) listOf("packageReleaseDeb", "packageReleaseRpm") else listOf("packageDeb", "packageRpm")) {
+            tasks.named<AbstractJPackageTask>(taskName) {
+                dependsOn(createDistributable)
+                appImage.set(appImageDir)
+                freeArgs.addAll("--icon", project.file("src/main/resources/icons/icon.png").absolutePath)
+            }
         }
-    }
 
-    createDistributable.configure {
-        doLast {
-            val appDir = File(projectDir, "build/compose/binaries/main/app/PixelPlayer")
-            val binDir = File(appDir, "bin")
-            val launcher = File(binDir, "PixelPlayer")
-            val realLauncher = File(binDir, "PixelPlayer.real")
+        createDistributable.configure {
+            doLast {
+                val appDir = appImageDir.get().asFile
+                val binDir = File(appDir, "bin")
+                val launcher = File(binDir, "PixelPlayer")
+                val realLauncher = File(binDir, "PixelPlayer.real")
 
-            if (!launcher.exists()) {
-                println("WARNING: PixelPlayer launcher not found at ${launcher.absolutePath}; skipping MALLOC_ARENA_MAX wrapper")
-                return@doLast
-            }
-
-            // If already wrapped (PixelPlayer is a shell script with MALLOC_ARENA_MAX), skip
-            if (realLauncher.exists()) {
-                try {
-                    if (launcher.readText().contains("MALLOC_ARENA_MAX")) {
-                        println("MALLOC_ARENA_MAX wrapper already in place; skipping")
-                        return@doLast
-                    }
-                } catch (_: Exception) {
-                    // Binary file, not yet wrapped — proceed below
+                if (!launcher.exists()) {
+                    println("WARNING: PixelPlayer launcher not found at ${launcher.absolutePath}; skipping MALLOC_ARENA_MAX wrapper")
+                    return@doLast
                 }
-            }
 
-            realLauncher.delete()
-            // Rename the real jpackage ELF launcher aside
-            launcher.renameTo(realLauncher)
-            // Copy the .cfg file so the renamed launcher finds its config
-            val cfgFile = File(appDir, "lib/app/PixelPlayer.cfg")
-            val realCfgFile = File(appDir, "lib/app/PixelPlayer.real.cfg")
-            if (cfgFile.exists() && !realCfgFile.exists()) {
-                cfgFile.copyTo(realCfgFile, overwrite = true)
+                // If already wrapped (PixelPlayer is a shell script with MALLOC_ARENA_MAX), skip
+                if (realLauncher.exists()) {
+                    try {
+                        if (launcher.readText().contains("MALLOC_ARENA_MAX")) {
+                            println("MALLOC_ARENA_MAX wrapper already in place; skipping")
+                            return@doLast
+                        }
+                    } catch (_: Exception) {
+                        // Binary file, not yet wrapped — proceed below
+                    }
+                }
+
+                realLauncher.delete()
+                // Rename the real jpackage ELF launcher aside
+                launcher.renameTo(realLauncher)
+                // Copy the .cfg file so the renamed launcher finds its config
+                val cfgFile = File(appDir, "lib/app/PixelPlayer.cfg")
+                val realCfgFile = File(appDir, "lib/app/PixelPlayer.real.cfg")
+                if (cfgFile.exists() && !realCfgFile.exists()) {
+                    cfgFile.copyTo(realCfgFile, overwrite = true)
+                }
+                // Create wrapper script that exports MALLOC_ARENA_MAX=2 before exec'ing the real binary
+                File(binDir, "PixelPlayer").writeText(
+                    """
+                    #!/bin/sh
+                    export MALLOC_ARENA_MAX=2
+                    exec "$(dirname "$0")/PixelPlayer.real" "$@"
+                    """.trimIndent() + "\n"
+                )
+                File(binDir, "PixelPlayer").setExecutable(true, false)
+                println("Created MALLOC_ARENA_MAX=2 wrapper at ${File(binDir, "PixelPlayer").absolutePath}")
             }
-            // Create wrapper script that exports MALLOC_ARENA_MAX=2 before exec'ing the real binary
-            File(binDir, "PixelPlayer").writeText(
-                """
-                #!/bin/sh
-                export MALLOC_ARENA_MAX=2
-                exec "$(dirname "$0")/PixelPlayer.real" "$@"
-                """.trimIndent() + "\n"
-            )
-            File(binDir, "PixelPlayer").setExecutable(true, false)
-            println("Created MALLOC_ARENA_MAX=2 wrapper at ${File(binDir, "PixelPlayer").absolutePath}")
         }
     }
 }
+
 
 compose.desktop {
     application {
@@ -404,7 +463,7 @@ val setupInnoSetup by tasks.registering(Sync::class) {
 tasks.register<Exec>("packageInnoSetup") {
     group = "distribution"
     description = "Builds the Windows x64 installer with Inno Setup"
-    dependsOn("createDistributable")
+    dependsOn("createReleaseDistributable")
     if (isccOverride == null) dependsOn(setupInnoSetup)
     commandLine(
         isccOverride ?: innoDirectory.get().file("tools/ISCC.exe").asFile.absolutePath,
@@ -506,12 +565,10 @@ tasks.register("setupMpvLinux") {
         println("Bundling libmpv from $mpvLibDir to $targetDir...")
         targetDir.mkdirs()
 
-        copy {
-            from(mpvLibDir) {
-                include("libmpv.so*")
-            }
-            into(targetDir)
-        }
+        val source = listOf("libmpv.so.2", "libmpv.so")
+            .map(mpvLibDir::resolve)
+            .first { it.isFile }
+        source.copyTo(targetDir.resolve(source.name), overwrite = true)
 
         println("libmpv Linux bundled successfully.")
     }
@@ -684,6 +741,51 @@ tasks.matching {
         } else if (os.isMacOsX) {
             dependsOn("setupMpvMacos")
             dependsOn("buildMacPanelDylib")
+        }
+    }
+}
+
+val sqlitePackagingTarget = sqliteNativePrefixes(System.getProperty("os.name"), System.getProperty("os.arch"))
+
+afterEvaluate {
+    tasks.named("proguardReleaseJars") {
+        inputs.property("sqliteNativePrefixes", sqlitePackagingTarget?.sorted()?.joinToString(",") ?: "all")
+        inputs.property("sqlitePackagingRevision", 1)
+        doLast {
+            val outputDir = layout.buildDirectory.dir("compose/tmp/main-release/proguard").get().asFile
+            val sqliteJar = outputDir.listFiles { file ->
+                file.name.startsWith("sqlite-jdbc-") && file.extension == "jar"
+            }?.singleOrNull() ?: error("Expected one processed SQLite JDBC JAR in $outputDir")
+            filterSqliteNativeJar(sqliteJar, sqlitePackagingTarget)
+        }
+    }
+}
+
+tasks.register("verifySqliteNativePackaging") {
+    doLast {
+        val sqliteJar = configurations.runtimeClasspath.get().files.single { it.name == "sqlite-jdbc-3.47.2.0.jar" }
+        val cases = listOf("Linux" to "amd64", "Linux" to "aarch64", "Windows 11" to "amd64", "Mac OS X" to "aarch64", "Linux" to "arm", "Unknown OS" to "unknown")
+        for ((os, arch) in cases) {
+            val prefixes = sqliteNativePrefixes(os, arch)
+            val candidate = temporaryDir.resolve("sqlite-${os.replace(' ', '-')}-${arch}.jar")
+            sqliteJar.copyTo(candidate, overwrite = true)
+            filterSqliteNativeJar(candidate, prefixes)
+            ZipFile(sqliteJar).use { original ->
+                ZipFile(candidate).use { filtered ->
+                    val expected = original.entries().asSequence().filter { entry ->
+                        !entry.isDirectory && (prefixes == null || !entry.name.startsWith("org/sqlite/native/") ||
+                            prefixes.any(entry.name::startsWith))
+                    }.map { it.name }.toSet()
+                    val actual = filtered.entries().asSequence().filterNot { it.isDirectory }.map { it.name }.toSet()
+                    check(expected == actual) { "SQLite contents do not match target $os $arch" }
+                    for (name in expected) {
+                        check(original.getEntry(name).crc == filtered.getEntry(name).crc) {
+                            "SQLite entry changed for target $os $arch: $name"
+                        }
+                    }
+                }
+            }
+            candidate.delete()
         }
     }
 }

@@ -1,8 +1,16 @@
 # ProGuard Configuration for PixelPlayer Desktop
-# Goal: Shrink unused classes (especially material-icons-extended) safely without breaking reflection or JNI.
 
 -dontobfuscate
--dontwarn **
+-dontoptimize
+# Optional platform integrations and compile-time annotations are absent on the desktop classpath.
+-dontwarn android.**
+-dontwarn javax.annotation.**
+-dontwarn net.jcip.annotations.**
+-dontwarn org.bouncycastle.jsse.**
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**
+-dontwarn reactor.blockhound.**
+-dontwarn com.google.zxing.**
 -keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
 
 # Entry Point
@@ -23,7 +31,6 @@
 
 # SQLite JDBC & SQL
 -keep class org.sqlite.** { *; }
--keep class java.sql.** { *; }
 
 # Koin Dependency Injection
 -keep class org.koin.** { *; }
@@ -53,3 +60,12 @@
 -keep class com.kayoi.pixelplayerdesktop.data.model.** { *; }
 -keep class com.kayoi.pixelplayerdesktop.data.preferences.** { *; }
 -keep class com.kayoi.pixelplayerdesktop.presentation.viewmodel.** { *; }
+
+# JNI bindings, D-Bus introspection, and JNA interfaces are accessed dynamically.
+-keep class it.tdlight.** { *; }
+-keep class org.freedesktop.dbus.** { *; }
+-keep class com.kayoi.pixelplayerdesktop.platform.mediasession.linux.** { *; }
+-keep interface * extends com.sun.jna.Library { *; }
+-keep interface * extends com.sun.jna.Callback { *; }
+-keep class * implements com.sun.jna.Callback { *; }
+-keep class * extends com.sun.jna.Structure { *; }
