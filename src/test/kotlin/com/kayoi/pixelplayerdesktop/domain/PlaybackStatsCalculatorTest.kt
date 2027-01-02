@@ -5,6 +5,9 @@ package com.kayoi.pixelplayerdesktop.domain
 
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -18,6 +21,20 @@ class PlaybackStatsCalculatorTest {
 
     private val calculator = PlaybackStatsCalculator()
     private val zoneId = ZoneId.of("UTC")
+    private lateinit var originalLocale: Locale
+
+    // Timeline labels are rendered in the JVM default locale (e.g. "8pm" vs "8下午").
+    // Pin a known locale so the English label assertions hold on any machine.
+    @BeforeTest
+    fun pinEnglishLocale() {
+        originalLocale = Locale.getDefault()
+        Locale.setDefault(Locale.US)
+    }
+
+    @AfterTest
+    fun restoreLocale() {
+        Locale.setDefault(originalLocale)
+    }
 
     @Test
     fun testDayTimelineGeneratesSixFourHourBuckets() {
